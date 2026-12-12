@@ -1,0 +1,3675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desafío Histórico - Archivo & Trivia | Colegio Don Bosco</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Special Elite y Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+            stamp: ['Special Elite', 'monospace'],
+          },
+          colors: {
+            parchmentBase: '#EFE4CE',
+            parchmentCard: '#FAF3E3',
+            parchmentAlt: '#F3E6CC',
+            sepiaInk: '#2C1E12',
+            sepiaMuted: '#5C4632',
+            sepiaBorder: '#8C6D46',
+            sepiaLightBorder: '#C2A87E',
+            bronze: '#8B5A2B',
+            bronzeDark: '#6E441D',
+            oliveHist: '#2E5A36',
+            waxSeal: '#8E2420',
+          },
+          animation: {
+            'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'bounce-short': 'bounceShort 0.45s ease-out',
+            'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+            'fade-in': 'fadeIn 0.3s ease-out forwards',
+          },
+          keyframes: {
+            bounceShort: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-5px)' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(6px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #EFE4CE;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(139, 90, 43, 0.11) 0%, transparent 48%),
+        radial-gradient(circle at 88% 82%, rgba(140, 109, 70, 0.14) 0%, transparent 52%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(140, 109, 70, 0.04) 0px,
+          rgba(140, 109, 70, 0.04) 1px,
+          transparent 1px,
+          transparent 28px
+        );
+      color: #2C1E12;
+      min-height: 100vh;
+    }
+
+    .archive-card {
+      background-color: #FAF3E3;
+      border: 2px solid #8C6D46;
+      box-shadow: 0 8px 24px rgba(44, 30, 18, 0.10), inset 0 0 32px rgba(194, 168, 126, 0.22);
+    }
+
+    .archive-subcard {
+      background-color: #F3E6CC;
+      border: 1.5px solid #C2A87E;
+    }
+
+    .btn-bronze {
+      background: linear-gradient(135deg, #8B5A2B 0%, #6E441D 100%);
+      color: #FAF3E3;
+      border: 1px solid #4A2D11;
+      box-shadow: 0 4px 12px rgba(44, 30, 18, 0.22);
+      transition: all 0.2s ease;
+    }
+    .btn-bronze:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(44, 30, 18, 0.30);
+      filter: brightness(1.07);
+    }
+    .btn-bronze:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .stamp-badge {
+      border: 1.5px dashed #8C6D46;
+      background-color: #F3E6CC;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #E5D5B5; }
+    ::-webkit-scrollbar-thumb { background: #8C6D46; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #6E441D; }
+  </style>
+</head>
+<body class="font-serif antialiased selection:bg-[#8B5A2B] selection:text-[#FAF3E3] flex flex-col justify-between">
+
+  <!-- ==================== HEADER DE ARCHIVO ==================== -->
+  <header class="w-full border-b-2 border-[#8C6D46] bg-[#F3E6CC]/95 backdrop-blur-sm sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goStep1()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#8B5A2B] to-[#5C3A18] border border-[#2C1E12] flex items-center justify-center text-[#FAF3E3] font-display font-extrabold text-xl shadow shrink-0">
+          🏛️
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-sm sm:text-lg tracking-wide text-[#2C1E12] leading-tight">
+            DESAFÍO HISTÓRICO — COLEGIO DON BOSCO
+          </h1>
+          <p class="font-stamp text-[10px] sm:text-xs text-[#6E441D] tracking-widest uppercase">
+            Archivo & Trivia Curricular • Mendoza
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openHistoryModal()" class="px-2.5 py-2 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#2C1E12] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs" title="Historial de intentos">
+          <span>🗂️</span>
+          <span class="hidden sm:inline">Historial</span>
+          <span id="header-history-count" class="px-1.5 py-0.2 rounded-full bg-[#8B5A2B] text-[#FAF3E3] font-stamp text-[10px] font-bold">0</span>
+        </button>
+
+        <button onclick="openRankingModal()" class="px-2.5 py-2 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#6E441D] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs" title="Tabla de posiciones">
+          <span>🏆</span>
+          <span class="hidden sm:inline">Ranking</span>
+        </button>
+
+        <button onclick="openNotebookModal()" class="px-2.5 py-2 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#8E2420] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs" title="Cuaderno de Repaso">
+          <span>📓</span>
+          <span class="hidden md:inline">Repaso</span>
+          <span id="header-notebook-count" class="px-1.5 py-0.2 rounded-full bg-[#8E2420] text-[#FAF3E3] font-stamp text-[10px] font-bold">0</span>
+        </button>
+
+        <button onclick="openRosterModal()" class="px-2.5 py-2 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#5C4632] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-xs" title="Nóminas (Docente)">
+          <span>📋</span>
+          <span class="hidden lg:inline">Nóminas (Docente)</span>
+        </button>
+
+        <button id="btn-sound-toggle" onclick="toggleSound()" title="Activar o silenciar sonido" class="p-2 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#2C1E12] transition flex items-center justify-center cursor-pointer">
+          <span id="sound-icon" class="text-sm leading-none">🔊</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL ==================== -->
+  <main class="w-full max-w-5xl mx-auto px-4 py-6 sm:py-8 flex-grow flex flex-col justify-center">
+
+    <!-- ==================== PASO 1: SELECCIÓN DE CURSO U OUTSIDER ==================== -->
+    <section id="view-step1" class="animate-fade-in space-y-6">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <span class="inline-block px-3 py-1 rounded-full stamp-badge text-[#6E441D] font-stamp text-xs font-semibold tracking-wider uppercase">
+          Paso 1 de 3 • Identificación
+        </span>
+        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-[#2C1E12] tracking-tight">
+          ¿Qué curso sos?
+        </h2>
+        <p class="text-[#5C4632] text-sm">
+          Seleccioná tu año escolar o ingresá como Outsider para habilitar los contenidos correspondientes.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-4xl mx-auto">
+        <!-- Tarjeta 3° Año -->
+        <button type="button" onclick="chooseYear('3')" class="group text-left p-6 rounded-2xl archive-card hover:border-[#6E441D] hover:bg-[#FFF9ED] transition-all flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-[#8B5A2B]/15 border border-[#8C6D46] flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                🌍
+              </span>
+              <span class="font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F3E6CC] text-[#6E441D] border border-[#C2A87E]">
+                2 Orientaciones
+              </span>
+            </div>
+            <h3 class="font-display text-2xl font-extrabold text-[#2C1E12] group-hover:text-[#6E441D] transition-colors mb-1">
+              3° AÑO
+            </h3>
+            <p class="text-xs font-bold text-[#8B5A2B] mb-2">
+              3° Humanidades • 3° Informática
+            </p>
+            <p class="text-xs sm:text-sm text-[#5C4632] leading-relaxed">
+              Historia Mundial Contemporánea: Imperialismo, Gran Guerra, Revolución Rusa, Entreguerras, Segunda Guerra y Guerra Fría.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#C2A87E] flex items-center justify-between text-xs font-bold text-[#6E441D]">
+            <span>Abrir archivo de 3° Año</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- Tarjeta 4° Año -->
+        <button type="button" onclick="chooseYear('4')" class="group text-left p-6 rounded-2xl archive-card hover:border-[#2E5A36] hover:bg-[#FFF9ED] transition-all flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-[#2E5A36]/15 border border-[#2E5A36]/50 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                🇦🇷
+              </span>
+              <span class="font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#2E5A36]/10 text-[#2E5A36] border border-[#2E5A36]/30">
+                3 Orientaciones
+              </span>
+            </div>
+            <h3 class="font-display text-2xl font-extrabold text-[#2C1E12] group-hover:text-[#2E5A36] transition-colors mb-1">
+              4° AÑO
+            </h3>
+            <p class="text-xs font-bold text-[#2E5A36] mb-2">
+              4° Humanidades • 4° Informática • 4° Economía
+            </p>
+            <p class="text-xs sm:text-sm text-[#5C4632] leading-relaxed">
+              Historia Argentina (1943–2001): Peronismo, Revolución Libertadora, Desarrollismo, Dictaduras, Alfonsín y Década del 90.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#C2A87E] flex items-center justify-between text-xs font-bold text-[#2E5A36]">
+            <span>Abrir archivo de 4° Año</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+
+        <!-- Tarjeta Outsider / Invitado -->
+        <button type="button" id="card-outsider-trigger" onclick="toggleOutsiderForm()" class="group text-left p-6 rounded-2xl archive-card hover:border-[#8E2420] hover:bg-[#FFF9ED] transition-all flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-2xl bg-[#8E2420]/10 border border-[#8E2420]/40 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
+                🧭
+              </span>
+              <span class="font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#8E2420]/10 text-[#8E2420] border border-[#8E2420]/30">
+                Acceso Externo
+              </span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-[#2C1E12] group-hover:text-[#8E2420] transition-colors mb-1">
+              Soy Outsider / Invitado
+            </h3>
+            <p class="text-xs font-bold text-[#8E2420] mb-2">
+              Docentes • Directivos • Otros cursos
+            </p>
+            <p class="text-xs sm:text-sm text-[#5C4632] leading-relaxed">
+              Registrá tu nombre y correo electrónico para poner a prueba tus conocimientos en el temario de 3° o 4° Año.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#C2A87E] flex items-center justify-between text-xs font-bold text-[#8E2420]">
+            <span>Completar credencial</span>
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Formulario Compacto de Outsider -->
+      <div id="outsider-panel" class="hidden max-w-2xl mx-auto archive-card rounded-2xl p-5 sm:p-6 animate-fade-in">
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#C2A87E]">
+          <div>
+            <span class="font-stamp text-[11px] uppercase tracking-wider text-[#8E2420] block">Credencial de Visitante Externo</span>
+            <h3 class="font-display font-bold text-lg text-[#2C1E12]">Datos del Outsider / Invitado</h3>
+          </div>
+          <button type="button" onclick="toggleOutsiderForm(false)" class="px-2.5 py-1 rounded-lg bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#C2A87E] text-[#5C4632] text-xs font-bold cursor-pointer">
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="outsider-name" class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+                Nombre y Apellido <span class="text-[#8E2420]">*</span>
+              </label>
+              <input type="text" id="outsider-name" maxlength="45" placeholder="Ej: Prof. Laura Gómez" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF8] border-2 border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-sm outline-none" />
+            </div>
+
+            <div>
+              <label for="outsider-email" class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+                Correo Electrónico <span class="text-[#8E2420]">*</span>
+              </label>
+              <input type="email" id="outsider-email" maxlength="60" placeholder="ejemplo@correo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF8] border-2 border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-sm outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+              ¿Qué temario deseás desafiar? <span class="text-[#8E2420]">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" id="outsider-year-3" onclick="selectOutsiderYear('3')" class="p-3 rounded-xl border-2 border-[#8B5A2B] bg-[#F3E6CC] text-left transition cursor-pointer">
+                <span class="font-bold text-sm text-[#2C1E12] block">🌍 Temario 3° Año</span>
+                <span class="text-[11px] text-[#5C4632]">Historia Mundial Contemporánea</span>
+              </button>
+              <button type="button" id="outsider-year-4" onclick="selectOutsiderYear('4')" class="p-3 rounded-xl border-2 border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46] text-left transition cursor-pointer">
+                <span class="font-bold text-sm text-[#2C1E12] block">🇦🇷 Temario 4° Año</span>
+                <span class="text-[11px] text-[#5C4632]">Historia Argentina (1943–2001)</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="outsider-error" class="hidden text-xs font-semibold text-[#8E2420] bg-[#8E2420]/10 border border-[#8E2420]/40 px-3 py-2 rounded-lg">
+            Completá tu Nombre y Apellido (mínimo 3 caracteres) y un correo electrónico válido.
+          </p>
+
+          <div class="pt-1 flex justify-end">
+            <button type="button" onclick="confirmOutsiderEntry()" class="btn-bronze w-full sm:w-auto px-6 py-3 rounded-xl font-display font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+              <span>Continuar al Legajo II</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 2: SELECCIÓN DE MODALIDAD ==================== -->
+    <section id="view-step2" class="hidden animate-fade-in space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="goStep1()" class="px-3.5 py-2 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#2C1E12] text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <span>←</span>
+          <span>Cambiar curso / perfil</span>
+        </button>
+
+        <span id="step2-year-pill" class="px-3.5 py-1.5 rounded-full font-stamp text-xs uppercase tracking-wider stamp-badge text-[#6E441D]">
+          3° Año • Historia Mundial
+        </span>
+      </div>
+
+      <div class="text-center max-w-xl mx-auto space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full stamp-badge text-[#6E441D] font-stamp text-xs font-semibold tracking-wider uppercase">Paso 2 de 3</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#2C1E12]">
+          Elegí cómo querés jugar
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 max-w-3xl mx-auto">
+        <button type="button" onclick="chooseMode('classic')" class="group text-left p-5 sm:p-6 rounded-2xl archive-card hover:border-[#6E441D] hover:bg-[#FFF9ED] transition-all flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-[#8B5A2B]/15 border border-[#8C6D46] flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">
+              🛡️
+            </div>
+            <h3 class="font-display text-xl font-bold text-[#2C1E12] group-hover:text-[#6E441D] transition-colors mb-1.5">
+              Modo Clásico
+            </h3>
+            <p class="text-xs sm:text-sm text-[#5C4632] leading-relaxed">
+              Individual o Grupal con <strong class="text-[#2C1E12]">3 vidas ❤️</strong> y <strong class="text-[#2C1E12]">25s</strong> por pregunta (<strong class="text-[#6E441D]">50s</strong> en Cronología).
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#C2A87E] flex items-center justify-between text-xs font-bold text-[#6E441D]">
+            <span>Individual o Grupo</span>
+            <span>→</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="chooseMode('blitz')" class="group text-left p-5 sm:p-6 rounded-2xl archive-card hover:border-[#6E441D] hover:bg-[#FFF9ED] transition-all flex flex-col justify-between cursor-pointer">
+          <div>
+            <div class="w-12 h-12 rounded-xl bg-[#8B5A2B]/15 border border-[#8C6D46] flex items-center justify-center text-2xl mb-4 group-hover:scale-105 transition-transform">
+              ⏱️
+            </div>
+            <h3 class="font-display text-xl font-bold text-[#2C1E12] group-hover:text-[#6E441D] transition-colors mb-1.5">
+              Contrarreloj
+            </h3>
+            <p class="text-xs sm:text-sm text-[#5C4632] leading-relaxed">
+              <strong class="text-[#2C1E12]">90 segundos</strong> continuos sin límite de vidas. Respondé la mayor cantidad posible.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-[#C2A87E] flex items-center justify-between text-xs font-bold text-[#6E441D]">
+            <span>Desafío veloz</span>
+            <span>→</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Accesos Rápidos -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button type="button" onclick="openHistoryModal()" class="px-4 py-2.5 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#2C1E12] text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+          <span>🗂️</span>
+          <span>Ver Historial (<span id="step2-history-count">0</span>)</span>
+        </button>
+
+        <button type="button" onclick="openRankingModal()" class="px-4 py-2.5 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#6E441D] text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+          <span>🏆</span>
+          <span>Ranking de <span id="step2-rank-year">3° Año</span></span>
+        </button>
+
+        <button type="button" onclick="openNotebookModal()" class="px-4 py-2.5 rounded-xl bg-[#FAF3E3] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#8E2420] text-xs sm:text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
+          <span>📓</span>
+          <span>Cuaderno de Repaso (<span id="step2-notebook-count">0</span>)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PASO 3: CONFIGURACIÓN Y PARTICIPANTES ==================== -->
+    <section id="view-step3" class="hidden animate-fade-in max-w-2xl mx-auto w-full">
+      <div class="archive-card rounded-2xl p-6 sm:p-7 space-y-6">
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#C2A87E]">
+          <button type="button" onclick="goStep2()" class="px-3 py-1.5 rounded-lg bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#C2A87E] text-[#2C1E12] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <span>←</span>
+            <span>Cambiar modo</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="step3-year-badge" class="font-stamp text-xs uppercase tracking-wider px-2.5 py-1 rounded-full stamp-badge text-[#2C1E12]">
+              3° Año
+            </span>
+            <span id="step3-mode-badge" class="font-stamp text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#8B5A2B] text-[#FAF3E3]">
+              Modo Clásico
+            </span>
+          </div>
+        </div>
+
+        <!-- 1. Selección de Unidad del Año -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-2.5">
+            1. Elegí la unidad temática del programa
+          </label>
+          <div id="units-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 2A. BLOQUE PARA ESTUDIANTES REGULARES -->
+        <div id="regular-student-block" class="space-y-4">
+          <div>
+            <label for="select-division" class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+              2. Curso y Orientación <span class="text-[#8E2420]">*</span>
+            </label>
+            <select id="select-division" onchange="onDivisionChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF8] border-2 border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-sm font-medium outline-none cursor-pointer"></select>
+          </div>
+
+          <!-- Selector Individual vs Grupal -->
+          <div id="participation-type-block">
+            <label class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+              3. Modalidad de Participación <span class="text-[#8E2420]">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" id="part-individual" onclick="setParticipationType('individual')" class="p-3 rounded-xl border-2 border-[#8B5A2B] bg-[#F3E6CC] text-left transition cursor-pointer">
+                <span class="font-bold text-xs sm:text-sm text-[#2C1E12] block">👤 Individual</span>
+                <span class="text-[11px] text-[#5C4632]">1 estudiante del curso</span>
+              </button>
+              <button type="button" id="part-group" onclick="setParticipationType('group')" class="p-3 rounded-xl border-2 border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46] text-left transition cursor-pointer">
+                <span class="font-bold text-xs sm:text-sm text-[#2C1E12] block">👥 Grupal (2 a 4)</span>
+                <span class="text-[11px] text-[#5C4632]">Equipo de 2 a 4 alumnos</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Desplegable Individual -->
+          <div id="single-name-group">
+            <label for="select-player-single" class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+              4. Apellido y Nombre del Estudiante <span class="text-[#8E2420]">*</span>
+            </label>
+            <select id="select-player-single" onchange="clearValidationError()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF8] border-2 border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-sm outline-none cursor-pointer"></select>
+          </div>
+
+          <!-- Desplegables Grupales (2 a 4 integrantes) -->
+          <div id="group-members-block" class="hidden space-y-3 archive-subcard rounded-xl p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#2C1E12]">
+                4. Integrantes del Grupo (Mín. 2 · Máx. 4) <span class="text-[#8E2420]">*</span>
+              </span>
+              <span class="text-[11px] text-[#5C4632]">Sin repetir nombres</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="group-member-1" class="block text-[11px] font-semibold text-[#5C4632] mb-1">Integrante 1 (Obligatorio) *</label>
+                <select id="group-member-1" onchange="onGroupMemberChange()" class="w-full px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm outline-none cursor-pointer"></select>
+              </div>
+              <div>
+                <label for="group-member-2" class="block text-[11px] font-semibold text-[#5C4632] mb-1">Integrante 2 (Obligatorio) *</label>
+                <select id="group-member-2" onchange="onGroupMemberChange()" class="w-full px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm outline-none cursor-pointer"></select>
+              </div>
+              <div>
+                <label for="group-member-3" class="block text-[11px] font-semibold text-[#5C4632] mb-1">Integrante 3 (Opcional)</label>
+                <select id="group-member-3" onchange="onGroupMemberChange()" class="w-full px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm outline-none cursor-pointer"></select>
+              </div>
+              <div>
+                <label for="group-member-4" class="block text-[11px] font-semibold text-[#5C4632] mb-1">Integrante 4 (Opcional)</label>
+                <select id="group-member-4" onchange="onGroupMemberChange()" class="w-full px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm outline-none cursor-pointer"></select>
+              </div>
+            </div>
+
+            <div>
+              <label for="group-team-name" class="block text-[11px] font-semibold text-[#5C4632] mb-1">
+                Nombre del Equipo (Opcional — si lo dejás vacío se genera con los apellidos)
+              </label>
+              <input type="text" id="group-team-name" maxlength="40" placeholder="Ej: Los Cronistas de 3°" class="w-full px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#C2A87E] focus:border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2B. BLOQUE PARA OUTSIDER / INVITADO -->
+        <div id="outsider-summary-block" class="hidden space-y-3">
+          <div class="p-4 rounded-xl archive-subcard flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#8E2420] block">Participante Outsider Verificado</span>
+              <p id="outsider-summary-name" class="font-bold text-[#2C1E12] text-sm sm:text-base">Nombre Outsider</p>
+              <p id="outsider-summary-email" class="text-xs text-[#5C4632]">correo@ejemplo.com</p>
+            </div>
+            <button type="button" onclick="goStep1(true)" class="px-3 py-1.5 rounded-lg bg-[#FFFDF8] hover:bg-[#E8D7B9] border border-[#8C6D46] text-[#2C1E12] text-xs font-semibold cursor-pointer self-start sm:self-center">
+              Editar datos
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensaje de validación -->
+        <p id="name-validation-msg" class="hidden text-xs font-semibold text-[#8E2420] bg-[#8E2420]/10 border border-[#8E2420]/40 px-3 py-2 rounded-lg">
+          Completá los datos obligatorios antes de comenzar.
+        </p>
+
+        <!-- Ajustes Opcionales -->
+        <details class="group rounded-xl archive-subcard px-4 py-3">
+          <summary class="list-none flex items-center justify-between cursor-pointer text-xs font-semibold text-[#5C4632] hover:text-[#2C1E12]">
+            <span class="flex items-center gap-2">
+              <span>⚙️</span>
+              <span>Opciones avanzadas (Nivel de dificultad)</span>
+            </span>
+            <span class="group-open:rotate-180 transition-transform">▼</span>
+          </summary>
+
+          <div class="mt-4 pt-3 border-t border-[#C2A87E]">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+                Nivel de Dificultad
+              </label>
+              <select id="select-difficulty" onchange="config.difficulty = this.value" class="w-full px-3 py-2 rounded-lg bg-[#FFFDF8] border border-[#C2A87E] text-xs sm:text-sm text-[#2C1E12] outline-none focus:border-[#8B5A2B]">
+                <option value="all" selected>Mixto (Todos los niveles)</option>
+                <option value="inicial">Inicial (Conceptos base)</option>
+                <option value="examen">Examen (Análisis y procesos)</option>
+                <option value="desafio">Desafío (Relaciones complejas)</option>
+              </select>
+            </div>
+          </div>
+        </details>
+
+        <!-- Botón Iniciar -->
+        <button type="button" onclick="startGame()" class="btn-bronze w-full py-3.5 rounded-xl font-display font-extrabold text-base uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer">
+          <span>Abrir Expediente y Comenzar</span>
+          <span>▶</span>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ==================== VISTA DE JUEGO ==================== -->
+    <section id="view-game" class="hidden space-y-4">
+
+      <!-- HUD Compacto -->
+      <div class="archive-card rounded-2xl p-3.5 sm:p-4">
+        <div class="flex items-center justify-between gap-2">
+          <div id="hud-left" class="flex items-center gap-2.5"></div>
+
+          <div id="hud-solo-stats" class="flex items-center gap-3">
+            <div id="combo-badge" class="px-2.5 py-1 rounded-xl archive-subcard flex items-center gap-1">
+              <span class="text-sm">🔥</span>
+              <span id="hud-streak" class="font-stamp text-sm text-[#6E441D]">0</span>
+              <span id="hud-multiplier" class="font-stamp text-[10px] px-1.5 py-0.5 rounded bg-[#8B5A2B] text-[#FAF3E3] hidden">x2</span>
+            </div>
+
+            <div class="text-right">
+              <span class="block text-[9px] uppercase tracking-wider text-[#5C4632] font-bold">Puntaje</span>
+              <span id="hud-score" class="font-stamp text-base sm:text-lg text-[#2C1E12]">0</span>
+            </div>
+          </div>
+
+          <button type="button" onclick="confirmQuitGame()" class="px-2.5 py-1.5 rounded-lg bg-[#F3E6CC] hover:bg-[#8E2420] text-[#5C4632] hover:text-[#FAF3E3] border border-[#8C6D46] transition text-xs font-semibold cursor-pointer">
+            ✕ Salir
+          </button>
+        </div>
+
+        <!-- Progreso + Temporizador -->
+        <div class="mt-3 pt-2.5 border-t border-[#C2A87E] flex flex-wrap items-center gap-2.5">
+          <span id="hud-progress-text" class="text-xs font-stamp text-[#6E441D] whitespace-nowrap">
+            1 / 10
+          </span>
+          <div class="flex-1 min-w-[100px] h-2.5 bg-[#E5D5B5] border border-[#C2A87E] rounded-full overflow-hidden">
+            <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-[#8B5A2B] to-[#6E441D] transition-all duration-300" style="width: 10%"></div>
+          </div>
+
+          <!-- Etiqueta Tiempo x2 en Orden Cronológico -->
+          <span id="chrono-double-badge" class="hidden px-2.5 py-1 rounded-lg bg-[#8B5A2B]/15 border border-[#8B5A2B] text-[#6E441D] font-stamp text-[11px] whitespace-nowrap">
+            ⏱️ Tiempo x2 · Cronología (50s)
+          </span>
+
+          <div id="question-timer-pill" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFDF8] border border-[#8C6D46] min-w-[66px] justify-center">
+            <span class="text-xs">⏳</span>
+            <span id="question-timer-text" class="font-stamp text-sm text-[#2E5A36]">25s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TARJETA DE CONSIGNA (FOJA DE ARCHIVO) -->
+      <div id="question-card" class="archive-card rounded-2xl p-5 sm:p-7 relative">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b-2 border-[#C2A87E]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="q-category-badge" class="font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-[#2C1E12] text-[#FAF3E3]">
+              Unidad
+            </span>
+            <span id="q-type-badge" class="font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded stamp-badge text-[#6E441D]">
+              Opción Múltiple
+            </span>
+          </div>
+          <span id="q-era-badge" class="font-stamp text-xs text-[#5C4632]">
+            📜 Foja Histórica
+          </span>
+        </div>
+
+        <h3 id="q-text" class="text-lg sm:text-xl font-bold text-[#2C1E12] leading-snug mb-5">
+          Cargando consigna...
+        </h3>
+
+        <!-- Pista Histórica -->
+        <div id="hint-box" class="hidden mb-5 p-3.5 rounded-xl bg-[#F3E6CC] border-2 border-dashed border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm flex items-start gap-2.5 animate-fade-in">
+          <span class="text-base leading-none">🕯️</span>
+          <p id="hint-text" class="leading-relaxed"></p>
+        </div>
+
+        <!-- FORMATO A: OPCIÓN MÚLTIPLE -->
+        <div id="format-mcq" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+        <!-- FORMATO B: VERDADERO O FALSO JUSTIFICADO -->
+        <div id="format-tf" class="hidden space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="tf-btn-true" onclick="selectTFStatement(true)" class="tf-choice-btn p-3.5 rounded-xl bg-[#FFFDF8] hover:bg-[#2E5A36]/10 border-2 border-[#C2A87E] text-[#2C1E12] font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>✔️</span>
+              <span>VERDADERO</span>
+            </button>
+            <button type="button" id="tf-btn-false" onclick="selectTFStatement(false)" class="tf-choice-btn p-3.5 rounded-xl bg-[#FFFDF8] hover:bg-[#8E2420]/10 border-2 border-[#C2A87E] text-[#2C1E12] font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>✖️</span>
+              <span>FALSO</span>
+            </button>
+          </div>
+
+          <div id="tf-justification-step" class="hidden space-y-2.5 pt-3 border-t border-[#C2A87E] animate-fade-in">
+            <span class="block text-xs font-bold uppercase tracking-wider text-[#5C4632]">
+              Seleccioná el fundamento histórico correspondiente:
+            </span>
+            <div id="tf-justifications-list" class="space-y-2"></div>
+            <div class="pt-1 flex justify-end">
+              <button type="button" id="btn-submit-tf" onclick="submitTFAnswer()" disabled class="btn-bronze px-5 py-2.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed font-bold text-xs sm:text-sm cursor-pointer">
+                Sellar Respuesta ✓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORMATO C: ORDEN CRONOLÓGICO (SIN FECHAS EXPLÍCITAS) -->
+        <div id="format-order" class="hidden space-y-4">
+          <div class="archive-subcard rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#2C1E12]">
+                Tu secuencia causal (1° más antiguo → 4° más reciente):
+              </span>
+              <button type="button" id="btn-reset-order" onclick="resetChronoOrder()" class="text-xs font-bold text-[#8E2420] hover:underline cursor-pointer">
+                ↺ Reiniciar
+              </button>
+            </div>
+            <div id="chrono-selected-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-2">
+              Hacé clic en los procesos según su orden de ocurrencia:
+            </span>
+            <div id="chrono-pool-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" id="btn-submit-order" onclick="submitChronoOrder()" disabled class="btn-bronze px-5 py-2.5 rounded-xl disabled:opacity-40 disabled:cursor-not-allowed font-bold text-xs sm:text-sm cursor-pointer">
+              Confirmar Secuencia ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- FEEDBACK INMEDIATO (DATO CLAVE CON FECHAS REVELADAS) -->
+        <div id="feedback-panel" class="hidden mt-5 pt-4 border-t-2 border-[#C2A87E] animate-fade-in">
+          <div id="feedback-banner" class="p-4 rounded-xl border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="feedback-icon" class="text-lg">✅</span>
+                <h4 id="feedback-title" class="font-bold text-sm sm:text-base">¡Correcto!</h4>
+                <span id="feedback-points" class="font-stamp text-xs px-2.5 py-0.5 rounded-full bg-[#2E5A36] text-[#FAF3E3]">+150 pts</span>
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed text-[#2C1E12]">
+                <strong>📌 Dato clave:</strong> <span id="feedback-explanation"></span>
+              </p>
+            </div>
+            <button type="button" id="btn-next-question" onclick="nextQuestion()" class="btn-bronze px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
+              <span>Siguiente</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMODINES TÁCTICOS -->
+      <div class="archive-card rounded-2xl p-3 sm:p-3.5 flex items-center justify-between gap-3">
+        <span class="text-xs font-bold text-[#5C4632]">
+          🎒 Recursos de Archivo (1 uso):
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="lifeline-discard" onclick="useLifelineDiscard()" class="px-3.5 py-2 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+            <span>✂️</span>
+            <span id="lifeline-discard-label">50 / 50</span>
+          </button>
+
+          <button type="button" id="lifeline-hint" onclick="useLifelineHint()" class="px-3.5 py-2 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-xs font-bold flex items-center gap-1.5 transition disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+            <span>🕯️</span>
+            <span>Pista</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA DE RESULTADOS ==================== -->
+    <section id="view-results" class="hidden animate-fade-in space-y-5">
+      <div class="archive-card rounded-2xl p-6 sm:p-8">
+
+        <!-- Resultados Solo / Grupo / Outsider -->
+        <div id="results-solo-header" class="text-center max-w-xl mx-auto">
+          <div id="result-badge-icon" class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#8B5A2B] to-[#5C3A18] border border-[#2C1E12] flex items-center justify-center text-3xl shadow-lg mb-3">
+            🏅
+          </div>
+          <span id="result-player-label" class="font-stamp text-xs uppercase tracking-widest text-[#6E441D] block mb-1">
+            Estudiante
+          </span>
+          <p id="result-sub-members" class="hidden text-xs text-[#5C4632] mb-1.5"></p>
+          <h2 id="result-rank-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#2C1E12] mb-1.5">
+            Cronista Destacado/a
+          </h2>
+          <p id="result-rank-desc" class="text-[#5C4632] text-xs sm:text-sm"></p>
+        </div>
+          <span id="result-player-label" class="font-stamp text-xs uppercase tracking-widest text-amber-400 block mb-1">
+            Estudiante
+          </span>
+          <p id="result-sub-members" class="hidden text-xs text-slate-300 mb-1.5"></p>
+          <h2 id="result-rank-title" class="font-display text-2xl sm:text-3xl font-extrabold text-white mb-1.5">
+            Cronista Destacado/a
+          </h2>
+          <p id="result-rank-desc" class="text-slate-300 text-xs sm:text-sm"></p>
+        </div>
+
+        <!-- Métricas -->
+        <div id="results-solo-metrics" class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+          <div class="archive-subcard rounded-xl p-3.5 text-center">
+            <span class="block text-[11px] uppercase font-bold text-[#5C4632] mb-0.5">Puntaje</span>
+            <span id="stat-score" class="font-stamp text-xl sm:text-2xl text-[#6E441D]">0</span>
+          </div>
+          <div class="archive-subcard rounded-xl p-3.5 text-center">
+            <span class="block text-[11px] uppercase font-bold text-[#5C4632] mb-0.5">Precisión</span>
+            <span id="stat-accuracy" class="font-stamp text-xl sm:text-2xl text-[#2E5A36]">0%</span>
+          </div>
+          <div class="archive-subcard rounded-xl p-3.5 text-center">
+            <span class="block text-[11px] uppercase font-bold text-[#5C4632] mb-0.5">Aciertos</span>
+            <span id="stat-correct" class="font-stamp text-xl sm:text-2xl text-[#2C1E12]">0/10</span>
+          </div>
+          <div class="archive-subcard rounded-xl p-3.5 text-center">
+            <span class="block text-[11px] uppercase font-bold text-[#5C4632] mb-0.5">Racha Máx.</span>
+            <span id="stat-max-streak" class="font-stamp text-xl sm:text-2xl text-[#8E2420]">0🔥</span>
+          </div>
+        </div>
+
+        <!-- Botones de Acción -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mt-5">
+          <button type="button" onclick="restartSameSettings()" class="btn-bronze px-5 py-3 rounded-xl font-display font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5 cursor-pointer">
+            <span>🔄</span>
+            <span>Jugar de Nuevo</span>
+          </button>
+
+          <button type="button" id="btn-copy-receipt" onclick="copyLastAttemptReceipt()" class="px-4 py-3 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+            <span>📋</span>
+            <span id="btn-copy-receipt-label">Copiar Comprobante</span>
+          </button>
+
+          <button type="button" id="btn-toggle-review" onclick="toggleReviewSection()" class="px-4 py-3 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#8E2420] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+            <span>🔎</span>
+            <span id="btn-review-label">Errores (0)</span>
+          </button>
+
+          <button type="button" onclick="openHistoryModal()" class="px-4 py-3 rounded-xl bg-[#FFFDF8] hover:bg-[#F3E6CC] border border-[#C2A87E] text-[#5C4632] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+            <span>🗂️</span>
+            <span>Ver Historial</span>
+          </button>
+
+          <button type="button" onclick="goStep1()" class="px-4 py-3 rounded-xl bg-[#FFFDF8] hover:bg-[#F3E6CC] border border-[#C2A87E] text-[#5C4632] font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+            <span>🏛️</span>
+            <span>Inicio</span>
+          </button>
+        </div>
+
+        <!-- Revisión de Errores -->
+        <div id="review-section" class="hidden mt-6 pt-5 border-t border-[#C2A87E] space-y-3">
+          <h3 class="font-display font-bold text-base text-[#8E2420]">
+            Cuaderno de Repaso: Consignas a Reforzar
+          </h3>
+          <div id="review-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Top 5 Local -->
+        <div class="mt-6 pt-5 border-t border-[#C2A87E]">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display font-bold text-sm sm:text-base text-[#6E441D]">
+              🏆 Cuadro de Honor • <span id="results-rank-year-label">3° Año</span>
+            </h3>
+          </div>
+          <div id="results-leaderboard" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL DE HISTORIAL DE INTENTOS ==================== -->
+  <div id="modal-history" class="hidden fixed inset-0 z-50 bg-[#2C1E12]/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="archive-card rounded-2xl max-w-4xl w-full p-5 sm:p-6 animate-fade-in flex flex-col max-h-[90vh]">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-[#C2A87E]">
+        <div>
+          <h3 class="font-display font-bold text-lg sm:text-xl text-[#2C1E12] flex items-center gap-2">
+            <span>🗂️</span> Registro Histórico de Intentos
+          </h3>
+          <p class="text-xs text-[#5C4632]">Incluye intentos Individuales, Grupales y de Outsiders con fecha, orientación y efectividad.</p>
+        </div>
+        <button type="button" onclick="closeHistoryModal()" class="px-2.5 py-1 rounded-lg bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Filtros y Exportación -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1">
+          <select id="history-filter-year" onchange="renderHistoryTable()" class="px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#8C6D46] text-xs sm:text-sm text-[#2C1E12] outline-none">
+            <option value="all">Todos los registros</option>
+            <option value="3">Solo 3° Año</option>
+            <option value="4">Solo 4° Año</option>
+            <option value="outsider">Solo Outsiders</option>
+          </select>
+
+          <select id="history-filter-division" onchange="renderHistoryTable()" class="px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#8C6D46] text-xs sm:text-sm text-[#2C1E12] outline-none">
+            <option value="all">Todas las orientaciones</option>
+            <option value="3° Humanidades">3° Humanidades</option>
+            <option value="3° Informática">3° Informática</option>
+            <option value="4° Humanidades">4° Humanidades</option>
+            <option value="4° Informática">4° Informática</option>
+            <option value="4° Economía">4° Economía</option>
+            <option value="Outsider">Outsider / Invitado</option>
+          </select>
+
+          <input type="text" id="history-search" oninput="renderHistoryTable()" placeholder="Buscar apellido, grupo o mail..." class="flex-1 min-w-[160px] px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#8C6D46] text-xs sm:text-sm text-[#2C1E12] placeholder-[#8C6D46] outline-none" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="copyAllHistoryToClipboard()" class="px-3 py-2 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+            <span>📋</span>
+            <span id="btn-copy-all-history">Copiar Tabla</span>
+          </button>
+
+          <button type="button" onclick="exportHistoryCSV()" class="px-3 py-2 rounded-xl bg-[#2E5A36] hover:bg-[#24472A] text-[#FAF3E3] text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <span>⬇️</span>
+            <span>Exportar CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabla Scrolleable -->
+      <div id="modal-history-content" class="flex-1 overflow-y-auto border border-[#C2A87E] rounded-xl bg-[#FFFDF8]"></div>
+
+      <div class="mt-4 pt-3 border-t border-[#C2A87E] flex items-center justify-between">
+        <button type="button" onclick="requestClearHistory()" class="text-xs text-[#8E2420] hover:underline font-semibold cursor-pointer">
+          Borrar historial del dispositivo
+        </button>
+        <button type="button" onclick="closeHistoryModal()" class="btn-bronze px-4 py-2 rounded-xl font-bold text-sm cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CUADERNO DE REPASO ==================== -->
+  <div id="modal-notebook" class="hidden fixed inset-0 z-50 bg-[#2C1E12]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="archive-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 animate-fade-in flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#C2A87E]">
+        <div>
+          <h3 class="font-display font-bold text-lg text-[#8E2420] flex items-center gap-2">
+            <span>📓</span> Cuaderno de Repaso Acumulado
+          </h3>
+          <p class="text-xs text-[#5C4632]">Consignas falladas en partidas anteriores con su Dato Clave para estudiar.</p>
+        </div>
+        <button type="button" onclick="closeNotebookModal()" class="px-2.5 py-1 rounded-lg bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div id="modal-notebook-content" class="flex-1 overflow-y-auto space-y-2.5 pr-1"></div>
+
+      <div class="mt-4 pt-3 border-t border-[#C2A87E] flex justify-between items-center">
+        <button type="button" onclick="clearNotebookStorage()" class="text-xs text-[#8E2420] hover:underline font-semibold cursor-pointer">Vaciar cuaderno</button>
+        <button type="button" onclick="closeNotebookModal()" class="btn-bronze px-4 py-2 rounded-xl font-bold text-sm cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE GESTIÓN DE NÓMINAS ==================== -->
+  <div id="modal-roster" class="hidden fixed inset-0 z-50 bg-[#2C1E12]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="archive-card rounded-2xl max-w-xl w-full p-6 animate-fade-in space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[#C2A87E]">
+        <div>
+          <h3 class="font-display font-bold text-lg text-[#2C1E12] flex items-center gap-2">
+            <span>📋</span> Nóminas de Estudiantes (Colegio Don Bosco)
+          </h3>
+          <p class="text-xs text-[#5C4632]">Listados precargados por orientación. Podés actualizar un curso pegando una lista (un alumno por línea).</p>
+        </div>
+        <button type="button" onclick="closeRosterModal()" class="px-2.5 py-1 rounded-lg bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-[#5C4632] mb-1.5">
+          Seleccionar Curso / Orientación
+        </label>
+        <select id="roster-division-select" onchange="loadRosterTextarea()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF8] border border-[#8C6D46] text-[#2C1E12] text-sm outline-none">
+          <option value="3° Humanidades">3° Humanidades</option>
+          <option value="3° Informática">3° Informática</option>
+          <option value="4° Humanidades">4° Humanidades</option>
+          <option value="4° Informática">4° Informática</option>
+          <option value="4° Economía">4° Economía</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-[#5C4632]">
+            Listado de Estudiantes (1 por renglón)
+          </label>
+          <span id="roster-count-badge" class="font-stamp text-xs text-[#6E441D]">0 alumnos</span>
+        </div>
+        <textarea id="roster-textarea" rows="8" oninput="updateRosterCountBadge()" class="w-full p-3 rounded-xl bg-[#FFFDF8] border border-[#8C6D46] focus:border-[#6E441D] text-[#2C1E12] text-xs sm:text-sm font-mono outline-none"></textarea>
+      </div>
+
+      <p id="roster-feedback-msg" class="hidden text-xs font-semibold text-[#2E5A36] bg-[#2E5A36]/10 border border-[#2E5A36]/40 px-3 py-2 rounded-lg"></p>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C2A87E]">
+        <button type="button" onclick="resetDefaultRosters()" class="text-xs text-[#5C4632] hover:text-[#8E2420] font-semibold cursor-pointer">
+          Restaurar listas oficiales
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeRosterModal()" class="px-4 py-2 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#C2A87E] text-[#2C1E12] text-xs sm:text-sm font-semibold cursor-pointer">
+            Cerrar
+          </button>
+          <button type="button" onclick="saveRosterChanges()" class="btn-bronze px-4 py-2 rounded-xl font-bold text-xs sm:text-sm cursor-pointer">
+            Guardar Nómina ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE RANKING ==================== -->
+  <div id="modal-ranking" class="hidden fixed inset-0 z-50 bg-[#2C1E12]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="archive-card rounded-2xl max-w-lg w-full p-6 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#C2A87E]">
+        <h3 class="font-display font-bold text-lg text-[#2C1E12] flex items-center gap-2">
+          <span>🏆</span> Cuadro de Honor
+        </h3>
+        <button type="button" onclick="closeRankingModal()" class="px-2.5 py-1 rounded-lg bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-sm font-bold cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5 mb-3">
+        <button type="button" id="rank-tab-3" onclick="switchRankingTab('3')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#8B5A2B] text-[#FAF3E3] cursor-pointer">3° Año</button>
+        <button type="button" id="rank-tab-4" onclick="switchRankingTab('4')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#F3E6CC] text-[#5C4632] border border-[#C2A87E] cursor-pointer">4° Año</button>
+        <button type="button" id="rank-tab-outsider" onclick="switchRankingTab('outsider')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#F3E6CC] text-[#5C4632] border border-[#C2A87E] cursor-pointer">Outsiders</button>
+        <button type="button" id="rank-tab-all" onclick="switchRankingTab('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#F3E6CC] text-[#5C4632] border border-[#C2A87E] cursor-pointer">General</button>
+      </div>
+
+      <div id="modal-leaderboard-content" class="max-h-72 overflow-y-auto"></div>
+
+      <div class="mt-4 pt-3 border-t border-[#C2A87E] flex justify-between items-center">
+        <button type="button" onclick="clearLeaderboard()" class="text-xs text-[#8E2420] hover:underline font-semibold cursor-pointer">Limpiar ranking</button>
+        <button type="button" onclick="closeRankingModal()" class="btn-bronze px-4 py-2 rounded-xl font-bold text-sm cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE CONFIRMACIÓN ==================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-[#2C1E12]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="archive-card rounded-2xl max-w-sm w-full p-6 text-center animate-fade-in">
+      <span class="text-3xl block mb-2">⚠️</span>
+      <h4 id="confirm-modal-title" class="font-display font-bold text-lg text-[#2C1E12] mb-2">¿Abandonar la partida?</h4>
+      <p id="confirm-modal-desc" class="text-sm text-[#5C4632] mb-5">Se perderá el progreso de este intento.</p>
+      <div class="flex gap-3 justify-center">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2.5 rounded-xl bg-[#F3E6CC] hover:bg-[#E5D5B5] border border-[#8C6D46] text-[#2C1E12] text-sm font-semibold flex-1 cursor-pointer">Cancelar</button>
+        <button type="button" id="confirm-modal-action" onclick="executeQuitGame()" class="px-4 py-2.5 rounded-xl bg-[#8E2420] hover:bg-[#701B18] text-[#FAF3E3] text-sm font-bold flex-1 cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="w-full border-t border-[#C2A87E] bg-[#F3E6CC]/70 py-3.5 px-4 text-center text-xs text-[#5C4632]">
+    <p class="font-stamp">Desafío Histórico • Archivo Didáctico del Colegio Don Bosco (Mendoza) • 3° y 4° Año</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CINCO NÓMINAS OFICIALES DE ESTUDIANTES (COLEGIO DON BOSCO)
+    // =========================================================================
+    const LISTADO_ALUMNOS = {
+      '3° Humanidades': [
+        'AGUILERA GARBIN, JULIA',
+        'ARAYA CODEMO, Paulina',
+        'AVILA PASTRAN, Fabrizio Naim',
+        'BENAVIDES CUSILLAN, Emma Sofía',
+        'BERTI BOSIO, GONZALO',
+        'BESSEGA MOYA, Federico',
+        'CAMARGO DIAZ, Máximo Leonel',
+        'CELIS GIUNTA, Martín Sebastian',
+        'CIARDULLO SCHIAVONE, Santino',
+        'CISTERNA, Amparo',
+        'CORDI FURLANO, Tiziano',
+        'CUELLO FIGUEROA, CANDELARIA',
+        'DELRE, Francesca',
+        'DIAZ HEREDIA, PIA NICOLE',
+        'DIAZ REDITAL, Victoria',
+        'DIAZ ROMANO, EMILIANO JOAQUIN',
+        'DIBLASI TAMBURINI, Tomas',
+        "D'AMBROSIO, Valentino",
+        'ECHENIQUE, Lautaro Uriel',
+        'FAJNER PORTELL, Pilar Micaela',
+        'FERREIRA ROLDAN, Máximo David',
+        'FLORES TAPIA, MARÍA LUZ',
+        'GONZÁLEZ, AGUSTÍN GABRIEL',
+        'GUTIERREZ AYALA, JULIETA MARTINA',
+        'MARIÑO, Bernardo',
+        'MARTINEZ ONTIVEROS, A. Victor',
+        'MOLINA RUSSO, MATÍAS VALENTÍN',
+        'MORENO DI SANTO, Lucía Alma',
+        'QUIROGA PITARO, Gabriel Benjamín',
+        'RETA RUSCELLI, Adriel Valentino',
+        'REZ MASUD, MATEO',
+        'RODRIGUEZ SPADARO, Joaquín Uriel',
+        'RUIZ MALDONADO, Gael',
+        'TEJADA QUIROGA, Ignacio Nicolás',
+        'VAZQUEZ ALVARADO, Rocio Melina',
+        'VELARDE MARTINEZ, ELUANA ANTONELLA',
+        'VICINO, Emiliano Valentín'
+      ],
+      '3° Informática': [
+        'ALTAMIRANDA, Thiago Lionel',
+        'ANDRADA FLORES, Dylan Ciro Matías',
+        'BARROSO AMARU, RAMIRO FABIÁN',
+        'BARRUETO HERRERA, SANTIAGO GIULIANNO',
+        'BEJAR NAVEDA, BENJAMIN JOSUE',
+        'BOLIONE CICCOLELLA, Michael Leonel',
+        'CABRAL JOFRE, Felipe Emanuel',
+        'CHICALA TORRES, Ian Francisco',
+        'CLEMENTI CAMPANELLO, Juan Bernardo',
+        'DE LUCIA ARNEDO, URBANO',
+        'ESPINOSA PAVEZ, Santiago',
+        'FLORES MARIN, Julián Bautista',
+        'FUNES BAZAN, Emiliano',
+        'GERBAUDO OBREDOR, Stefano Donato',
+        'GONZALEZ, Jeremías Nahuel',
+        'HERNANDEZ, JUAN IGNACIO',
+        'LINALE, Rafaela Trinidad',
+        'LLAVE MOGRO, Matías',
+        'LODI, Juan Ignacio',
+        'MARCANO CABRERA, CRISTIAN EDUARDO',
+        'MOLINA LO PRESTI, Santiago',
+        'MORALES GRISPO, Benicio',
+        'MORICHETTI, LAUTARO',
+        'OCCHIPINTI CEBALLOS, Lautaro Roman',
+        'OZAN, Valentino',
+        'PAEZ HIDALGO, MORENA ANAHÍ',
+        'PEÑA AZEGLIO, LUCIA DANIELA',
+        'POGGI, JOAQUIN CARLOS',
+        'RILLI CABALLERO, Bruno David',
+        'SANCHEZ, Joaquín Ivan',
+        'SCHMITT COZZI, Ivan',
+        'SCUTERI DELAUDE, LUCIANO EMANUEL',
+        'SUAREZ, Ignacio',
+        'TELLO, OMAR DAVID',
+        'TUDELA, FRANCO JOAQUÍN',
+        'VEGA VILLAGRA, ROCÍO AILÉN'
+      ],
+      '4° Humanidades': [
+        'AGRAMONTT, GONZALO JEREMIAS',
+        'ALEGRE MATEU, SANTIAGO',
+        'Anci Capel, Facundo',
+        'BERTI BOSIO, MARIANO',
+        'BODAR, FACUNDO TIZIANO',
+        'CECCONATO MUÑOZ, TIZIANO',
+        'CRUZ, RENZO MAXIMILIANO',
+        'FEMENÍA SEMIZ, MANUEL',
+        'GALLARDO, LARA',
+        'GALLARDO, LUISIANA',
+        'GOMEZ BIBILONI, OLIVIA MERCEDES',
+        'GOMEZ, AARÓN LIONEL MAURICIO',
+        'GUILHOU ANIS, PAULINA ANTONELLA',
+        'JACOBO, Angelina',
+        'JIMENEZ BEJARANO, CAMILA',
+        'LEZCANO, NAHIARA NATALIA',
+        'MARCO DEL PONT, MATIAS EZEQUIEL',
+        'MERCADO, MARTINA',
+        'MEZZABOTTA RAMIREZ, JUAN MANUEL',
+        'NUÑEZ BENITES, ADRIANA ALESSANDRA',
+        'PACO LOPEZ, IVONNE MORELIA',
+        'PANTAS SANTANDER, ANA MILAGROS',
+        'PERALTA GODOY, VALENTINA SOL',
+        'PEREZ, VALENTINA',
+        'ROVER, MICAELA',
+        'SAAVEDRA RODRIGUEZ, SANTINO',
+        'VILLAGRA, MORA',
+        'ZAPATA, KAREN NAOMI'
+      ],
+      '4° Informática': [
+        'ALFARO MENDOZA, JUAN LUIS',
+        'BRUNO, LIONEL ALEXIS',
+        'CÁCERES, ANA SOFÍA',
+        'CISNEROS MORON, IGNACIO AGUSTIN',
+        'CROCE, JUAN MANUEL',
+        "D'AMICO AGUILAR, TADEO RICARDO",
+        'DENIS QUIROGA, THIAGO NICOLAS',
+        'FOLLIS BURGOS, TADEO ANDRES',
+        'GARCIA GARAVANO, JOAQUIN',
+        'GATTA, MARTÍN FEDERICO',
+        'GOMEZ, Magali',
+        'GONZALEZ OLMO, LISANDRO',
+        'IBAÑEZ HUARAYO, JERONIMO FRANCO',
+        'LAMPARTA, MAITENA DANIELA',
+        'LIRA NUDO, LAUTARO MARTIN',
+        'LORENZO VIDAL, NAHUEL FACUNDO',
+        'MARTINEZ GONZALEZ, MATIAS EDUARDO',
+        'MAZZITELLI PAPAGNI, TOMAS ESTEBAN',
+        'MORENO, JOAQUÍN NICOLÁS',
+        'PACO BEJARANO, NICOL JULIETA',
+        'RIOS, TIZIANO DANIEL BENJAMÍN',
+        'RIVERA, MAXIMO PEDRO',
+        'RODRIGUEZ, RAÚL AGUSTÍN',
+        'RUIZ FIGUEROA, JOAQUÍN GONZALO',
+        'RUIZ, VALENTINO',
+        'SOLTI PELLEGRINUZZI, BENICIO',
+        'SOSA MORENO, IGNACIO',
+        'SOSA, CARLOS BAUTISTA',
+        'SUAREZ MUÑOZ, FRANCO EXEQUIEL',
+        'VALDEZ ZAHZU, AXEL DYLAN',
+        'VALDEZ, AXEL THIAGO',
+        'VILLA GONZALEZ, RAMIRO FRANCISCO',
+        'VILLARRUEL QUIROGA, AGUSTIN EZEQUIEL',
+        'VITAL FRIAS, GIULIANNO'
+      ],
+      '4° Economía': [
+        'ANGULO PIÑERO, CLAUDIA SOPHIA',
+        'ARREGUI ARAYA, ENZO VALENTIN',
+        'BARCELO LOMBARDO, TIAGO BENJAMIN',
+        'BARRIONUEVO GONZALEZ, UMA SOFIA',
+        'BRESSANO GOMEZ, SANTIAGO ISMAEL',
+        'CEBALLOS ROJO, JEREMÍAS ARIEL',
+        'CHARRA GUTIERREZ, EZEQUIEL',
+        'GARBARINO LABANTI, SANTINA',
+        'GIMENEZ, MATIAS GABRIEL',
+        'GOMEZ BIBILONI, PEDRO MARTIN',
+        'GONZALEZ, CARLOS ANDRÉS',
+        'GONZALEZ SUAREZ, DANA PILAR',
+        'HOULNÉ, CLARA',
+        'KORDICH ALMONACID, JOSEFINA',
+        'LIGORRIA NOGUEROL, JOAQUIN GAEL',
+        'LOPEZ VERDI, MATEO NICOLAS',
+        'MARTINEZ GAUNA, IGNACIO GABRIEL ALEJANDRO',
+        'OCA RODRIGUEZ, LAUTARO NICOLÁS',
+        'PARMA, MATEO',
+        'PEDERNERA, THIAGO VALENTINO',
+        'PEREYRA MARTINEZ, Catalina',
+        'PERRONI, LUCIANO FRANCISCO',
+        'PIOTTANTE GRAU, LISANDRO',
+        'QUIROGA ALVAREZ, JUAN SEBASTIAN',
+        'RUBIO, AUGUSTO VALENTIN',
+        'SANCHEZ, MATIAS LEANDRO',
+        'SPERA BARBAGALLO, FRANCISCO NICOLÁS',
+        'STANCAMPIANO CALA LESINA, LEONARDO ROMAN',
+        'TARATETA AYBAR, PABLO SANTINO',
+        'VALENCIA PARRA, JUAN JOSÉ',
+        'ZANELLA COLA, GIANELLA LUCÍA'
+      ]
+    };
+
+    const ROSTER_STORAGE_KEY = 'desafio_historico_nominas_db_sepia_v1';
+
+    function getStudentRosters() {
+      try {
+        const saved = localStorage.getItem(ROSTER_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return { ...LISTADO_ALUMNOS, ...parsed };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(LISTADO_ALUMNOS));
+    }
+
+    function saveStudentRosters(rostersObj) {
+      try {
+        localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify(rostersObj));
+      } catch (e) {}
+    }
+
+    const DIVISIONS_BY_YEAR = {
+      '3': ['3° Humanidades', '3° Informática'],
+      '4': ['4° Humanidades', '4° Informática', '4° Economía']
+    };
+
+    // =========================================================================
+    // 2. UNIDADES CURRICULARES POR AÑO (6 UNIDADES POR CURSO + REPASO INTEGRAL)
+    // =========================================================================
+    const UNITS_BY_YEAR = {
+      '3': [
+        { id: 'mix_3', label: 'Repaso Integral 3° Año', desc: 'Todas las unidades de 3°', icon: '🎲' },
+        { id: 'u3_1', label: 'U1 · Imperialismo y 1° GM', desc: 'Reparto colonial y Gran Guerra', icon: '🌍' },
+        { id: 'u3_2', label: 'U2 · Revolución Rusa', desc: 'Caída del zarismo y URSS', icon: '🚩' },
+        { id: 'u3_3', label: 'U3 · Entreguerras y Crisis 29', desc: 'Crack bursátil y New Deal', icon: '📉' },
+        { id: 'u3_4', label: 'U4 · Fascismos y Nazismo', desc: 'Totalitarismos europeos', icon: '🦅' },
+        { id: 'u3_5', label: 'U5 · Segunda Guerra Mundial', desc: 'Frentes, Stalingrado y 1945', icon: '⚔️' },
+        { id: 'u3_6', label: 'U6 · Guerra Fría y Mundo Bipolar', desc: 'Bloques, crisis y caída de URSS', icon: '🌐' }
+      ],
+      '4': [
+        { id: 'mix_4', label: 'Repaso Integral 4° Año', desc: 'Argentina 1943–2001', icon: '🎲' },
+        { id: 'u4_1', label: 'U1 · Peronismo (1943–1955)', desc: 'Justicialismo, IAPI y derechos', icon: '🇦🇷' },
+        { id: 'u4_2', label: 'U2 · Libertadora y Desarrollismo', desc: 'Proscripción y Frondizi (1955–66)', icon: '🏭' },
+        { id: 'u4_3', label: 'U3 · Onganiato y Tercer Peronismo', desc: 'Cordobazo y retorno (1966–76)', icon: '✊' },
+        { id: 'u4_4', label: 'U4 · Última Dictadura (1976–1983)', desc: 'Terrorismo de Estado y Malvinas', icon: '⚖️' },
+        { id: 'u4_5', label: 'U5 · Retorno Democrático (1983–89)', desc: 'Alfonsín, Juicio a las Juntas', icon: '🗳️' },
+        { id: 'u4_6', label: 'U6 · Década del 90 y Crisis 2001', desc: 'Convertibilidad y estallido social', icon: '📊' }
+      ]
+    };
+
+    // =========================================================================
+    // 3. BANCO DE 48 CONSIGNAS (24 DE 3° AÑO + 24 DE 4° AÑO)
+    //    NOTA: Las consignas de tipo 'order' NO incluyen años explícitos en sus
+    //    items ni en el enunciado; las fechas aparecen recién en 'explanation'.
+    // =========================================================================
+    const QUESTIONS_BANK = [
+      // ==================== 3° AÑO: U3_1 IMPERIALISMO Y GRAN GUERRA (4) ====================
+      {
+        id: 'q3_1_1', yearLevel: '3', unit: 'u3_1', unitLabel: '3° Año • U1 Imperialismo y 1° GM', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué resolvió la Conferencia de Berlín convocada por el canciller Bismarck?',
+        options: [
+          'Las reglas para el reparto colonial de África entre potencias europeas',
+          'La rendición de Alemania tras la Primera Guerra Mundial',
+          'La creación de la Sociedad de las Naciones',
+          'La descolonización pacífica de Asia'
+        ],
+        correctIndex: 0,
+        hint: 'Fijó el principio de "ocupación efectiva" sin presencia de representantes africanos.',
+        explanation: 'Entre 1884 y 1885, las potencias europeas trazaron fronteras artificiales en África según sus intereses económicos.'
+      },
+      {
+        id: 'q3_1_2', yearLevel: '3', unit: 'u3_1', unitLabel: '3° Año • U1 Imperialismo y 1° GM', difficulty: 'inicial', type: 'tf',
+        question: 'Durante la "Paz Armada", las potencias europeas redujeron sus ejércitos y evitaron firmar pactos militares.',
+        statementIsTrue: false,
+        justifications: [
+          'Hubo una intensa carrera armamentista y se formaron alianzas rivales (Triple Alianza y Triple Entente).',
+          'La ONU prohibió fabricar armamento pesado en Europa.',
+          'Gran Bretaña y Alemania unificaron sus flotas navales.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Aunque no había guerra directa en Europa, la industria bélica crecía aceleradamente.',
+        explanation: 'Entre 1871 y 1914, la Paz Armada combinó ausencia de conflictos directos con rearme y alianzas defensivas.'
+      },
+      {
+        id: 'q3_1_3', yearLevel: '3', unit: 'u3_1', unitLabel: '3° Año • U1 Imperialismo y 1° GM', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos hitos de la Primera Guerra Mundial:',
+        items: [
+          'Atentado de Sarajevo y activación de las alianzas europeas',
+          'Estancamiento del frente occidental en la guerra de trincheras',
+          'Ingreso militar de Estados Unidos y retirada de Rusia',
+          'Firma del Tratado de Versalles y creación de la Sociedad de las Naciones'
+        ],
+        hint: 'Primero ocurre el detonante en los Balcanes, luego la guerra de desgaste, después el giro de potencias y por último la paz impuesta.',
+        explanation: '1914 (Sarajevo) → 1915–1916 (trincheras) → 1917 (ingreso de EE.UU. y salida rusa) → 1919 (Versalles).'
+      },
+      {
+        id: 'q3_1_4', yearLevel: '3', unit: 'u3_1', unitLabel: '3° Año • U1 Imperialismo y 1° GM', difficulty: 'desafio', type: 'mcq',
+        question: '¿Qué vínculo existió entre la Segunda Revolución Industrial y el imperialismo colonial?',
+        options: [
+          'Las potencias buscaron materias primas baratas, mercados para sus manufacturas e inversión de capitales',
+          'Las industrias europeas dejaron de necesitar minerales y petróleo',
+          'Las colonias exportaban tecnología avanzada hacia Europa',
+          'El imperialismo buscó eliminar el comercio internacional'
+        ],
+        correctIndex: 0,
+        hint: 'El capitalismo industrial requería nuevos insumos (caucho, cobre, petróleo) y mercados protegidos.',
+        explanation: 'Entre 1880 y 1914, la expansión industrial impulsó el reparto colonial para asegurar recursos estratégicos.'
+      },
+
+      // ==================== 3° AÑO: U3_2 REVOLUCIÓN RUSA (4) ====================
+      {
+        id: 'q3_2_1', yearLevel: '3', unit: 'u3_2', unitLabel: '3° Año • U2 Revolución Rusa', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué consigna resumió el programa bolchevique liderado por Lenin?',
+        options: [
+          '"Paz, pan y tierra" y "Todo el poder a los soviets"',
+          '"América para los americanos"',
+          '"Libertad, igualdad y fraternidad"',
+          '"Un pueblo, un imperio, un líder"'
+        ],
+        correctIndex: 0,
+        hint: 'Proponía salir de la Gran Guerra, abastecer las ciudades y repartir latifundios.',
+        explanation: 'En 1917, los bolcheviques canalizaron el hartazgo bélico y campesino exigiendo paz inmediata y gobierno de los soviets.'
+      },
+      {
+        id: 'q3_2_2', yearLevel: '3', unit: 'u3_2', unitLabel: '3° Año • U2 Revolución Rusa', difficulty: 'examen', type: 'tf',
+        question: 'La Revolución de Febrero derrocó al zar Nicolás II e instauró un Gobierno Provisional que decidió continuar en la Gran Guerra.',
+        statementIsTrue: true,
+        justifications: [
+          'Las huelgas obreras y el motín de soldados en Petrogrado forzaron la abdicación del zar, pero el Gobierno Provisional siguió combatiendo.',
+          'Lenin asumió directamente como emperador de Rusia tras la caída del zar.',
+          'El zar venció a los soviets y mantuvo el absolutismo hasta la Segunda Guerra.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Al mantener la guerra, el Gobierno Provisional perdió apoyo frente a los bolcheviques.',
+        explanation: 'En febrero de 1917 cayó la autocracia zarista; la continuidad bélica debilitó al Gobierno Provisional hasta octubre de 1917.'
+      },
+      {
+        id: 'q3_2_3', yearLevel: '3', unit: 'u3_2', unitLabel: '3° Año • U2 Revolución Rusa', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente las etapas del proceso revolucionario ruso:',
+        items: [
+          'Abdicación del zar Nicolás II y formación del Gobierno Provisional',
+          'Toma del Palacio de Invierno por los bolcheviques',
+          'Firma de la paz separada con Alemania en Brest-Litovsk',
+          'Creación oficial de la Unión de Repúblicas Socialistas Soviéticas (URSS)'
+        ],
+        hint: 'Primero cae la monarquía, luego toman el poder los bolcheviques, salen de la guerra y finalmente organizan el Estado soviético.',
+        explanation: 'Febrero de 1917 (abdicación) → Octubre de 1917 (toma del poder) → 1918 (Brest-Litovsk) → 1922 (fundación de la URSS).'
+      },
+      {
+        id: 'q3_2_4', yearLevel: '3', unit: 'u3_2', unitLabel: '3° Año • U2 Revolución Rusa', difficulty: 'desafio', type: 'mcq',
+        question: '¿Qué objetivo tuvo la Nueva Política Económica (NEP) aplicada por Lenin tras la Guerra Civil?',
+        options: [
+          'Recuperar la producción permitiendo pequeñas empresas privadas y comercio campesino bajo control estatal estratégico',
+          'Abolir inmediatamente toda forma de moneda y comercio en el campo',
+          'Privatizar los ferrocarriles, bancos y comercio exterior',
+          'Reinstaurar los privilegios feudales de la nobleza zarista'
+        ],
+        correctIndex: 0,
+        hint: 'Buscó superar el agotamiento del "comunismo de guerra".',
+        explanation: 'Implementada en 1921, la NEP combinó propiedad estatal de la gran industria y banca con incentivos de mercado para reactivar el agro.'
+      },
+
+      // ==================== 3° AÑO: U3_3 ENTREGUERRAS Y CRISIS DEL 29 (4) ====================
+      {
+        id: 'q3_3_1', yearLevel: '3', unit: 'u3_3', unitLabel: '3° Año • U3 Entreguerras y Crisis 29', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué causa estructural explicó el Crack de la Bolsa de Wall Street?',
+        options: [
+          'Sobreproducción industrial y agrícola frente al consumo real, sumada a la especulación bursátil a crédito',
+          'Escasez mundial de materias primas agrícolas',
+          'Cierre de todas las fábricas estadounidenses antes de la Gran Guerra',
+          'Invasión extranjera a Nueva York'
+        ],
+        correctIndex: 0,
+        hint: 'El valor de las acciones creció mucho más rápido que los salarios y el consumo real.',
+        explanation: 'En octubre de 1929 estalló la burbuja financiera en Nueva York, provocando quiebras bancarias y desempleo mundial.'
+      },
+      {
+        id: 'q3_3_2', yearLevel: '3', unit: 'u3_3', unitLabel: '3° Año • U3 Entreguerras y Crisis 29', difficulty: 'inicial', type: 'mcq',
+        question: '¿En qué consistió el "New Deal" impulsado por Franklin D. Roosevelt?',
+        options: [
+          'Intervención estatal mediante obra pública, subsidios y regulación bancaria para reactivar empleo y demanda',
+          'Eliminación total de impuestos y retiro del Estado de la economía',
+          'Estatización completa de toda la propiedad privada',
+          'Prohibición del uso del dólar en el comercio interno'
+        ],
+        correctIndex: 0,
+        hint: 'Aplicó criterios keynesianos para sacar a Estados Unidos de la Gran Depresión.',
+        explanation: 'Lanzado en 1933, el New Deal impulsó obras públicas y asistencia social para recuperar el consumo y el empleo.'
+      },
+      {
+        id: 'q3_3_3', yearLevel: '3', unit: 'u3_3', unitLabel: '3° Año • U3 Entreguerras y Crisis 29', difficulty: 'examen', type: 'tf',
+        question: 'La Gran Depresión afectó exclusivamente a Estados Unidos sin repercutir en América Latina ni en Europa.',
+        statementIsTrue: false,
+        justifications: [
+          'La caída del comercio mundial, el retiro de capitales y el derrumbe de precios agroexportadores golpearon a Europa y América Latina.',
+          'América Latina multiplicó sus exportaciones industriales hacia Estados Unidos.',
+          'Europa vivió su mayor década de pleno empleo gracias a la crisis estadounidense.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Estados Unidos era el principal acreedor mundial y comprador de materias primas.',
+        explanation: 'Tras 1929, el proteccionismo y el corte de créditos internacionales propagaron la crisis a escala global.'
+      },
+      {
+        id: 'q3_3_4', yearLevel: '3', unit: 'u3_3', unitLabel: '3° Año • U3 Entreguerras y Crisis 29', difficulty: 'desafio', type: 'order',
+        question: 'Ordená cronológicamente esta secuencia económica de entreguerras:',
+        items: [
+          'Auge especulativo y expansión del consumo a crédito ("Felices años veinte")',
+          'Desplome bursátil del "Jueves Negro" en Wall Street',
+          'Quiebras bancarias en cadena y desocupación masiva en EE.UU. y Europa',
+          'Implementación estatal del New Deal de Roosevelt'
+        ],
+        hint: 'Primero ocurre la euforia financiera, luego el crack, después la depresión y finalmente la respuesta estatal.',
+        explanation: 'Años 20 (especulación) → Octubre de 1929 (Crack) → 1930–1932 (Gran Depresión) → 1933 (New Deal).'
+      },
+
+      // ==================== 3° AÑO: U3_4 FASCISMOS Y NAZISMO (4) ====================
+      {
+        id: 'q3_4_1', yearLevel: '3', unit: 'u3_4', unitLabel: '3° Año • U4 Fascismos y Nazismo', difficulty: 'inicial', type: 'tf',
+        question: 'El fascismo italiano y el nazismo alemán defendieron el pluralismo parlamentario y el pacifismo internacional.',
+        statementIsTrue: false,
+        justifications: [
+          'Impusieron partido único, culto al líder, ultranacionalismo expansionista y persecución violenta de opositores.',
+          'Promovieron elecciones libres y desarme militar.',
+          'Fueron sistemas parlamentarios dirigidos por la Sociedad de las Naciones.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Mussolini y Hitler suprimieron la democracia liberal y exaltaron la violencia política.',
+        explanation: 'Los regímenes totalitarios concentraron todo el poder estatal y controlaron la sociedad mediante propaganda y represión.'
+      },
+      {
+        id: 'q3_4_2', yearLevel: '3', unit: 'u3_4', unitLabel: '3° Año • U4 Fascismos y Nazismo', difficulty: 'examen', type: 'mcq',
+        question: '¿Qué establecieron las Leyes de Núremberg promulgadas por el régimen nazi?',
+        options: [
+          'La privación de la ciudadanía alemana a los judíos y la institucionalización legal del antisemitismo racial',
+          'La igualdad jurídica de todas las minorías religiosas en Alemania',
+          'La alianza militar entre Alemania y la Unión Soviética',
+          'El fin de la censura sobre la prensa opositora'
+        ],
+        correctIndex: 0,
+        hint: 'Fueron un paso clave en la persecución estatal que desembocaría en el Holocausto.',
+        explanation: 'Sancionadas en 1935, las Leyes de Núremberg excluyeron legalmente a la población judía de la ciudadanía.'
+      },
+      {
+        id: 'q3_4_3', yearLevel: '3', unit: 'u3_4', unitLabel: '3° Año • U4 Fascismos y Nazismo', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente el ascenso y consolidación de los totalitarismos europeos:',
+        items: [
+          'Marcha sobre Roma y llegada de Benito Mussolini al gobierno italiano',
+          'Nombramiento de Adolf Hitler como canciller de Alemania',
+          'Promulgación de las Leyes raciales de Núremberg',
+          'Firma del Pacto de Múnich y anexión alemana de los Sudetes'
+        ],
+        hint: 'El fascismo llega primero en Italia; en Alemania Hitler asume tras la crisis del 29, luego legisla el racismo y avanza territorialmente.',
+        explanation: '1922 (Mussolini) → 1933 (Hitler canciller) → 1935 (Leyes de Núremberg) → 1938 (Pacto de Múnich).'
+      },
+      {
+        id: 'q3_4_4', yearLevel: '3', unit: 'u3_4', unitLabel: '3° Año • U4 Fascismos y Nazismo', difficulty: 'desafio', type: 'mcq',
+        question: '¿En qué consistió la política de "apaciguamiento" aplicada por Gran Bretaña y Francia ante Hitler?',
+        options: [
+          'Hacer concesiones territoriales con la esperanza de evitar una nueva guerra mundial',
+          'Declarar la guerra preventiva a Alemania tras la remilitarización de Renania',
+          'Firmar una alianza militar directa con la URSS contra Italia',
+          'Invadir Berlín antes de la anexión de Austria'
+        ],
+        correctIndex: 0,
+        hint: 'El Pacto de Múnich fue su punto máximo, pero Hitler ocupó toda Checoslovaquia meses después.',
+        explanation: 'Hasta 1938, el apaciguamiento buscó evitar un conflicto armado cediendo demandas alemanas, lo que fortaleció la expansión nazi.'
+      },
+
+      // ==================== 3° AÑO: U3_5 SEGUNDA GUERRA MUNDIAL (4) ====================
+      {
+        id: 'q3_5_1', yearLevel: '3', unit: 'u3_5', unitLabel: '3° Año • U5 Segunda Guerra Mundial', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué hecho provocó que Gran Bretaña y Francia declararan la guerra a Alemania?',
+        options: [
+          'La invasión alemana a Polonia',
+          'El ataque japonés a Pearl Harbor',
+          'La Batalla de Stalingrado',
+          'La caída del Muro de Berlín'
+        ],
+        correctIndex: 0,
+        hint: 'Ocurrió días después del pacto de no agresión germano-soviético.',
+        explanation: 'El 1° de septiembre de 1939 Alemania invadió Polonia, desencadenando la Segunda Guerra Mundial en Europa.'
+      },
+      {
+        id: 'q3_5_2', yearLevel: '3', unit: 'u3_5', unitLabel: '3° Año • U5 Segunda Guerra Mundial', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué batalla marcó el punto de inflexión definitivo en el frente oriental europeo?',
+        options: [
+          'La Batalla de Stalingrado',
+          'La Batalla de Verdún',
+          'La Batalla de Waterloo',
+          'La Batalla de Sedán'
+        ],
+        correctIndex: 0,
+        hint: 'El VI Ejército alemán fue cercado y derrotado por el Ejército Rojo.',
+        explanation: 'Entre 1942 y febrero de 1943, la victoria soviética en Stalingrado detuvo el avance nazi e inició su retroceso.'
+      },
+      {
+        id: 'q3_5_3', yearLevel: '3', unit: 'u3_5', unitLabel: '3° Año • U5 Segunda Guerra Mundial', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos hechos clave de la Segunda Guerra Mundial:',
+        items: [
+          'Ataque japonés a Pearl Harbor e ingreso de Estados Unidos al conflicto',
+          'Rendición del VI Ejército alemán en Stalingrado',
+          'Desembarco aliado en las playas de Normandía (Día D)',
+          'Bombardeos atómicos sobre Hiroshima y Nagasaki'
+        ],
+        hint: 'Primero ingresa EE.UU. en el Pacífico, luego gira el frente ruso, se abre el frente occidental en Francia y finalmente capitula Japón.',
+        explanation: 'Diciembre de 1941 (Pearl Harbor) → Febrero de 1943 (Stalingrado) → Junio de 1944 (Normandía) → Agosto de 1945 (Hiroshima/Nagasaki).'
+      },
+      {
+        id: 'q3_5_4', yearLevel: '3', unit: 'u3_5', unitLabel: '3° Año • U5 Segunda Guerra Mundial', difficulty: 'desafio', type: 'tf',
+        question: 'El Pacto Ribbentrop-Mólotov fue una alianza militar permanente entre Alemania y la URSS que duró hasta el final de la guerra.',
+        statementIsTrue: false,
+        justifications: [
+          'Fue un pacto de no agresión con cláusulas secretas sobre Polonia, roto cuando Hitler invadió la URSS en la Operación Barbarroja.',
+          'Gran Bretaña firmó ese tratado junto con Hitler y Stalin.',
+          'La URSS invadió Estados Unidos cumpliendo ese pacto.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Hitler rompió el acuerdo lanzando la invasión sobre territorio soviético.',
+        explanation: 'Firmado en agosto de 1939, el pacto fue violado por Alemania en junio de 1941 al iniciar la Operación Barbarroja.'
+      },
+
+      // ==================== 3° AÑO: U3_6 GUERRA FRÍA Y MUNDO BIPOLAR (4) ====================
+      {
+        id: 'q3_6_1', yearLevel: '3', unit: 'u3_6', unitLabel: '3° Año • U6 Guerra Fría', difficulty: 'inicial', type: 'mcq',
+        question: '¿Cuál fue el objetivo central del Plan Marshall lanzado por Estados Unidos en la posguerra?',
+        options: [
+          'Reconstruir las economías de Europa Occidental para frenar la expansión del comunismo y asegurar mercados',
+          'Financiar el rearme militar de la Unión Soviética',
+          'Crear una moneda única latinoamericana',
+          'Desmantelar las industrias europeas'
+        ],
+        correctIndex: 0,
+        hint: 'Acompañó la Doctrina Truman de contención frente a la influencia soviética.',
+        explanation: 'Lanzado en 1947, el Plan Marshall estabilizó Europa Occidental y consolidó su alineamiento con Estados Unidos.'
+      },
+      {
+        id: 'q3_6_2', yearLevel: '3', unit: 'u3_6', unitLabel: '3° Año • U6 Guerra Fría', difficulty: 'inicial', type: 'tf',
+        question: 'Durante la Guerra Fría, Estados Unidos y la URSS libraron múltiples guerras directas entre sus propios ejércitos en Europa.',
+        statementIsTrue: false,
+        justifications: [
+          'La disuasión nuclear evitó el choque directo; compitieron mediante conflictos periféricos, espionaje y carrera espacial.',
+          'Ambos países abolieron sus arsenales nucleares tras la Segunda Guerra.',
+          'La OTAN y el Pacto de Varsovia formaron un único ejército conjunto.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'El temor a la destrucción mutua asegurada trasladó los combates a Corea, Vietnam o Afganistán.',
+        explanation: 'Entre 1947 y 1991 fue un conflicto bipolar indirecto sin enfrentamiento armado directo entre Washington y Moscú.'
+      },
+      {
+        id: 'q3_6_3', yearLevel: '3', unit: 'u3_6', unitLabel: '3° Año • U6 Guerra Fría', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos episodios del mundo bipolar:',
+        items: [
+          'Lanzamiento del Plan Marshall y creación de la OTAN',
+          'Crisis de los Misiles en Cuba',
+          'Reformas de Perestroika y Glasnost impulsadas por Gorbachov',
+          'Caída del Muro de Berlín y disolución de la URSS'
+        ],
+        hint: 'Primero se organizan los bloques occidentales, luego ocurre la máxima tensión nuclear en el Caribe y finalmente la crisis soviética.',
+        explanation: '1947–1949 (Plan Marshall/OTAN) → 1962 (Misiles en Cuba) → 1985 (Perestroika) → 1989–1991 (Muro y fin de la URSS).'
+      },
+      {
+        id: 'q3_6_4', yearLevel: '3', unit: 'u3_6', unitLabel: '3° Año • U6 Guerra Fría', difficulty: 'desafio', type: 'mcq',
+        question: '¿Qué buscaban las reformas "Perestroika" y "Glasnost" impulsadas por Mijaíl Gorbachov?',
+        options: [
+          'Reestructurar la economía soviética y abrir la transparencia política para salvar el sistema en crisis',
+          'Endurecer el estalinismo y cerrar toda comunicación con Occidente',
+          'Invadir Europa Occidental para expandir el Pacto de Varsovia',
+          'Eliminar todas las repúblicas soviéticas por decreto militar'
+        ],
+        correctIndex: 0,
+        hint: 'Perestroika significa "reestructuración" y Glasnost "transparencia".',
+        explanation: 'Iniciadas en 1985, estas reformas intentaron modernizar la URSS, pero aceleraron las demandas nacionalistas y su disolución en 1991.'
+      },
+
+      // ==================== 4° AÑO: U4_1 PERONISMO 1943-1955 (4) ====================
+      {
+        id: 'q4_1_1', yearLevel: '4', unit: 'u4_1', unitLabel: '4° Año • U1 Peronismo', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué significó la movilización obrera del 17 de octubre en la historia política argentina?',
+        options: [
+          'Exigió la liberación de Juan Domingo Perón y consolidó al movimiento obrero como actor político central',
+          'Provocó la renuncia de Hipólito Yrigoyen',
+          'Inició el golpe militar de la Revolución Libertadora',
+          'Abolió las leyes laborales sancionadas desde la Secretaría de Trabajo'
+        ],
+        correctIndex: 0,
+        hint: 'Miles de trabajadores marcharon desde el conurbano hacia Plaza de Mayo.',
+        explanation: 'El 17 de octubre de 1945 marcó el nacimiento político del peronismo y abrió el camino a su triunfo electoral en febrero de 1946.'
+      },
+      {
+        id: 'q4_1_2', yearLevel: '4', unit: 'u4_1', unitLabel: '4° Año • U1 Peronismo', difficulty: 'examen', type: 'mcq',
+        question: '¿Qué función cumplió el IAPI (Instituto Argentino de Promoción del Intercambio)?',
+        options: [
+          'Monopolizó el comercio exterior agropecuario para transferir recursos hacia la industria y el consumo interno',
+          'Investigó desapariciones forzadas durante la dictadura',
+          'Privatizó los ferrocarriles y teléfonos estatales',
+          'Eliminó todas las retenciones y controles sobre las exportaciones'
+        ],
+        correctIndex: 0,
+        hint: 'Compraba cosechas en el mercado interno y las vendía en el exterior captando la diferencia cambiaria.',
+        explanation: 'Creado en 1946, el IAPI financió la industrialización por sustitución de importaciones (ISI) mediante la renta agraria.'
+      },
+      {
+        id: 'q4_1_3', yearLevel: '4', unit: 'u4_1', unitLabel: '4° Año • U1 Peronismo', difficulty: 'inicial', type: 'tf',
+        question: 'La Ley 13.010 reconoció el voto femenino en Argentina, permitiendo que millones de mujeres votaran a nivel nacional por primera vez.',
+        statementIsTrue: true,
+        justifications: [
+          'Impulsada con fuerte protagonismo de Eva Perón, incorporó a las mujeres como electoras y candidatas en igualdad jurídica.',
+          'Solo permitió votar a mujeres propietarias mayores de 40 años.',
+          'Fue derogada antes de que pudiera aplicarse en una elección.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Se sancionó durante la primera presidencia de Perón y se estrenó en la siguiente elección presidencial.',
+        explanation: 'Sancionada en 1947, la ley del sufragio femenino se ejerció por primera vez en noviembre de 1951.'
+      },
+      {
+        id: 'q4_1_4', yearLevel: '4', unit: 'u4_1', unitLabel: '4° Año • U1 Peronismo', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos hitos del primer ciclo peronista:',
+        items: [
+          'Movilización obrera en Plaza de Mayo por la libertad de Perón',
+          'Sanción de la Ley de Sufragio Femenino',
+          'Reforma Constitucional que incorpora los derechos del trabajador',
+          'Golpe de Estado de la autodenominada "Revolución Libertadora"'
+        ],
+        hint: 'Primero ocurre la jornada de octubre, luego la ley del voto femenino, después la nueva Constitución y finalmente el derrocamiento.',
+        explanation: '1945 (17 de octubre) → 1947 (Voto femenino) → 1949 (Constitución) → 1955 (Golpe de Estado).'
+      },
+
+      // ==================== 4° AÑO: U4_2 LIBERTADORA Y DESARROLLISMO (4) ====================
+      {
+        id: 'q4_2_1', yearLevel: '4', unit: 'u4_2', unitLabel: '4° Año • U2 Libertadora y Desarrollismo', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué medida adoptó el gobierno militar de Aramburu mediante el Decreto 4161?',
+        options: [
+          'Prohibió al Partido Peronista, sus símbolos e incluso mencionar el nombre de Perón',
+          'Convocó a elecciones libres sin proscripciones',
+          'Restableció la Constitución de 1949',
+          'Nacionalizó la banca privada extranjera'
+        ],
+        correctIndex: 0,
+        hint: 'Buscó "desperonizar" la sociedad argentina tras el derrocamiento de Perón.',
+        explanation: 'Dictado en marzo de 1956, el Decreto 4161 ilegalizó la identidad política peronista e inauguró un largo ciclo de proscripción.'
+      },
+      {
+        id: 'q4_2_2', yearLevel: '4', unit: 'u4_2', unitLabel: '4° Año • U2 Libertadora y Desarrollismo', difficulty: 'examen', type: 'mcq',
+        question: '¿Cuál fue el objetivo central del proyecto "desarrollista" impulsado por Arturo Frondizi?',
+        options: [
+          'Atraer capitales extranjeros para desarrollar la industria pesada (petróleo, siderurgia, automotriz) y lograr el autoabastecimiento',
+          'Volver exclusivamente a la exportación de materias primas sin industria',
+          'Cerrar el país a toda inversión extranjera',
+          'Estatizar todas las empresas privadas existentes'
+        ],
+        correctIndex: 0,
+        hint: 'Buscó superar el estrangulamiento externo produciendo localmente insumos básicos.',
+        explanation: 'Entre 1958 y 1962, el desarrollismo promovió radicación de capitales externos en sectores clave, logrando el autoabastecimiento petrolero.'
+      },
+      {
+        id: 'q4_2_3', yearLevel: '4', unit: 'u4_2', unitLabel: '4° Año • U2 Libertadora y Desarrollismo', difficulty: 'examen', type: 'tf',
+        question: 'Arturo Illia llegó a la presidencia mediante elecciones con el peronismo proscripto, lo que debilitó su legitimidad de origen.',
+        statementIsTrue: true,
+        justifications: [
+          'Obtuvo cerca del 25% de los votos frente a un elevado voto en blanco peronista y sufrió presiones sindicales y militares.',
+          'Ganó con el 80% de los votos en elecciones sin ningún partido prohibido.',
+          'Gobernó durante doce años consecutivos sin oposición.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'A pesar de su gestión austera y la Ley de Medicamentos, fue derrocado por Onganía.',
+        explanation: 'Electo en 1963 con proscripción del peronismo, Illia fue derrocado por el golpe militar de junio de 1966.'
+      },
+      {
+        id: 'q4_2_4', yearLevel: '4', unit: 'u4_2', unitLabel: '4° Año • U2 Libertadora y Desarrollismo', difficulty: 'desafio', type: 'order',
+        question: 'Ordená cronológicamente estos procesos políticos posteriores al derrocamiento de Perón:',
+        items: [
+          'Derogación por bando militar de la Constitución de 1949',
+          'Pacto Perón–Frondizi y llegada del desarrollismo al gobierno',
+          'Anulación de los contratos petroleros durante la presidencia de Illia',
+          'Golpe de Estado que instaura la "Revolución Argentina"'
+        ],
+        hint: 'Primero la dictadura de Aramburu anula la Constitución, luego gobierna Frondizi, después Illia y finalmente ocurre el golpe de Onganía.',
+        explanation: '1956 (derogación Constitución) → 1958 (Frondizi) → 1963 (Illia) → 1966 (golpe de Onganía).'
+      },
+
+      // ==================== 4° AÑO: U4_3 ONGANIATO Y TERCER PERONISMO (4) ====================
+      {
+        id: 'q4_3_1', yearLevel: '4', unit: 'u4_3', unitLabel: '4° Año • U3 Onganiato y Tercer Peronismo', difficulty: 'inicial', type: 'mcq',
+        question: '¿Quiénes protagonizaron la insurrección popular conocida como el "Cordobazo"?',
+        options: [
+          'Una alianza de obreros industriales y estudiantes universitarios contra la dictadura de Onganía',
+          'Los grandes terratenientes pampeanos',
+          'Un sector del ejército favorable a extender la dictadura veinte años',
+          'Diplomáticos extranjeros en Córdoba'
+        ],
+        correctIndex: 0,
+        hint: 'Sindicatos como SMATA y Luz y Fuerza junto al movimiento estudiantil desbordaron a la policía.',
+        explanation: 'Ocurrido en mayo de 1969, el Cordobazo hirió de muerte al proyecto autoritario de la "Revolución Argentina".'
+      },
+      {
+        id: 'q4_3_2', yearLevel: '4', unit: 'u4_3', unitLabel: '4° Año • U3 Onganiato y Tercer Peronismo', difficulty: 'examen', type: 'mcq',
+        question: '¿Qué objetivo tuvo el "Gran Acuerdo Nacional" (GAN) lanzado por el general Lanusse?',
+        options: [
+          'Negociar una salida electoral ordenada que incluyera al peronismo bajo reglas acordadas con las Fuerzas Armadas',
+          'Prohibir las elecciones por tiempo indefinido',
+          'Entregar el gobierno directamente a las organizaciones guerrilleras',
+          'Disolver todos los partidos políticos tradicionales'
+        ],
+        correctIndex: 0,
+        hint: 'Buscaba descomprimir la conflictividad social tras el Cordobazo.',
+        explanation: 'Impulsado en 1971, el GAN desembocó en las elecciones de marzo de 1973 que pusieron fin a 18 años de proscripción.'
+      },
+      {
+        id: 'q4_3_3', yearLevel: '4', unit: 'u4_3', unitLabel: '4° Año • U3 Onganiato y Tercer Peronismo', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos acontecimientos entre el Onganiato y el Tercer Peronismo:',
+        items: [
+          'Intervención de las universidades nacionales ("Noche de los Bastones Largos")',
+          'Estallido obrero-estudiantil del Cordobazo',
+          'Retorno definitivo de Perón y triunfo en su tercera elección presidencial',
+          'Crisis económica del "Rodrigazo" durante la presidencia de Isabel Perón'
+        ],
+        hint: 'Primero ocurre la represión universitaria al inicio de Onganía, luego el Cordobazo, el regreso de Perón y finalmente el ajuste tras su muerte.',
+        explanation: '1966 (Bastones Largos) → 1969 (Cordobazo) → 1973 (tercera presidencia de Perón) → 1975 (Rodrigazo).'
+      },
+      {
+        id: 'q4_3_4', yearLevel: '4', unit: 'u4_3', unitLabel: '4° Año • U3 Onganiato y Tercer Peronismo', difficulty: 'desafio', type: 'tf',
+        question: 'El "Rodrigazo" fue un plan de ajuste con fuerte devaluación y tarifazos que desató una ola inflacionaria y paros generales.',
+        statementIsTrue: true,
+        justifications: [
+          'Aplicado por el ministro Celestino Rodrigo tras la muerte de Perón, provocó la primera huelga general contra un gobierno peronista.',
+          'Redujo la inflación a cero y duplicó el poder adquisitivo salarial.',
+          'Fue un plan económico diseñado por el ministro Domingo Cavallo en los años noventa.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Ocurrió durante el gobierno de María Estela Martínez de Perón.',
+        explanation: 'En junio de 1975, el Rodrigazo aceleró la crisis política y económica previa al golpe de marzo de 1976.'
+      },
+
+      // ==================== 4° AÑO: U4_4 ÚLTIMA DICTADURA 1976-1983 (4) ====================
+      {
+        id: 'q4_4_1', yearLevel: '4', unit: 'u4_4', unitLabel: '4° Año • U4 Última Dictadura', difficulty: 'inicial', type: 'tf',
+        question: 'El modelo económico de Martínez de Hoz fortaleció la industria nacional y redujo la deuda externa argentina.',
+        statementIsTrue: false,
+        justifications: [
+          'Impulsó apertura importadora, desindustrialización, especulación financiera y multiplicó por seis la deuda externa.',
+          'Estableció aranceles del 200% para proteger todas las fábricas locales.',
+          'Canceló completamente la deuda externa durante el mundial de fútbol.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Reemplazó el modelo industrialista por la valorización financiera ("bicicleta financiera").',
+        explanation: 'Entre 1976 y 1981, la gestión de Martínez de Hoz provocó cierre de fábricas y un endeudamiento externo récord.'
+      },
+      {
+        id: 'q4_4_2', yearLevel: '4', unit: 'u4_4', unitLabel: '4° Año • U4 Última Dictadura', difficulty: 'examen', type: 'mcq',
+        question: '¿Qué caracterizó al terrorismo de Estado ejecutado por la última dictadura cívico-militar?',
+        options: [
+          'Un plan sistemático y clandestino de secuestro, tortura, centros clandestinos de detención, desaparición forzada y apropiación de bebés',
+          'Juicios públicos con garantías constitucionales para todos los detenidos',
+          'La plena vigencia del hábeas corpus y la libertad de prensa',
+          'Una guerra convencional declarada contra países limítrofes al asumir la Junta'
+        ],
+        correctIndex: 0,
+        hint: 'El Estado utilizó su aparato de forma ilegal y secreta contra opositores políticos, sindicales y estudiantiles.',
+        explanation: 'Entre 1976 y 1983, la Junta Militar reemplazó la ley por un sistema clandestino documentado en el informe "Nunca Más".'
+      },
+      {
+        id: 'q4_4_3', yearLevel: '4', unit: 'u4_4', unitLabel: '4° Año • U4 Última Dictadura', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué reclamo central dio origen a las rondas de las Madres de Plaza de Mayo?',
+        options: [
+          'La aparición con vida y el paradero de sus hijos e hijas secuestrados por la dictadura',
+          'La reducción de impuestos a las exportaciones agrarias',
+          'El apoyo político a la Junta Militar',
+          'La reforma del código aduanero'
+        ],
+        correctIndex: 0,
+        hint: 'Comenzaron a caminar alrededor de la Pirámide de Mayo desafiando el estado de sitio.',
+        explanation: 'Iniciadas en abril de 1977, las rondas de Madres y Abuelas simbolizaron la lucha por Memoria, Verdad y Justicia.'
+      },
+      {
+        id: 'q4_4_4', yearLevel: '4', unit: 'u4_4', unitLabel: '4° Año • U4 Última Dictadura', difficulty: 'desafio', type: 'order',
+        question: 'Ordená cronológicamente estos hechos ocurridos durante la última dictadura:',
+        items: [
+          'Golpe cívico-militar y establecimiento del "Proceso de Reorganización Nacional"',
+          'Inicio de las rondas de las Madres de Plaza de Mayo',
+          'Desembarco militar argentino en las Islas Malvinas',
+          'Rendición en Puerto Argentino y colapso político de la Junta Militar'
+        ],
+        hint: 'Primero se instala la Junta, al año siguiente comienzan las rondas en Plaza de Mayo y hacia el final ocurre el conflicto del Atlántico Sur.',
+        explanation: 'Marzo de 1976 (Golpe) → Abril de 1977 (Madres) → Abril de 1982 (Desembarco) → Junio de 1982 (Rendición).'
+      },
+
+      // ==================== 4° AÑO: U4_5 RETORNO DEMOCRÁTICO 1983-1989 (4) ====================
+      {
+        id: 'q4_5_1', yearLevel: '4', unit: 'u4_5', unitLabel: '4° Año • U5 Retorno Democrático', difficulty: 'inicial', type: 'mcq',
+        question: '¿Qué trascendencia tuvieron la CONADEP y el Juicio a las Juntas durante el gobierno de Raúl Alfonsín?',
+        options: [
+          'Investigaron el terrorismo de Estado y condenaron en tribunales civiles a los comandantes de las juntas militares',
+          'Amnistiaron automáticamente a todos los represores',
+          'Validaron la ley de autoamnistía militar',
+          'Crearon tribunales militares secretos'
+        ],
+        correctIndex: 0,
+        hint: 'El informe presidido por Ernesto Sabato se tituló "Nunca Más".',
+        explanation: 'Entre 1983 y 1985, la democracia recién recuperada investigó los crímenes y condenó judicialmente a los excomandantes.'
+      },
+      {
+        id: 'q4_5_2', yearLevel: '4', unit: 'u4_5', unitLabel: '4° Año • U5 Retorno Democrático', difficulty: 'examen', type: 'mcq',
+        question: '¿Bajo qué contexto sancionó el Congreso las leyes de Punto Final y Obediencia Debida?',
+        options: [
+          'Bajo fuertes presiones y alzamientos militares ("carapintadas") que buscaban frenar las citaciones judiciales',
+          'Por pedido expreso de los organismos de Derechos Humanos',
+          'Tras la desaparición completa de las Fuerzas Armadas',
+          'Como condición para ingresar al Mercosur'
+        ],
+        correctIndex: 0,
+        hint: 'El levantamiento de Semana Santa expresó la resistencia castrense a los juicios.',
+        explanation: 'Sancionadas entre 1986 y 1987, estas leyes limitaron el alcance de los procesos hasta su posterior nulidad en 2003.'
+      },
+      {
+        id: 'q4_5_3', yearLevel: '4', unit: 'u4_5', unitLabel: '4° Año • U5 Retorno Democrático', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos acontecimientos de la presidencia de Raúl Alfonsín:',
+        items: [
+          'Entrega del informe "Nunca Más" elaborado por la CONADEP',
+          'Sentencia condenatoria en el Juicio a las Juntas Militares',
+          'Alzamiento militar "carapintada" de Semana Santa',
+          'Crisis hiperinflacionaria y entrega anticipada del mando presidencial'
+        ],
+        hint: 'Primero se entrega la investigación, luego se dicta sentencia, después surgen las rebeliones militares y finalmente la crisis económica.',
+        explanation: '1984 (Nunca Más) → 1985 (Juicio a las Juntas) → 1987 (Semana Santa) → 1989 (hiperinflación y traspaso).'
+      },
+      {
+        id: 'q4_5_4', yearLevel: '4', unit: 'u4_5', unitLabel: '4° Año • U5 Retorno Democrático', difficulty: 'desafio', type: 'tf',
+        question: 'El Plan Austral buscó frenar la inflación mediante un congelamiento de precios y salarios y el cambio de signo monetario.',
+        statementIsTrue: true,
+        justifications: [
+          'Logró estabilizar los precios inicialmente sin emitir moneda para financiar el déficit, aunque luego perdió eficacia fiscal.',
+          'Dolarizó completamente la economía argentina en 1985.',
+          'Fue un plan económico aplicado tras la crisis del corralito.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Reemplazó al peso argentino por una nueva moneda: el Austral.',
+        explanation: 'Lanzado en junio de 1985 por el ministro Sourrouille, el Plan Austral contuvo temporalmente la inflación.'
+      },
+
+      // ==================== 4° AÑO: U4_6 DÉCADA DEL 90 Y CRISIS 2001 (4) ====================
+      {
+        id: 'q4_6_1', yearLevel: '4', unit: 'u4_6', unitLabel: '4° Año • U6 Década del 90 y Crisis 2001', difficulty: 'inicial', type: 'tf',
+        question: 'La Ley de Convertibilidad fijó por ley la paridad 1 peso = 1 dólar respaldada por reservas del Banco Central.',
+        statementIsTrue: true,
+        justifications: [
+          'Frenó rápidamente la hiperinflación, aunque restó competitividad industrial y elevó el desempleo.',
+          'Permitió emitir pesos libremente sin respaldo en divisas.',
+          'Reemplazó al peso por el euro.'
+        ],
+        correctJustificationIndex: 0,
+        hint: 'Impulsada por el ministro Domingo Cavallo durante la presidencia de Carlos Menem.',
+        explanation: 'Sancionada en 1991, la Convertibilidad estabilizó los precios pero generó rigidez cambiaria y desindustrialización.'
+      },
+      {
+        id: 'q4_6_2', yearLevel: '4', unit: 'u4_6', unitLabel: '4° Año • U6 Década del 90 y Crisis 2001', difficulty: 'examen', type: 'mcq',
+        question: '¿Qué modificaciones introdujo la Reforma Constitucional Argentina surgida tras el Pacto de Olivos?',
+        options: [
+          'Elección directa con balotaje, mandato de 4 años con una reelección y jerarquía constitucional de tratados de DD.HH.',
+          'Extensión del mandato presidencial a 8 años sin reelección',
+          'Eliminación del Senado de la Nación',
+          'Elección indirecta mediante Colegio Electoral'
+        ],
+        correctIndex: 0,
+        hint: 'También otorgó autonomía a la Ciudad de Buenos Aires e incorporó nuevos derechos ambientales y del consumidor.',
+        explanation: 'Aprobada en 1994, modernizó el régimen electoral y dio rango constitucional a los tratados internacionales de DD.HH.'
+      },
+      {
+        id: 'q4_6_3', yearLevel: '4', unit: 'u4_6', unitLabel: '4° Año • U6 Década del 90 y Crisis 2001', difficulty: 'desafio', type: 'mcq',
+        question: '¿Qué medida financiera detonó la protesta social masiva de diciembre que provocó la caída de Fernando de la Rúa?',
+        options: [
+          'El "corralito", que restringió la extracción de dinero en efectivo de los bancos para evitar la fuga de depósitos',
+          'La nacionalización de todos los bancos extranjeros',
+          'El aumento generalizado de salarios del 100%',
+          'La salida inmediata de la Convertibilidad al asumir la Alianza'
+        ],
+        correctIndex: 0,
+        hint: 'Afectó tanto a ahorristas de clase media como a trabajadores informales en medio de una profunda recesión.',
+        explanation: 'Impuesto en diciembre de 2001, el corralito agravó la recesión y desencadenó cacerolazos y la renuncia presidencial.'
+      },
+      {
+        id: 'q4_6_4', yearLevel: '4', unit: 'u4_6', unitLabel: '4° Año • U6 Década del 90 y Crisis 2001', difficulty: 'examen', type: 'order',
+        question: 'Ordená cronológicamente estos procesos de la etapa neoliberal y su crisis:',
+        items: [
+          'Sanción de la Ley de Convertibilidad y privatización de empresas públicas',
+          'Firma del Pacto de Olivos y Reforma de la Constitución Nacional',
+          'Triunfo electoral de la Alianza encabezada por Fernando de la Rúa',
+          'Imposición del corralito financiero y estallido social de diciembre'
+        ],
+        hint: 'Primero se aplica la Convertibilidad, luego se reforma la Constitución, después termina el ciclo menemista y finalmente colapsa el modelo.',
+        explanation: '1991 (Convertibilidad) → 1994 (Reforma Constitucional) → 1999 (Alianza) → Diciembre de 2001 (Corralito y crisis).'
+      }
+    ];
+
+    // =========================================================================
+    // 4. SINTETIZADOR WEB AUDIO API
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      playTone(freq, type, duration, delay = 0, volume = 0.13) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(volume, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      }
+      playClick() { this.playTone(480, 'sine', 0.06, 0, 0.07); }
+      playCorrect(streak = 1) {
+        const base = 523.25 + Math.min(streak * 18, 130);
+        this.playTone(base, 'triangle', 0.13, 0, 0.14);
+        this.playTone(base * 1.25, 'triangle', 0.2, 0.08, 0.15);
+      }
+      playPartial() {
+        this.playTone(440, 'triangle', 0.14, 0, 0.13);
+        this.playTone(523.25, 'triangle', 0.16, 0.09, 0.13);
+      }
+      playWrong() {
+        this.playTone(210, 'sawtooth', 0.16, 0, 0.11);
+        this.playTone(165, 'sawtooth', 0.24, 0.11, 0.11);
+      }
+      playLifeline() {
+        this.playTone(440, 'sine', 0.09, 0, 0.10);
+        this.playTone(659.25, 'sine', 0.14, 0.07, 0.11);
+      }
+      playVictory() {
+        [523.25, 659.25, 783.99, 1046.50].forEach((n, i) => {
+          this.playTone(n, 'triangle', 0.22, i * 0.1, 0.14);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    function toggleSound() {
+      sound.enabled = !sound.enabled;
+      document.getElementById('sound-icon').textContent = sound.enabled ? '🔊' : '🔇';
+      if (sound.enabled) sound.playClick();
+    }
+
+    // =========================================================================
+    // 5. ESTADO GLOBAL Y PERSISTENCIA
+    // =========================================================================
+    const STORAGE_KEY_RANK = 'desafio_historico_ranking_sepia_v1';
+    const STORAGE_KEY_HISTORY = 'desafio_historico_intentos_sepia_v1';
+    const STORAGE_KEY_NOTEBOOK = 'desafio_historico_cuaderno_sepia_v1';
+
+    let config = {
+      isOutsider: false,
+      outsiderName: '',
+      outsiderEmail: '',
+      outsiderYear: '3',
+      year: '3',
+      division: '3° Humanidades',
+      mode: 'classic',
+      unit: 'mix_3',
+      participationType: 'individual', // 'individual' | 'group'
+      player1: '',
+      groupMembers: [],
+      groupCustomName: '',
+      difficulty: 'all'
+    };
+
+    let gameState = {
+      questions: [],
+      currentIndex: 0,
+      isAnswered: false,
+      questionTimeLeft: 25,
+      questionMaxTime: 25,
+      blitzTimeLeft: 90,
+      timerInterval: null,
+      score: 0,
+      lives: 3,
+      streak: 0,
+      maxStreak: 0,
+      correctCount: 0,
+      answeredCount: 0,
+      lifelines: { discard: true, hint: true },
+      tfSelectedTruth: null,
+      tfSelectedJustIdx: null,
+      chronoUserOrder: [],
+      chronoLockedFirst: false,
+      missedQuestions: []
+    };
+
+    let currentRankingTab = '3';
+    let lastSavedAttempt = null;
+    let pendingConfirmCallback = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAllCounters();
+    });
+
+    function showView(viewId) {
+      ['view-step1', 'view-step2', 'view-step3', 'view-game', 'view-results'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. FLUJO PASO 1 -> PASO 2 -> PASO 3
+    // =========================================================================
+    function goStep1(openOutsider = false) {
+      sound.playClick();
+      clearTimers();
+      showView('view-step1');
+      if (openOutsider) toggleOutsiderForm(true);
+    }
+
+    function toggleOutsiderForm(forceState = null) {
+      sound.playClick();
+      const panel = document.getElementById('outsider-panel');
+      const trigger = document.getElementById('card-outsider-trigger');
+      const shouldShow = forceState !== null ? forceState : panel.classList.contains('hidden');
+
+      if (shouldShow) {
+        panel.classList.remove('hidden');
+        trigger.classList.add('border-[#8E2420]', 'bg-[#FFF9ED]');
+        document.getElementById('outsider-error').classList.add('hidden');
+        document.getElementById('outsider-name').focus();
+      } else {
+        panel.classList.add('hidden');
+        trigger.classList.remove('border-[#8E2420]', 'bg-[#FFF9ED]');
+      }
+    }
+
+    function selectOutsiderYear(yr) {
+      sound.playClick();
+      config.outsiderYear = yr;
+      const b3 = document.getElementById('outsider-year-3');
+      const b4 = document.getElementById('outsider-year-4');
+
+      if (yr === '3') {
+        b3.className = 'p-3 rounded-xl border-2 border-[#8B5A2B] bg-[#F3E6CC] text-left transition cursor-pointer';
+        b4.className = 'p-3 rounded-xl border-2 border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46] text-left transition cursor-pointer';
+      } else {
+        b4.className = 'p-3 rounded-xl border-2 border-[#8B5A2B] bg-[#F3E6CC] text-left transition cursor-pointer';
+        b3.className = 'p-3 rounded-xl border-2 border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46] text-left transition cursor-pointer';
+      }
+    }
+
+    function isValidEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+    }
+
+    function confirmOutsiderEntry() {
+      sound.playClick();
+      const nameInput = document.getElementById('outsider-name');
+      const emailInput = document.getElementById('outsider-email');
+      const errBox = document.getElementById('outsider-error');
+
+      const nameVal = nameInput.value.trim();
+      const emailVal = emailInput.value.trim();
+
+      if (nameVal.length < 3 || !isValidEmail(emailVal)) {
+        errBox.classList.remove('hidden');
+        if (nameVal.length < 3) nameInput.focus();
+        else emailInput.focus();
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      config.isOutsider = true;
+      config.outsiderName = nameVal;
+      config.outsiderEmail = emailVal;
+      config.year = config.outsiderYear;
+      config.division = 'Outsider';
+      config.unit = config.year === '3' ? 'mix_3' : 'mix_4';
+      currentRankingTab = 'outsider';
+
+      updateStep2Header();
+      showView('view-step2');
+    }
+
+    function chooseYear(year) {
+      sound.playClick();
+      config.isOutsider = false;
+      config.year = year;
+      config.division = DIVISIONS_BY_YEAR[year][0];
+      config.unit = year === '3' ? 'mix_3' : 'mix_4';
+      currentRankingTab = year;
+
+      updateStep2Header();
+      showView('view-step2');
+    }
+
+    function updateStep2Header() {
+      const pill = document.getElementById('step2-year-pill');
+      const rankYearLabel = document.getElementById('step2-rank-year');
+
+      if (config.isOutsider) {
+        pill.textContent = `Outsider • ${config.outsiderName} (Temario ${config.year}° Año)`;
+        pill.className = 'px-3.5 py-1.5 rounded-full font-stamp text-xs uppercase tracking-wider stamp-badge text-[#8E2420]';
+        rankYearLabel.textContent = 'Outsiders';
+      } else if (config.year === '3') {
+        pill.textContent = '3° Año • Historia Mundial Contemporánea';
+        pill.className = 'px-3.5 py-1.5 rounded-full font-stamp text-xs uppercase tracking-wider stamp-badge text-[#6E441D]';
+        rankYearLabel.textContent = '3° Año';
+      } else {
+        pill.textContent = '4° Año • Historia Argentina (1943–2001)';
+        pill.className = 'px-3.5 py-1.5 rounded-full font-stamp text-xs uppercase tracking-wider stamp-badge text-[#2E5A36]';
+        rankYearLabel.textContent = '4° Año';
+      }
+      updateAllCounters();
+    }
+
+    function goStep2() {
+      sound.playClick();
+      clearTimers();
+      updateStep2Header();
+      showView('view-step2');
+    }
+
+    function chooseMode(mode) {
+      sound.playClick();
+      config.mode = mode;
+
+      const yearBadge = document.getElementById('step3-year-badge');
+      if (config.isOutsider) {
+        yearBadge.textContent = `Outsider • Temario ${config.year}°`;
+        yearBadge.className = 'font-stamp text-xs uppercase tracking-wider px-2.5 py-1 rounded-full stamp-badge text-[#8E2420]';
+      } else if (config.year === '3') {
+        yearBadge.textContent = '3° Año';
+        yearBadge.className = 'font-stamp text-xs uppercase tracking-wider px-2.5 py-1 rounded-full stamp-badge text-[#6E441D]';
+      } else {
+        yearBadge.textContent = '4° Año';
+        yearBadge.className = 'font-stamp text-xs uppercase tracking-wider px-2.5 py-1 rounded-full stamp-badge text-[#2E5A36]';
+      }
+
+      const modeNames = { classic: 'Modo Clásico', blitz: 'Contrarreloj' };
+      document.getElementById('step3-mode-badge').textContent = modeNames[mode] || 'Modo Clásico';
+
+      renderUnitButtons();
+
+      const regularBlock = document.getElementById('regular-student-block');
+      const outsiderBlock = document.getElementById('outsider-summary-block');
+
+      document.getElementById('name-validation-msg').classList.add('hidden');
+
+      if (config.isOutsider) {
+        regularBlock.classList.add('hidden');
+        outsiderBlock.classList.remove('hidden');
+        document.getElementById('outsider-summary-name').textContent = `${config.outsiderName} (Temario ${config.year}° Año)`;
+        document.getElementById('outsider-summary-email').textContent = config.outsiderEmail;
+      } else {
+        outsiderBlock.classList.add('hidden');
+        regularBlock.classList.remove('hidden');
+        populateDivisionDropdown();
+        setParticipationType(config.participationType || 'individual', false);
+      }
+
+      showView('view-step3');
+    }
+
+    function setParticipationType(type, playAudio = true) {
+      if (playAudio) sound.playClick();
+      config.participationType = type;
+
+      const btnInd = document.getElementById('part-individual');
+      const btnGrp = document.getElementById('part-group');
+      const singleGroup = document.getElementById('single-name-group');
+      const groupBlock = document.getElementById('group-members-block');
+
+      document.getElementById('name-validation-msg').classList.add('hidden');
+
+      if (type === 'individual') {
+        btnInd.className = 'p-3 rounded-xl border-2 border-[#8B5A2B] bg-[#F3E6CC] text-left transition cursor-pointer';
+        btnGrp.className = 'p-3 rounded-xl border-2 border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46] text-left transition cursor-pointer';
+        singleGroup.classList.remove('hidden');
+        groupBlock.classList.add('hidden');
+      } else {
+        btnGrp.className = 'p-3 rounded-xl border-2 border-[#8B5A2B] bg-[#F3E6CC] text-left transition cursor-pointer';
+        btnInd.className = 'p-3 rounded-xl border-2 border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46] text-left transition cursor-pointer';
+        singleGroup.classList.add('hidden');
+        groupBlock.classList.remove('hidden');
+      }
+    }
+
+    function populateDivisionDropdown() {
+      const divSelect = document.getElementById('select-division');
+      const divisions = DIVISIONS_BY_YEAR[config.year] || [];
+      divSelect.innerHTML = divisions.map(div => `<option value="${div}">${div}</option>`).join('');
+      if (!divisions.includes(config.division)) {
+        config.division = divisions[0];
+      }
+      divSelect.value = config.division;
+      populateStudentDropdowns();
+    }
+
+    function onDivisionChange() {
+      sound.playClick();
+      config.division = document.getElementById('select-division').value;
+      clearValidationError();
+      populateStudentDropdowns();
+    }
+
+    function populateStudentDropdowns() {
+      const rosters = getStudentRosters();
+      const students = rosters[config.division] || [];
+
+      const singleSelect = document.getElementById('select-player-single');
+      const optionsHTML = students.map(st => `<option value="${escapeHTML(st)}">${escapeHTML(st)}</option>`).join('');
+
+      singleSelect.innerHTML = `<option value="">-- Seleccioná tu Apellido y Nombre (${config.division}) --</option>` + optionsHTML;
+
+      // Desplegables grupales (1 a 4)
+      for (let i = 1; i <= 4; i++) {
+        const gSel = document.getElementById(`group-member-${i}`);
+        if (gSel) {
+          const placeholder = i <= 2
+            ? `-- Seleccionar Integrante ${i} --`
+            : `-- Ninguno / Opcional --`;
+          gSel.innerHTML = `<option value="">${placeholder}</option>` + optionsHTML;
+        }
+      }
+    }
+
+    function onGroupMemberChange() {
+      clearValidationError();
+      const selectedValues = [];
+      for (let i = 1; i <= 4; i++) {
+        const val = document.getElementById(`group-member-${i}`).value;
+        if (val) selectedValues.push(val);
+      }
+
+      for (let i = 1; i <= 4; i++) {
+        const sel = document.getElementById(`group-member-${i}`);
+        const currentVal = sel.value;
+        Array.from(sel.options).forEach(opt => {
+          if (!opt.value) return;
+          opt.disabled = opt.value !== currentVal && selectedValues.includes(opt.value);
+        });
+      }
+    }
+
+    function clearValidationError() {
+      document.getElementById('name-validation-msg').classList.add('hidden');
+    }
+
+    function renderUnitButtons() {
+      const container = document.getElementById('units-container');
+      const units = UNITS_BY_YEAR[config.year] || [];
+
+      container.innerHTML = units.map(u => {
+        const active = config.unit === u.id;
+        return `
+          <button type="button" onclick="selectUnit('${u.id}')" class="text-left p-3 rounded-xl border-2 transition flex items-center gap-3 cursor-pointer ${
+            active ? 'border-[#8B5A2B] bg-[#F3E6CC]' : 'border-[#C2A87E] bg-[#FFFDF8] hover:border-[#8C6D46]'
+          }">
+            <span class="text-xl">${u.icon}</span>
+            <div class="min-w-0">
+              <span class="font-bold text-xs sm:text-sm block truncate ${active ? 'text-[#6E441D]' : 'text-[#2C1E12]'}">${u.label}</span>
+              <span class="text-[11px] text-[#5C4632] block truncate">${u.desc}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectUnit(unitId) {
+      sound.playClick();
+      config.unit = unitId;
+      renderUnitButtons();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function extractSurname(fullName) {
+      if (!fullName) return '';
+      const parts = fullName.split(',');
+      return parts[0].trim();
+    }
+
+    // =========================================================================
+    // 7. INICIO DE PARTIDA Y VALIDACIONES
+    // =========================================================================
+    function startGame() {
+      sound.playClick();
+      const errEl = document.getElementById('name-validation-msg');
+      errEl.classList.add('hidden');
+
+      config.groupMembers = [];
+      config.groupCustomName = '';
+
+      if (config.isOutsider) {
+        config.player1 = config.outsiderName;
+      } else {
+        if (config.participationType === 'group') {
+          const rawMembers = [];
+          for (let i = 1; i <= 4; i++) {
+            const val = document.getElementById(`group-member-${i}`).value.trim();
+            if (val) rawMembers.push(val);
+          }
+          const uniqueMembers = [...new Set(rawMembers)];
+
+          if (uniqueMembers.length < 2) {
+            errEl.textContent = '⚠️ En modalidad Grupal debés seleccionar al menos 2 integrantes distintos del curso.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          if (uniqueMembers.length !== rawMembers.length) {
+            errEl.textContent = '⚠️ No podés repetir el mismo estudiante en dos lugares del grupo.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+
+          config.groupMembers = uniqueMembers;
+          const customTeam = document.getElementById('group-team-name').value.trim();
+          config.groupCustomName = customTeam;
+
+          const autoSurnames = uniqueMembers.map(extractSurname).join(' · ');
+          config.player1 = customTeam
+            ? `${customTeam} (${autoSurnames})`
+            : `Equipo: ${autoSurnames}`;
+        } else {
+          const p1 = document.getElementById('select-player-single').value.trim();
+          if (!p1) {
+            errEl.textContent = '⚠️ Seleccioná tu Apellido y Nombre en la lista desplegable antes de comenzar.';
+            errEl.classList.remove('hidden');
+            document.getElementById('select-player-single').focus();
+            return;
+          }
+          config.player1 = p1;
+        }
+      }
+
+      clearTimers();
+
+      // Filtrar preguntas
+      let pool = QUESTIONS_BANK.filter(q => q.yearLevel === config.year);
+      if (!config.unit.startsWith('mix_')) {
+        pool = pool.filter(q => q.unit === config.unit);
+      }
+      if (config.difficulty !== 'all') {
+        const diffPool = pool.filter(q => q.difficulty === config.difficulty);
+        if (diffPool.length >= 4) pool = diffPool;
+      }
+
+      pool = shuffleArray(pool);
+
+      const targetCount = config.mode === 'classic' ? Math.min(10, pool.length) : 10;
+
+      while (pool.length < targetCount) {
+        pool = pool.concat(shuffleArray(QUESTIONS_BANK.filter(q => q.yearLevel === config.year)));
+      }
+      const sessionQuestions = pool.slice(0, targetCount);
+
+      gameState = {
+        questions: sessionQuestions,
+        currentIndex: 0,
+        isAnswered: false,
+        questionTimeLeft: 25,
+        questionMaxTime: 25,
+        blitzTimeLeft: 90,
+        timerInterval: null,
+        score: 0,
+        lives: 3,
+        streak: 0,
+        maxStreak: 0,
+        correctCount: 0,
+        answeredCount: 0,
+        lifelines: { discard: true, hint: true },
+        tfSelectedTruth: null,
+        tfSelectedJustIdx: null,
+        chronoUserOrder: [],
+        chronoLockedFirst: false,
+        missedQuestions: []
+      };
+
+      showView('view-game');
+      renderQuestion();
+      startTimers();
+    }
+
+    function restartSameSettings() {
+      startGame();
+    }
+
+    function confirmQuitGame() {
+      pendingConfirmCallback = () => {
+        closeConfirmModal();
+        goStep2();
+      };
+      document.getElementById('confirm-modal-title').textContent = '¿Cerrar el expediente actual?';
+      document.getElementById('confirm-modal-desc').textContent = 'Se perderá el progreso de este intento.';
+      document.getElementById('confirm-modal-action').textContent = 'Sí, salir';
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    function executeQuitGame() {
+      if (pendingConfirmCallback) pendingConfirmCallback();
+    }
+
+    // =========================================================================
+    // 8. TEMPORIZADORES (DOBLE TIEMPO AUTOMÁTICO EN ORDEN CRONOLÓGICO)
+    // =========================================================================
+    function clearTimers() {
+      if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+      }
+    }
+
+    function startTimers() {
+      clearTimers();
+      gameState.timerInterval = setInterval(() => {
+        if (config.mode === 'blitz') {
+          gameState.blitzTimeLeft--;
+          updateTimerUI();
+          if (gameState.blitzTimeLeft <= 0) finishGame();
+        } else {
+          if (gameState.isAnswered) return;
+          gameState.questionTimeLeft--;
+          updateTimerUI();
+          if (gameState.questionTimeLeft <= 0) handleTurnTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      if (config.mode === 'blitz') {
+        const el = document.getElementById('blitz-clock-text');
+        if (el) {
+          el.textContent = `${Math.max(0, gameState.blitzTimeLeft)}s`;
+          if (gameState.blitzTimeLeft <= 15) {
+            el.className = 'font-stamp text-lg text-[#8E2420] animate-pulse-fast';
+          }
+        }
+        const pct = Math.max(0, Math.min(100, (gameState.blitzTimeLeft / 90) * 100));
+        document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+      } else {
+        const el = document.getElementById('question-timer-text');
+        el.textContent = `${Math.max(0, gameState.questionTimeLeft)}s`;
+        if (gameState.questionTimeLeft <= 6) {
+          el.className = 'font-stamp text-sm text-[#8E2420] animate-pulse-fast';
+        } else if (gameState.questionTimeLeft <= 12) {
+          el.className = 'font-stamp text-sm text-[#8B5A2B]';
+        } else {
+          el.className = 'font-stamp text-sm text-[#2E5A36]';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. HUD Y RENDERIZADO DE CONSIGNAS
+    // =========================================================================
+    function getMultiplier(streak) {
+      if (streak >= 5) return 3;
+      if (streak >= 2) return 2;
+      return 1;
+    }
+
+    function renderHUD() {
+      const hudLeft = document.getElementById('hud-left');
+      const soloStats = document.getElementById('hud-solo-stats');
+      const qTimerPill = document.getElementById('question-timer-pill');
+
+      soloStats.classList.remove('hidden');
+
+      if (config.mode === 'classic') {
+        qTimerPill.classList.remove('hidden');
+        let hearts = '';
+        for (let i = 0; i < 3; i++) {
+          hearts += i < gameState.lives ? '<span class="text-base sm:text-lg">❤️</span>' : '<span class="text-base sm:text-lg opacity-25 grayscale">🖤</span>';
+        }
+        hudLeft.innerHTML = `<div class="flex items-center gap-1 bg-[#FFFDF8] px-2.5 py-1 rounded-xl border border-[#8C6D46]">${hearts}</div>`;
+      } else {
+        qTimerPill.classList.add('hidden');
+        hudLeft.innerHTML = `
+          <div class="flex items-center gap-2 bg-[#FFFDF8] px-3 py-1 rounded-xl border border-[#8C6D46]">
+            <span>⏱️</span>
+            <span id="blitz-clock-text" class="font-stamp text-base sm:text-lg text-[#6E441D]">${gameState.blitzTimeLeft}s</span>
+          </div>
+        `;
+      }
+
+      document.getElementById('hud-score').textContent = gameState.score.toLocaleString('es-AR');
+      document.getElementById('hud-streak').textContent = gameState.streak;
+
+      const mult = getMultiplier(gameState.streak);
+      const multBadge = document.getElementById('hud-multiplier');
+      if (mult > 1) {
+        multBadge.textContent = `x${mult}`;
+        multBadge.classList.remove('hidden');
+      } else {
+        multBadge.classList.add('hidden');
+      }
+
+      const total = gameState.questions.length;
+      const currentNum = Math.min(gameState.currentIndex + 1, total);
+
+      if (config.mode === 'blitz') {
+        document.getElementById('hud-progress-text').textContent = `Respondidas: ${gameState.answeredCount}`;
+      } else {
+        document.getElementById('hud-progress-text').textContent = `${currentNum} / ${total}`;
+        document.getElementById('hud-progress-bar').style.width = `${(currentNum / total) * 100}%`;
+      }
+
+      updateLifelinesUI();
+    }
+
+    function updateLifelinesUI() {
+      const lifelines = gameState.lifelines;
+
+      const q = gameState.questions[gameState.currentIndex];
+      const discardBtn = document.getElementById('lifeline-discard');
+      const discardLabel = document.getElementById('lifeline-discard-label');
+      const hintBtn = document.getElementById('lifeline-hint');
+
+      if (q) {
+        if (q.type === 'mcq') discardLabel.textContent = '50 / 50';
+        else if (q.type === 'tf') discardLabel.textContent = 'Descartar 1';
+        else discardLabel.textContent = 'Fijar 1° Hito';
+      }
+
+      discardBtn.disabled = !lifelines.discard || gameState.isAnswered;
+      hintBtn.disabled = !lifelines.hint || gameState.isAnswered;
+    }
+
+    function renderQuestion() {
+      if (gameState.currentIndex >= gameState.questions.length) {
+        if (config.mode === 'blitz') {
+          let pool = QUESTIONS_BANK.filter(q => q.yearLevel === config.year);
+          if (!config.unit.startsWith('mix_')) pool = pool.filter(q => q.unit === config.unit);
+          gameState.questions = shuffleArray(pool);
+          gameState.currentIndex = 0;
+        } else {
+          finishGame();
+          return;
+        }
+      }
+
+      const q = gameState.questions[gameState.currentIndex];
+      gameState.isAnswered = false;
+
+      // Doble tiempo automático en Orden Cronológico (50s vs 25s)
+      const isChrono = q.type === 'order';
+      gameState.questionMaxTime = isChrono ? 50 : 25;
+      gameState.questionTimeLeft = gameState.questionMaxTime;
+
+      const chronoDoubleBadge = document.getElementById('chrono-double-badge');
+      if (isChrono && config.mode !== 'blitz') {
+        chronoDoubleBadge.classList.remove('hidden');
+      } else {
+        chronoDoubleBadge.classList.add('hidden');
+      }
+
+      const card = document.getElementById('question-card');
+      card.classList.remove('animate-shake', 'animate-bounce-short');
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('feedback-panel').classList.add('hidden');
+
+      document.getElementById('q-category-badge').textContent = q.unitLabel;
+      document.getElementById('q-era-badge').textContent = `📜 Foja #${gameState.currentIndex + 1}`;
+      document.getElementById('q-text').textContent = q.question;
+
+      const typeBadge = document.getElementById('q-type-badge');
+      document.getElementById('format-mcq').classList.add('hidden');
+      document.getElementById('format-tf').classList.add('hidden');
+      document.getElementById('format-order').classList.add('hidden');
+
+      if (q.type === 'mcq') {
+        typeBadge.textContent = 'Opción Múltiple';
+        typeBadge.className = 'font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded stamp-badge text-[#2C1E12]';
+        renderMCQFormat(q);
+      } else if (q.type === 'tf') {
+        typeBadge.textContent = 'Verdadero / Falso Justificado';
+        typeBadge.className = 'font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded stamp-badge text-[#6E441D]';
+        renderTFFormat(q);
+      } else if (q.type === 'order') {
+        typeBadge.textContent = 'Orden Cronológico · 50s';
+        typeBadge.className = 'font-stamp text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-[#8B5A2B]/20 border border-[#8B5A2B] text-[#6E441D]';
+        renderOrderFormat(q);
+      }
+
+      renderHUD();
+      updateTimerUI();
+    }
+
+    // --- FORMATO A: OPCIÓN MÚLTIPLE ---
+    function renderMCQFormat(q) {
+      const container = document.getElementById('format-mcq');
+      container.classList.remove('hidden');
+
+      const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+      q._renderedOptions = shuffleArray(indexed);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      container.innerHTML = q._renderedOptions.map((opt, i) => `
+        <button type="button" onclick="submitMCQAnswer(${i})" class="mcq-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-[#FFFDF8] hover:bg-[#F3E6CC] border-2 border-[#C2A87E] hover:border-[#8B5A2B] text-[#2C1E12] font-medium text-sm sm:text-base transition-all flex items-start gap-3 shadow-xs cursor-pointer">
+          <span class="w-7 h-7 rounded-lg bg-[#E8D7B9] text-[#2C1E12] font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 border border-[#8C6D46]">
+            ${letters[i]}
+          </span>
+          <span class="leading-snug">${opt.text}</span>
+        </button>
+      `).join('');
+    }
+
+    function submitMCQAnswer(selectedIdx) {
+      if (gameState.isAnswered) return;
+      const q = gameState.questions[gameState.currentIndex];
+      const chosen = q._renderedOptions[selectedIdx];
+      const isCorrect = chosen.isCorrect;
+
+      document.querySelectorAll('.mcq-opt-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-[#F3E6CC]', 'hover:border-[#8B5A2B]', 'cursor-pointer');
+        const opt = q._renderedOptions[idx];
+        if (opt.isCorrect) {
+          btn.className = 'mcq-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-[#2E5A36]/15 border-2 border-[#2E5A36] text-[#1D3B23] font-bold text-sm sm:text-base flex items-start gap-3';
+          btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-lg bg-[#2E5A36] text-[#FAF3E3] font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = 'mcq-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-[#8E2420]/15 border-2 border-[#8E2420] text-[#5C1512] font-semibold text-sm sm:text-base flex items-start gap-3';
+          btn.querySelector('span:first-child').className = 'w-7 h-7 rounded-lg bg-[#8E2420] text-[#FAF3E3] font-display font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        } else {
+          btn.classList.add('opacity-45');
+        }
+      });
+
+      const correctText = q._renderedOptions.find(o => o.isCorrect).text;
+      finalizeQuestionOutcome({
+        status: isCorrect ? 'correct' : 'wrong',
+        userAnswerText: chosen.text,
+        correctAnswerText: correctText,
+        explanation: q.explanation
+      });
+    }
+
+    // --- FORMATO B: VERDADERO / FALSO JUSTIFICADO ---
+    function renderTFFormat(q) {
+      document.getElementById('format-tf').classList.remove('hidden');
+      document.getElementById('tf-justification-step').classList.add('hidden');
+      gameState.tfSelectedTruth = null;
+      gameState.tfSelectedJustIdx = null;
+
+      const btnTrue = document.getElementById('tf-btn-true');
+      const btnFalse = document.getElementById('tf-btn-false');
+      btnTrue.disabled = false;
+      btnFalse.disabled = false;
+      btnTrue.className = 'tf-choice-btn p-3.5 rounded-xl bg-[#FFFDF8] hover:bg-[#2E5A36]/10 border-2 border-[#C2A87E] text-[#2C1E12] font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer';
+      btnFalse.className = 'tf-choice-btn p-3.5 rounded-xl bg-[#FFFDF8] hover:bg-[#8E2420]/10 border-2 border-[#C2A87E] text-[#2C1E12] font-bold text-sm sm:text-base transition flex items-center justify-center gap-2 cursor-pointer';
+
+      const indexedJusts = q.justifications.map((text, idx) => ({
+        text,
+        isCorrect: idx === q.correctJustificationIndex
+      }));
+      q._renderedJusts = shuffleArray(indexedJusts);
+
+      const listEl = document.getElementById('tf-justifications-list');
+      listEl.innerHTML = q._renderedJusts.map((j, i) => `
+        <button type="button" onclick="selectTFJustification(${i})" class="tf-just-btn w-full text-left p-3 rounded-xl bg-[#FFFDF8] hover:bg-[#F3E6CC] border-2 border-[#C2A87E] text-[#2C1E12] text-xs sm:text-sm font-medium transition flex items-start gap-2.5 cursor-pointer">
+          <span class="w-5 h-5 rounded-full border-2 border-[#8C6D46] flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">●</span>
+          <span>${j.text}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('btn-submit-tf').disabled = true;
+    }
+
+    function selectTFStatement(val) {
+      if (gameState.isAnswered) return;
+      sound.playClick();
+      gameState.tfSelectedTruth = val;
+
+      const btnTrue = document.getElementById('tf-btn-true');
+      const btnFalse = document.getElementById('tf-btn-false');
+
+      btnTrue.className = val === true
+        ? 'tf-choice-btn p-3.5 rounded-xl bg-[#2E5A36]/15 border-2 border-[#2E5A36] text-[#1D3B23] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs cursor-pointer'
+        : 'tf-choice-btn p-3.5 rounded-xl bg-[#FFFDF8] hover:bg-[#2E5A36]/10 border-2 border-[#C2A87E] text-[#5C4632] font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer';
+
+      btnFalse.className = val === false
+        ? 'tf-choice-btn p-3.5 rounded-xl bg-[#8E2420]/15 border-2 border-[#8E2420] text-[#5C1512] font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs cursor-pointer'
+        : 'tf-choice-btn p-3.5 rounded-xl bg-[#FFFDF8] hover:bg-[#8E2420]/10 border-2 border-[#C2A87E] text-[#5C4632] font-bold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer';
+
+      document.getElementById('tf-justification-step').classList.remove('hidden');
+      checkTFReady();
+    }
+
+    function selectTFJustification(idx) {
+      if (gameState.isAnswered) return;
+      sound.playClick();
+      gameState.tfSelectedJustIdx = idx;
+
+      document.querySelectorAll('.tf-just-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'tf-just-btn w-full text-left p-3 rounded-xl bg-[#F3E6CC] border-2 border-[#8B5A2B] text-[#2C1E12] text-xs sm:text-sm font-bold flex items-start gap-2.5 cursor-pointer';
+          btn.querySelector('span:first-child').className = 'w-5 h-5 rounded-full bg-[#8B5A2B] text-[#FAF3E3] flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5';
+        } else {
+          btn.className = 'tf-just-btn w-full text-left p-3 rounded-xl bg-[#FFFDF8] hover:bg-[#F3E6CC] border-2 border-[#C2A87E] text-[#2C1E12] text-xs sm:text-sm font-medium flex items-start gap-2.5 cursor-pointer';
+          btn.querySelector('span:first-child').className = 'w-5 h-5 rounded-full border-2 border-[#8C6D46] flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5';
+        }
+      });
+      checkTFReady();
+    }
+
+    function checkTFReady() {
+      document.getElementById('btn-submit-tf').disabled = !(gameState.tfSelectedTruth !== null && gameState.tfSelectedJustIdx !== null);
+    }
+
+    function submitTFAnswer() {
+      if (gameState.isAnswered || gameState.tfSelectedTruth === null || gameState.tfSelectedJustIdx === null) return;
+      const q = gameState.questions[gameState.currentIndex];
+      const truthCorrect = gameState.tfSelectedTruth === q.statementIsTrue;
+      const justObj = q._renderedJusts[gameState.tfSelectedJustIdx];
+      const justCorrect = justObj.isCorrect;
+
+      document.getElementById('tf-btn-true').disabled = true;
+      document.getElementById('tf-btn-false').disabled = true;
+      document.getElementById('btn-submit-tf').disabled = true;
+
+      document.querySelectorAll('.tf-just-btn').forEach((btn, i) => {
+        btn.disabled = true;
+        if (q._renderedJusts[i].isCorrect) {
+          btn.className = 'tf-just-btn w-full text-left p-3 rounded-xl bg-[#2E5A36]/15 border-2 border-[#2E5A36] text-[#1D3B23] text-xs sm:text-sm font-bold flex items-start gap-2.5';
+        } else if (i === gameState.tfSelectedJustIdx && !justCorrect) {
+          btn.className = 'tf-just-btn w-full text-left p-3 rounded-xl bg-[#8E2420]/15 border-2 border-[#8E2420] text-[#5C1512] text-xs sm:text-sm font-semibold flex items-start gap-2.5';
+        } else {
+          btn.classList.add('opacity-45');
+        }
+      });
+
+      const correctTruthLabel = q.statementIsTrue ? 'Verdadero' : 'Falso';
+      const userTruthLabel = gameState.tfSelectedTruth ? 'Verdadero' : 'Falso';
+      const correctJustText = q._renderedJusts.find(j => j.isCorrect).text;
+
+      let status = 'wrong';
+      if (truthCorrect && justCorrect) status = 'correct';
+      else if (truthCorrect && !justCorrect) status = 'partial';
+
+      finalizeQuestionOutcome({
+        status,
+        userAnswerText: `${userTruthLabel} — "${justObj.text}"`,
+        correctAnswerText: `${correctTruthLabel} — "${correctJustText}"`,
+        explanation: q.explanation
+      });
+    }
+
+    // --- FORMATO C: ORDEN CRONOLÓGICO (SIN FECHAS EXPLÍCITAS) ---
+    function renderOrderFormat(q) {
+      document.getElementById('format-order').classList.remove('hidden');
+      document.getElementById('btn-reset-order').disabled = false;
+      gameState.chronoUserOrder = [];
+      gameState.chronoLockedFirst = false;
+
+      const indexed = q.items.map((text, correctPos) => ({ text, correctPos }));
+      q._shuffledChrono = shuffleArray(indexed);
+      renderChronoUI();
+    }
+
+    function renderChronoUI() {
+      const q = gameState.questions[gameState.currentIndex];
+      const slotsEl = document.getElementById('chrono-selected-slots');
+      const poolEl = document.getElementById('chrono-pool-buttons');
+
+      let slotsHTML = '';
+      for (let i = 0; i < 4; i++) {
+        const item = gameState.chronoUserOrder[i];
+        if (item) {
+          const isLocked = i === 0 && gameState.chronoLockedFirst;
+          slotsHTML += `
+            <div class="p-2.5 rounded-lg bg-[#FFFDF8] border-2 ${isLocked ? 'border-[#8B5A2B] bg-[#F3E6CC]' : 'border-[#8C6D46]'} flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded bg-[#2C1E12] text-[#FAF3E3] font-stamp flex items-center justify-center shrink-0">${i + 1}°</span>
+                <span class="font-semibold text-[#2C1E12] truncate">${item.text}</span>
+              </div>
+              ${!isLocked && !gameState.isAnswered ? `<button type="button" onclick="removeChronoItem(${i})" class="text-[#8E2420] font-bold px-1 cursor-pointer">✕</button>` : ''}
+            </div>
+          `;
+        } else {
+          slotsHTML += `
+            <div class="p-2.5 rounded-lg border-2 border-dashed border-[#C2A87E] text-[#8C6D46] text-xs flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-[#E5D5B5] text-[#5C4632] font-stamp flex items-center justify-center">${i + 1}°</span>
+              <span>Casillero vacío</span>
+            </div>
+          `;
+        }
+      }
+      slotsEl.innerHTML = slotsHTML;
+
+      const selectedTexts = new Set(gameState.chronoUserOrder.map(x => x.text));
+      poolEl.innerHTML = q._shuffledChrono.map((item, idx) => {
+        const used = selectedTexts.has(item.text);
+        return `
+          <button type="button" ${used || gameState.isAnswered ? 'disabled' : ''} onclick="pickChronoItem(${idx})" class="text-left p-3 rounded-xl border-2 text-xs sm:text-sm font-medium transition ${
+            used ? 'bg-[#E5D5B5] border-[#C2A87E] text-[#8C6D46] opacity-50 cursor-not-allowed' : 'bg-[#FFFDF8] hover:bg-[#F3E6CC] border-[#C2A87E] hover:border-[#8B5A2B] text-[#2C1E12] shadow-xs cursor-pointer'
+          }">
+            ${item.text}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btn-submit-order').disabled = gameState.chronoUserOrder.length !== 4 || gameState.isAnswered;
+    }
+
+    function pickChronoItem(shuffledIdx) {
+      if (gameState.isAnswered || gameState.chronoUserOrder.length >= 4) return;
+      sound.playClick();
+      const q = gameState.questions[gameState.currentIndex];
+      const item = q._shuffledChrono[shuffledIdx];
+      if (!gameState.chronoUserOrder.some(x => x.text === item.text)) {
+        gameState.chronoUserOrder.push(item);
+        renderChronoUI();
+      }
+    }
+
+    function removeChronoItem(slotIdx) {
+      if (gameState.isAnswered) return;
+      if (slotIdx === 0 && gameState.chronoLockedFirst) return;
+      sound.playClick();
+      gameState.chronoUserOrder.splice(slotIdx, 1);
+      renderChronoUI();
+    }
+
+    function resetChronoOrder() {
+      if (gameState.isAnswered) return;
+      sound.playClick();
+      gameState.chronoUserOrder = gameState.chronoLockedFirst && gameState.chronoUserOrder.length > 0
+        ? [gameState.chronoUserOrder[0]]
+        : [];
+      renderChronoUI();
+    }
+
+    function submitChronoOrder() {
+      if (gameState.isAnswered || gameState.chronoUserOrder.length !== 4) return;
+      const q = gameState.questions[gameState.currentIndex];
+      const isAllCorrect = gameState.chronoUserOrder.every((item, idx) => item.correctPos === idx);
+
+      document.getElementById('btn-submit-order').disabled = true;
+      document.getElementById('btn-reset-order').disabled = true;
+
+      const slotsEl = document.getElementById('chrono-selected-slots');
+      slotsEl.innerHTML = gameState.chronoUserOrder.map((item, idx) => {
+        const ok = item.correctPos === idx;
+        return `
+          <div class="p-2.5 rounded-lg border-2 ${ok ? 'bg-[#2E5A36]/15 border-[#2E5A36] text-[#1D3B23]' : 'bg-[#8E2420]/15 border-[#8E2420] text-[#5C1512]'} flex items-center gap-2 text-xs font-bold">
+            <span class="w-5 h-5 rounded ${ok ? 'bg-[#2E5A36]' : 'bg-[#8E2420]'} text-[#FAF3E3] font-stamp flex items-center justify-center shrink-0">${idx + 1}°</span>
+            <span class="truncate">${item.text}</span>
+          </div>
+        `;
+      }).join('');
+
+      finalizeQuestionOutcome({
+        status: isAllCorrect ? 'correct' : 'wrong',
+        userAnswerText: gameState.chronoUserOrder.map((x, i) => `${i + 1}) ${x.text}`).join(' → '),
+        correctAnswerText: q.items.map((t, i) => `${i + 1}) ${t}`).join(' → '),
+        explanation: q.explanation
+      });
+    }
+
+    // =========================================================================
+    // 10. EVALUACIÓN UNIFICADA Y CUADERNO DE REPASO ACUMULADO
+    // =========================================================================
+    function finalizeQuestionOutcome({ status, userAnswerText, correctAnswerText, explanation, isTimeout = false }) {
+      gameState.isAnswered = true;
+      gameState.answeredCount++;
+
+      const q = gameState.questions[gameState.currentIndex];
+      const card = document.getElementById('question-card');
+      let pointsEarned = 0;
+
+      // Bonificación proporcional al tiempo máximo de la pregunta (25s o 50s en cronología)
+      let speedBonus = 25;
+      if (config.mode !== 'blitz') {
+        const ratio = Math.max(0, gameState.questionTimeLeft) / Math.max(1, gameState.questionMaxTime);
+        speedBonus = Math.round(ratio * 100);
+      }
+
+      if (status === 'correct') {
+        gameState.streak++;
+        gameState.correctCount++;
+        if (gameState.streak > gameState.maxStreak) gameState.maxStreak = gameState.streak;
+        const mult = getMultiplier(gameState.streak);
+        pointsEarned = (100 + speedBonus) * mult;
+        gameState.score += pointsEarned;
+        sound.playCorrect(gameState.streak);
+        card.classList.add('animate-bounce-short');
+      } else if (status === 'partial') {
+        pointsEarned = 50;
+        gameState.score += pointsEarned;
+        sound.playPartial();
+      } else {
+        gameState.streak = 0;
+        if (config.mode === 'classic') gameState.lives--;
+        sound.playWrong();
+        card.classList.add('animate-shake');
+      }
+
+      if (status !== 'correct') {
+        gameState.missedQuestions.push({
+          question: q.question,
+          year: q.year,
+          unitLabel: q.unitLabel,
+          userAnswer: userAnswerText,
+          correctAnswer: correctAnswerText,
+          explanation
+        });
+      }
+
+      renderHUD();
+      showFeedbackBanner(status, pointsEarned, explanation, isTimeout);
+    }
+
+    function handleTurnTimeout() {
+      if (gameState.isAnswered) return;
+      const q = gameState.questions[gameState.currentIndex];
+      let correctAnswerText = '';
+
+      if (q.type === 'mcq') {
+        document.querySelectorAll('.mcq-opt-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (q._renderedOptions[idx].isCorrect) {
+            btn.className = 'mcq-opt-btn w-full text-left p-3.5 sm:p-4 rounded-xl bg-[#2E5A36]/15 border-2 border-[#2E5A36] text-[#1D3B23] font-bold text-sm sm:text-base flex items-start gap-3';
+          } else btn.classList.add('opacity-45');
+        });
+        correctAnswerText = q._renderedOptions.find(o => o.isCorrect).text;
+      } else if (q.type === 'tf') {
+        document.getElementById('tf-btn-true').disabled = true;
+        document.getElementById('tf-btn-false').disabled = true;
+        document.getElementById('btn-submit-tf').disabled = true;
+        correctAnswerText = `${q.statementIsTrue ? 'Verdadero' : 'Falso'} — "${q.justifications[q.correctJustificationIndex]}"`;
+      } else {
+        document.getElementById('btn-submit-order').disabled = true;
+        document.getElementById('btn-reset-order').disabled = true;
+        correctAnswerText = q.items.map((t, i) => `${i + 1}) ${t}`).join(' → ');
+      }
+
+      finalizeQuestionOutcome({
+        status: 'wrong',
+        userAnswerText: '⏱️ Tiempo agotado',
+        correctAnswerText,
+        explanation: q.explanation,
+        isTimeout: true
+      });
+    }
+
+    function showFeedbackBanner(status, points, explanation, isTimeout) {
+      const panel = document.getElementById('feedback-panel');
+      const banner = document.getElementById('feedback-banner');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const ptsBadge = document.getElementById('feedback-points');
+      const expText = document.getElementById('feedback-explanation');
+      const nextBtn = document.getElementById('btn-next-question');
+
+      panel.classList.remove('hidden');
+      expText.textContent = explanation;
+
+      if (status === 'correct') {
+        banner.className = 'p-4 rounded-xl border-2 border-emerald-500/50 bg-emerald-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        icon.textContent = '✅';
+        title.textContent = gameState.streak >= 2 ? `¡Excelente! Racha x${getMultiplier(gameState.streak)}` : '¡Respuesta Correcta!';
+        title.className = 'font-bold text-sm sm:text-base text-emerald-900';
+        ptsBadge.textContent = `+${points} pts`;
+        ptsBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-600 text-white';
+      } else if (status === 'partial') {
+        banner.className = 'p-4 rounded-xl border-2 border-amber-500/60 bg-amber-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        icon.textContent = '⚖️';
+        title.textContent = 'Acierto parcial (V/F correcto, revisar fundamento)';
+        title.className = 'font-bold text-sm sm:text-base text-amber-900';
+        ptsBadge.textContent = `+${points} pts`;
+        ptsBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-600 text-white';
+      } else {
+        banner.className = 'p-4 rounded-xl border-2 border-rose-500/50 bg-rose-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        icon.textContent = isTimeout ? '⏳' : '❌';
+        title.textContent = isTimeout ? '¡Se terminó el tiempo!' : 'Respuesta Incorrecta';
+        title.className = 'font-bold text-sm sm:text-base text-rose-900';
+        ptsBadge.textContent = config.mode === 'classic' ? '-1 Vida ❤️' : '0 pts';
+        ptsBadge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-600 text-white';
+      }
+
+      const isEndClassic = config.mode === 'classic' && (gameState.lives <= 0 || gameState.currentIndex + 1 >= gameState.questions.length);
+
+      nextBtn.innerHTML = isEndClassic ? '<span>Ver Resultados</span><span>🏆</span>' : '<span>Siguiente</span><span>→</span>';
+    }
+
+    function nextQuestion() {
+      sound.playClick();
+      if (config.mode === 'classic' && (gameState.lives <= 0 || gameState.currentIndex + 1 >= gameState.questions.length)) {
+        finishGame();
+        return;
+      }
+      gameState.currentIndex++;
+      renderQuestion();
+    }
+
+    // =========================================================================
+    // 11. COMODINES ADAPTATIVOS
+    // =========================================================================
+    function useLifelineDiscard() {
+      if (gameState.isAnswered) return;
+      const lifelines = gameState.lifelines;
+      if (!lifelines.discard) return;
+
+      lifelines.discard = false;
+      updateLifelinesUI();
+      sound.playLifeline();
+
+      const q = gameState.questions[gameState.currentIndex];
+      if (q.type === 'mcq') {
+        const wrong = [];
+        q._renderedOptions.forEach((o, i) => { if (!o.isCorrect) wrong.push(i); });
+        const btns = document.querySelectorAll('.mcq-opt-btn');
+        shuffleArray(wrong).slice(0, 2).forEach(i => {
+          btns[i].disabled = true;
+          btns[i].classList.add('opacity-25', 'line-through', 'pointer-events-none');
+        });
+      } else if (q.type === 'tf') {
+        const wrong = [];
+        q._renderedJusts.forEach((j, i) => { if (!j.isCorrect && i !== gameState.tfSelectedJustIdx) wrong.push(i); });
+        const btns = document.querySelectorAll('.tf-just-btn');
+        if (wrong.length > 0) {
+          const target = wrong[0];
+          btns[target].disabled = true;
+          btns[target].classList.add('opacity-25', 'line-through', 'pointer-events-none');
+        }
+      } else if (q.type === 'order') {
+        const firstCorrectItem = q._shuffledChrono.find(x => x.correctPos === 0);
+        if (firstCorrectItem) {
+          const rest = gameState.chronoUserOrder.filter(x => x.text !== firstCorrectItem.text);
+          gameState.chronoUserOrder = [firstCorrectItem, ...rest].slice(0, 4);
+          gameState.chronoLockedFirst = true;
+          renderChronoUI();
+        }
+      }
+    }
+
+    function useLifelineHint() {
+      if (gameState.isAnswered) return;
+      const lifelines = gameState.lifelines;
+      if (!lifelines.hint) return;
+
+      lifelines.hint = false;
+      updateLifelinesUI();
+      sound.playLifeline();
+
+      const q = gameState.questions[gameState.currentIndex];
+      document.getElementById('hint-text').textContent = q.hint;
+      document.getElementById('hint-box').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 12. RESULTADOS, GUARDADO DE INTENTOS Y EXPORTACIÓN
+    // =========================================================================
+    function getUnitDisplayName(unitId) {
+      const allUnits = [...UNITS_BY_YEAR['3'], ...UNITS_BY_YEAR['4']];
+      const found = allUnits.find(u => u.id === unitId);
+      return found ? found.label : unitId;
+    }
+
+    function getDifficultyDisplayName(diff) {
+      return { all: 'Todos los niveles', inicial: 'Inicial', examen: 'Examen', desafio: 'Desafío' }[diff] || diff;
+    }
+
+    function formatDateTimeNow() {
+      const now = new Date();
+      const d = now.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const t = now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      return `${d} ${t}`;
+    }
+
+    function finishGame() {
+      clearTimers();
+      sound.playVictory();
+      showView('view-results');
+
+      const timestamp = formatDateTimeNow();
+      const unitName = getUnitDisplayName(config.unit);
+      const diffName = getDifficultyDisplayName(config.difficulty);
+      const failedTopics = [...new Set(gameState.missedQuestions.map(m => m.unitLabel.replace(/^[34]° Año • /, '')))].join(', ') || 'Ninguno';
+
+      const totalAns = Math.max(1, gameState.answeredCount);
+      const accuracy = Math.round((gameState.correctCount / totalAns) * 100);
+
+      let rank = { icon: '📜', title: 'Aprendiz de Archivo', desc: 'Revisá los datos clave y volvé a intentarlo.' };
+      if (accuracy >= 85 && gameState.score >= 900) {
+        rank = { icon: '👑', title: 'Historiador/a Maestro/a', desc: 'Dominio sobresaliente de los procesos históricos.' };
+      } else if (accuracy >= 65) {
+        rank = { icon: '🏛️', title: 'Cronista Destacado/a', desc: 'Muy buen desempeño en el análisis de los temas.' };
+      } else if (accuracy >= 40) {
+        rank = { icon: '🧭', title: 'Investigador/a en Formación', desc: 'Buen avance. Repasá las consignas falladas.' };
+      }
+
+      const isGroup = !config.isOutsider && config.participationType === 'group';
+      const subMembersEl = document.getElementById('result-sub-members');
+
+      if (config.isOutsider) {
+        document.getElementById('result-player-label').textContent = `${config.player1} • Outsider (Temario ${config.year}° Año)`;
+        subMembersEl.textContent = config.outsiderEmail;
+        subMembersEl.classList.remove('hidden');
+      } else if (isGroup) {
+        document.getElementById('result-player-label').textContent = `${config.player1} • Grupal (${config.division})`;
+        subMembersEl.textContent = `Integrantes: ${config.groupMembers.join(' | ')}`;
+        subMembersEl.classList.remove('hidden');
+      } else {
+        document.getElementById('result-player-label').textContent = `${config.player1} • ${config.division}`;
+        subMembersEl.classList.add('hidden');
+      }
+
+      document.getElementById('result-badge-icon').textContent = rank.icon;
+      document.getElementById('result-rank-title').textContent = rank.title;
+      document.getElementById('result-rank-desc').textContent = rank.desc;
+
+      document.getElementById('stat-score').textContent = gameState.score.toLocaleString('es-AR');
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('stat-correct').textContent = `${gameState.correctCount}/${gameState.answeredCount}`;
+      document.getElementById('stat-max-streak').textContent = `${gameState.maxStreak}🔥`;
+
+      const modeLabel = config.mode === 'classic' ? 'Clásico' : 'Contrarreloj';
+      const partLabel = config.isOutsider ? 'Outsider' : (isGroup ? 'Grupal' : 'Individual');
+
+      const attemptObj = {
+        id: String(Date.now()),
+        timestamp,
+        isOutsider: config.isOutsider,
+        email: config.isOutsider ? config.outsiderEmail : '',
+        participationType: partLabel,
+        members: isGroup ? [...config.groupMembers] : [],
+        studentName: config.player1,
+        division: config.isOutsider ? 'Outsider' : config.division,
+        year: config.year,
+        mode: modeLabel,
+        unit: unitName,
+        difficulty: diffName,
+        score: gameState.score,
+        correct: gameState.correctCount,
+        total: gameState.answeredCount,
+        accuracy,
+        failedTopics
+      };
+
+      saveAttemptToHistory(attemptObj);
+      lastSavedAttempt = attemptObj;
+
+      saveScoreToLeaderboard({
+        name: config.player1,
+        division: config.isOutsider ? 'Outsider' : config.division,
+        isOutsider: config.isOutsider,
+        year: config.year,
+        score: gameState.score,
+        accuracy,
+        mode: modeLabel
+      });
+
+      const missedCount = gameState.missedQuestions.length;
+      const reviewBtn = document.getElementById('btn-toggle-review');
+      const reviewLabel = document.getElementById('btn-review-label');
+      document.getElementById('review-section').classList.add('hidden');
+
+      if (missedCount === 0) {
+        reviewLabel.textContent = '¡0 Errores!';
+        reviewBtn.disabled = true;
+        reviewBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        reviewLabel.textContent = `Revisar Errores (${missedCount})`;
+        reviewBtn.disabled = false;
+        reviewBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        renderMissedQuestions();
+      }
+
+      const rankFilter = config.isOutsider ? 'outsider' : config.year;
+      document.getElementById('results-rank-year-label').textContent = config.isOutsider ? 'Outsiders' : `${config.year}° Año`;
+      renderLeaderboard('results-leaderboard', 5, rankFilter);
+    }
+
+    function renderMissedQuestions() {
+      document.getElementById('review-list').innerHTML = gameState.missedQuestions.map((item, idx) => `
+        <div class="bg-[#FFFDF8] text-[#2C1E12] rounded-xl p-4 border-l-4 border-[#8E2420] border border-[#C2A87E]">
+          <div class="flex items-center justify-between text-xs font-stamp text-[#5C4632] mb-1">
+            <span>Foja con error #${idx + 1}</span>
+            <span>${escapeHTML(item.unitLabel)}</span>
+          </div>
+          <p class="font-bold text-sm mb-2">${escapeHTML(item.question)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-2">
+            <div class="p-2 rounded-lg bg-[#8E2420]/10 border border-[#8E2420]/40 text-[#5C1512]">
+              <strong class="block">Tu respuesta:</strong> ${escapeHTML(item.userAnswer)}
+            </div>
+            <div class="p-2 rounded-lg bg-[#2E5A36]/10 border border-[#2E5A36]/40 text-[#1D3B23]">
+              <strong class="block">Correcta:</strong> ${escapeHTML(item.correctAnswer)}
+            </div>
+          </div>
+          <p class="text-xs text-[#2C1E12] bg-[#F3E6CC] p-2 rounded-lg border border-[#C2A87E]">
+            <strong>📌 Dato clave:</strong> ${escapeHTML(item.explanation)}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    function toggleReviewSection() {
+      sound.playClick();
+      document.getElementById('review-section').classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 13. HISTORIAL DE INTENTOS, COMPROBANTE Y EXPORTACIÓN CSV
+    // =========================================================================
+    function getAttemptHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAttemptToHistory(attempt) {
+      try {
+        const list = getAttemptHistory();
+        list.unshift(attempt);
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 500)));
+      } catch (e) {}
+      updateAllCounters();
+    }
+
+    function getNotebookItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_NOTEBOOK);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveToNotebookStorage(item) {
+      try {
+        const list = getNotebookItems();
+        if (!list.some(x => x.id === item.id)) {
+          list.unshift(item);
+          localStorage.setItem(STORAGE_KEY_NOTEBOOK, JSON.stringify(list.slice(0, 100)));
+        }
+      } catch (e) {}
+      updateAllCounters();
+    }
+
+    function updateAllCounters() {
+      const hCount = getAttemptHistory().length;
+      const nCount = getNotebookItems().length;
+      ['header-history-count', 'step2-history-count'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = hCount;
+      });
+      ['header-notebook-count', 'step2-notebook-count'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = nCount;
+      });
+    }
+
+    function openHistoryModal() {
+      sound.playClick();
+      document.getElementById('history-filter-year').value = 'all';
+      document.getElementById('history-filter-division').value = 'all';
+      document.getElementById('history-search').value = '';
+      renderHistoryTable();
+      document.getElementById('modal-history').classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('modal-history').classList.add('hidden');
+    }
+
+    function getFilteredHistory() {
+      const yearFilter = document.getElementById('history-filter-year').value;
+      const divFilter = document.getElementById('history-filter-division').value;
+      const search = document.getElementById('history-search').value.trim().toLowerCase();
+
+      return getAttemptHistory().filter(item => {
+        if (yearFilter === 'outsider' && !item.isOutsider) return false;
+        if ((yearFilter === '3' || yearFilter === '4') && (item.isOutsider || item.year !== yearFilter)) return false;
+        if (divFilter !== 'all' && item.division !== divFilter) return false;
+        if (search) {
+          const hay = `${item.studentName} ${item.division} ${item.email || ''} ${(item.members || []).join(' ')} ${item.unit} ${item.mode}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderHistoryTable() {
+      const container = document.getElementById('modal-history-content');
+      const list = getFilteredHistory();
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-center text-[#5C4632] text-sm py-8">No hay intentos registrados que coincidan con el filtro seleccionado.</p>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-[#F3E6CC] sticky top-0 border-b border-[#8C6D46] text-[#5C4632] uppercase text-[10px]">
+            <tr>
+              <th class="py-2.5 px-3">Fecha / Hora</th>
+              <th class="py-2.5 px-3">Participante / Grupo</th>
+              <th class="py-2.5 px-3">Curso / Tipo</th>
+              <th class="py-2.5 px-3">Unidad / Modo</th>
+              <th class="py-2.5 px-3 text-right">Aciertos</th>
+              <th class="py-2.5 px-3 text-right">Puntaje</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#C2A87E]">
+            ${list.map(row => {
+              const badgeClass = row.isOutsider
+                ? 'bg-[#8E2420]/15 text-[#8E2420] border border-[#8E2420]/30'
+                : (row.year === '3' ? 'bg-[#8B5A2B]/15 text-[#6E441D]' : 'bg-[#2E5A36]/15 text-[#2E5A36]');
+
+              const subInfo = row.isOutsider && row.email
+                ? `<span class="block text-[10px] text-[#8E2420]">${escapeHTML(row.email)} · Temario ${row.year}°</span>`
+                : (row.members && row.members.length > 0
+                  ? `<span class="block text-[10px] text-[#5C4632]">Integrantes: ${escapeHTML(row.members.join(' · '))}</span>`
+                  : '');
+
+              return `
+                <tr class="hover:bg-[#FAF3E3] text-[#2C1E12]">
+                  <td class="py-2.5 px-3 text-[#5C4632] whitespace-nowrap font-stamp">${row.timestamp}</td>
+                  <td class="py-2.5 px-3">
+                    <span class="font-bold text-[#2C1E12] block">${escapeHTML(row.studentName)}</span>
+                    ${subInfo}
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <span class="px-2 py-0.5 rounded font-bold text-[10px] ${badgeClass}">
+                      ${escapeHTML(row.division || (row.year + '° Año'))}
+                    </span>
+                    <span class="block text-[10px] text-[#5C4632] mt-0.5">${escapeHTML(row.participationType || 'Individual')}</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-[#2C1E12]">
+                    <span class="block font-semibold">${escapeHTML(row.unit)}</span>
+                    <span class="text-[10px] text-[#5C4632]">${escapeHTML(row.mode)}</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                    <span class="font-bold text-[#2E5A36]">${row.correct}/${row.total}</span>
+                    <span class="text-[#5C4632] text-[10px]">(${row.accuracy}%)</span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-stamp font-bold text-[#6E441D] whitespace-nowrap">
+                    ${row.score.toLocaleString('es-AR')}
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function copyTextFallback(text, buttonLabelId, feedbackText) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        const lbl = document.getElementById(buttonLabelId);
+        if (lbl) {
+          const prev = lbl.textContent;
+          lbl.textContent = feedbackText;
+          setTimeout(() => { lbl.textContent = prev; }, 2200);
+        }
+      } catch (e) {}
+      document.body.removeChild(textarea);
+    }
+
+    function copyLastAttemptReceipt() {
+      if (!lastSavedAttempt) return;
+      sound.playClick();
+      const a = lastSavedAttempt;
+      const lines = [
+        `🏛️ DESAFÍO HISTÓRICO - COLEGIO DON BOSCO`,
+        `• Participante: ${a.studentName}`,
+        `• Curso / Perfil: ${a.division} (Temario ${a.year}° Año) · ${a.participationType || 'Individual'}`
+      ];
+      if (a.isOutsider && a.email) lines.push(`• Correo Outsider: ${a.email}`);
+      if (a.members && a.members.length > 0) lines.push(`• Integrantes del Grupo: ${a.members.join(' | ')}`);
+      lines.push(
+        `• Fecha y hora: ${a.timestamp}`,
+        `• Unidad: ${a.unit} (${a.mode})`,
+        `• Resultado: ${a.correct}/${a.total} aciertos (${a.accuracy}%) — ${a.score} pts`,
+        `• Temas a reforzar: ${a.failedTopics}`
+      );
+      copyTextFallback(lines.join('\n'), 'btn-copy-receipt-label', '¡Copiado ✓!');
+    }
+
+    function copyAllHistoryToClipboard() {
+      sound.playClick();
+      const list = getFilteredHistory();
+      if (list.length === 0) return;
+      const header = ['Fecha', 'Participante', 'Curso/Perfil', 'Tipo', 'Correo', 'Integrantes', 'Temario', 'Unidad', 'Modalidad', 'Aciertos', 'Total', 'Precision%', 'Puntaje'].join('\t');
+      const rows = list.map(r => [
+        r.timestamp,
+        r.studentName,
+        r.division || `${r.year}° Año`,
+        r.participationType || 'Individual',
+        r.email || '-',
+        (r.members && r.members.length > 0) ? r.members.join(' | ') : '-',
+        `${r.year}° Año`,
+        r.unit,
+        r.mode,
+        r.correct,
+        r.total,
+        `${r.accuracy}%`,
+        r.score
+      ].join('\t'));
+      copyTextFallback([header, ...rows].join('\n'), 'btn-copy-all-history', '¡Tabla copiada ✓!');
+    }
+
+    function exportHistoryCSV() {
+      sound.playClick();
+      const list = getFilteredHistory();
+      if (list.length === 0) return;
+
+      const headers = ['Fecha y Hora', 'Participante / Equipo', 'Curso / Perfil', 'Tipo Participacion', 'Correo Outsider', 'Integrantes Grupo', 'Temario', 'Unidad', 'Modalidad', 'Dificultad', 'Aciertos', 'Respondidas', 'Precision (%)', 'Puntaje', 'Temas a Reforzar'];
+      const escapeCSV = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+      const csvLines = [
+        headers.map(escapeCSV).join(';'),
+        ...list.map(r => [
+          r.timestamp,
+          r.studentName,
+          r.division || `${r.year}° Año`,
+          r.participationType || 'Individual',
+          r.email || '',
+          (r.members && r.members.length > 0) ? r.members.join(' | ') : '',
+          `${r.year}° Año`,
+          r.unit,
+          r.mode,
+          r.difficulty,
+          r.correct,
+          r.total,
+          r.accuracy,
+          r.score,
+          r.failedTopics
+        ].map(escapeCSV).join(';'))
+      ];
+
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `desafio_historico_don_bosco_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function requestClearHistory() {
+      pendingConfirmCallback = () => {
+        try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+        updateAllCounters();
+        renderHistoryTable();
+        closeConfirmModal();
+      };
+      document.getElementById('confirm-modal-title').textContent = '¿Borrar todo el historial?';
+      document.getElementById('confirm-modal-desc').textContent = 'Se eliminarán todos los intentos guardados en este dispositivo.';
+      document.getElementById('confirm-modal-action').textContent = 'Borrar todo';
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 14. CUADERNO DE REPASO ACUMULADO
+    // =========================================================================
+    function openNotebookModal() {
+      sound.playClick();
+      const items = getNotebookItems();
+      const container = document.getElementById('modal-notebook-content');
+
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-center text-[#5C4632] text-sm py-8">Todavía no tenés consignas registradas en el Cuaderno de Repaso.</p>`;
+      } else {
+        container.innerHTML = items.map(item => `
+          <div class="p-3.5 rounded-xl bg-[#FFFDF8] border border-[#C2A87E] border-l-4 border-l-[#8E2420] space-y-1.5">
+            <span class="font-stamp text-[10px] uppercase text-[#5C4632] block">${escapeHTML(item.unitLabel)}</span>
+            <p class="font-bold text-xs sm:text-sm text-[#2C1E12]">${escapeHTML(item.question)}</p>
+            <p class="text-xs text-[#1D3B23] bg-[#2E5A36]/10 px-2.5 py-1.5 rounded-lg">
+              <strong>Respuesta correcta:</strong> ${escapeHTML(item.correctAnswer)}
+            </p>
+            <p class="text-xs text-[#2C1E12] bg-[#F3E6CC] px-2.5 py-1.5 rounded-lg">
+              <strong>📌 Dato clave:</strong> ${escapeHTML(item.explanation)}
+            </p>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-notebook').classList.remove('hidden');
+    }
+
+    function closeNotebookModal() {
+      document.getElementById('modal-notebook').classList.add('hidden');
+    }
+
+    function clearNotebookStorage() {
+      try { localStorage.removeItem(STORAGE_KEY_NOTEBOOK); } catch (e) {}
+      updateAllCounters();
+      openNotebookModal();
+    }
+
+    // =========================================================================
+    // 15. GESTOR DOCENTE DE NÓMINAS
+    // =========================================================================
+    function openRosterModal() {
+      sound.playClick();
+      document.getElementById('roster-feedback-msg').classList.add('hidden');
+      loadRosterTextarea();
+      document.getElementById('modal-roster').classList.remove('hidden');
+    }
+
+    function closeRosterModal() {
+      document.getElementById('modal-roster').classList.add('hidden');
+    }
+
+    function loadRosterTextarea() {
+      const div = document.getElementById('roster-division-select').value;
+      const rosters = getStudentRosters();
+      const list = rosters[div] || [];
+      document.getElementById('roster-textarea').value = list.join('\n');
+      updateRosterCountBadge();
+    }
+
+    function updateRosterCountBadge() {
+      const lines = document.getElementById('roster-textarea').value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+      document.getElementById('roster-count-badge').textContent = `${lines.length} alumnos`;
+    }
+
+    function saveRosterChanges() {
+      sound.playClick();
+      const div = document.getElementById('roster-division-select').value;
+      const lines = document.getElementById('roster-textarea').value
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      const rosters = getStudentRosters();
+      rosters[div] = lines;
+      saveStudentRosters(rosters);
+
+      if (!document.getElementById('view-step3').classList.contains('hidden')) {
+        populateStudentDropdowns();
+      }
+
+      const msg = document.getElementById('roster-feedback-msg');
+      msg.textContent = `✓ Nómina de ${div} actualizada (${lines.length} estudiantes).`;
+      msg.classList.remove('hidden');
+    }
+
+    function resetDefaultRosters() {
+      sound.playClick();
+      try { localStorage.removeItem(ROSTER_STORAGE_KEY); } catch (e) {}
+      loadRosterTextarea();
+      if (!document.getElementById('view-step3').classList.contains('hidden')) {
+        populateStudentDropdowns();
+      }
+      const msg = document.getElementById('roster-feedback-msg');
+      msg.textContent = '✓ Se restauraron las 5 nóminas oficiales del Colegio Don Bosco.';
+      msg.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 16. RANKING POR AÑO / OUTSIDERS
+    // =========================================================================
+    function getLeaderboard() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RANK);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScoreToLeaderboard(entry) {
+      if (entry.score <= 0) return;
+      try {
+        const list = getLeaderboard();
+        list.push(entry);
+        list.sort((a, b) => b.score - a.score);
+        localStorage.setItem(STORAGE_KEY_RANK, JSON.stringify(list.slice(0, 60)));
+      } catch (e) {}
+    }
+
+    function renderLeaderboard(containerId, limit = 10, yearFilter = 'all') {
+      const container = document.getElementById(containerId);
+      let list = getLeaderboard();
+
+      if (yearFilter === 'outsider') {
+        list = list.filter(r => r.isOutsider);
+      } else if (yearFilter === '3' || yearFilter === '4') {
+        list = list.filter(r => !r.isOutsider && r.year === yearFilter);
+      }
+      list = list.slice(0, limit);
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-center text-[#5C4632] text-xs sm:text-sm py-5 archive-subcard rounded-xl">Aún no hay puntajes registrados en esta categoría.</p>`;
+        return;
+      }
+
+      const medals = ['🥇', '🥈', '🥉'];
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-[#8C6D46] text-[#5C4632] uppercase text-[10px]">
+              <th class="py-2 px-2">Pos.</th>
+              <th class="py-2 px-2">Participante</th>
+              <th class="py-2 px-2">Curso / Perfil</th>
+              <th class="py-2 px-2 text-right">Precisión</th>
+              <th class="py-2 px-2 text-right">Puntos</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#C2A87E]">
+            ${list.map((row, idx) => `
+              <tr class="${idx === 0 ? 'bg-[#F3E6CC] text-[#2C1E12] font-bold' : 'text-[#2C1E12]'}">
+                <td class="py-2 px-2 font-bold">${medals[idx] || `#${idx + 1}`}</td>
+                <td class="py-2 px-2 truncate max-w-[160px]">${escapeHTML(row.name)}</td>
+                <td class="py-2 px-2 text-[11px] text-[#5C4632]">${escapeHTML(row.division || (row.year + '° Año'))}</td>
+                <td class="py-2 px-2 text-right text-[#2E5A36] font-bold">${row.accuracy}%</td>
+                <td class="py-2 px-2 text-right font-stamp font-bold text-[#6E441D]">${row.score.toLocaleString('es-AR')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function openRankingModal() {
+      sound.playClick();
+      switchRankingTab(currentRankingTab);
+      document.getElementById('modal-ranking').classList.remove('hidden');
+    }
+
+    function switchRankingTab(tab) {
+      currentRankingTab = tab;
+      ['3', '4', 'outsider', 'all'].forEach(t => {
+        const el = document.getElementById(`rank-tab-${t}`);
+        if (!el) return;
+        el.className = t === tab
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-[#8B5A2B] text-[#FAF3E3] cursor-pointer'
+          : 'px-3 py-1 rounded-lg text-xs font-bold bg-[#F3E6CC] text-[#5C4632] border border-[#C2A87E] cursor-pointer';
+      });
+      renderLeaderboard('modal-leaderboard-content', 10, tab);
+    }
+
+    function closeRankingModal() {
+      document.getElementById('modal-ranking').classList.add('hidden');
+    }
+
+    function clearLeaderboard() {
+      try { localStorage.removeItem(STORAGE_KEY_RANK); } catch (e) {}
+      renderLeaderboard('results-leaderboard', 5, config.isOutsider ? 'outsider' : config.year);
+      renderLeaderboard('modal-leaderboard-content', 10, currentRankingTab);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
