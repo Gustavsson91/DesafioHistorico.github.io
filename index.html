@@ -835,6 +835,10 @@
       <!-- Filtros y Exportación -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 mb-3">
         <div class="flex flex-wrap items-center gap-2 flex-1">
+          <span id="history-sync-status" class="px-2.5 py-1.5 rounded-xl bg-[#F3E6CC] border border-[#C2A87E] text-[#5C4632] text-[11px] font-semibold">
+            🔄 Sincronizando aula...
+          </span>
+
           <select id="history-filter-year" onchange="renderHistoryTable()" class="px-3 py-2 rounded-xl bg-[#FFFDF8] border border-[#8C6D46] text-xs sm:text-sm text-[#2C1E12] outline-none">
             <option value="all">Todos los registros</option>
             <option value="3">Solo 3° Año</option>
@@ -873,7 +877,7 @@
 
       <div class="mt-4 pt-3 border-t border-[#C2A87E] flex items-center justify-between">
         <button type="button" onclick="requestClearHistory()" class="text-xs text-[#8E2420] hover:underline font-semibold cursor-pointer">
-          Borrar historial del dispositivo
+          Borrar registros del dispositivo
         </button>
         <button type="button" onclick="closeHistoryModal()" class="btn-bronze px-4 py-2 rounded-xl font-bold text-sm cursor-pointer">
           Cerrar
@@ -1002,6 +1006,157 @@
   </footer>
 
   <!-- ==================== JAVASCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'desafio-historico-don-bosco';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudReady = false;
+    let cloudHistoryCache = [];
+    let cloudRankCache = [];
+
+    function getSharedAttemptsCollection() {
+      if (!db || !currentUser) return null;
+      return collection(db, 'artifacts', appId, 'public', 'data', 'intentos_aula');
+    }
+
+    function getSharedRankCollection() {
+      if (!db || !currentUser) return null;
+      return collection(db, 'artifacts', appId, 'public', 'data', 'ranking_aula');
+    }
+
+    function updateSyncStatusBadge(text, isOk = true) {
+      const el = document.getElementById('history-sync-status');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isOk
+        ? 'px-2.5 py-1.5 rounded-xl bg-[#2E5A36]/10 border border-[#2E5A36]/30 text-[#2E5A36] text-[11px] font-bold'
+        : 'px-2.5 py-1.5 rounded-xl bg-[#F3E6CC] border border-[#C2A87E] text-[#5C4632] text-[11px] font-semibold';
+    }
+
+    function startSharedListeners() {
+      const attemptsCol = getSharedAttemptsCollection();
+      const rankCol = getSharedRankCollection();
+      if (!attemptsCol || !rankCol) return;
+
+      cloudReady = true;
+      updateSyncStatusBadge('☁️ Aula conectada en vivo', true);
+
+      onSnapshot(
+        attemptsCol,
+        (snapshot) => {
+          const rows = [];
+          snapshot.forEach(docSnap => {
+            rows.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          rows.sort((a, b) => Number(b.createdAtMs || b.id || 0) - Number(a.createdAtMs || a.id || 0));
+          cloudHistoryCache = rows.slice(0, 500);
+          updateAllCounters();
+          if (!document.getElementById('modal-history').classList.contains('hidden')) {
+            renderHistoryTable();
+          }
+        },
+        () => {
+          updateSyncStatusBadge('⚠️ Modo local (sin conexión compartida)', false);
+        }
+      );
+
+      onSnapshot(
+        rankCol,
+        (snapshot) => {
+          const rows = [];
+          snapshot.forEach(docSnap => {
+            rows.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          rows.sort((a, b) => (b.score || 0) - (a.score || 0));
+          cloudRankCache = rows.slice(0, 100);
+          if (!document.getElementById('view-results').classList.contains('hidden')) {
+            const rankFilter = config.isOutsider ? 'outsider' : config.year;
+            renderLeaderboard('results-leaderboard', 5, rankFilter);
+          }
+          if (!document.getElementById('modal-ranking').classList.contains('hidden')) {
+            renderLeaderboard('modal-leaderboard-content', 10, currentRankingTab);
+          }
+        },
+        () => {}
+      );
+    }
+
+    async function initCloudSync() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        updateSyncStatusBadge('💾 Guardado local del dispositivo', false);
+        return;
+      }
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (currentUser) {
+          startSharedListeners();
+        }
+      } catch (e) {
+        updateSyncStatusBadge('💾 Guardado local del dispositivo', false);
+      }
+    }
+
+    async function pushAttemptToCloud(attempt) {
+      const col = getSharedAttemptsCollection();
+      if (!col || !currentUser) return;
+      try {
+        const docId = String(attempt.id || Date.now());
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'intentos_aula', docId), {
+          ...attempt,
+          id: docId,
+          createdAtMs: Number(docId) || Date.now(),
+          submittedByUid: currentUser.uid
+        });
+      } catch (e) {}
+    }
+
+    async function pushRankEntryToCloud(entry) {
+      const col = getSharedRankCollection();
+      if (!col || !currentUser) return;
+      try {
+        const docId = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'ranking_aula', docId), {
+          ...entry,
+          createdAtMs: Date.now(),
+          submittedByUid: currentUser.uid
+        });
+      } catch (e) {}
+    }
+
+    async function clearCloudCollections() {
+      if (!db || !currentUser) return;
+      try {
+        const attSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'intentos_aula'));
+        await Promise.all(attSnap.docs.map(d => deleteDoc(d.ref)));
+        const rankSnap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'ranking_aula'));
+        await Promise.all(rankSnap.docs.map(d => deleteDoc(d.ref)));
+      } catch (e) {}
+    }
+
+    window.pushAttemptToCloud = pushAttemptToCloud;
+    window.pushRankEntryToCloud = pushRankEntryToCloud;
+    window.clearCloudCollections = clearCloudCollections;
+    window.isCloudHistoryActive = () => cloudReady;
+    window.getCloudHistoryList = () => cloudHistoryCache;
+    window.getCloudRankList = () => cloudRankCache;
+
+    initCloudSync();
+  </script>
   <script>
     // =========================================================================
     // 1. CINCO NÓMINAS OFICIALES DE ESTUDIANTES (COLEGIO DON BOSCO)
@@ -3149,7 +3304,7 @@
       saveAttemptToHistory(attemptObj);
       lastSavedAttempt = attemptObj;
 
-      saveScoreToLeaderboard({
+      const rankEntry = {
         name: config.player1,
         division: config.isOutsider ? 'Outsider' : config.division,
         isOutsider: config.isOutsider,
@@ -3157,7 +3312,8 @@
         score: gameState.score,
         accuracy,
         mode: modeLabel
-      });
+      };
+      saveScoreToLeaderboard(rankEntry);
 
       const missedCount = gameState.missedQuestions.length;
       const reviewBtn = document.getElementById('btn-toggle-review');
@@ -3212,20 +3368,41 @@
     // 13. HISTORIAL DE INTENTOS, COMPROBANTE Y EXPORTACIÓN CSV
     // =========================================================================
     function getAttemptHistory() {
+      let localList = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
-        return raw ? JSON.parse(raw) : [];
+        localList = raw ? JSON.parse(raw) : [];
       } catch (e) {
-        return [];
+        localList = [];
       }
+
+      if (typeof window.isCloudHistoryActive === 'function' && window.isCloudHistoryActive()) {
+        const cloudList = window.getCloudHistoryList() || [];
+        const mergedMap = new Map();
+        [...cloudList, ...localList].forEach(item => {
+          const key = String(item.id || `${item.timestamp}_${item.studentName}_${item.score}`);
+          if (!mergedMap.has(key)) mergedMap.set(key, item);
+        });
+        return Array.from(mergedMap.values()).sort(
+          (a, b) => Number(b.createdAtMs || b.id || 0) - Number(a.createdAtMs || a.id || 0)
+        );
+      }
+      return localList;
     }
 
     function saveAttemptToHistory(attempt) {
+      const enriched = { ...attempt, createdAtMs: Number(attempt.id) || Date.now() };
       try {
-        const list = getAttemptHistory();
-        list.unshift(attempt);
-        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(list.slice(0, 500)));
+        const list = [];
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        const existing = raw ? JSON.parse(raw) : [];
+        existing.unshift(enriched);
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(existing.slice(0, 500)));
+        list.push(...existing);
       } catch (e) {}
+      if (typeof window.pushAttemptToCloud === 'function') {
+        window.pushAttemptToCloud(enriched);
+      }
       updateAllCounters();
     }
 
@@ -3460,14 +3637,17 @@
     }
 
     function requestClearHistory() {
-      pendingConfirmCallback = () => {
+      pendingConfirmCallback = async () => {
         try { localStorage.removeItem(STORAGE_KEY_HISTORY); } catch (e) {}
+        if (typeof window.clearCloudCollections === 'function') {
+          await window.clearCloudCollections();
+        }
         updateAllCounters();
         renderHistoryTable();
         closeConfirmModal();
       };
-      document.getElementById('confirm-modal-title').textContent = '¿Borrar todo el historial?';
-      document.getElementById('confirm-modal-desc').textContent = 'Se eliminarán todos los intentos guardados en este dispositivo.';
+      document.getElementById('confirm-modal-title').textContent = '¿Borrar todos los registros?';
+      document.getElementById('confirm-modal-desc').textContent = 'Se eliminarán los intentos guardados en el dispositivo y en el espacio compartido del aula.';
       document.getElementById('confirm-modal-action').textContent = 'Borrar todo';
       document.getElementById('modal-confirm').classList.remove('hidden');
     }
@@ -3576,22 +3756,33 @@
     // 16. RANKING POR AÑO / OUTSIDERS
     // =========================================================================
     function getLeaderboard() {
+      let localList = [];
       try {
         const raw = localStorage.getItem(STORAGE_KEY_RANK);
-        return raw ? JSON.parse(raw) : [];
+        localList = raw ? JSON.parse(raw) : [];
       } catch (e) {
-        return [];
+        localList = [];
       }
+
+      if (typeof window.isCloudHistoryActive === 'function' && window.isCloudHistoryActive()) {
+        const cloudList = window.getCloudRankList() || [];
+        return [...cloudList, ...localList].sort((a, b) => (b.score || 0) - (a.score || 0)).slice(0, 80);
+      }
+      return localList;
     }
 
     function saveScoreToLeaderboard(entry) {
       if (entry.score <= 0) return;
       try {
-        const list = getLeaderboard();
+        const raw = localStorage.getItem(STORAGE_KEY_RANK);
+        const list = raw ? JSON.parse(raw) : [];
         list.push(entry);
         list.sort((a, b) => b.score - a.score);
         localStorage.setItem(STORAGE_KEY_RANK, JSON.stringify(list.slice(0, 60)));
       } catch (e) {}
+      if (typeof window.pushRankEntryToCloud === 'function') {
+        window.pushRankEntryToCloud(entry);
+      }
     }
 
     function renderLeaderboard(containerId, limit = 10, yearFilter = 'all') {
@@ -3661,6 +3852,9 @@
 
     function clearLeaderboard() {
       try { localStorage.removeItem(STORAGE_KEY_RANK); } catch (e) {}
+      if (typeof window.clearCloudCollections === 'function') {
+        window.clearCloudCollections();
+      }
       renderLeaderboard('results-leaderboard', 5, config.isOutsider ? 'outsider' : config.year);
       renderLeaderboard('modal-leaderboard-content', 10, currentRankingTab);
     }
