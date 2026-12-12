@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Desafío Histórico — Colegio Don Bosco</title>
+  <title>Desafío Histórico - Prof. GNQ</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
   <style>
+    /* Variables cromáticas del archivo histórico en pergamino sepia */
     :root {
       --bg-parchment: #EFE4CE;
       --surface-card: #FAF3E3;
@@ -94,13 +95,14 @@
           <span>ARCHIVO DE HISTORIA</span>
         </div>
         <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-[#2C1E12] tracking-wide">
-          Desafío Histórico
+          Desafío Histórico - Prof. GNQ
         </h1>
         <p class="text-xs sm:text-sm text-[#5C4632]">
           3° y 4° Año • Consignas de opción múltiple, verdadero/falso justificado y cronología histórica
         </p>
       </div>
 
+      <!-- Acciones principales de navegación y registro -->
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" onclick="openLeaderboardModal()" class="btn-parchment px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
           <span>🏆</span>
@@ -214,11 +216,11 @@
         <button type="button" onclick="chooseMode('review')" class="text-left p-5 rounded-2xl archive-subcard hover:border-[#8B5A2B] transition cursor-pointer space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xl">📖</span>
-            <span class="font-stamp text-[10px] px-2 py-0.5 rounded bg-[#2E5A36]/15 text-[#2E5A36] font-bold">SIN VIDAS · SIN COMODINES</span>
+            <span class="font-stamp text-[10px] px-2 py-0.5 rounded bg-[#2E5A36]/15 text-[#2E5A36] font-bold">SIN VIDAS · SIN COMODINES · SIN RELOJ</span>
           </div>
           <h3 class="text-base font-bold text-[#2C1E12]">Modo Repaso</h3>
           <p class="text-xs text-[#5C4632]">
-            Practicá el temario completo de 10 consignas sin vidas ni comodines, leyendo cada dato clave al avanzar.
+            Practicá el temario de 10 consignas a tu propio ritmo, sin vidas, sin comodines ni temporizador.
           </p>
         </button>
 
@@ -331,7 +333,6 @@
 
     <!-- VISTA DE JUEGO -->
     <section id="view-game" class="hidden space-y-4">
-      <!-- HUD Superior -->
       <div class="archive-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-0.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -358,8 +359,7 @@
         </div>
       </div>
 
-      <!-- Barra de tiempo y comodines -->
-      <div class="archive-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div id="hud-time-lifelines-bar" class="archive-card rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span id="hud-chrono-badge" class="hidden font-stamp text-[11px] px-2.5 py-0.5 rounded-lg bg-[#6E441D]/15 text-[#6E441D] font-bold">
             ⏱️ Tiempo x2 · Cronología (50s)
@@ -374,14 +374,13 @@
           </div>
         </div>
 
-        <div class="w-full h-2.5 rounded-full bg-[#E3D1B0] overflow-hidden border border-[#C2A87E]">
+        <div id="hud-timer-progress-wrap" class="w-full h-2.5 rounded-full bg-[#E3D1B0] overflow-hidden border border-[#C2A87E]">
           <div id="hud-timer-bar" class="h-full bg-[#8B5A2B] transition-all duration-300" style="width: 100%;"></div>
         </div>
 
         <p id="lifeline-hint-text" class="hidden text-xs italic text-[#6E441D] bg-[#FFFDF8] p-2.5 rounded-xl border border-[#C2A87E]"></p>
       </div>
 
-      <!-- Tarjeta de Consigna -->
       <div class="archive-card rounded-2xl p-4 sm:p-6 space-y-5">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
@@ -391,10 +390,8 @@
           <h2 id="q-prompt" class="text-base sm:text-xl font-bold text-[#2C1E12] leading-snug"></h2>
         </div>
 
-        <!-- Opciones de Selección Múltiple y Verdadero/Falso -->
         <div id="q-options-container" class="grid grid-cols-1 gap-2.5"></div>
 
-        <!-- Tablero de Orden Cronológico -->
         <div id="q-chrono-container" class="hidden space-y-4">
           <div class="space-y-2">
             <p class="text-xs font-bold text-[#2C1E12]">Secuencia ordenada (de más antiguo a más reciente):</p>
@@ -416,7 +413,6 @@
           </div>
         </div>
 
-        <!-- Retroalimentación de la consigna -->
         <div id="feedback-panel" class="hidden pt-2 space-y-3 border-t border-[#C2A87E]">
           <div id="feedback-banner">
             <span id="feedback-title"></span>
@@ -740,19 +736,19 @@
     const QUESTION_BANK = [
       {
         id: 'q3_1', year: 3, unit: 'Imperialismo y Primera Guerra Mundial', type: 'mc',
-        prompt: '¿Qué conferencia diplomática de 1884–1885 reguló el reparto colonial de África entre las potencias europeas?',
+        prompt: '¿Qué conferencia diplomática reguló el reparto colonial de África entre las potencias europeas a fines del siglo XIX?',
         options: ['Conferencia de Berlín', 'Tratado de Versalles', 'Congreso de Viena', 'Conferencia de Yalta'],
         answer: 'Conferencia de Berlín',
         hint: 'Se reunió en la capital del Imperio Alemán bajo impulso de Bismarck.',
-        fact: 'La Conferencia de Berlín (1884–1885) fijó reglas para la ocupación efectiva del territorio africano acelerando el reparto colonial.'
+        fact: 'La Conferencia de Berlín fijó reglas para la ocupación efectiva del territorio africano acelerando el reparto colonial.'
       },
       {
         id: 'q3_2', year: 3, unit: 'Imperialismo y Primera Guerra Mundial', type: 'vf',
-        prompt: 'Verdadero o Falso: el estallido de la Primera Guerra Mundial en 1914 se precipitó tras el atentado de Sarajevo contra el archiduque Francisco Fernando.',
+        prompt: 'Verdadero o Falso: el estallido de la Primera Guerra Mundial se precipitó tras el atentado de Sarajevo contra el archiduque Francisco Fernando.',
         options: ['Verdadero', 'Falso'],
         answer: 'Verdadero',
         hint: 'Activó el sistema de alianzas europeas (Triple Entente y Potencias Centrales).',
-        fact: 'El asesinato del heredero austrohúngaro en Sarajevo (junio de 1914) detonó la crisis diplomática y militar de julio–agosto de 1914.'
+        fact: 'El asesinato del heredero austrohúngaro en Sarajevo detonó la crisis diplomática y militar entre las potencias europeas.'
       },
       {
         id: 'q3_3', year: 3, unit: 'Revolución Rusa y Entreguerras', type: 'order',
@@ -770,23 +766,23 @@
           'Lanzamiento de las bombas atómicas sobre Hiroshima y Nagasaki'
         ],
         hint: 'Primero el giro bolchevique en Rusia, luego el colapso financiero de Wall Street, después el comienzo de la guerra en Europa y por último su cierre en el Pacífico.',
-        fact: 'La Revolución de Octubre ocurrió en 1917, el Crack de Wall Street en 1929, la invasión a Polonia en 1939 y los bombardeos atómicos en agosto de 1945.'
+        fact: 'Primero ocurrió la Revolución de Octubre, luego el Crack de Wall Street, después la invasión a Polonia y finalmente los bombardeos atómicos.'
       },
       {
         id: 'q3_4', year: 3, unit: 'Revolución Rusa y Entreguerras', type: 'mc',
-        prompt: '¿Qué política económica impulsó Franklin D. Roosevelt en Estados Unidos frente a la Gran Depresión de los años 30?',
+        prompt: '¿Qué política económica impulsó Franklin D. Roosevelt en Estados Unidos frente a la Gran Depresión?',
         options: ['El New Deal', 'El Plan Marshall', 'La Glasnost', 'El Patrón Oro Clásico'],
         answer: 'El New Deal',
         hint: 'Combinó inversión pública, regulación bancaria y asistencia social.',
-        fact: 'El New Deal amplió la intervención estatal en la economía estadounidense para reactivar el empleo y el consumo tras 1929.'
+        fact: 'El New Deal amplió la intervención estatal en la economía estadounidense para reactivar el empleo y el consumo tras la crisis.'
       },
       {
         id: 'q3_5', year: 3, unit: 'Segunda Guerra Mundial y Guerra Fría', type: 'mc',
         prompt: '¿Qué programa estadounidense financió la reconstrucción económica de Europa occidental tras la Segunda Guerra Mundial?',
         options: ['El Plan Marshall', 'La Doctrina Monroe', 'El Pacto de Varsovia', 'La Alianza para el Progreso'],
         answer: 'El Plan Marshall',
-        hint: 'Comenzó a aplicarse en 1948 y fue rechazado por la órbita soviética.',
-        fact: 'El Plan Marshall (1948) aportó fondos y suministros para reconstruir Europa occidental y consolidar su alineamiento con EE. UU.'
+        hint: 'Comenzó a aplicarse en la posguerra inmediata y fue rechazado por la órbita soviética.',
+        fact: 'El Plan Marshall aportó fondos y suministros para reconstruir Europa occidental y consolidar su alineamiento con EE. UU.'
       },
       {
         id: 'q3_6', year: 3, unit: 'Segunda Guerra Mundial y Guerra Fría', type: 'vf',
@@ -794,7 +790,7 @@
         options: ['Falso', 'Verdadero'],
         answer: 'Falso',
         hint: 'Compará con la OTAN.',
-        fact: 'Falso: el Pacto de Varsovia (1955) agrupó a la URSS y a los Estados socialistas de Europa oriental, mientras que la OTAN estuvo liderada por EE. UU.'
+        fact: 'Falso: el Pacto de Varsovia agrupó a la URSS y a los Estados socialistas de Europa oriental, mientras que la OTAN estuvo liderada por EE. UU.'
       },
       {
         id: 'q3_7', year: 3, unit: 'Segunda Guerra Mundial y Guerra Fría', type: 'order',
@@ -811,12 +807,12 @@
           'Crisis de los misiles en Cuba',
           'Caída del Muro de Berlín'
         ],
-        hint: 'Primero la reconstrucción europea de posguerra, luego el triunfo rebelde en la isla, después la tensión nuclear de 1962 y finalmente el derrumbe del muro.',
-        fact: 'El Plan Marshall es de 1948, la Revolución Cubana triunfa en 1959, la Crisis de los Misiles ocurre en 1962 y el Muro de Berlín cae en 1989.'
+        hint: 'Primero la reconstrucción europea de posguerra, luego el triunfo rebelde en la isla, después la tensión nuclear y finalmente el derrumbe del muro.',
+        fact: 'El Plan Marshall antecedió a la Revolución Cubana, luego llegó la Crisis de los Misiles y más tarde la caída del Muro de Berlín.'
       },
       {
         id: 'q3_8', year: 3, unit: 'Imperialismo y Primera Guerra Mundial', type: 'mc',
-        prompt: '¿Qué acontecimiento de 1917 modificó el curso de la Primera Guerra Mundial al alterar los bandos y frentes?',
+        prompt: '¿Qué acontecimiento de la Primera Guerra Mundial modificó el curso del conflicto al alterar los bandos y frentes?',
         options: [
           'La salida de Rusia tras su revolución y el ingreso de Estados Unidos',
           'La unificación de Alemania y la firma del Tratado de Yalta',
@@ -825,7 +821,7 @@
         ],
         answer: 'La salida de Rusia tras su revolución y el ingreso de Estados Unidos',
         hint: 'Un frente oriental se replegó mientras llegaban tropas y recursos desde América.',
-        fact: 'En 1917 Rusia atravesó sus revoluciones y luego se retiró del conflicto, mientras Estados Unidos entró en guerra del lado de los Aliados.'
+        fact: 'Rusia atravesó sus revoluciones y luego se retiró del conflicto, mientras Estados Unidos entró en guerra del lado de los Aliados.'
       },
       {
         id: 'q3_9', year: 3, unit: 'Revolución Rusa y Entreguerras', type: 'mc',
@@ -855,19 +851,19 @@
       },
       {
         id: 'q4_1', year: 4, unit: 'Peronismo y Política Argentina (1943–1955)', type: 'mc',
-        prompt: '¿Qué reforma constitucional sancionada en 1949 incorporó derechos del trabajador, de la ancianidad y la reelección presidencial en Argentina?',
-        options: ['La Constitución de 1949', 'La Constitución de 1853', 'El Estatuto de 1966', 'La Reforma de 1994'],
-        answer: 'La Constitución de 1949',
+        prompt: '¿Qué reforma constitucional sancionada durante el primer peronismo incorporó derechos del trabajador, de la ancianidad y la reelección presidencial en Argentina?',
+        options: ['La Constitución de mediados del siglo XX', 'La Constitución fundacional decimonónica', 'El Estatuto militar de los años 60', 'La Reforma de fines del siglo XX'],
+        answer: 'La Constitución de mediados del siglo XX',
         hint: 'Fue impulsada durante la primera presidencia de Juan Domingo Perón.',
-        fact: 'La reforma constitucional de 1949 consagró derechos sociales y laborales, la función social de la propiedad y la reelección presidencial.'
+        fact: 'La reforma constitucional del primer peronismo consagró derechos sociales y laborales, la función social de la propiedad y la reelección presidencial.'
       },
       {
         id: 'q4_2', year: 4, unit: 'Peronismo y Política Argentina (1943–1955)', type: 'vf',
-        prompt: 'Verdadero o Falso: el voto femenino a nivel nacional en Argentina se sancionó en 1947 y se aplicó por primera vez en elecciones presidenciales en 1951.',
+        prompt: 'Verdadero o Falso: el voto femenino a nivel nacional en Argentina se sancionó durante el primer peronismo y se aplicó por primera vez en elecciones presidenciales de esa etapa.',
         options: ['Verdadero', 'Falso'],
         answer: 'Verdadero',
         hint: 'La Ley 13.010 estableció el sufragio universal femenino.',
-        fact: 'La Ley 13.010 fue promulgada en septiembre de 1947 y las mujeres votaron por primera vez en comicios presidenciales en noviembre de 1951.'
+        fact: 'La Ley 13.010 fue promulgada en el primer peronismo y las mujeres votaron por primera vez en comicios presidenciales en esa misma etapa.'
       },
       {
         id: 'q4_3', year: 4, unit: 'Ciclos Políticos y Económicos Argentinos', type: 'order',
@@ -876,16 +872,16 @@
           'Sanción del voto femenino en Argentina',
           'Golpe de Estado de la Revolución Argentina (Onganía)',
           'Regreso de la democracia con Raúl Alfonsín',
-          'Reforma constitucional de 1994'
+          'Reforma constitucional de los años 90'
         ],
         answerOrder: [
           'Sanción del voto femenino en Argentina',
           'Golpe de Estado de la Revolución Argentina (Onganía)',
           'Regreso de la democracia con Raúl Alfonsín',
-          'Reforma constitucional de 1994'
+          'Reforma constitucional de los años 90'
         ],
-        hint: 'Primero la ley del sufragio femenino, luego el golpe militar de 1966, después la recuperación democrática de 1983 y por último la reforma de los años 90.',
-        fact: 'El voto femenino se sancionó en 1947, el golpe de Onganía ocurrió en 1966, Alfonsín asumió en diciembre de 1983 y la reforma constitucional se aprobó en 1994.'
+        hint: 'Primero la ley del sufragio femenino, luego el golpe militar de los años 60, después la recuperación democrática y por último la reforma constitucional.',
+        fact: 'El voto femenino antecedió al golpe de Onganía, luego llegó la recuperación democrática con Alfonsín y por último la reforma constitucional.'
       },
       {
         id: 'q4_4', year: 4, unit: 'Ciclos Políticos y Económicos Argentinos', type: 'mc',
@@ -894,7 +890,7 @@
           'La radicación de capitales extranjeros en industrias básicas como petróleo, siderurgia y petroquímica',
           'El regreso exclusivo a la economía agroexportadora sin industria pesada',
           'La eliminación total del Estado en toda obra de infraestructura',
-          'La convertibilidad cambiaria fija de un peso por un dólar'
+          'La convertibilidad cambiaria fija de paridad absoluta con el dólar'
         ],
         answer: 'La radicación de capitales extranjeros en industrias básicas como petróleo, siderurgia y petroquímica',
         hint: 'Buscaba romper el cuello de botella de insumos básicos e importaciones.',
@@ -902,42 +898,42 @@
       },
       {
         id: 'q4_5', year: 4, unit: 'Dictaduras, Derechos Humanos y Democracia', type: 'mc',
-        prompt: '¿Qué informe elaborado en 1984 documentó las violaciones a los derechos humanos durante la última dictadura cívico-militar en Argentina?',
+        prompt: '¿Qué informe elaborado tras la recuperación democrática documentó las violaciones a los derechos humanos durante la última dictadura cívico-militar en Argentina?',
         options: ['El informe "Nunca Más" de la CONADEP', 'El Pacto de Olivos', 'El Plan Austral', 'El Estatuto del Peón Rural'],
         answer: 'El informe "Nunca Más" de la CONADEP',
         hint: 'Fue entregado al presidente Raúl Alfonsín y sirvió de base para el Juicio a las Juntas.',
-        fact: 'La CONADEP presentó en septiembre de 1984 el informe "Nunca Más", reuniendo testimonios y pruebas sobre el terrorismo de Estado.'
+        fact: 'La CONADEP presentó el informe "Nunca Más", reuniendo testimonios y pruebas sobre el terrorismo de Estado.'
       },
       {
         id: 'q4_6', year: 4, unit: 'Dictaduras, Derechos Humanos y Democracia', type: 'vf',
-        prompt: 'Verdadero o Falso: el Juicio a las Juntas militares de 1985 juzgó en tribunales civiles a los comandantes de las juntas que gobernaron entre 1976 y 1983.',
+        prompt: 'Verdadero o Falso: el Juicio a las Juntas militares juzgó en tribunales civiles a los comandantes de las juntas que gobernaron entre 1976 y 1983.',
         options: ['Verdadero', 'Falso'],
         answer: 'Verdadero',
         hint: 'Se desarrolló tras la derogación del decreto de autoamnistía y la reforma del Código de Justicia Militar.',
-        fact: 'El Juicio a las Juntas en 1985 constituyó un hecho histórico sin precedentes en la región al juzgar a los máximos responsables de la dictadura.'
+        fact: 'El Juicio a las Juntas constituyó un hecho histórico sin precedentes en la región al juzgar a los máximos responsables de la dictadura.'
       },
       {
         id: 'q4_7', year: 4, unit: 'Ciclos Políticos y Económicos Argentinos', type: 'order',
         prompt: 'Ordená cronológicamente estos hechos de la historia contemporánea argentina (del más antiguo al más reciente):',
         items: [
-          'Derrocamiento de Perón en septiembre de 1955',
+          'Derrocamiento de Perón en septiembre',
           'Guerra de Malvinas',
           'Juicio a las Juntas militares',
-          'Crisis institucional y económica de diciembre de 2001'
+          'Crisis institucional y económica de diciembre'
         ],
         answerOrder: [
-          'Derrocamiento de Perón en septiembre de 1955',
+          'Derrocamiento de Perón en septiembre',
           'Guerra de Malvinas',
           'Juicio a las Juntas militares',
-          'Crisis institucional y económica de diciembre de 2001'
+          'Crisis institucional y económica de diciembre'
         ],
-        hint: 'Comenzá por la proscripción de 1955, seguí con el conflicto bélico de 1982, luego el juicio de 1985 y finalmente el estallido de 2001.',
-        fact: 'El golpe de 1955 antecede a la Guerra de Malvinas (1982), al Juicio a las Juntas (1985) y a la crisis de diciembre de 2001.'
+        hint: 'Comenzá por el derrocamiento de Perón, seguí con el conflicto bélico de Malvinas, luego el juicio a las juntas y finalmente la crisis de comienzos de siglo.',
+        fact: 'El derrocamiento de Perón antecedió a la Guerra de Malvinas, al Juicio a las Juntas y a la crisis de diciembre.'
       },
       {
         id: 'q4_8', year: 4, unit: 'Peronismo y Política Argentina (1943–1955)', type: 'mc',
         prompt: '¿Qué institución cumplió un rol central en la acción social, salud, vivienda y turismo durante el primer peronismo?',
-        options: ['La Fundación Eva Perón', 'El Banco Central de 1890', 'La Comisión Nacional de Valores', 'El Consejo Federal de Inversiones'],
+        options: ['La Fundación Eva Perón', 'El Banco Central decimonónico', 'La Comisión Nacional de Valores', 'El Consejo Federal de Inversiones'],
         answer: 'La Fundación Eva Perón',
         hint: 'Construyó hogares escuela, policlínicos, colonias de vacaciones y barrios.',
         fact: 'La Fundación Eva Perón canalizó recursos y obras sociales orientadas a sectores populares, niños, ancianos y trabajadores.'
@@ -957,7 +953,7 @@
       },
       {
         id: 'q4_10', year: 4, unit: 'Dictaduras, Derechos Humanos y Democracia', type: 'mc',
-        prompt: '¿Qué novedad institucional introdujo la reforma constitucional argentina de 1994?',
+        prompt: '¿Qué novedad institucional introdujo la reforma constitucional argentina de los años 90?',
         options: [
           'La creación de la Jefatura de Gabinete, el Consejo de la Magistratura y jerarquía constitucional a tratados de DD. HH.',
           'La supresión del Senado y la elección indirecta del presidente',
@@ -966,7 +962,7 @@
         ],
         answer: 'La creación de la Jefatura de Gabinete, el Consejo de la Magistratura y jerarquía constitucional a tratados de DD. HH.',
         hint: 'Atenuó el presidencialismo, redujo el mandato a cuatro años con reelección y amplió garantías y organismos de control.',
-        fact: 'La reforma de 1994 incorporó el Jefe de Gabinete, el Consejo de la Magistratura, el Defensor del Pueblo y la jerarquía constitucional de tratados de derechos humanos.'
+        fact: 'La reforma constitucional incorporó el Jefe de Gabinete, el Consejo de la Magistratura, el Defensor del Pueblo y la jerarquía constitucional de tratados de derechos humanos.'
       }
     ];
 
@@ -1631,6 +1627,9 @@
       const livesBox = document.getElementById('hud-lives-box');
       const lifelinesBox = document.getElementById('hud-lifelines-box');
       const timerLabel = document.getElementById('hud-timer-label');
+      const timerEl = document.getElementById('hud-timer');
+      const timeLifelinesBar = document.getElementById('hud-time-lifelines-bar');
+      const timerProgWrap = document.getElementById('hud-timer-progress-wrap');
 
       if (modeBadge) {
         modeBadge.textContent = config.mode === 'challenge'
@@ -1670,8 +1669,17 @@
         }
       }
 
-      if (timerLabel) {
-        timerLabel.textContent = config.mode === 'blitz' ? 'GLOBAL' : 'TIEMPO';
+      if (config.mode === 'review') {
+        if (timerLabel) timerLabel.textContent = 'RITMO';
+        if (timerEl) timerEl.textContent = 'Libre';
+        timerProgWrap?.classList.add('hidden');
+        timeLifelinesBar?.classList.add('hidden');
+      } else {
+        timerProgWrap?.classList.remove('hidden');
+        timeLifelinesBar?.classList.remove('hidden');
+        if (timerLabel) {
+          timerLabel.textContent = config.mode === 'blitz' ? 'GLOBAL' : 'TIEMPO';
+        }
       }
     }
 
@@ -1715,7 +1723,7 @@
 
       const isOrder = q.type === 'order';
       if (chronoBadge) {
-        if (isOrder && config.mode !== 'blitz') {
+        if (isOrder && config.mode === 'challenge') {
           chronoBadge.classList.remove('hidden');
         } else {
           chronoBadge.classList.add('hidden');
@@ -1738,7 +1746,7 @@
         renderStandardOptions(q);
       }
 
-      if (config.mode !== 'blitz') {
+      if (config.mode === 'challenge') {
         startQuestionClock(isOrder ? 50 : 25);
       }
     }
@@ -1910,9 +1918,11 @@
           gameState.maxStreak = gameState.streak;
         }
         const mult = gameState.streak >= 5 ? 3 : (gameState.streak >= 3 ? 2 : 1);
-        const timeRatio = config.mode === 'blitz'
-          ? 0.6
-          : Math.max(0.2, gameState.questionTimeLeft / Math.max(1, gameState.questionMaxTime));
+        const timeRatio = config.mode === 'review'
+          ? 0.5
+          : (config.mode === 'blitz'
+            ? 0.6
+            : Math.max(0.2, gameState.questionTimeLeft / Math.max(1, gameState.questionMaxTime)));
         earned = Math.round((100 + Math.round(50 * timeRatio)) * mult);
         gameState.score += earned;
       } else {
@@ -2445,12 +2455,19 @@
   </script>
 
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getFirestore, collection, addDoc, doc, setDoc, query, orderBy, limit, onSnapshot, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, addDoc, doc, setDoc, getDoc, onSnapshot, getDocs } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
     window.updateAllCounters = window.updateAllCounters || function () {};
 
+    const appId = typeof __app_id !== 'undefined' && __app_id
+      ? __app_id
+      : (typeof window.__app_id !== 'undefined' && window.__app_id ? window.__app_id : 'desafio-historico-gnq');
+
     let db = null;
+    let auth = null;
+    let isAuthed = false;
     let latestCloudAttempts = [];
     let latestCloudRank = [];
 
@@ -2460,57 +2477,90 @@
       }
     }
 
-    try {
-      const rawConfig = typeof window.__firebase_config !== 'undefined'
-        ? window.__firebase_config
-        : (typeof __firebase_config !== 'undefined' ? __firebase_config : null);
-      if (rawConfig) {
+    function getAttemptsCol() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'intentos_aula');
+    }
+
+    function getRankCol() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'ranking_aula');
+    }
+
+    async function initSharedFirestore() {
+      try {
+        const rawConfig = typeof __firebase_config !== 'undefined'
+          ? __firebase_config
+          : (typeof window.__firebase_config !== 'undefined' ? window.__firebase_config : null);
+        if (!rawConfig) return;
         const parsedConfig = typeof rawConfig === 'string' ? JSON.parse(rawConfig) : rawConfig;
-        if (parsedConfig && parsedConfig.projectId) {
-          const app = initializeApp(parsedConfig);
-          db = getFirestore(app);
+        if (!parsedConfig || !parsedConfig.projectId) return;
+
+        const app = initializeApp(parsedConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        const customToken = typeof __initial_auth_token !== 'undefined' && __initial_auth_token
+          ? __initial_auth_token
+          : (typeof window.__initial_auth_token !== 'undefined' ? window.__initial_auth_token : null);
+
+        if (customToken) {
+          await signInWithCustomToken(auth, customToken);
+        } else {
+          await signInAnonymously(auth);
         }
+        isAuthed = true;
+
+        onSnapshot(getAttemptsCol(), snap => {
+          latestCloudAttempts = snap.docs
+            .map(d => d.data())
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+          syncToHost();
+        }, () => {});
+
+        onSnapshot(getRankCol(), snap => {
+          latestCloudRank = snap.docs
+            .map(d => d.data())
+            .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+          syncToHost();
+        }, () => {});
+
+        const [attSnap, rankSnap] = await Promise.all([getDocs(getAttemptsCol()), getDocs(getRankCol())]);
+        latestCloudAttempts = attSnap.docs
+          .map(d => d.data())
+          .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        latestCloudRank = rankSnap.docs
+          .map(d => d.data())
+          .sort((a, b) => Number(b.score || 0) - Number(a.score || 0));
+        syncToHost();
+      } catch (e) {
+        isAuthed = false;
       }
-    } catch (e) {
-      db = null;
     }
 
     window.pushAttemptToCloud = async function (record) {
-      if (!db || !record) return;
+      if (!db || !isAuthed || !record) return;
       try {
-        await addDoc(collection(db, 'intentos_aula'), record);
+        await addDoc(getAttemptsCol(), record);
       } catch (e) {}
     };
 
     window.pushRankEntryToCloud = async function (entry) {
-      if (!db || !entry || !entry.name) return;
+      if (!db || !isAuthed || !entry || !entry.name) return;
       try {
         const safeKey = `${entry.isOutsider ? 'out' : 'stu'}_${String(entry.name).trim().toLowerCase()}`
           .replace(/[^a-z0-9_@.-]/g, '_');
-        await setDoc(doc(db, 'ranking_aula', safeKey), entry, { merge: true });
+        const ref = doc(getRankCol(), safeKey);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const prev = snap.data();
+          if (Number(prev.score || 0) > Number(entry.score || 0)) {
+            return;
+          }
+        }
+        await setDoc(ref, entry, { merge: true });
       } catch (e) {}
     };
 
-    if (db) {
-      try {
-        const qAttempts = query(collection(db, 'intentos_aula'), orderBy('date', 'desc'), limit(200));
-        onSnapshot(qAttempts, snap => {
-          latestCloudAttempts = snap.docs.map(d => d.data());
-          syncToHost();
-        }, () => {});
-
-        const qRank = query(collection(db, 'ranking_aula'), limit(200));
-        onSnapshot(qRank, snap => {
-          latestCloudRank = snap.docs.map(d => d.data());
-          syncToHost();
-        }, () => {});
-
-        getDocs(qAttempts).then(snap => {
-          latestCloudAttempts = snap.docs.map(d => d.data());
-          syncToHost();
-        }).catch(() => {});
-      } catch (e) {}
-    }
+    initSharedFirestore();
   </script>
 </body>
 </html>
