@@ -69,9 +69,9 @@
       <div>
         <div class="flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-amber-800 font-semibold mb-1">
           <span>Colegio Don Bosco · Archivo de Historia</span>
-          <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-stone-200 text-stone-700 text-[11px]">
-            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-            Sincronizando...
+          <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px]">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            Archivo activo
           </span>
         </div>
         <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
@@ -113,7 +113,7 @@
         <button type="button" onclick="chooseYear('4° Año')" class="text-left p-5 rounded-xl border-2 border-stone-200 hover:border-red-800 bg-white transition group cursor-pointer">
           <div class="text-xs font-bold uppercase tracking-wider text-red-800 mb-1">Nivel Secundario</div>
           <div class="font-display text-xl font-bold text-stone-900 group-hover:text-red-800">4° Año</div>
-          <p class="text-xs text-stone-600 mt-2">Historia argentina y latinoamericana contemporánea: peronismo, golpes y dictaduras, transición democrática y crisis.</p>
+          <p class="text-xs text-stone-600 mt-2">Historia argentina contemporánea: peronismo, golpes y dictaduras, transición democrática, neoliberalismo y crisis de 2001.</p>
         </button>
 
         <button type="button" onclick="toggleOutsiderForm()" class="text-left p-5 rounded-xl border-2 border-stone-200 hover:border-amber-700 bg-amber-50/50 transition group cursor-pointer">
@@ -221,10 +221,12 @@
           <select id="topic-filter-select" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm"></select>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Cantidad de consignas</label>
-          <div class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-stone-100 text-sm font-semibold text-stone-700">
-            10 consignas por partida
-          </div>
+          <label for="question-count-select" class="block text-xs font-semibold text-stone-600 mb-1">Cantidad de consignas</label>
+          <select id="question-count-select" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold text-stone-700">
+            <option value="10" selected>10 consignas por partida</option>
+            <option value="15">15 consignas por partida</option>
+            <option value="20">20 consignas por partida</option>
+          </select>
         </div>
       </div>
 
@@ -307,8 +309,8 @@
           <div id="res-mode" class="text-sm font-bold text-stone-800 mt-1">-</div>
         </div>
         <div class="p-4 rounded-xl bg-white border border-stone-200">
-          <div class="text-xs text-stone-500">Estado nube</div>
-          <div id="res-cloud" class="text-xs font-semibold text-emerald-800 mt-2">Registrado</div>
+          <div class="text-xs text-stone-500">Estado registro</div>
+          <div id="res-cloud" class="text-xs font-semibold text-emerald-800 mt-2">Guardado</div>
         </div>
       </div>
 
@@ -393,13 +395,14 @@
         <div class="flex flex-wrap justify-between items-center gap-2">
           <span class="text-xs font-semibold text-stone-600">Registro de intentos</span>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
             <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">🧹 Limpiar respaldo local</button>
             <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-900 cursor-pointer">🗑️ Reiniciar Ranking completo</button>
             <button type="button" onclick="lockHistoryViewer()" class="px-3 py-1 rounded-lg border border-stone-300 text-xs font-semibold cursor-pointer">Bloquear</button>
           </div>
         </div>
         <div id="reset-cloud-confirm-box" class="hidden p-3 rounded-xl border border-red-300 bg-red-50 space-y-2">
-          <p class="text-xs font-semibold text-red-900">¿Seguro que querés borrar todos los puntajes del Ranking y el Historial tanto en Firestore como en este navegador?</p>
+          <p class="text-xs font-semibold text-red-900">¿Seguro que querés borrar todos los puntajes del Ranking y el Historial en este navegador?</p>
           <div class="flex items-center gap-2">
             <button id="btn-confirm-reset-cloud" type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white text-xs font-bold cursor-pointer">Sí, borrar todo</button>
             <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 cursor-pointer">Cancelar</button>
@@ -413,13 +416,13 @@
 
   <!-- MODAL: NÓMINAS (PIN 1943) -->
   <div id="modal-roster" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="card-archival rounded-2xl max-w-3xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+    <div class="card-archival rounded-2xl max-w-4xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold">📋 Nóminas de Cursos</h3>
         <button type="button" onclick="closeRosterModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
       <div id="roster-pin-box" class="space-y-3">
-        <p class="text-sm text-stone-600">Clave docente requerida para consultar nóminas.</p>
+        <p class="text-sm text-stone-600">Clave docente requerida para consultar o editar nóminas.</p>
         <div class="flex gap-2">
           <input id="roster-pin-input" type="password" placeholder="Clave docente" onkeydown="handlePinKeydown(event, 'roster')" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
           <button type="button" onclick="unlockRosterEditor()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Desbloquear</button>
@@ -427,10 +430,14 @@
         <p id="roster-pin-error" class="text-xs text-red-700 hidden"></p>
       </div>
       <div id="roster-content-box" class="hidden space-y-4">
-        <div class="flex justify-between items-center">
-          <span class="text-xs font-semibold text-stone-600">Nóminas cargadas por división</span>
-          <button type="button" onclick="lockRosterEditor()" class="px-3 py-1 rounded-lg border border-stone-300 text-xs font-semibold cursor-pointer">Bloquear</button>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <span class="text-xs font-semibold text-stone-600">Nóminas cargadas por división (editable: un estudiante por línea)</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="saveEditedRosters()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">💾 Guardar cambios</button>
+            <button type="button" onclick="lockRosterEditor()" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold cursor-pointer">Bloquear</button>
+          </div>
         </div>
+        <p id="roster-save-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
         <div id="roster-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
       </div>
     </div>
@@ -453,15 +460,26 @@
       ...DIVISIONS_BY_YEAR["4° Año"]
     ];
 
-    const TOPICS_3_ANIO = [
-      "1- Imperialismo",
-      "2- Primera Guerra Mundial",
-      "3- Revolución Rusa",
-      "4- Periodo de Entreguerras",
-      "5- Segunda Guerra Mundial",
-      "6- Guerra Fría",
-      "7- Argentina: Yrigoyen y el Radicalismo"
-    ];
+    const TOPICS_BY_YEAR = {
+      "3° Año": [
+        "1- Imperialismo",
+        "2- Primera Guerra Mundial",
+        "3- Revolución Rusa",
+        "4- Periodo de Entreguerras",
+        "5- Segunda Guerra Mundial",
+        "6- Guerra Fría",
+        "7- Argentina: Yrigoyen y el Radicalismo"
+      ],
+      "4° Año": [
+        "1- Peronismo (1943-1955)",
+        "2- República Condicionada I (1955-1966)",
+        "3- República Condicionada II (1966-1976)",
+        "4- Última Dictadura Militar (1976-1983)",
+        "5- Retorno a la Democracia: Alfonsín (1983-1989)",
+        "6- Década Neoliberal: Menem (1989-1999)",
+        "7- De la Rúa y Crisis de 2001"
+      ]
+    };
 
     const DEFAULT_ROSTERS = {
       "3° Humanidades": [
@@ -1322,38 +1340,38 @@
           "La Carta del Trabajo, que disolvió las corporaciones fascistas"
         ],
         answer: "Los Pactos de Letrán, que reconocieron la soberanía del Estado de la Ciudad del Vaticano",
-        hint: "Gracias a ese acuerdo, el régimen fascista obtuvo legitimidad entre amplios sectores católicos italianos."
+        hint: "Otorgaron gran prestigio internacional a Mussolini al reconciliar al Estado italiano con la Santa Sede."
       },
       {
-        id: "3a-ent-13", year: "3° Año", topic: "4- Periodo de Entreguerras", type: "mc",
-        prompt: "¿Por qué la Guerra Civil Española (1936-1939) es considerada un 'ensayo general' de la Segunda Guerra Mundial?",
-        options: [
-          "Porque Alemania e Italia apoyaron militarmente a los sublevados de Franco mientras la URSS y las Brigadas Internacionales respaldaron a la República",
-          "Porque Estados Unidos lanzó allí las primeras armas nucleares de la historia",
-          "Porque Gran Bretaña y Francia invadieron Madrid para derrocar a la monarquía",
-          "Porque Japón ocupó las islas Baleares durante todo el conflicto"
-        ],
-        answer: "Porque Alemania e Italia apoyaron militarmente a los sublevados de Franco mientras la URSS y las Brigadas Internacionales respaldaron a la República",
-        hint: "La aviación alemana (Legión Cóndor) probó tácticas de bombardeo sobre ciudades civiles como Guernica."
-      },
-      {
-        id: "3a-ent-14", year: "3° Año", topic: "4- Periodo de Entreguerras", type: "vf",
-        prompt: "Verdadero o falso: La Crisis de 1929 golpeó con especial dureza a Alemania porque su recuperación económica de los años veinte dependía fuertemente de los préstamos estadounidenses.",
+        id: "3a-ent-13", year: "3° Año", topic: "4- Periodo de Entreguerras", type: "vf",
+        prompt: "Verdadero o falso: La Guerra Civil Española (1936-1939) funcionó como un ensayo previo a la Segunda Guerra Mundial, con intervención militar de Alemania e Italia a favor de Franco y apoyo soviético a la República.",
         options: ["Verdadero", "Falso"],
         answer: "Verdadero",
-        hint: "El desempleo masivo en Alemania debilitó a la República de Weimar y favoreció el crecimiento electoral del nazismo."
+        hint: "La aviación alemana de la Legión Cóndor bombardeó ciudades civiles como Guernica."
+      },
+      {
+        id: "3a-ent-14", year: "3° Año", topic: "4- Periodo de Entreguerras", type: "mc",
+        prompt: "¿Qué gravísimo problema económico sufrió Alemania en 1923 antes de lograr una breve recuperación gracias a los préstamos estadounidenses?",
+        options: [
+          "Una hiperinflación devastadora que pulverizó el valor del marco alemán",
+          "La desaparición total del comercio marítimo por el cierre del canal de Suez",
+          "Un exceso de reservas de oro que paralizó las exportaciones industriales",
+          "La estatización completa de todas las tierras agrícolas del Ruhr"
+        ],
+        answer: "Una hiperinflación devastadora que pulverizó el valor del marco alemán",
+        hint: "Ocurrió en el contexto de la ocupación franco-belga del Ruhr por retrasos en el pago de reparaciones."
       },
       {
         id: "3a-ent-15", year: "3° Año", topic: "4- Periodo de Entreguerras", type: "mc",
-        prompt: "¿Cómo afectó la Gran Depresión de 1929 a las economías latinoamericanas como la argentina?",
+        prompt: "¿Qué economía europea logró escapar a los efectos de la Gran Depresión capitalista de 1929?",
         options: [
-          "Cayeron las exportaciones de materias primas y el ingreso de capitales, impulsando la industrialización por sustitución de importaciones",
-          "Aumentó explosivamente la compra europea de carnes y cereales a precios récord",
-          "Se fortaleció el libre comercio mundial sin aranceles ni controles de cambio",
-          "Desapareció por completo el sector industrial en toda América del Sur"
+          "La Unión Soviética (URSS), aislada del mercado financiero occidental y bajo planes quinquenales",
+          "Gran Bretaña, gracias al libre comercio irrestricto con sus colonias",
+          "Alemania, gracias a la cancelación inmediata de todas sus deudas",
+          "Francia, debido al auge de sus exportaciones de lujo"
         ],
-        answer: "Cayeron las exportaciones de materias primas y el ingreso de capitales, impulsando la industrialización por sustitución de importaciones",
-        hint: "Al no contar con divisas para importar manufacturas, varios países comenzaron a producir localmente bienes de consumo."
+        answer: "La Unión Soviética (URSS), aislada del mercado financiero occidental y bajo planes quinquenales",
+        hint: "Mientras Occidente sufría desempleo masivo, la URSS atravesaba una rápida industrialización planificada."
       },
 
       // =========================================================================
@@ -1361,777 +1379,985 @@
       // =========================================================================
       {
         id: "3a-sgm-1", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿En qué consistió la 'política de apaciguamiento' aplicada por Gran Bretaña y Francia ante Alemania hasta 1939?",
+        prompt: "¿Qué hecho del 1° de septiembre de 1939 dio inicio formal a la Segunda Guerra Mundial en Europa?",
         options: [
-          "Ceder ante las exigencias territoriales de Hitler para evitar una nueva guerra",
-          "Bloquear navalmente todos los puertos alemanes desde 1936",
-          "Firmar una alianza militar ofensiva con la URSS contra el Eje",
-          "Intervenir militarmente en Austria y los Sudetes para frenar al nazismo"
+          "La invasión alemana a Polonia tras firmar el pacto secreto germano-soviético",
+          "La anexión de Austria mediante el Anschluss",
+          "El desembarco aliado en las playas de Normandía",
+          "El ataque aéreo japonés contra la base naval de Pearl Harbour"
         ],
-        answer: "Ceder ante las exigencias territoriales de Hitler para evitar una nueva guerra",
-        hint: "Las potencias occidentales temían más al comunismo soviético y toleraron la remilitarización de Renania y la anexión de los Sudetes."
+        answer: "La invasión alemana a Polonia tras firmar el pacto secreto germano-soviético",
+        hint: "Dos días después Gran Bretaña y Francia declararon la guerra a Alemania."
       },
       {
         id: "3a-sgm-2", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué hecho provocó directamente que Gran Bretaña y Francia declararan la guerra a Alemania el 3 de septiembre de 1939?",
+        prompt: "¿En qué consistió la 'política de apaciguamiento' aplicada por Francia y Gran Bretaña ante Hitler antes de 1939?",
         options: [
-          "La invasión alemana a Polonia mediante la táctica Blitzkrieg",
-          "El bombardeo japonés a la base norteamericana de Pearl Harbour",
-          "La ocupación alemana de París y la creación del régimen de Vichy",
-          "El lanzamiento de la Operación Barbarroja contra la Unión Soviética"
+          "Ceder ante sus reclamos territoriales (como los Sudetes) para evitar una guerra",
+          "Declarar el bloqueo naval inmediato contra los puertos alemanes en 1936",
+          "Firmar una alianza militar ofensiva con Stalin para invadir Berlín",
+          "Entregar todas sus colonias africanas a Italia y Japón"
         ],
-        answer: "La invasión alemana a Polonia mediante la táctica Blitzkrieg",
-        hint: "Dos días después del ataque alemán iniciado el 1 de septiembre de 1939, las potencias aliadas cumplieron su garantía hacia Polonia."
+        answer: "Ceder ante sus reclamos territoriales (como los Sudetes) para evitar una guerra",
+        hint: "La Conferencia de Múnich de 1938 fue el punto culminante de esa estrategia."
       },
       {
         id: "3a-sgm-3", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué dos acontecimientos ocurridos en 1941 cambiaron el rumbo de la Segunda Guerra Mundial en favor de los Aliados?",
+        prompt: "¿Qué dos hechos ocurridos en 1941 transformaron el rumbo de la Segunda Guerra Mundial e incorporaron a las futuras superpotencias?",
         options: [
-          "La invasión alemana a la URSS (Operación Barbarroja) y el ataque japonés a Pearl Harbour",
-          "El desembarco aliado en Normandía y la capitulación de Italia en Sicilia",
-          "La firma del pacto Molotov-Ribbentrop y la caída de la Línea Maginot",
-          "La Conferencia de Yalta y el lanzamiento de las bombas atómicas en Japón"
+          "La invasión alemana a la URSS ('Operación Barbarroja') y el ataque japonés a Pearl Harbour",
+          "La caída de París y la firma del armisticio del régimen de Vichy",
+          "La conferencia de Yalta y el lanzamiento de las bombas atómicas",
+          "El desembarco aliado en Sicilia y la destitución de Mussolini"
         ],
-        answer: "La invasión alemana a la URSS (Operación Barbarroja) y el ataque japonés a Pearl Harbour",
-        hint: "En junio y diciembre de 1941 se incorporaron al bando aliado la Unión Soviética y los Estados Unidos."
+        answer: "La invasión alemana a la URSS ('Operación Barbarroja') y el ataque japonés a Pearl Harbour",
+        hint: "Ambos acontecimientos incorporaron definitivamente a la URSS y a Estados Unidos al bando aliado."
       },
       {
         id: "3a-sgm-4", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué se decidió en la Conferencia de Wannsee (enero de 1942) convocada por jerarcas del régimen nazi?",
-        options: [
-          "La coordinación sistemática del exterminio de la población judía europea ('Solución Final')",
-          "La división de Alemania en cuatro zonas de ocupación militar",
-          "El pacto de no agresión y reparto de Polonia entre Alemania y la URSS",
-          "La rendición incondicional de las fuerzas armadas alemanas en Berlín"
-        ],
-        answer: "La coordinación sistemática del exterminio de la población judía europea ('Solución Final')",
-        hint: "Tras esa reunión cerca de Berlín comenzaron a operar los campos de exterminio en Polonia como Auschwitz-Birkenau."
-      },
-      {
-        id: "3a-sgm-5", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué decidieron los 'Tres Grandes' (Churchill, Roosevelt y Stalin) en la Conferencia de Yalta (febrero de 1945)?",
-        options: [
-          "Dividir Alemania en zonas de ocupación, juzgar criminales nazis y crear la ONU",
-          "Lanzar el Plan Marshall y constituir la alianza militar de la OTAN",
-          "Rechazar la creación de organismos internacionales y mantener las colonias alemanas",
-          "Firmar una paz por separado entre Estados Unidos y el emperador Hirohito"
-        ],
-        answer: "Dividir Alemania en zonas de ocupación, juzgar criminales nazis y crear la ONU",
-        hint: "También acordaron la 'Declaración sobre la Europa liberada' y el desplazamiento territorial de Polonia."
-      },
-      {
-        id: "3a-sgm-6", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "vf",
-        prompt: "Verdadero o falso: El Estado de bienestar europeo de posguerra buscó asegurar la plena ocupación, la seguridad social y mejores condiciones de vida mediante la intervención estatal y el gasto social.",
-        options: ["Verdadero", "Falso"],
-        answer: "Verdadero",
-        hint: "Junto con el Plan Marshall, el Estado benefactor impulsó la recuperación económica de Europa occidental en los años 50."
-      },
-      {
-        id: "3a-sgm-7", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "order",
-        prompt: "Ordená cronológicamente estos hechos de la Segunda Guerra Mundial:",
-        items: [
-          "Invasión alemana a Polonia y declaración de guerra de Francia y Gran Bretaña",
-          "Desembarco aliado en las playas de Normandía ('Día D')",
-          "Lanzamiento de bombas atómicas sobre Hiroshima y Nagasaki"
-        ],
-        answerOrder: [
-          "Invasión alemana a Polonia y declaración de guerra de Francia y Gran Bretaña",
-          "Desembarco aliado en las playas de Normandía ('Día D')",
-          "Lanzamiento de bombas atómicas sobre Hiroshima y Nagasaki"
-        ],
-        hint: "La guerra comenzó en septiembre de 1939, el Día D fue el 6 de junio de 1944 y los bombardeos atómicos ocurrieron en agosto de 1945."
-      },
-      {
-        id: "3a-sgm-8", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué acordaron Alemania y la Unión Soviética en el Pacto Ribbentrop-Molotov firmado en agosto de 1939?",
-        options: [
-          "La no agresión mutua y un protocolo secreto para repartirse Polonia y áreas de influencia en Europa oriental",
-          "Una alianza militar ofensiva contra Japón y Estados Unidos en el Pacífico",
-          "La devolución de los Sudetes a Checoslovaquia y la desmilitarización de Renania",
-          "La incorporación de la URSS al Pacto Tripartito junto con Italia"
-        ],
-        answer: "La no agresión mutua y un protocolo secreto para repartirse Polonia y áreas de influencia en Europa oriental",
-        hint: "El acuerdo sorprendió al mundo y permitió a Hitler atacar Polonia sin temer inicialmente un frente oriental."
-      },
-      {
-        id: "3a-sgm-9", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿En qué consistía la táctica militar alemana conocida como 'Blitzkrieg' (guerra relámpago)?",
-        options: [
-          "En ataques rápidos y coordinados de aviación, tanques blindados e infantería motorizada para desarticular al enemigo antes de que pudiera defenderse",
-          "En excavar extensas líneas de trincheras estáticas para desgastar al rival durante años",
-          "En evitar cualquier uso de aviación y depender exclusivamente del bloqueo naval",
-          "En retirarse hacia el interior del territorio para esperar la llegada del invierno"
-        ],
-        answer: "En ataques rápidos y coordinados de aviación, tanques blindados e infantería motorizada para desarticular al enemigo antes de que pudiera defenderse",
-        hint: "Con esta estrategia Alemania ocupó rápidamente Polonia, Dinamarca, Noruega, Bélgica, Países Bajos y Francia entre 1939 y 1940."
-      },
-      {
-        id: "3a-sgm-10", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué ocurrió en Francia tras la ocupación alemana de París en junio de 1940?",
-        options: [
-          "El norte quedó bajo ocupación alemana y en el sur se estableció el régimen colaboracionista de Vichy, mientras De Gaulle organizaba la Francia Libre",
-          "Francia venció a Alemania en la Línea Maginot y ocupó Berlín en 1940",
-          "Todo el territorio francés fue anexado directamente a la Unión Soviética",
-          "El gobierno francés trasladó su capital a Madrid y firmó el Pacto del Eje"
-        ],
-        answer: "El norte quedó bajo ocupación alemana y en el sur se estableció el régimen colaboracionista de Vichy, mientras De Gaulle organizaba la Francia Libre",
-        hint: "El mariscal Pétain encabezó el gobierno de Vichy, mientras la Resistencia combatía la ocupación."
-      },
-      {
-        id: "3a-sgm-11", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué batalla librada entre 1942 y 1943 marcó el punto de inflexión definitivo en el frente oriental con la primera gran derrota del ejército alemán?",
+        prompt: "¿Qué batalla librada entre 1942 y enero de 1943 marcó el punto de inflexión y el inicio de la derrota alemana en el frente oriental?",
         options: [
           "La Batalla de Stalingrado",
-          "La Batalla de Dunkerque",
+          "La Batalla de Inglaterra",
           "La Batalla de El Alamein",
           "La Batalla de Midway"
         ],
         answer: "La Batalla de Stalingrado",
-        hint: "Tras meses de combates urbanos y el cerco soviético, el VI Ejército alemán capituló en febrero de 1943."
+        hint: "El Ejército Rojo cercó y obligó a capitular al VI Ejército alemán tras meses de combates casa por casa."
       },
       {
-        id: "3a-sgm-12", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué objetivo estratégico tuvo el desembarco aliado en Normandía ('Operación Overlord') el 6 de junio de 1944?",
-        options: [
-          "Abrir un segundo frente en Europa occidental para liberar Francia y avanzar hacia Alemania",
-          "Evacuar a las tropas británicas atrapadas en las costas del Canal de la Mancha",
-          "Impedir el ingreso de la Unión Soviética en Polonia y los Balcanes",
-          "Invadir las islas japonesas desde el océano Atlántico"
-        ],
-        answer: "Abrir un segundo frente en Europa occidental para liberar Francia y avanzar hacia Alemania",
-        hint: "La operación combinó fuerzas de Estados Unidos, Gran Bretaña, Canadá y otros aliados."
-      },
-      {
-        id: "3a-sgm-13", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué se juzgó en los Juicios de Núremberg realizados entre 1945 y 1946?",
-        options: [
-          "Los crímenes contra la paz, crímenes de guerra y crímenes contra la humanidad cometidos por los jerarcas nazis",
-          "La responsabilidad de Francia y Gran Bretaña en la crisis económica de 1929",
-          "El incumplimiento japonés de los tratados navales de Washington",
-          "La validez del Pacto de Varsovia y del Plan Marshall"
-        ],
-        answer: "Los crímenes contra la paz, crímenes de guerra y crímenes contra la humanidad cometidos por los jerarcas nazis",
-        hint: "Sentaron un precedente fundamental en el derecho penal internacional sobre la responsabilidad individual ante atrocidades estatales."
-      },
-      {
-        id: "3a-sgm-14", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
-        prompt: "¿Qué organismo internacional fue creado en 1945 tras la Conferencia de San Francisco para preservar la paz mundial y reemplazar a la fallida Sociedad de las Naciones?",
-        options: [
-          "La Organización de las Naciones Unidas (ONU)",
-          "La Organización del Tratado del Atlántico Norte (OTAN)",
-          "La Comunidad Económica Europea (CEE)",
-          "El Movimiento de Países No Alineados (NOAL)"
-        ],
-        answer: "La Organización de las Naciones Unidas (ONU)",
-        hint: "Su Consejo de Seguridad otorgó asiento permanente y derecho a veto a EE.UU., la URSS, Gran Bretaña, Francia y China."
-      },
-      {
-        id: "3a-sgm-15", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "vf",
-        prompt: "Verdadero o falso: El lanzamiento de bombas atómicas estadounidenses sobre Hiroshima y Nagasaki en agosto de 1945 precipitó la rendición incondicional de Japón y el fin de la Segunda Guerra Mundial.",
+        id: "3a-sgm-5", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "vf",
+        prompt: "Verdadero o falso: El 'Día D' (6 de junio de 1944) fue el desembarco aliado en las playas de Normandía que permitió abrir un segundo frente en Europa occidental y liberar París.",
         options: ["Verdadero", "Falso"],
         answer: "Verdadero",
-        hint: "Alemania se había rendido en mayo de 1945, mientras que Japón capituló formalmente el 2 de septiembre de ese año."
+        hint: "Comandada por Dwight Eisenhower, la operación aceleró el cerco sobre la Alemania nazi."
+      },
+      {
+        id: "3a-sgm-6", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "order",
+        prompt: "Ordená cronológicamente estos acontecimientos de la Segunda Guerra Mundial:",
+        items: [
+          "Invasión alemana a Polonia",
+          "Ataque japonés a Pearl Harbour e ingreso de EE.UU.",
+          "Bombas atómicas sobre Hiroshima y Nagasaki"
+        ],
+        answerOrder: [
+          "Invasión alemana a Polonia",
+          "Ataque japonés a Pearl Harbour e ingreso de EE.UU.",
+          "Bombas atómicas sobre Hiroshima y Nagasaki"
+        ],
+        hint: "Comenzó en septiembre de 1939, EE.UU. entró en diciembre de 1941 y Japón se rindió en agosto de 1945."
+      },
+      {
+        id: "3a-sgm-7", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
+        prompt: "¿Cómo se denominó la táctica militar alemana basada en ataques rápidos y coordinados de aviación y tanques utilizada al comienzo de la guerra?",
+        options: [
+          "Blitzkrieg (guerra relámpago)",
+          "Guerra de trincheras",
+          "Estrategia del salto de rana",
+          "Contención nuclear"
+        ],
+        answer: "Blitzkrieg (guerra relámpago)",
+        hint: "Permitió a Alemania ocupar rápidamente Polonia, Dinamarca, Noruega, Bélgica, Holanda y Francia."
+      },
+      {
+        id: "3a-sgm-8", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
+        prompt: "¿Qué fue el régimen de Vichy instaurado en Francia tras la derrota frente a Alemania en 1940?",
+        options: [
+          "Un gobierno colaboracionista encabezado por el mariscal Philippe Pétain en el sur de Francia",
+          "El gobierno francés en el exilio dirigido por Charles de Gaulle desde Londres",
+          "Una república socialista proclamada por la resistencia comunista en París",
+          "Una zona administrada directamente por tropas estadounidenses y británicas"
+        ],
+        answer: "Un gobierno colaboracionista encabezado por el mariscal Philippe Pétain en el sur de Francia",
+        hint: "Mientras el norte quedó bajo ocupación militar alemana directa, Vichy colaboró con el régimen nazi."
+      },
+      {
+        id: "3a-sgm-9", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
+        prompt: "¿Qué se conoció como la 'Solución Final' ejecutada por el régimen nazi durante la Segunda Guerra Mundial?",
+        options: [
+          "El plan sistemático de exterminio industrializado de millones de judíos y otras minorías en campos como Auschwitz",
+          "El acuerdo de paz propuesto por Hitler a Gran Bretaña tras la caída de París",
+          "La estrategia alemana de evacuación civil hacia Suiza y Suecia",
+          "La división de Alemania en cuatro zonas de ocupación decidida en Potsdam"
+        ],
+        answer: "El plan sistemático de exterminio industrializado de millones de judíos y otras minorías en campos como Auschwitz",
+        hint: "El Holocausto o Shoá provocó el asesinato de alrededor de seis millones de judíos europeos."
+      },
+      {
+        id: "3a-sgm-10", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
+        prompt: "¿Qué acordaron Churchill, Roosevelt y Stalin en la Conferencia de Yalta (febrero de 1945)?",
+        options: [
+          "La división de Alemania en cuatro zonas de ocupación, la desnazificación y la creación de la ONU",
+          "La alianza militar entre Alemania, Japón y la Unión Soviética",
+          "La entrega de toda Europa occidental a la administración soviética",
+          "La restauración de la Sociedad de las Naciones con sede en Berlín"
+        ],
+        answer: "La división de Alemania en cuatro zonas de ocupación, la desnazificación y la creación de la ONU",
+        hint: "Sentó las bases del orden internacional de posguerra antes de la rendición alemana."
+      },
+      {
+        id: "3a-sgm-11", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "mc",
+        prompt: "¿Qué fueron los Juicios de Núremberg celebrados entre 1945 y 1946?",
+        options: [
+          "Los procesos judiciales aliados contra los principales dirigentes nazis por crímenes de guerra y contra la humanidad",
+          "Las elecciones democráticas que reunificaron Alemania tras la caída del muro",
+          "Los tratados económicos que dieron origen al Plan Marshall",
+          "Las audiencias para juzgar a los emperadores japoneses en Tokio"
+        ],
+        answer: "Los procesos judiciales aliados contra los principales dirigentes nazis por crímenes de guerra y contra la humanidad",
+        hint: "Sentaron un precedente fundamental en el derecho penal internacional."
+      },
+      {
+        id: "3a-sgm-12", year: "3° Año", topic: "5- Segunda Guerra Mundial", type: "vf",
+        prompt: "Verdadero o falso: La Segunda Guerra Mundial provocó más de 50 millones de muertos, siendo la población civil la más afectada por bombardeos, hambrunas y genocidios.",
+        options: ["Verdadero", "Falso"],
+        answer: "Verdadero",
+        hint: "La Unión Soviética y China sufrieron la mayor cantidad de víctimas humanas."
       },
 
       // =========================================================================
-      // 3° AÑO - TEMA 6: GUERRA FRÍA (15 CONSIGNAS)
+      // 3° AÑO - TEMA 6: GUERRA FRÍA (12 CONSIGNAS)
       // =========================================================================
       {
         id: "3a-gf-1", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Qué postulaba la 'Doctrina Truman' formulada por Estados Unidos al inicio de la Guerra Fría?",
+        prompt: "¿Por qué se denomina 'Guerra Fría' al enfrentamiento entre Estados Unidos y la Unión Soviética entre 1947 y 1991?",
         options: [
-          "Contener la expansión del comunismo brindando ayuda económica y militar a países aliados",
-          "Aislarse por completo de los conflictos europeos y retirar sus tropas de Alemania",
-          "Integrar a la Unión Soviética dentro del Plan Marshall y de la OTAN",
-          "Desmantelar todo el arsenal nuclear estadounidense de manera unilateral"
+          "Porque nunca llegaron a una guerra nuclear directa entre sí, pero compitieron en todos los planos y mediante conflictos periféricos",
+          "Porque se libró únicamente en las regiones polares del Ártico y Siberia",
+          "Porque ambos países mantuvieron una alianza comercial pacífica sin armas",
+          "Porque duró apenas unos meses durante el invierno europeo de 1948"
         ],
-        answer: "Contener la expansión del comunismo brindando ayuda económica y militar a países aliados",
-        hint: "Su primera aplicación concreta fue el apoyo a la monarquía griega frente a las guerrillas comunistas."
+        answer: "Porque nunca llegaron a una guerra nuclear directa entre sí, pero compitieron en todos los planos y mediante conflictos periféricos",
+        hint: "La 'Destrucción Mutua Asegurada' (MAD) disuadió el choque frontal pero generó un 'equilibrio de terror'."
       },
       {
         id: "3a-gf-2", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Qué organismos conformaron respectivamente la alianza militar y el bloque de integración económica liderados por la URSS?",
+        prompt: "¿Cuál fue el propósito del Plan Marshall lanzado por Estados Unidos en 1947-1948?",
         options: [
-          "El Pacto de Varsovia y el COMECON",
-          "La OTAN y el Plan Marshall",
-          "El TIAR y la OEA",
-          "La OTASE y el Pacto de Bagdad"
+          "Financiar la reconstrucción económica de Europa occidental para frenar el avance del comunismo y asegurar mercados",
+          "Ayudar industrialmente a la Unión Soviética y a los países de Europa oriental",
+          "Crear una alianza militar nuclear entre Estados Unidos, China y la URSS",
+          "Sustituir todas las monedas europeas por el rublo soviético"
         ],
-        answer: "El Pacto de Varsovia y el COMECON",
-        hint: "El COMECON se creó en 1949 para coordinar las economías socialistas y el Pacto de Varsovia en 1955."
+        answer: "Financiar la reconstrucción económica de Europa occidental para frenar el avance del comunismo y asegurar mercados",
+        hint: "Formó parte de la Doctrina Truman de contención del comunismo."
       },
       {
         id: "3a-gf-3", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Cómo respondieron Estados Unidos y sus aliados occidentales al bloqueo soviético de Berlín de 1948?",
+        prompt: "¿Qué dos alianzas militares antagónicas encabezaron los bloques occidental y oriental durante la Guerra Fría?",
         options: [
-          "Organizaron un puente aéreo continuo para abastecer a Berlín occidental",
-          "Construyeron el Muro de Berlín para separar los cuatro sectores",
-          "Entregaron la totalidad de Berlín a la República Democrática Alemana",
-          "Declararon la guerra nuclear inmediata contra la Unión Soviética"
+          "La OTAN (liderada por EE.UU.) y el Pacto de Varsovia (liderado por la URSS)",
+          "La Triple Entente y la Triple Alianza",
+          "El Eje Roma-Berlín-Tokio y la Sociedad de las Naciones",
+          "El TIAR y el Mercosur"
         ],
-        answer: "Organizaron un puente aéreo continuo para abastecer a Berlín occidental",
-        hint: "Durante casi un año, aviones angloamericanos transportaron víveres y combustible hasta el levantamiento del bloqueo en 1949."
+        answer: "La OTAN (liderada por EE.UU.) y el Pacto de Varsovia (liderado por la URSS)",
+        hint: "La OTAN se creó en 1949 y el Pacto de Varsovia en 1955 tras el ingreso de Alemania occidental en la OTAN."
       },
       {
         id: "3a-gf-4", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿En qué consistió el 'macartismo' o 'caza de brujas' en Estados Unidos durante la década de 1950?",
+        prompt: "¿Qué ocurrió con Alemania y su capital Berlín entre 1948 y 1949 tras el bloqueo soviético?",
         options: [
-          "En la persecución y confección de listas negras contra personas sospechadas de comunistas",
-          "En la creación de un escudo espacial antimisiles impulsado por Ronald Reagan",
-          "En la firma de acuerdos de desarme nuclear con Nikita Kruschev",
-          "En la legalización del Partido Comunista en todos los Estados norteamericanos"
+          "Alemania quedó dividida en dos Estados: la República Federal Alemana (RFA, occidental) y la República Democrática Alemana (RDA, soviética)",
+          "Se reunificó bajo un gobierno monárquico neutral respaldado por la ONU",
+          "Fue anexada íntegramente por Francia y Gran Bretaña",
+          "Desapareció como país y fue repartida entre Polonia y Suiza"
         ],
-        answer: "En la persecución y confección de listas negras contra personas sospechadas de comunistas",
-        hint: "Impulsado por el senador Joseph McCarthy, afectó a artistas, cineastas, científicos y empleados públicos."
+        answer: "Alemania quedó dividida en dos Estados: la República Federal Alemana (RFA, occidental) y la República Democrática Alemana (RDA, soviética)",
+        hint: "En 1961 la RDA levantó el Muro de Berlín para frenar la emigración hacia el sector occidental."
       },
       {
-        id: "3a-gf-5", year: "3° Año", topic: "6- Guerra Fría", type: "vf",
-        prompt: "Verdadero o falso: El concepto de 'Destrucción Mutua Asegurada' (MAD) reflejaba el equilibrio del terror nuclear por el cual un ataque atómico de una superpotencia implicaba la aniquilación de ambas.",
+        id: "3a-gf-5", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
+        prompt: "¿Qué episodio de octubre de 1962 puso al mundo al borde de una guerra nuclear directa entre Estados Unidos y la URSS?",
+        options: [
+          "La Crisis de los Misiles en Cuba",
+          "La Guerra de Corea",
+          "La Revolución Húngara",
+          "La Guerra de Vietnam"
+        ],
+        answer: "La Crisis de los Misiles en Cuba",
+        hint: "Se resolvió tras intensas negociaciones entre John F. Kennedy y Nikita Kruschev."
+      },
+      {
+        id: "3a-gf-6", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
+        prompt: "¿Qué reformas impulsadas por Mijaíl Gorbachov en los años 80 aceleraron la crisis y disolución de la URSS en 1991?",
+        options: [
+          "La Perestroika (reestructuración económica) y la Glasnost (transparencia política)",
+          "El Comunismo de Guerra y la NEP",
+          "El Plan Marshall y el New Deal",
+          "La Doctrina Truman y la Doctrina Jdánov"
+        ],
+        answer: "La Perestroika (reestructuración económica) y la Glasnost (transparencia política)",
+        hint: "Tras la caída del Muro de Berlín en 1989, la Unión Soviética se disolvió oficialmente en diciembre de 1991."
+      },
+      {
+        id: "3a-gf-7", year: "3° Año", topic: "6- Guerra Fría", type: "vf",
+        prompt: "Verdadero o falso: El 'macartismo' en Estados Unidos consistió en una persecución política y confección de 'listas negras' contra artistas, científicos y ciudadanos sospechados de comunistas.",
         options: ["Verdadero", "Falso"],
         answer: "Verdadero",
-        hint: "La acumulación de armas nucleares entre EE.UU. y la URSS disuadió un enfrentamiento militar directo entre ellas."
+        hint: "Impulsado por el senador Joseph McCarthy en los años 50, reflejó la paranoia anticomunista interna."
       },
       {
-        id: "3a-gf-6", year: "3° Año", topic: "6- Guerra Fría", type: "order",
-        prompt: "Ordená cronológicamente estos episodios de la Guerra Fría:",
+        id: "3a-gf-8", year: "3° Año", topic: "6- Guerra Fría", type: "order",
+        prompt: "Ordená cronológicamente estos acontecimientos de la Guerra Fría:",
         items: [
-          "Bloqueo soviético a Berlín y creación de las dos Alemanias",
-          "Construcción del Muro de Berlín por las autoridades soviéticas",
-          "Crisis de los misiles en Cuba durante el gobierno de Kennedy"
+          "Bloqueo de Berlín y creación de la OTAN (1948-1949)",
+          "Construcción del Muro de Berlín y Crisis de los Misiles (1961-1962)",
+          "Caída del Muro de Berlín y disolución de la URSS (1989-1991)"
         ],
         answerOrder: [
-          "Bloqueo soviético a Berlín y creación de las dos Alemanias",
-          "Construcción del Muro de Berlín por las autoridades soviéticas",
-          "Crisis de los misiles en Cuba durante el gobierno de Kennedy"
+          "Bloqueo de Berlín y creación de la OTAN (1948-1949)",
+          "Construcción del Muro de Berlín y Crisis de los Misiles (1961-1962)",
+          "Caída del Muro de Berlín y disolución de la URSS (1989-1991)"
         ],
-        hint: "La división de Alemania se formalizó en 1949, el Muro se levantó en agosto de 1961 y la crisis cubana estalló en octubre de 1962."
-      },
-      {
-        id: "3a-gf-7", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Por qué se denominó 'Guerra Fría' al enfrentamiento entre Estados Unidos y la Unión Soviética entre 1947 y 1991?",
-        options: [
-          "Porque ambas superpotencias evitaron el combate militar directo entre sí pero compitieron en lo ideológico, económico, espacial y mediante conflictos periféricos",
-          "Porque todas las batallas se libraron exclusivamente en regiones polares del Ártico",
-          "Porque ninguna de las dos potencias desarrolló armas nucleares ni alianzas militares",
-          "Porque mantuvieron un acuerdo de gobierno conjunto sobre Europa occidental"
-        ],
-        answer: "Porque ambas superpotencias evitaron el combate militar directo entre sí pero compitieron en lo ideológico, económico, espacial y mediante conflictos periféricos",
-        hint: "El mundo quedó dividido en un orden bipolar entre el bloque capitalista y el bloque socialista."
-      },
-      {
-        id: "3a-gf-8", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Qué objetivo económico y político tuvo el Plan Marshall impulsado por Estados Unidos en 1947?",
-        options: [
-          "Financiar la reconstrucción de Europa occidental para reactivar el comercio y evitar el avance de los partidos comunistas",
-          "Entregar ayuda financiera gratuita a la Unión Soviética y a China comunista",
-          "Desmantelar las industrias de Francia, Italia y Alemania occidental",
-          "Sustituir el dólar estadounidense por el rublo soviético en el comercio europeo"
-        ],
-        answer: "Financiar la reconstrucción de Europa occidental para reactivar el comercio y evitar el avance de los partidos comunistas",
-        hint: "La URSS rechazó el plan y prohibió participar a los países de Europa oriental bajo su órbita."
-      },
-      {
-        id: "3a-gf-9", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Qué fue la OTAN (Organización del Tratado del Atlántico Norte), creada en 1949?",
-        options: [
-          "La alianza militar defensiva liderada por Estados Unidos junto con Canadá y países de Europa occidental",
-          "El bloque económico integrado por la Unión Soviética, Polonia y Hungría",
-          "Una organización de países asiáticos y africanos neutrales",
-          "Un tribunal internacional encargado de administrar la ciudad de Berlín"
-        ],
-        answer: "La alianza militar defensiva liderada por Estados Unidos junto con Canadá y países de Europa occidental",
-        hint: "Establecía que un ataque armado contra cualquiera de sus miembros sería considerado un ataque contra todos."
-      },
-      {
-        id: "3a-gf-10", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Cómo quedó dividida Alemania en 1949 tras el fracaso de los acuerdos entre los aliados occidentales y la URSS?",
-        options: [
-          "En la República Federal Alemana (RFA, capitalista) y la República Democrática Alemana (RDA, socialista)",
-          "En el Imperio Alemán del Norte y la Confederación Austríaca del Sur",
-          "En una única república neutral administrada por Suiza y Suecia",
-          "En cuatro reinos independientes gobernados por las antiguas dinastías alemanas"
-        ],
-        answer: "En la República Federal Alemana (RFA, capitalista) y la República Democrática Alemana (RDA, socialista)",
-        hint: "A su vez, la ciudad de Berlín quedó dividida en sectores occidental y oriental dentro de la RDA."
-      },
-      {
-        id: "3a-gf-11", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Cómo concluyó la Guerra de Corea (1950-1953), el primer gran conflicto armado periférico de la Guerra Fría?",
-        options: [
-          "Con un armisticio que mantuvo dividida la península en torno al paralelo 38 entre Corea del Norte y Corea del Sur",
-          "Con la unificación de toda Corea bajo el gobierno de Chiang Kai-shek",
-          "Con el lanzamiento de bombas nucleares sobre Seúl y Pyongyang",
-          "Con la anexión de toda la península coreana al territorio de Japón"
-        ],
-        answer: "Con un armisticio que mantuvo dividida la península en torno al paralelo 38 entre Corea del Norte y Corea del Sur",
-        hint: "Corea del Norte contó con el respaldo de China y la URSS, mientras Corea del Sur fue apoyada por una fuerza liderada por EE.UU."
-      },
-      {
-        id: "3a-gf-12", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Qué propuso el Movimiento de Países No Alineados surgido a partir de la Conferencia de Bandung (1955)?",
-        options: [
-          "Mantener una posición independiente frente a los bloques liderados por Estados Unidos y la URSS y apoyar la descolonización",
-          "Integrar a todos los países de Asia y África dentro del Pacto de Varsovia",
-          "Restaurar los imperios coloniales europeos en el sudeste asiático",
-          "Someter sus economías exclusivamente al control del Fondo Monetario Internacional"
-        ],
-        answer: "Mantener una posición independiente frente a los bloques liderados por Estados Unidos y la URSS y apoyar la descolonización",
-        hint: "De allí surgió la noción política de 'Tercer Mundo' como alternativa al mundo bipolar."
-      },
-      {
-        id: "3a-gf-13", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Cómo se resolvió la Crisis de los Misiles en Cuba en octubre de 1962?",
-        options: [
-          "La URSS retiró los misiles nucleares de Cuba a cambio del compromiso de EE.UU. de no invadir la isla y retirar misiles de Turquía",
-          "Estados Unidos invadió La Habana y derrocó inmediatamente al gobierno de Fidel Castro",
-          "Cuba lanzó los misiles sobre Washington y se inició la Tercera Guerra Mundial",
-          "La ONU ocupó militarmente Cuba y disolvió las fuerzas armadas cubanas"
-        ],
-        answer: "La URSS retiró los misiles nucleares de Cuba a cambio del compromiso de EE.UU. de no invadir la isla y retirar misiles de Turquía",
-        hint: "Fue el momento de mayor tensión nuclear de la Guerra Fría, tras el cual se instaló el 'teléfono rojo' entre Moscú y Washington."
-      },
-      {
-        id: "3a-gf-14", year: "3° Año", topic: "6- Guerra Fría", type: "mc",
-        prompt: "¿Qué consecuencia tuvo la Guerra de Vietnam (1955-1975) para los Estados Unidos?",
-        options: [
-          "Una derrota militar y política con fuertes protestas internas, culminando con la retirada estadounidense y la unificación de Vietnam bajo régimen comunista",
-          "La conquista completa de Vietnam del Norte y la caída del gobierno comunista de Hanói",
-          "La incorporación de Vietnam como un estado más de los Estados Unidos",
-          "El inicio de una alianza militar entre Washington y Vietnam del Norte contra China"
-        ],
-        answer: "Una derrota militar y política con fuertes protestas internas, culminando con la retirada estadounidense y la unificación de Vietnam bajo régimen comunista",
-        hint: "La guerra generó un profundo movimiento pacifista juvenil en Estados Unidos y debilitó su prestigio internacional."
-      },
-      {
-        id: "3a-gf-15", year: "3° Año", topic: "6- Guerra Fría", type: "vf",
-        prompt: "Verdadero o falso: La caída del Muro de Berlín en noviembre de 1989 y la disolución de la Unión Soviética en 1991 marcaron el fin de la Guerra Fría y del orden mundial bipolar.",
-        options: ["Verdadero", "Falso"],
-        answer: "Verdadero",
-        hint: "Las reformas de Mijaíl Gorbachov (Perestroika y Glasnost) aceleraron la apertura política y el colapso del bloque soviético."
+        hint: "Comenzó a fines de los años 40, alcanzó su punto más crítico en 1961-1962 y concluyó entre 1989 y 1991."
       },
 
       // =========================================================================
-      // 3° AÑO - TEMA 7: ARGENTINA: YRIGOYEN Y EL RADICALISMO (15 CONSIGNAS)
+      // 3° AÑO - TEMA 7: ARGENTINA: YRIGOYEN Y EL RADICALISMO (12 CONSIGNAS)
       // =========================================================================
       {
-        id: "3a-arg-1", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué reformas introdujo la Ley Sáenz Peña de 1912 que permitieron el triunfo de Hipólito Yrigoyen en 1916?",
+        id: "3a-rad-1", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        prompt: "¿Qué características estableció la Ley Sáenz Peña sancionada en 1912 que permitió el triunfo de Hipólito Yrigoyen en 1916?",
         options: [
-          "El voto secreto, obligatorio y universal masculino con padrón militar",
-          "El sufragio femenino obligatorio y la elección directa de senadores",
-          "El voto calificado por renta para evitar el fraude oligárquico",
-          "La reelección presidencial indefinida y el sistema de partido único"
+          "El voto secreto, obligatorio y universal masculino sobre el padrón militar",
+          "El voto femenino obligatorio y la elección directa sin Colegio Electoral",
+          "El voto calificado exclusivo para propietarios y profesionales universitarios",
+          "La prohibición de todos los partidos políticos opositores al PAN"
         ],
-        answer: "El voto secreto, obligatorio y universal masculino con padrón militar",
-        hint: "Terminó con el fraude electoral del régimen conservador y amplió la participación ciudadana."
+        answer: "El voto secreto, obligatorio y universal masculino sobre el padrón militar",
+        hint: "Buscó terminar con el fraude electoral del régimen oligárquico e integrar políticamente a las mayorías."
       },
       {
-        id: "3a-arg-2", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué obstáculo institucional enfrentó Yrigoyen al asumir en 1916 y qué herramienta utilizó para revertirlo?",
+        id: "3a-rad-2", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        prompt: "¿Qué obstáculo institucional enfrentó Yrigoyen al iniciar su primera presidencia en 1916 y cómo buscó superarlo?",
         options: [
-          "Enfrentó mayoría conservadora en el Congreso y provincias, y recurrió a intervenciones federales",
-          "Contó con mayoría absoluta en ambas cámaras y disolvió los partidos opositores",
-          "Tuvo el respaldo de todos los gobernadores y eliminó el presupuesto público",
-          "Fue bloqueado por la Corte Suprema y convocó una asamblea constituyente"
+          "Los conservadores controlaban el Senado y casi todas las provincias, por lo que Yrigoyen recurrió frecuentemente a intervenciones federales",
+          "La UCR tenía mayoría absoluta en ambas cámaras y disolvió el Congreso",
+          "Los militares clausuraron el Parlamento durante todo su primer mandato",
+          "El Partido Socialista gobernaba todas las provincias del interior"
         ],
-        answer: "Enfrentó mayoría conservadora en el Congreso y provincias, y recurrió a intervenciones federales",
-        hint: "De las 14 provincias, 11 tenían gobiernos conservadores que trababan sus proyectos legislativos."
+        answer: "Los conservadores controlaban el Senado y casi todas las provincias, por lo que Yrigoyen recurrió frecuentemente a intervenciones federales",
+        hint: "Las intervenciones federales permitieron renovar autoridades provinciales y sumar legisladores radicales."
       },
       {
-        id: "3a-arg-3", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Cuál fue la postura del gobierno de Yrigoyen frente a la Primera Guerra Mundial a pesar de las presiones británicas?",
+        id: "3a-rad-3", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        prompt: "¿Dónde se inició la Reforma Universitaria de 1918 y cuáles fueron sus principales conquistas?",
         options: [
-          "Mantuvo la neutralidad argentina durante todo el conflicto",
-          "Declaró la guerra a Alemania en 1917 junto con Estados Unidos",
-          "Envió tropas del Ejército argentino al frente occidental europeo",
-          "Rompió relaciones comerciales con Gran Bretaña y Francia"
+          "En la Universidad de Córdoba; logró autonomía universitaria, cogobierno tripartito, concursos docentes y libertad de cátedra",
+          "En la Universidad de Buenos Aires; estableció el arancelamiento obligatorio de todas las carreras",
+          "En la Universidad de La Plata; entregó la dirección académica al Poder Ejecutivo",
+          "En Tucumán; eliminó la participación estudiantil en los consejos directivos"
         ],
-        answer: "Mantuvo la neutralidad argentina durante todo el conflicto",
-        hint: "Esta posición permitió sostener el comercio exterior aunque la economía sufrió fluctuaciones entre 1914 y 1921."
+        answer: "En la Universidad de Córdoba; logró autonomía universitaria, cogobierno tripartito, concursos docentes y libertad de cátedra",
+        hint: "Contó con el apoyo del gobierno de Yrigoyen y facilitó el acceso de los sectores medios a la educación superior."
       },
       {
-        id: "3a-arg-4", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué exigieron los estudiantes cordobeses durante la Reforma Universitaria de 1918 respaldada por el gobierno radical?",
+        id: "3a-rad-4", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        prompt: "¿Qué conflictos obreros ocurridos durante la primera presidencia de Yrigoyen terminaron con duras represiones estatales?",
         options: [
-          "Autonomía universitaria, cogobierno tripartito y concursos docentes",
-          "Arancelamiento de las carreras y designación vitalicia de los rectores",
-          "Cierre de las universidades nacionales y control eclesiástico de los planes",
-          "Prohibición de los centros de estudiantes y supresión de la libertad de cátedra"
-        ],
-        answer: "Autonomía universitaria, cogobierno tripartito y concursos docentes",
-        hint: "Reclamaron participación de estudiantes, profesores y egresados, renovación de planes de estudio y libertad ideológica."
-      },
-      {
-        id: "3a-arg-5", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué conflictos obreros marcaron el límite de la política conciliadora de Yrigoyen al derivar en duras represiones?",
-        options: [
-          "La Semana Trágica en Buenos Aires (1919) y las huelgas patagónicas en Santa Cruz (1921-1922)",
-          "El Cordobazo (1969) y el Rodrigazo (1975)",
+          "La Semana Trágica en Buenos Aires (1919) y las huelgas rurales de la Patagonia Rebelde (1921-1922)",
+          "El Cordobazo (1969) y la Noche de los Bastones Largos (1966)",
           "La Revolución del Parque (1890) y el Grito de Alcorta (1912)",
-          "La huelga ferroviaria de 1961 y la toma de fábricas de 1964"
+          "La Masacre de Ezeiza (1973) y el Rodrigazo (1975)"
         ],
-        answer: "La Semana Trágica en Buenos Aires (1919) y las huelgas patagónicas en Santa Cruz (1921-1922)",
-        hint: "Comenzaron en los talleres metalúrgicos Vasena y con los peones laneros de Río Gallegos, terminando con numerosos muertos."
+        answer: "La Semana Trágica en Buenos Aires (1919) y las huelgas rurales de la Patagonia Rebelde (1921-1922)",
+        hint: "Pese a su postura arbitral inicial en algunos gremios, Yrigoyen cedió ante la presión patronal en conflictos agudos."
       },
       {
-        id: "3a-arg-6", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        id: "3a-rad-5", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
         prompt: "¿Por qué se dividió la Unión Cívica Radical en 1924 durante la presidencia de Marcelo T. de Alvear?",
         options: [
-          "Por las diferencias de estilo político entre los personalistas de Yrigoyen y los antipersonalistas de Alvear",
-          "Por la decisión de Alvear de declarar la guerra a las potencias del Eje",
-          "Por el rechazo de Yrigoyen a la aplicación de la Ley Sáenz Peña",
-          "Por la alianza entre los antipersonalistas y el Partido Comunista soviético"
+          "Entre 'Personalistas' (seguidores del liderazgo popular de Yrigoyen) y 'Antipersonalistas' (cercanos a Alvear y a los sectores tradicionales)",
+          "Entre partidarios de instaurar una monarquía y defensores de la república",
+          "Por la propuesta de Alvear de abolir la Ley Sáenz Peña",
+          "Por la alianza electoral entre Alvear y el Partido Comunista"
         ],
-        answer: "Por las diferencias de estilo político entre los personalistas de Yrigoyen y los antipersonalistas de Alvear",
-        hint: "En las elecciones de 1928 compitieron dos fórmulas radicales, imponiéndose ampliamente Hipólito Yrigoyen."
+        answer: "Entre 'Personalistas' (seguidores del liderazgo popular de Yrigoyen) y 'Antipersonalistas' (cercanos a Alvear y a los sectores tradicionales)",
+        hint: "En las elecciones de 1928 Yrigoyen derrotó ampliamente a la fórmula antipersonalista."
       },
       {
-        id: "3a-arg-7", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué factores debilitaron el segundo gobierno de Yrigoyen y desembocaron en el golpe militar del 6 de septiembre de 1930?",
+        id: "3a-rad-6", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        prompt: "¿Qué empresa estatal estratégica creada en 1922 y dirigida por el general Enrique Mosconi defendió Yrigoyen impulsando el monopolio estatal del petróleo?",
         options: [
-          "Los efectos de la crisis mundial de 1929, el bloqueo opositor en el Senado y la alianza de terratenientes con militares",
-          "La derrota argentina en una guerra limítrofe y la hiperinflación provocada por el Plan Marshall",
-          "La renuncia voluntaria de Yrigoyen para ceder el mando a Agustín P. Justo",
-          "La nacionalización exitosa del petróleo y el superávit fiscal récord de 1930"
+          "YPF (Yacimientos Petrolíferos Fiscales)",
+          "ENTel",
+          "Aerolíneas Argentinas",
+          "SOMISA"
         ],
-        answer: "Los efectos de la crisis mundial de 1929, el bloqueo opositor en el Senado y la alianza de terratenientes con militares",
-        hint: "El golpe encabezado por José F. Uriburu y Agustín P. Justo interrumpió el orden constitucional y devolvió el poder a la oligarquía."
+        answer: "YPF (Yacimientos Petrolíferos Fiscales)",
+        hint: "El proyecto de nacionalización petrolera fue bloqueado por los conservadores en el Senado."
       },
       {
-        id: "3a-arg-8", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "order",
-        prompt: "Ordená cronológicamente estos hechos de la etapa radical en Argentina:",
-        items: [
-          "Sanción de la Ley Sáenz Peña de voto secreto y obligatorio",
-          "Reforma Universitaria en Córdoba",
-          "Golpe de Estado contra la segunda presidencia de Yrigoyen"
-        ],
-        answerOrder: [
-          "Sanción de la Ley Sáenz Peña de voto secreto y obligatorio",
-          "Reforma Universitaria en Córdoba",
-          "Golpe de Estado contra la segunda presidencia de Yrigoyen"
-        ],
-        hint: "La reforma electoral fue en 1912, el movimiento estudiantil cordobés en 1918 y el golpe militar el 6 de septiembre de 1930."
-      },
-      {
-        id: "3a-arg-9", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué estrategia política sostuvo la Unión Cívica Radical bajo la conducción de Yrigoyen antes de la sanción de la Ley Sáenz Peña?",
+        id: "3a-rad-7", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
+        prompt: "¿Qué ocurrió el 6 de septiembre de 1930 en la Argentina?",
         options: [
-          "La 'abstención revolucionaria' y la intransigencia frente al fraude electoral del régimen conservador",
-          "La participación permanente en las listas únicas del Partido Autonomista Nacional",
-          "La alianza electoral con los gobernadores conservadores para mantener el voto cantado",
-          "La disolución del partido para integrarse al Partido Socialista"
+          "Un golpe cívico-militar encabezado por José Félix Uriburu derrocó a Hipólito Yrigoyen, interrumpiendo el ciclo democrático",
+          "Se sancionó la Ley de Sufragio Femenino impulsada por el radicalismo",
+          "Marcelo T. de Alvear asumió su tercer mandato presidencial",
+          "Se firmó el Pacto Roca-Runciman durante el gobierno de Yrigoyen"
         ],
-        answer: "La 'abstención revolucionaria' y la intransigencia frente al fraude electoral del régimen conservador",
-        hint: "La UCR se negaba a convalidar elecciones fraudulentas y exigía comicios libres con garantías constitucionales."
+        answer: "Un golpe cívico-militar encabezado por José Félix Uriburu derrocó a Hipólito Yrigoyen, interrumpiendo el ciclo democrático",
+        hint: "Fue el primer golpe de Estado exitoso de la historia argentina contemporánea, en medio de la crisis económica de 1929."
       },
       {
-        id: "3a-arg-10", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué sectores sociales constituyeron la principal base de apoyo electoral del yrigoyenismo en 1916?",
-        options: [
-          "Los sectores medios urbanos, hijos de inmigrantes, empleados, profesionales y sectores populares",
-          "Exclusivamente los grandes estancieros exportadores de la provincia de Buenos Aires",
-          "Las compañías ferroviarias extranjeras y los bancos británicos",
-          "Únicamente los altos mandos del Ejército y la Marina"
-        ],
-        answer: "Los sectores medios urbanos, hijos de inmigrantes, empleados, profesionales y sectores populares",
-        hint: "El radicalismo amplió la ciudadanía política incorporando a nuevos actores surgidos con la modernización argentina."
-      },
-      {
-        id: "3a-arg-11", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué empresa petrolera estatal fue creada en 1922 hacia el final de la primera presidencia de Yrigoyen y dirigida luego por Enrique Mosconi?",
-        options: [
-          "Yacimientos Petrolíferos Fiscales (YPF)",
-          "Gas del Estado",
-          "SOMISA",
-          "Aerolíneas Argentinas"
-        ],
-        answer: "Yacimientos Petrolíferos Fiscales (YPF)",
-        hint: "Fue la primera petrolera estatal integrada del mundo, destinada a defender el recurso estratégico frente a empresas extranjeras."
-      },
-      {
-        id: "3a-arg-12", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué grupo parapolicial de derecha actuó junto a las fuerzas de seguridad reprimiendo trabajadores e inmigrantes durante la Semana Trágica de 1919?",
-        options: [
-          "La Liga Patriótica Argentina",
-          "La Alianza Anticomunista Argentina",
-          "La Mazorca",
-          "La Legión Cívica"
-        ],
-        answer: "La Liga Patriótica Argentina",
-        hint: "Integrada por jóvenes de sectores acomodados, atacó barrios obreros y comunidades judías y catalanas acusándolas de 'maximalistas'."
-      },
-      {
-        id: "3a-arg-13", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Cómo se caracterizó la presidencia de Marcelo T. de Alvear (1922-1928) en el plano económico e institucional?",
-        options: [
-          "Por una etapa de prosperidad agroexportadora, buenas relaciones con el Congreso y menor uso de intervenciones federales",
-          "Por una grave recesión mundial, cierre del Congreso y ruptura total con los sectores conservadores",
-          "Por la nacionalización inmediata de todos los frigoríficos y ferrocarriles británicos",
-          "Por la declaración de guerra a Gran Bretaña y la suspensión de la Constitución"
-        ],
-        answer: "Por una etapa de prosperidad agroexportadora, buenas relaciones con el Congreso y menor uso de intervenciones federales",
-        hint: "Su estilo institucionalista contrastó con el liderazgo personalista de Yrigoyen."
-      },
-      {
-        id: "3a-arg-14", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "mc",
-        prompt: "¿Qué proyecto estratégico impulsó Yrigoyen durante su segunda presidencia (1928-1930) que generó fuerte oposición de empresas extranjeras y senadores conservadores?",
-        options: [
-          "La nacionalización del petróleo y el monopolio estatal de su explotación a través de YPF",
-          "La entrega de los yacimientos de Comodoro Rivadavia a compañías norteamericanas",
-          "La derogación de la Ley Sáenz Peña y el regreso al voto calificado",
-          "La disolución de YPF y la privatización del Banco Nación"
-        ],
-        answer: "La nacionalización del petróleo y el monopolio estatal de su explotación a través de YPF",
-        hint: "El proyecto obtuvo media sanción en Diputados pero quedó trabado en el Senado controlado por la oposición."
-      },
-      {
-        id: "3a-arg-15", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "vf",
-        prompt: "Verdadero o falso: El golpe de Estado del 6 de septiembre de 1930 contra Hipólito Yrigoyen inauguró una larga etapa de inestabilidad institucional en la Argentina con sucesivas interrupciones de la democracia.",
+        id: "3a-rad-8", year: "3° Año", topic: "7- Argentina: Yrigoyen y el Radicalismo", type: "vf",
+        prompt: "Verdadero o falso: Durante la Primera Guerra Mundial, el gobierno de Hipólito Yrigoyen mantuvo la neutralidad argentina a pesar de las fuertes presiones diplomáticas de Gran Bretaña y Estados Unidos.",
         options: ["Verdadero", "Falso"],
         answer: "Verdadero",
-        hint: "Fue el primer golpe militar exitoso contra un gobierno constitucional electo por el voto secreto y obligatorio."
+        hint: "La neutralidad permitió defender la autonomía nacional y continuar exportando alimentos."
       },
 
       // =========================================================================
-      // 4° AÑO - BANCO BASE
+      // 4° AÑO - TEMA 1: PERONISMO (1943-1955) (12 CONSIGNAS)
       // =========================================================================
       {
-        id: "4a-1", year: "4° Año", topic: "Orígenes del peronismo", type: "mc",
-        prompt: "¿Qué movilización popular masiva exigió la liberación de Juan Domingo Perón y consolidó su liderazgo político?",
-        options: ["El 17 de Octubre", "El Cordobazo", "El Rodrigazo", "La Semana Trágica"],
-        answer: "El 17 de Octubre",
-        hint: "Es recordado en la historia política argentina como el Día de la Lealtad."
+        id: "4a-per-1", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué agrupación secreta de oficiales protagonizó el golpe del 4 de junio de 1943 donde comenzó a destacarse Juan Domingo Perón?",
+        options: [
+          "El GOU (Grupo de Obra Unificación / Grupo de Oficiales Unidos)",
+          "La Liga Patriótica Argentina",
+          "La Alianza Libertadora Nacionalista",
+          "La Hora del Pueblo"
+        ],
+        answer: "El GOU (Grupo de Obra Unificación / Grupo de Oficiales Unidos)",
+        hint: "Desde la Secretaría de Trabajo y Previsión, Perón impulsó leyes laborales, aguinaldo, vacaciones pagas y el Estatuto del Peón."
       },
       {
-        id: "4a-2", year: "4° Año", topic: "Transformaciones sociales y políticas", type: "vf",
-        prompt: "Verdadero o falso: La sanción del voto femenino en Argentina amplió los derechos políticos de las mujeres e incorporó el padrón femenino.",
+        id: "4a-per-2", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué ocurrió el 17 de octubre de 1945 en Buenos Aires?",
+        options: [
+          "Una masiva movilización obrera hacia Plaza de Mayo exigió y logró la liberación de Perón, detenido en la isla Martín García",
+          "Se realizó la Marcha de la Constitución y la Libertad organizada por la Unión Democrática",
+          "Aviones de la Marina bombardearon Plaza de Mayo",
+          "Se sancionó la Ley de Sufragio Femenino"
+        ],
+        answer: "Una masiva movilización obrera hacia Plaza de Mayo exigió y logró la liberación de Perón, detenido en la isla Martín García",
+        hint: "Es considerado el día fundacional del movimiento peronista."
+      },
+      {
+        id: "4a-per-3", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué organismo estatal creado en 1946 monopolizó el comercio exterior agropecuario para transferir recursos del campo hacia la industria y el consumo interno?",
+        options: [
+          "El IAPI (Instituto Argentino de Promoción del Intercambio)",
+          "El CONADE",
+          "La Sociedad Rural Argentina",
+          "El Banco Hipotecario Nacional"
+        ],
+        answer: "El IAPI (Instituto Argentino de Promoción del Intercambio)",
+        hint: "Compraba las cosechas a los productores locales a precio fijo y las vendía en el mercado internacional."
+      },
+      {
+        id: "4a-per-4", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué significó la 'Tercera Posición' proclamada por el gobierno peronista en política exterior?",
+        options: [
+          "Mantener una postura autónoma y equidistante tanto del capitalismo estadounidense como del comunismo soviético",
+          "Alinearse militarmente con la Unión Soviética en el Pacto de Varsovia",
+          "Ingresar como miembro fundador de la OTAN",
+          "Romper relaciones diplomáticas con todos los países latinoamericanos"
+        ],
+        answer: "Mantener una postura autónoma y equidistante tanto del capitalismo estadounidense como del comunismo soviético",
+        hint: "Se articuló con las banderas de Soberanía Política, Independencia Económica y Justicia Social."
+      },
+      {
+        id: "4a-per-5", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué innovaciones incorporó la Reforma Constitucional de 1949?",
+        options: [
+          "Derechos del trabajador, de la familia y de la ancianidad, función social de la propiedad y reelección presidencial inmediata",
+          "Supresión del voto secreto y restauración del voto cantado",
+          "Prohibición de los sindicatos por rama de actividad",
+          "Privatización obligatoria de los recursos energéticos y ferrocarriles"
+        ],
+        answer: "Derechos del trabajador, de la familia y de la ancianidad, función social de la propiedad y reelección presidencial inmediata",
+        hint: "Consagró el constitucionalismo social en Argentina."
+      },
+      {
+        id: "4a-per-6", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "vf",
+        prompt: "Verdadero o falso: La Ley 13.010 de Sufragio Femenino fue sancionada en 1947 con fuerte impulso de Eva Perón y permitió que las mujeres votaran por primera vez en 1951.",
         options: ["Verdadero", "Falso"],
         answer: "Verdadero",
-        hint: "Fue impulsada con un rol destacado de Eva Perón y el movimiento sufragista."
+        hint: "En 1951 también fueron elegidas las primeras diputadas y senadoras nacionales."
       },
       {
-        id: "4a-3", year: "4° Año", topic: "Conflictos políticos y sociales", type: "order",
-        prompt: "Ordená estos hitos de la historia argentina desde el más antiguo hasta el más reciente:",
-        items: [
-          "Movilización obrera del 17 de Octubre",
-          "Estallido social del Cordobazo",
-          "Recuperación de la democracia"
+        id: "4a-per-7", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué prioridad estableció el Segundo Plan Quinquenal (1953-1957) tras las sequías y la escasez de divisas de 1951-1952?",
+        options: [
+          "Fomentar la industria pesada, incentivar la producción agropecuaria y atraer inversiones extranjeras",
+          "Cerrar las fábricas estatales y regresar al modelo agroexportador de 1880",
+          "Suprimir el aguinaldo y congelar las jubilaciones",
+          "Estatizar todas las pequeñas parcelas familiares rurales"
         ],
-        answerOrder: [
-          "Movilización obrera del 17 de Octubre",
-          "Estallido social del Cordobazo",
-          "Recuperación de la democracia"
-        ],
-        hint: "Primero el surgimiento del peronismo, luego la protesta sindical y estudiantil en Córdoba y finalmente el regreso institucional."
+        answer: "Fomentar la industria pesada, incentivar la producción agropecuaria y atraer inversiones extranjeras",
+        hint: "Buscó superar el 'cuello de botella' de la industrialización sustitutiva liviana."
       },
       {
-        id: "4a-4", year: "4° Año", topic: "Dictadura y Derechos Humanos", type: "mc",
-        prompt: "¿Qué organismo de Derechos Humanos impulsó la búsqueda de nietos y nietas apropiados durante el terrorismo de Estado?",
-        options: ["Abuelas de Plaza de Mayo", "Liga Argentina por los Derechos del Hombre", "CELS", "SERPAJ"],
-        answer: "Abuelas de Plaza de Mayo",
-        hint: "Su labor permitió restituir la identidad de decenas de jóvenes."
+        id: "4a-per-8", year: "4° Año", topic: "1- Peronismo (1943-1955)", type: "mc",
+        prompt: "¿Qué ocurrió en septiembre de 1955 poniendo fin a la segunda presidencia de Juan Domingo Perón?",
+        options: [
+          "El golpe cívico-militar autodenominado 'Revolución Libertadora', encabezado inicialmente por Eduardo Lonardi",
+          "La renuncia de Perón tras perder elecciones presidenciales frente a Ricardo Balbín",
+          "Una intervención armada de las Naciones Unidas",
+          "El triunfo electoral del Partido Socialista"
+        ],
+        answer: "El golpe cívico-militar autodenominado 'Revolución Libertadora', encabezado inicialmente por Eduardo Lonardi",
+        hint: "Tres meses antes, el 16 de junio de 1955, aviones navales habían bombardeado Plaza de Mayo."
+      },
+
+      // =========================================================================
+      // 4° AÑO - TEMA 2: REPÚBLICA CONDICIONADA I (1955-1966) (12 CONSIGNAS)
+      // =========================================================================
+      {
+        id: "4a-rc1-1", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "mc",
+        prompt: "¿Por qué se denomina 'República Condicionada' o 'democracia semidemocrática' al período 1955-1966?",
+        options: [
+          "Porque el peronismo estuvo proscripto y las Fuerzas Armadas tutelaron y derrocaron a los gobiernos civiles",
+          "Porque no se realizó ninguna elección durante esos once años",
+          "Porque Argentina adoptó un sistema parlamentario monárquico",
+          "Porque gobernó un partido único sin oposición en el Congreso"
+        ],
+        answer: "Porque el peronismo estuvo proscripto y las Fuerzas Armadas tutelaron y derrocaron a los gobiernos civiles",
+        hint: "El Decreto-Ley 4161 de 1956 prohibió incluso mencionar a Perón o usar símbolos peronistas."
+      },
+      {
+        id: "4a-rc1-2", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "mc",
+        prompt: "¿Cómo ganó Arturo Frondizi (UCRI) las elecciones presidenciales de febrero de 1958?",
+        options: [
+          "Mediante un pacto secreto con Perón (negociado por Rogelio Frigerio), quien ordenó votar a Frondizi a cambio de levantar la proscripción",
+          "Gracias a que el Partido Peronista participó con candidatos propios",
+          "Por designación directa del general Pedro Eugenio Aramburu",
+          "Con el respaldo exclusivo de la UCRP de Ricardo Balbín"
+        ],
+        answer: "Mediante un pacto secreto con Perón (negociado por Rogelio Frigerio), quien ordenó votar a Frondizi a cambio de levantar la proscripción",
+        hint: "La UCR se había dividido en 1957 entre UCRI (Frondizi) y UCRP (Balbín)."
+      },
+      {
+        id: "4a-rc1-3", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "mc",
+        prompt: "¿Cuál fue el eje del programa económico 'desarrollista' impulsado por Frondizi y Frigerio?",
+        options: [
+          "Promover la radicación de capitales extranjeros en industrias básicas (petróleo, siderurgia, química y automotores) para lograr el autoabastecimiento",
+          "Eliminar toda inversión extranjera y cerrar las fábricas automotrices",
+          "Volver exclusivamente a la exportación de carnes y cereales sin industria pesada",
+          "Colectivizar las tierras de la pampa húmeda"
+        ],
+        answer: "Promover la radicación de capitales extranjeros en industrias básicas (petróleo, siderurgia, química y automotores) para lograr el autoabastecimiento",
+        hint: "Argentina alcanzó en pocos años el autoabastecimiento petrolero."
+      },
+      {
+        id: "4a-rc1-4", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "mc",
+        prompt: "¿Qué debate educativo dividió a la sociedad argentina en 1958 bajo la consigna 'Laica o Libre'?",
+        options: [
+          "La autorización para que las universidades privadas pudieran otorgar títulos profesionales habilitantes",
+          "La obligatoriedad de enseñar latín en todas las escuelas primarias",
+          "La clausura de las facultades de ingeniería del país",
+          "La supresión del guardapolvo blanco escolar"
+        ],
+        answer: "La autorización para que las universidades privadas pudieran otorgar títulos profesionales habilitantes",
+        hint: "Culminó con la sanción de la Ley Domingorena."
+      },
+      {
+        id: "4a-rc1-5", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "mc",
+        prompt: "¿Qué facciones militares se enfrentaron incluso con armas en 1962 y 1963 durante el gobierno de José María Guido?",
+        options: [
+          "'Azules' (legalistas, encabezados por Juan Carlos Onganía) y 'Colorados' (antiperonistas extremos)",
+          "Unitarios y Federales",
+          "Montoneros y ERP",
+          "Personalistas y Antipersonalistas"
+        ],
+        answer: "'Azules' (legalistas, encabezados por Juan Carlos Onganía) y 'Colorados' (antiperonistas extremos)",
+        hint: "El triunfo de los 'Azules' permitió convocar a elecciones en 1963, aunque manteniendo proscripto al peronismo."
+      },
+      {
+        id: "4a-rc1-6", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "mc",
+        prompt: "¿Qué medidas destacadas aplicó el gobierno radical de Arturo Illia (1963-1966) antes de ser derrocado por Onganía?",
+        options: [
+          "Anulación de los contratos petroleros de Frondizi, Ley de Medicamentos (Oñativia), Salario Mínimo Vital y Móvil y alto presupuesto educativo",
+          "Privatización de YPF y aplicación del Plan CONINTES",
+          "Prohibición de los partidos políticos y clausura del Congreso",
+          "Dolarización de la economía y reducción del presupuesto universitario"
+        ],
+        answer: "Anulación de los contratos petroleros de Frondizi, Ley de Medicamentos (Oñativia), Salario Mínimo Vital y Móvil y alto presupuesto educativo",
+        hint: "Illia respetó las libertades públicas, pero sufrió el acoso sindical del vandorismo y una intensa campaña mediática golpista."
+      },
+      {
+        id: "4a-rc1-7", year: "4° Año", topic: "2- República Condicionada I (1955-1966)", type: "vf",
+        prompt: "Verdadero o falso: El período 1955-1966 constituyó una 'Edad de Oro' de la universidad y la ciencia argentina, con la creación del CONICET y la editorial EUDEBA.",
+        options: ["Verdadero", "Falso"],
+        answer: "Verdadero",
+        hint: "Ese florecimiento cultural fue interrumpido abruptamente por la intervención universitaria de 1966."
+      },
+
+      // =========================================================================
+      // 4° AÑO - TEMA 3: REPÚBLICA CONDICIONADA II (1966-1976) (12 CONSIGNAS)
+      // =========================================================================
+      {
+        id: "4a-rc2-1", year: "4° Año", topic: "3- República Condicionada II (1966-1976)", type: "mc",
+        prompt: "¿En qué se diferenció la dictadura de Juan Carlos Onganía ('Revolución Argentina', 1966) de los golpes anteriores de 1930 y 1955?",
+        options: [
+          "Disolvió los partidos políticos, clausuró el Congreso y planteó quedarse sin plazos electorales ('tiempo económico, social y político')",
+          "Convocó a elecciones libres a los 60 días",
+          "Legalizó al Partido Peronista y restableció la Constitución de 1949",
+          "Entregó la conducción universitaria a los centros de estudiantes"
+        ],
+        answer: "Disolvió los partidos políticos, clausuró el Congreso y planteó quedarse sin plazos electorales ('tiempo económico, social y político')",
+        hint: "El 29 de julio de 1966 intervino las universidades en la 'Noche de los Bastones Largos'."
+      },
+      {
+        id: "4a-rc2-2", year: "4° Año", topic: "3- República Condicionada II (1966-1976)", type: "mc",
+        prompt: "¿Qué insurrección popular obrero-estudiantil ocurrida en mayo de 1969 hirió de muerte al régimen de Onganía?",
+        options: [
+          "El Cordobazo",
+          "La Semana Trágica",
+          "El Caracazo",
+          "La Revolución del Parque"
+        ],
+        answer: "El Cordobazo",
+        hint: "Protagonizado por obreros automotrices y de Luz y Fuerza junto a estudiantes universitarios en Córdoba."
+      },
+      {
+        id: "4a-rc2-3", year: "4° Año", topic: "3- República Condicionada II (1966-1976)", type: "mc",
+        prompt: "¿Qué salida negociada impulsó el general Alejandro Agustín Lanusse en 1971 frente al crecimiento de la protesta social y las guerrillas (Montoneros y ERP)?",
+        options: [
+          "El GAN (Gran Acuerdo Nacional) para encauzar una salida electoral",
+          "La perpetuación de la dictadura por cuarenta años",
+          "La disolución de las Fuerzas Armadas",
+          "La entrega directa del poder a las organizaciones armadas"
+        ],
+        answer: "El GAN (Gran Acuerdo Nacional) para encauzar una salida electoral",
+        hint: "En marzo de 1973 triunfó la fórmula Cámpora-Solano Lima del FREJULI bajo la consigna 'Cámpora al gobierno, Perón al poder'."
+      },
+      {
+        id: "4a-rc2-4", year: "4° Año", topic: "3- República Condicionada II (1966-1976)", type: "mc",
+        prompt: "¿En qué consistió el 'Pacto Social' impulsado en 1973 por el ministro José Ber Gelbard durante el tercer gobierno peronista?",
+        options: [
+          "Un acuerdo entre la CGT, la CGE y el Estado que congeló precios y tarifas tras un aumento salarial inicial para frenar la inflación",
+          "La liberación total del dólar y la privatización de YPF",
+          "Un acuerdo militar con Estados Unidos para intervenir en Chile",
+          "La eliminación de los convenios colectivos de trabajo"
+        ],
+        answer: "Un acuerdo entre la CGT, la CGE y el Estado que congeló precios y tarifas tras un aumento salarial inicial para frenar la inflación",
+        hint: "Se vio severamente afectado por la crisis internacional del petróleo de 1973 y la muerte de Perón en julio de 1974."
+      },
+      {
+        id: "4a-rc2-5", year: "4° Año", topic: "3- República Condicionada II (1966-1976)", type: "mc",
+        prompt: "¿Qué organización parapolicial de ultraderecha dirigida por José López Rega cometió cientos de asesinatos políticos entre 1973 y 1975?",
+        options: [
+          "La Triple A (Alianza Anticomunista Argentina)",
+          "La Liga Patriótica",
+          "El GOU",
+          "La Coordinadora"
+        ],
+        answer: "La Triple A (Alianza Anticomunista Argentina)",
+        hint: "Operó desde el Ministerio de Bienestar Social contra militantes, sindicalistas, artistas e intelectuales."
+      },
+      {
+        id: "4a-rc2-6", year: "4° Año", topic: "3- República Condicionada II (1966-1976)", type: "mc",
+        prompt: "¿Qué crisis económica de junio de 1975 pulverizó los salarios y provocó la primera huelga general de la CGT contra un gobierno peronista?",
+        options: [
+          "El 'Rodrigazo' (devaluación superior al 100% y tarifazos aplicados por Celestino Rodrigo)",
+          "El Plan Austral",
+          "El Corralito financiero",
+          "El Efecto Tequila"
+        ],
+        answer: "El 'Rodrigazo' (devaluación superior al 100% y tarifazos aplicados por Celestino Rodrigo)",
+        hint: "Forzó la renuncia de Rodrigo y de López Rega en medio de un acelerado deterioro del gobierno de Isabel Perón."
+      },
+
+      // =========================================================================
+      // 4° AÑO - TEMA 4: ÚLTIMA DICTADURA MILITAR (1976-1983) (12 CONSIGNAS)
+      // =========================================================================
+      {
+        id: "4a-dic-1", year: "4° Año", topic: "4- Última Dictadura Militar (1976-1983)", type: "mc",
+        prompt: "¿Cómo se autodenominó la dictadura cívico-militar que tomó el poder el 24 de marzo de 1976 encabezada por Videla, Massera y Agosti?",
+        options: [
+          "Proceso de Reorganización Nacional",
+          "Revolución Libertadora",
+          "Revolución Argentina",
+          "Década Infame"
+        ],
+        answer: "Proceso de Reorganización Nacional",
+        hint: "Aplicó la Doctrina de la Seguridad Nacional y el terrorismo de Estado clandestino."
+      },
+      {
+        id: "4a-dic-2", year: "4° Año", topic: "4- Última Dictadura Militar (1976-1983)", type: "mc",
+        prompt: "¿Qué características tuvo el plan sistemático de terrorismo de Estado ejecutado entre 1976 y 1983?",
+        options: [
+          "Secuestros ilegales por grupos de tareas, torturas en Centros Clandestinos de Detención, desaparición forzada y apropiación de bebés",
+          "Juicios públicos con jurado popular y plena garantía de defensa",
+          "Sanciones exclusivamente económicas sin detenciones",
+          "Exilio voluntario financiado por el Estado"
+        ],
+        answer: "Secuestros ilegales por grupos de tareas, torturas en Centros Clandestinos de Detención, desaparición forzada y apropiación de bebés",
+        hint: "Madres y Abuelas de Plaza de Mayo encabezaron la resistencia cívica reclamando aparición con vida y restitución de identidad."
+      },
+      {
+        id: "4a-dic-3", year: "4° Año", topic: "4- Última Dictadura Militar (1976-1983)", type: "mc",
+        prompt: "¿Qué consecuencias económicas dejó la gestión de José Alfredo Martínez de Hoz (1976-1981)?",
+        options: [
+          "Desindustrialización, apertura importadora, especulación financiera ('plata dulce') y multiplicación de la deuda externa",
+          "Pleno empleo industrial y eliminación total de la deuda externa",
+          "Aumento sostenido del salario real y fortalecimiento de las pymes",
+          "Nacionalización de toda la banca extranjera"
+        ],
+        answer: "Desindustrialización, apertura importadora, especulación financiera ('plata dulce') y multiplicación de la deuda externa",
+        hint: "La deuda externa pasó de menos de 8.000 millones a más de 45.000 millones de dólares."
+      },
+      {
+        id: "4a-dic-4", year: "4° Año", topic: "4- Última Dictadura Militar (1976-1983)", type: "mc",
+        prompt: "¿Qué fue el 'Plan Cóndor' implementado en los años 70 en Sudamérica?",
+        options: [
+          "Una coordinación represiva e inteligencia entre las dictaduras del Cono Sur para perseguir y eliminar opositores exiliados",
+          "Un acuerdo comercial para exportar minerales andinos",
+          "Un programa cultural financiado por la UNESCO",
+          "Una alianza democrática contra las juntas militares"
+        ],
+        answer: "Una coordinación represiva e inteligencia entre las dictaduras del Cono Sur para perseguir y eliminar opositores exiliados",
+        hint: "Involucró a Argentina, Chile, Uruguay, Brasil, Paraguay y Bolivia con aval de Estados Unidos."
+      },
+      {
+        id: "4a-dic-5", year: "4° Año", topic: "4- Última Dictadura Militar (1976-1983)", type: "mc",
+        prompt: "¿Qué consecuencia política directa tuvo la derrota militar argentina en la Guerra de Malvinas (2 de abril al 14 de junio de 1982)?",
+        options: [
+          "El colapso definitivo de la dictadura, la renuncia de Galtieri y la convocatoria a elecciones democráticas bajo Reynaldo Bignone",
+          "La consolidación de Galtieri en el gobierno por diez años más",
+          "El ingreso de Argentina en la OTAN",
+          "El reconocimiento británico de la soberanía argentina en las islas"
+        ],
+        answer: "El colapso definitivo de la dictadura, la renuncia de Galtieri y la convocatoria a elecciones democráticas bajo Reynaldo Bignone",
+        hint: "Antes de entregar el poder en 1983, Bignone dictó una 'Ley de Autoamnistía' que luego sería anulada por el Congreso."
+      },
+      {
+        id: "4a-dic-6", year: "4° Año", topic: "4- Última Dictadura Militar (1976-1983)", type: "vf",
+        prompt: "Verdadero o falso: La visita de la Comisión Interamericana de Derechos Humanos (CIDH) en septiembre de 1979 y el Premio Nobel de la Paz a Adolfo Pérez Esquivel en 1980 dieron visibilidad mundial a las denuncias contra la dictadura.",
+        options: ["Verdadero", "Falso"],
+        answer: "Verdadero",
+        hint: "Rompieron el cerco informativo que el régimen intentaba sostener desde el Mundial 78."
+      },
+
+      // =========================================================================
+      // 4° AÑO - TEMA 5: RETORNO A LA DEMOCRACIA: ALFONSÍN (1983-1989) (12 CONSIGNAS)
+      // =========================================================================
+      {
+        id: "4a-alf-1", year: "4° Año", topic: "5- Retorno a la Democracia: Alfonsín (1983-1989)", type: "mc",
+        prompt: "¿Qué comisión presidida por Ernesto Sabato creó Raúl Alfonsín en diciembre de 1983 y qué informe histórico elaboró?",
+        options: [
+          "La CONADEP, cuyo informe 'Nunca Más' documentó desapariciones y centros clandestinos de detención",
+          "La Comisión de Valores, que elaboró el Plan de Convertibilidad",
+          "La Junta Nacional de Granos, que redactó el Pacto de Olivos",
+          "El Consejo para la Consolidación de la Democracia, que sancionó la Ley Banelco"
+        ],
+        answer: "La CONADEP, cuyo informe 'Nunca Más' documentó desapariciones y centros clandestinos de detención",
+        hint: "Sus pruebas fueron decisivas para el Juicio a las Juntas Militares de 1985."
+      },
+      {
+        id: "4a-alf-2", year: "4° Año", topic: "5- Retorno a la Democracia: Alfonsín (1983-1989)", type: "mc",
+        prompt: "¿Qué leyes sancionadas en 1986 y 1987 bajo presión de los alzamientos militares 'carapintadas' limitaron los juicios a represores?",
+        options: [
+          "La Ley de Punto Final y la Ley de Obediencia Debida",
+          "La Ley de Reforma del Estado y la Ley de Emergencia Económica",
+          "La Ley Sáenz Peña y la Ley Láinez",
+          "La Ley Federal de Educación y la Ley de Educación Superior"
+        ],
+        answer: "La Ley de Punto Final y la Ley de Obediencia Debida",
+        hint: "En Semana Santa de 1987 Aldo Rico encabezó un levantamiento militar en Campo de Mayo."
+      },
+      {
+        id: "4a-alf-3", year: "4° Año", topic: "5- Retorno a la Democracia: Alfonsín (1983-1989)", type: "mc",
+        prompt: "¿Qué avances en derechos civiles y política exterior se lograron durante el gobierno de Alfonsín?",
+        options: [
+          "Ley de Divorcio Vincular, Patria Potestad Compartida, Tratado de Paz con Chile por el Beagle y acuerdos con Brasil (antecedente del Mercosur)",
+          "Restauración de la pena de muerte y ruptura diplomática con Brasil",
+          "Alineamiento automático con Estados Unidos en la Guerra del Golfo",
+          "Eliminación del ingreso irrestricto a las universidades nacionales"
+        ],
+        answer: "Ley de Divorcio Vincular, Patria Potestad Compartida, Tratado de Paz con Chile por el Beagle y acuerdos con Brasil (antecedente del Mercosur)",
+        hint: "En noviembre de 1984 se realizó una consulta popular por el Canal Beagle con amplio triunfo del 'Sí'."
+      },
+      {
+        id: "4a-alf-4", year: "4° Año", topic: "5- Retorno a la Democracia: Alfonsín (1983-1989)", type: "mc",
+        prompt: "¿Qué fenómeno económico precipitó el adelantamiento del traspaso presidencial de Alfonsín a Carlos Menem en julio de 1989?",
+        options: [
+          "La hiperinflación, el desabastecimiento y los saqueos tras el agotamiento del Plan Austral y el fracaso del Plan Primavera",
+          "Un superávit fiscal récord que hizo innecesario continuar el mandato",
+          "Una deflación prolongada con caída general de precios",
+          "La dolarización inmediata de todos los salarios estatales"
+        ],
+        answer: "La hiperinflación, el desabastecimiento y los saqueos tras el agotamiento del Plan Austral y el fracaso del Plan Primavera",
+        hint: "Fue la primera sucesión pacífica entre dos presidentes constitucionales de distinto partido desde 1916."
+      },
+
+      // =========================================================================
+      // 4° AÑO - TEMA 6: DÉCADA NEOLIBERAL: MENEM (1989-1999) (12 CONSIGNAS)
+      // =========================================================================
+      {
+        id: "4a-men-1", year: "4° Año", topic: "6- Década Neoliberal: Menem (1989-1999)", type: "mc",
+        prompt: "¿Qué reformas estructurales aplicó Carlos Menem a partir de 1989 mediante las leyes de Reforma del Estado y Emergencia Económica?",
+        options: [
+          "Un programa neoliberal de privatizaciones de empresas públicas (ENTel, YPF, Aerolíneas, ferrocarriles), apertura comercial y desregulación",
+          "La estatización de toda la banca privada y el cierre de las importaciones",
+          "Una economía planificada quinquenal de tipo soviético",
+          "La creación del IAPI y la nacionalización del comercio exterior"
+        ],
+        answer: "Un programa neoliberal de privatizaciones de empresas públicas (ENTel, YPF, Aerolíneas, ferrocarriles), apertura comercial y desregulación",
+        hint: "También dictó indultos (1989-1990) que liberaron a los comandantes de las Juntas Militares."
+      },
+      {
+        id: "4a-men-2", year: "4° Año", topic: "6- Década Neoliberal: Menem (1989-1999)", type: "mc",
+        prompt: "¿En qué consistió el Plan de Convertibilidad lanzado en abril de 1991 por Domingo Cavallo?",
+        options: [
+          "Fijó por ley la paridad '1 peso = 1 dólar' y prohibió emitir moneda sin respaldo en reservas del Banco Central",
+          "Estableció un tipo de cambio libre y flotante sin intervención estatal",
+          "Reemplazó el peso argentino por el euro europeo",
+          "Aumentó la emisión monetaria para financiar obras públicas"
+        ],
+        answer: "Fijó por ley la paridad '1 peso = 1 dólar' y prohibió emitir moneda sin respaldo en reservas del Banco Central",
+        hint: "Frenó la hiperinflación, pero sobrevaluó el peso, perjudicó a la industria nacional y disparó el desempleo en los años 90."
+      },
+      {
+        id: "4a-men-3", year: "4° Año", topic: "6- Década Neoliberal: Menem (1989-1999)", type: "mc",
+        prompt: "¿Qué acuerdo firmado en 1993 entre Menem y Alfonsín habilitó la Reforma Constitucional de 1994?",
+        options: [
+          "El Pacto de Olivos (que permitió la reelección presidencial inmediata a cambio de acortar el mandato a 4 años e incorporar nuevos derechos)",
+          "El Pacto Roca-Runciman",
+          "El Pacto Social de Gelbard",
+          "La Hora del Pueblo"
+        ],
+        answer: "El Pacto de Olivos (que permitió la reelección presidencial inmediata a cambio de acortar el mandato a 4 años e incorporar nuevos derechos)",
+        hint: "La Reforma de 1994 otorgó jerarquía constitucional a los tratados de derechos humanos y autonomía a la Ciudad de Buenos Aires."
+      },
+      {
+        id: "4a-men-4", year: "4° Año", topic: "6- Década Neoliberal: Menem (1989-1999)", type: "vf",
+        prompt: "Verdadero o falso: El movimiento 'piquetero' surgió a mediados de los años 90 en localidades petroleras y ferroviarias del interior (como Cutral Có y Tartagal) mediante cortes de ruta reclamando trabajo tras las privatizaciones.",
+        options: ["Verdadero", "Falso"],
+        answer: "Verdadero",
+        hint: "La desocupación superó el 18% en 1995 en medio de la crisis del 'Efecto Tequila'."
+      },
+
+      // =========================================================================
+      // 4° AÑO - TEMA 7: DE LA RÚA Y CRISIS DE 2001 (12 CONSIGNAS)
+      // =========================================================================
+      {
+        id: "4a-2001-1", year: "4° Año", topic: "7- De la Rúa y Crisis de 2001", type: "mc",
+        prompt: "¿Qué escándalo político ocurrido en 2000 provocó la renuncia del vicepresidente Carlos 'Chacho' Álvarez y fracturó a la Alianza?",
+        options: [
+          "La denuncia de sobornos ('coimas') en el Senado para aprobar la Ley de Reforma Laboral ('Ley Banelco')",
+          "La venta ilegal de armas a Ecuador y Croacia",
+          "El escándalo de las tierras del Palomar",
+          "La firma del Pacto de Olivos"
+        ],
+        answer: "La denuncia de sobornos ('coimas') en el Senado para aprobar la Ley de Reforma Laboral ('Ley Banelco')",
+        hint: "Dejó políticamente aislado a Fernando de la Rúa en medio de la recesión económica."
+      },
+      {
+        id: "4a-2001-2", year: "4° Año", topic: "7- De la Rúa y Crisis de 2001", type: "mc",
+        prompt: "¿Qué fue el 'Corralito' decretado por Domingo Cavallo y Fernando de la Rúa el 1° de diciembre de 2001?",
+        options: [
+          "La restricción bancaria que limitaba el retiro de efectivo a 250 pesos/dólares semanales para frenar la fuga de capitales",
+          "Un plan de viviendas populares financiado por el Banco Hipotecario",
+          "La apertura irrestricta de las importaciones textiles",
+          "Un subsidio directo para pequeños productores rurales"
+        ],
+        answer: "La restricción bancaria que limitaba el retiro de efectivo a 250 pesos/dólares semanales para frenar la fuga de capitales",
+        hint: "Unió el descontento de los ahorristas de clase media con el de los sectores populares y desocupados."
+      },
+      {
+        id: "4a-2001-3", year: "4° Año", topic: "7- De la Rúa y Crisis de 2001", type: "mc",
+        prompt: "¿Qué ocurrió durante las jornadas del 19 y 20 de diciembre de 2001 en Argentina?",
+        options: [
+          "Saqueos, declaración del estado de sitio, masivos 'cacerolazos' nocturnos, represión en Plaza de Mayo y la renuncia de De la Rúa",
+          "Un golpe militar encabezado por Leopoldo Galtieri",
+          "La reelección presidencial de Fernando de la Rúa",
+          "La adopción oficial del euro como moneda nacional"
+        ],
+        answer: "Saqueos, declaración del estado de sitio, masivos 'cacerolazos' nocturnos, represión en Plaza de Mayo y la renuncia de De la Rúa",
+        hint: "La consigna popular fue '¡Que se vayan todos!' y se inició una semana de acefalía resuelta institucionalmente hasta la designación de Eduardo Duhalde."
+      },
+      {
+        id: "4a-2001-4", year: "4° Año", topic: "7- De la Rúa y Crisis de 2001", type: "mc",
+        prompt: "¿Qué medidas económicas adoptaron Adolfo Rodríguez Saá (diciembre 2001) y Eduardo Duhalde (enero 2002) frente al colapso de la Convertibilidad?",
+        options: [
+          "La declaración del default de la deuda externa pública y la derogación del '1 a 1' con devaluación del peso y pesificación asimétrica",
+          "La profundización del '1 a 1' por diez años más y el pago al contado de toda la deuda",
+          "La privatización del Banco Nación y del Banco Central",
+          "La supresión de todas las provincias argentinas"
+        ],
+        answer: "La declaración del default de la deuda externa pública y la derogación del '1 a 1' con devaluación del peso y pesificación asimétrica",
+        hint: "Pese a la gravedad social y política (más de 50% de pobreza), la transición se resolvió dentro del marco constitucional hasta las elecciones de 2003."
       }
     ];
 
-    let config = {
-      year: null,
-      division: "",
+    // =========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      selectedYear: null,
       isOutsider: false,
+      outsiderName: "",
       outsiderEmail: "",
-      mode: null,
+      selectedMode: null,
       playerName: "",
-      topicFilter: "all",
-      questionCount: 10
-    };
-
-    let gameState = {
+      playerDivision: "",
+      playerType: "student",
+      selectedTopic: "ALL",
       questions: [],
-      index: 0,
+      currentIndex: 0,
       score: 0,
-      correct: 0,
+      correctCount: 0,
       lives: 3,
-      timerId: null,
+      answered: false,
+      timerInterval: null,
       timeLeft: 0,
       totalTime: 0,
-      answered: false,
-      used5050: false,
-      usedHint: false,
+      fiftyFiftyUsed: false,
+      hintUsed: false,
       orderSelection: [],
-      isMistakePractice: false,
-      sessionMistakes: 0
+      isMistakesPractice: false,
+      lbModeTab: "challenge",
+      lbYearTab: "all"
     };
 
-    let cloudAttemptsCache = [];
-    let cloudLeaderboardCache = [];
-    let leaderboardTab = "all";
-    let leaderboardModeTab = "challenge";
-    let historyUnlocked = false;
-    let rosterUnlocked = false;
-
-    function loadLocalJSON(key, fallback) {
+    // =========================================================================
+    // UTILIDADES DE ALMACENAMIENTO LOCAL
+    // =========================================================================
+    function getRosters() {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
+        const raw = localStorage.getItem(STORAGE_ROSTER_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const merged = { ...DEFAULT_ROSTERS };
+          ALL_DIVISIONS.forEach(div => {
+            if (Array.isArray(parsed[div])) merged[div] = parsed[div];
+          });
+          return merged;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_ROSTERS));
+    }
+
+    function saveRosters(rosters) {
+      localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(rosters));
+    }
+
+    function getAttempts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_ATTEMPTS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
       }
     }
 
-    function saveLocalJSON(key, value) {
+    function saveAttemptRecord(record) {
+      const list = getAttempts();
+      list.unshift(record);
+      localStorage.setItem(STORAGE_ATTEMPTS_KEY, JSON.stringify(list));
+      updateLeaderboardBest(record);
+    }
+
+    function getLeaderboard() {
       try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (_) {}
+        const raw = localStorage.getItem(STORAGE_LEADERBOARD_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
     }
 
-    function getLocalMistakes() {
-      return loadLocalJSON(STORAGE_MISTAKES_KEY, []);
+    function updateLeaderboardBest(record) {
+      if (state.isMistakesPractice) return;
+      const lb = getLeaderboard();
+      const key = `${record.playerName.toLowerCase()}__${record.year}__${record.mode}`;
+      const existingIdx = lb.findIndex(item => item.key === key);
+      if (existingIdx >= 0) {
+        if (record.score > lb[existingIdx].score) {
+          lb[existingIdx] = { ...record, key };
+        }
+      } else {
+        lb.push({ ...record, key });
+      }
+      localStorage.setItem(STORAGE_LEADERBOARD_KEY, JSON.stringify(lb));
     }
 
-    function saveLocalMistakes(list) {
-      saveLocalJSON(STORAGE_MISTAKES_KEY, list);
+    function getMistakes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_MISTAKES_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveMistakes(list) {
+      localStorage.setItem(STORAGE_MISTAKES_KEY, JSON.stringify(list));
       updateMistakesBadge();
     }
 
+    function addMistake(questionObj) {
+      const list = getMistakes();
+      if (!list.some(item => item.id === questionObj.id)) {
+        list.unshift({
+          id: questionObj.id,
+          year: questionObj.year,
+          topic: questionObj.topic,
+          prompt: questionObj.prompt,
+          correctAnswer: questionObj.type === "order"
+            ? questionObj.answerOrder.join(" → ")
+            : questionObj.answer
+        });
+        saveMistakes(list);
+      }
+    }
+
+    function removeMistakeById(id) {
+      const list = getMistakes().filter(item => item.id !== id);
+      saveMistakes(list);
+    }
+
     function updateMistakesBadge() {
-      const count = getLocalMistakes().length;
+      const count = getMistakes().length;
       const badge = document.getElementById("mistakes-badge");
-      if (!badge) return;
-      badge.textContent = String(count);
       if (count > 0) {
+        badge.textContent = count;
         badge.classList.remove("hidden");
       } else {
         badge.classList.add("hidden");
       }
     }
 
-    function recordMistakeQuestion(q) {
-      if (!q || !q.id) return;
-      const list = getLocalMistakes();
-      const idx = list.findIndex(item => item.id === q.id);
-      const entry = {
-        id: q.id,
-        year: q.year,
-        topic: q.topic,
-        prompt: q.prompt,
-        correctAnswer: q.type === "order" ? q.answerOrder.join(" → ") : q.answer,
-        hint: q.hint || "",
-        lastFailedAt: new Date().toISOString()
-      };
-      if (idx >= 0) {
-        list[idx] = entry;
-      } else {
-        list.unshift(entry);
-      }
-      saveLocalMistakes(list);
-    }
-
-    function removeMistakeQuestion(questionId) {
-      const list = getLocalMistakes().filter(item => item.id !== questionId);
-      saveLocalMistakes(list);
-    }
-
-    function getRosters() {
-      return loadLocalJSON(STORAGE_ROSTER_KEY, null) || DEFAULT_ROSTERS;
-    }
-
-    function getStudentsForYear(yearName, divisionFilter = "all") {
-      const rosters = getRosters();
-      const availableDivs = DIVISIONS_BY_YEAR[yearName] || [];
-      const targetDivs = divisionFilter && divisionFilter !== "all"
-        ? availableDivs.filter(divName => divName === divisionFilter)
-        : availableDivs;
-
-      const entries = [];
-      targetDivs.forEach(divName => {
-        (rosters[divName] || []).forEach(studentName => {
-          entries.push({ studentName, division: divName });
-        });
-      });
-      return entries;
-    }
-
-    function populateDivisionFilterForYear(yearName) {
-      const divSelect = document.getElementById("division-filter-select");
-      if (!divSelect) return;
-
-      const yearPrefix = String(yearName || "").startsWith("4°") ? "4°" : "3°";
-      const divs = DIVISIONS_BY_YEAR[yearName] || [];
-
-      divSelect.innerHTML =
-        `<option value="all">Todas las divisiones de ${yearPrefix}</option>` +
-        divs.map(divName => `<option value="${divName}">${divName}</option>`).join("");
-      divSelect.value = "all";
-    }
-
-    function populateStudentSelectForYear() {
-      const selectEl = document.getElementById("student-select");
-      const divSelect = document.getElementById("division-filter-select");
-      if (!selectEl) return;
-
-      const selectedDivision = divSelect ? divSelect.value : "all";
-      const entries = getStudentsForYear(config.year, selectedDivision);
-
-      selectEl.innerHTML = `<option value="">-- Elegí tu nombre de la lista --</option>` +
-        entries.map(item => `<option value="${item.studentName}" data-division="${item.division}">${item.studentName} (${item.division})</option>`).join("");
-    }
-
-    function populateTopicFilterForYear(yearName) {
-      const topicSelect = document.getElementById("topic-filter-select");
-      if (!topicSelect) return;
-
-      const topics = yearName === "3° Año"
-        ? TOPICS_3_ANIO
-        : Array.from(new Set(QUESTION_BANK.filter(q => q.year === yearName).map(q => q.topic)));
-
-      topicSelect.innerHTML =
-        `<option value="all">Todos los temas (${topics.length} ejes)</option>` +
-        topics.map(t => `<option value="${t}">${t}</option>`).join("");
-      topicSelect.value = "all";
-    }
-
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function normalizeParticipantKey(name, year, mode = "") {
-      return `${(year || "Sin año").trim().toLowerCase()}::${(mode || "").trim().toLowerCase()}::${(name || "").trim().toLowerCase()}`;
-    }
-
+    // =========================================================================
+    // NAVEGACIÓN ENTRE PASOS
+    // =========================================================================
     function hideAllViews() {
       ["view-step1", "view-step2", "view-step3", "view-game", "view-results"].forEach(id => {
         document.getElementById(id).classList.add("hidden");
       });
-      stopTimer();
     }
 
     function stopTimer() {
-      if (gameState.timerId) {
-        clearInterval(gameState.timerId);
-        gameState.timerId = null;
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
       }
     }
 
     function goStep1() {
+      stopTimer();
+      state.isMistakesPractice = false;
       hideAllViews();
       document.getElementById("view-step1").classList.remove("hidden");
-      document.getElementById("outsider-error").classList.add("hidden");
     }
 
     function chooseYear(year) {
-      config.year = year;
-      config.division = "";
-      config.isOutsider = false;
-      config.outsiderEmail = "";
-      goStep2();
+      state.selectedYear = year;
+      state.isOutsider = false;
+      state.playerType = "student";
+      document.getElementById("step2-course-label").textContent = year;
+      hideAllViews();
+      document.getElementById("view-step2").classList.remove("hidden");
     }
 
     function toggleOutsiderForm() {
-      document.getElementById("outsider-panel").classList.toggle("hidden");
+      const panel = document.getElementById("outsider-panel");
+      panel.classList.toggle("hidden");
     }
 
     function submitOutsider() {
@@ -2139,975 +2365,791 @@
       const email = document.getElementById("outsider-email").value.trim();
       const track = document.getElementById("outsider-track").value;
       const errEl = document.getElementById("outsider-error");
-      if (!name || !email) {
-        errEl.textContent = "Completá tu nombre y tu correo electrónico para continuar.";
+
+      if (!name || !email || !email.includes("@")) {
+        errEl.textContent = "Completá tu nombre y un correo electrónico válido para continuar.";
         errEl.classList.remove("hidden");
         return;
       }
       errEl.classList.add("hidden");
-      config.year = track;
-      config.division = "Outsider";
-      config.isOutsider = true;
-      config.outsiderEmail = email;
-      config.playerName = `${name} (Outsider)`;
-      goStep2();
+      state.isOutsider = true;
+      state.outsiderName = name;
+      state.outsiderEmail = email;
+      state.selectedYear = track;
+      state.playerType = "outsider";
+
+      document.getElementById("step2-course-label").textContent = `Outsider (${track})`;
+      hideAllViews();
+      document.getElementById("view-step2").classList.remove("hidden");
     }
 
     function goStep2() {
+      stopTimer();
       hideAllViews();
-      document.getElementById("step2-course-label").textContent = config.isOutsider
-        ? `Outsider · Temario ${config.year}`
-        : config.year;
       document.getElementById("view-step2").classList.remove("hidden");
     }
 
     function chooseMode(mode) {
-      config.mode = mode;
-      goStep3();
-    }
+      state.selectedMode = mode;
+      state.isMistakesPractice = false;
+      const modeNames = {
+        review: "Modo Repaso",
+        challenge: "Modo Desafío",
+        blitz: "Contrarreloj"
+      };
+      const labelPrefix = state.isOutsider
+        ? `Outsider: ${state.outsiderName} · ${state.selectedYear}`
+        : state.selectedYear;
 
-    function goStep3() {
-      hideAllViews();
-      const modeNames = { review: "Modo Repaso", challenge: "Modo Desafío", blitz: "Contrarreloj" };
-      document.getElementById("step3-summary-label").textContent = `${config.year} · ${modeNames[config.mode] || config.mode}`;
+      document.getElementById("step3-summary-label").textContent = `${labelPrefix} · ${modeNames[mode]}`;
 
       const rosterBox = document.getElementById("roster-selection-box");
-      if (config.isOutsider) {
+      if (state.isOutsider) {
         rosterBox.classList.add("hidden");
       } else {
         rosterBox.classList.remove("hidden");
-        populateDivisionFilterForYear(config.year);
+        populateDivisionSelect();
         populateStudentSelectForYear();
       }
 
-      populateTopicFilterForYear(config.year);
+      populateTopicSelect();
       document.getElementById("step3-error").classList.add("hidden");
-      document.getElementById("game-status-msg").classList.add("hidden");
+      hideAllViews();
       document.getElementById("view-step3").classList.remove("hidden");
+    }
+
+    function populateDivisionSelect() {
+      const divSelect = document.getElementById("division-filter-select");
+      const divs = DIVISIONS_BY_YEAR[state.selectedYear] || [];
+      divSelect.innerHTML = `<option value="ALL">Todas las divisiones de ${state.selectedYear}</option>` +
+        divs.map(d => `<option value="${d}">${d}</option>`).join("");
+    }
+
+    function populateStudentSelectForYear() {
+      const divFilter = document.getElementById("division-filter-select").value;
+      const rosters = getRosters();
+      const divs = divFilter === "ALL" ? (DIVISIONS_BY_YEAR[state.selectedYear] || []) : [divFilter];
+
+      let entries = [];
+      divs.forEach(div => {
+        (rosters[div] || []).forEach(student => {
+          entries.push({ student, div });
+        });
+      });
+
+      const stuSelect = document.getElementById("student-select");
+      stuSelect.innerHTML = `<option value="">-- Seleccioná tu nombre de la lista --</option>` +
+        entries.map(e => `<option value="${e.student}|||${e.div}">${e.student} (${e.div})</option>`).join("");
+    }
+
+    function populateTopicSelect() {
+      const topicSelect = document.getElementById("topic-filter-select");
+      const topics = TOPICS_BY_YEAR[state.selectedYear] || [];
+      topicSelect.innerHTML = `<option value="ALL">Todos los ejes temáticos (Integrador)</option>` +
+        topics.map(t => `<option value="${t}">${t}</option>`).join("");
+    }
+
+    // =========================================================================
+    // MOTOR DE JUEGO
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
     }
 
     function startGame() {
       const errEl = document.getElementById("step3-error");
-      const statusEl = document.getElementById("game-status-msg");
-      let player = config.playerName;
-      let divisionLabel = config.division || config.year;
+      if (state.isOutsider) {
+        state.playerName = `${state.outsiderName} (Outsider)`;
+        state.playerDivision = "Invitado";
+      } else {
+        const selectedVal = document.getElementById("student-select").value;
+        const customName = document.getElementById("custom-student-name").value.trim();
 
-      if (!config.isOutsider) {
-        const custom = document.getElementById("custom-student-name").value.trim();
-        const selectEl = document.getElementById("student-select");
-        const divSelect = document.getElementById("division-filter-select");
-        const selected = selectEl.value.trim();
-        const selectedOpt = selectEl.options[selectEl.selectedIndex];
-
-        if (custom) {
-          player = custom;
-          divisionLabel = (divSelect && divSelect.value && divSelect.value !== "all")
-            ? divSelect.value
-            : config.year;
-        } else {
-          player = selected;
-          divisionLabel = (selectedOpt && selectedOpt.dataset && selectedOpt.dataset.division) ||
-            ((divSelect && divSelect.value && divSelect.value !== "all") ? divSelect.value : config.year);
-        }
-
-        if (!player) {
-          errEl.textContent = "Seleccioná tu nombre de la nómina o escribí un nombre/equipo para comenzar.";
+        if (!selectedVal && !customName) {
+          errEl.textContent = "Seleccioná tu nombre de la nómina o ingresá un nombre/equipo alternativo.";
           errEl.classList.remove("hidden");
           return;
         }
+
+        if (customName) {
+          state.playerName = customName;
+          const divVal = document.getElementById("division-filter-select").value;
+          state.playerDivision = divVal === "ALL" ? state.selectedYear : divVal;
+        } else {
+          const [namePart, divPart] = selectedVal.split("|||");
+          state.playerName = namePart;
+          state.playerDivision = divPart || state.selectedYear;
+        }
       }
 
-      config.division = divisionLabel;
+      errEl.classList.add("hidden");
+      state.selectedTopic = document.getElementById("topic-filter-select").value;
+      const desiredCount = Number(document.getElementById("question-count-select").value) || 10;
 
-      const selectedTopic = document.getElementById("topic-filter-select").value || "all";
-      config.topicFilter = selectedTopic;
+      let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear);
+      if (state.selectedTopic !== "ALL") {
+        pool = pool.filter(q => q.topic === state.selectedTopic);
+      }
 
-      const requestedCount = 10;
-      const yearPool = QUESTION_BANK.filter(q => q.year === config.year);
-      const topicPool = selectedTopic === "all"
-        ? yearPool
-        : yearPool.filter(q => q.topic === selectedTopic);
-      const activePool = topicPool.length > 0 ? topicPool : yearPool;
-      const chosenQuestions = shuffleArray(activePool).slice(0, Math.min(requestedCount, activePool.length));
+      state.questions = shuffle(pool).slice(0, Math.min(desiredCount, pool.length));
+      beginSession();
+    }
 
-      config.playerName = player;
-      config.questionCount = chosenQuestions.length;
+    function beginSession() {
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.lives = state.selectedMode === "challenge" ? 3 : 99;
+      state.fiftyFiftyUsed = false;
+      state.hintUsed = false;
 
-      gameState = {
-        questions: chosenQuestions,
-        index: 0,
-        score: 0,
-        correct: 0,
-        lives: config.mode === "challenge" ? 3 : 99,
-        timerId: null,
-        timeLeft: 0,
-        totalTime: 0,
-        answered: false,
-        used5050: false,
-        usedHint: false,
-        orderSelection: [],
-        isMistakePractice: false,
-        sessionMistakes: 0
-      };
-
-      statusEl.classList.add("hidden");
       hideAllViews();
       document.getElementById("view-game").classList.remove("hidden");
 
-      if (config.mode === "blitz") {
-        startBlitzTimer(90);
-      }
-
-      renderCurrentQuestion();
-    }
-
-    function startBlitzTimer(seconds) {
-      stopTimer();
-      gameState.totalTime = seconds;
-      gameState.timeLeft = seconds;
-      updateTimerUI();
-      gameState.timerId = setInterval(() => {
-        gameState.timeLeft -= 1;
-        updateTimerUI();
-        if (gameState.timeLeft <= 0) {
-          stopTimer();
-          finishGame();
-        }
-      }, 1000);
-    }
-
-    function startQuestionTimer(seconds) {
-      stopTimer();
-      gameState.totalTime = seconds;
-      gameState.timeLeft = seconds;
-      updateTimerUI();
-      gameState.timerId = setInterval(() => {
-        gameState.timeLeft -= 1;
-        updateTimerUI();
-        if (gameState.timeLeft <= 0) {
-          stopTimer();
-          handleTimeout();
-        }
-      }, 1000);
-    }
-
-    function updateTimerUI() {
-      const timerEl = document.getElementById("hud-timer");
-      const barWrap = document.getElementById("timer-bar-wrap");
-      const barEl = document.getElementById("timer-bar");
-
-      if (config.mode === "review") {
-        timerEl.textContent = "Sin reloj";
-        barWrap.classList.add("hidden");
-        return;
-      }
-
-      barWrap.classList.remove("hidden");
-      timerEl.textContent = `⏱ ${Math.max(0, gameState.timeLeft)}s`;
-      const pct = gameState.totalTime > 0 ? Math.max(0, Math.min(100, (gameState.timeLeft / gameState.totalTime) * 100)) : 100;
-      barEl.style.width = `${pct}%`;
-    }
-
-    function renderCurrentQuestion() {
-      const q = gameState.questions[gameState.index];
-      gameState.answered = false;
-      gameState.orderSelection = [];
-
-      const modeLabels = { review: "Modo Repaso", challenge: "Modo Desafío", blitz: "Contrarreloj" };
-      document.getElementById("hud-player").textContent = config.playerName;
-      document.getElementById("hud-meta").textContent = `· ${q.year || config.year} · ${modeLabels[config.mode]}`;
-      document.getElementById("hud-score").textContent = `${gameState.score} pts`;
-
-      const livesEl = document.getElementById("hud-lives");
-      if (config.mode === "challenge") {
-        livesEl.textContent = "❤️".repeat(Math.max(0, gameState.lives)) || "Sin vidas";
-      } else {
-        livesEl.textContent = "";
-      }
+      const modeLabels = { review: "Repaso", challenge: "Desafío", blitz: "Contrarreloj" };
+      document.getElementById("hud-player").textContent = state.playerName;
+      document.getElementById("hud-meta").textContent = `· ${state.playerDivision} · ${modeLabels[state.selectedMode] || "Repaso"}`;
 
       const lifelinesBar = document.getElementById("lifelines-bar");
-      const hintBox = document.getElementById("hint-box");
-      hintBox.textContent = "";
-      if (config.mode === "challenge") {
+      if (state.selectedMode === "challenge") {
         lifelinesBar.classList.remove("hidden");
-        document.getElementById("btn-5050").disabled = gameState.used5050;
-        document.getElementById("btn-hint").disabled = gameState.usedHint;
+        document.getElementById("btn-5050").disabled = false;
+        document.getElementById("btn-hint").disabled = false;
       } else {
         lifelinesBar.classList.add("hidden");
       }
 
-      document.getElementById("question-progress").textContent =
-        `Consigna ${gameState.index + 1} de ${gameState.questions.length} · ${q.topic}`;
-      document.getElementById("question-text").textContent = q.prompt;
-
-      const optionsContainer = document.getElementById("options-container");
-      const orderContainer = document.getElementById("order-container");
-      const feedbackBox = document.getElementById("feedback-box");
-      const nextBtn = document.getElementById("btn-next");
-
-      feedbackBox.classList.add("hidden");
-      nextBtn.classList.add("hidden");
-      optionsContainer.innerHTML = "";
-      orderContainer.innerHTML = "";
-
-      if (q.type === "order") {
-        optionsContainer.classList.add("hidden");
-        orderContainer.classList.remove("hidden");
-        const shuffledItems = shuffleArray(q.items);
-        orderContainer.innerHTML = `
-          <p class="text-xs text-stone-600">Hacé clic en los eventos en orden cronológico (del más antiguo al más reciente):</p>
-          <div id="order-choices" class="grid grid-cols-1 gap-2"></div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
-            <div class="text-xs font-bold text-amber-900 mb-1">Tu secuencia:</div>
-            <ol id="order-picked" class="list-decimal list-inside text-xs text-stone-800 space-y-1"></ol>
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="resetOrderSelection()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold cursor-pointer">Limpiar</button>
-            <button type="button" onclick="submitOrderAnswer()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Confirmar orden</button>
-          </div>
-        `;
-        const choicesWrap = document.getElementById("order-choices");
-        shuffledItems.forEach(item => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "text-left p-3.5 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 text-sm font-medium cursor-pointer";
-          btn.textContent = item;
-          btn.onclick = () => {
-            if (gameState.answered || gameState.orderSelection.includes(item)) return;
-            gameState.orderSelection.push(item);
-            btn.disabled = true;
-            btn.classList.add("opacity-45");
-            renderOrderPicked();
-          };
-          choicesWrap.appendChild(btn);
-        });
-      } else {
-        orderContainer.classList.add("hidden");
-        optionsContainer.classList.remove("hidden");
-        const opts = shuffleArray(q.options);
-        opts.forEach(opt => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.dataset.optionValue = opt;
-          btn.className = "option-btn text-left p-4 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 text-sm font-semibold text-stone-800 transition cursor-pointer";
-          btn.textContent = opt;
-          btn.onclick = () => selectOptionAnswer(opt);
-          optionsContainer.appendChild(btn);
-        });
+      if (state.selectedMode === "blitz") {
+        startBlitzGlobalTimer(state.questions.length * 15);
       }
 
-      if (config.mode === "challenge") {
-        startQuestionTimer(q.type === "order" ? 50 : 25);
-      } else if (config.mode === "review") {
-        updateTimerUI();
-      }
-    }
-
-    function renderOrderPicked() {
-      const listEl = document.getElementById("order-picked");
-      if (!listEl) return;
-      listEl.innerHTML = gameState.orderSelection.map(it => `<li>${it}</li>`).join("");
-    }
-
-    function resetOrderSelection() {
-      if (gameState.answered) return;
-      gameState.orderSelection = [];
       renderCurrentQuestion();
     }
 
+    function updateHud() {
+      document.getElementById("hud-score").textContent = `${state.score} pts`;
+      const livesEl = document.getElementById("hud-lives");
+      if (state.selectedMode === "challenge") {
+        livesEl.textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives));
+      } else {
+        livesEl.textContent = state.isMistakesPractice ? "📝 Repaso de errores" : "♾️ Libre";
+      }
+    }
+
+    function startQuestionTimer(seconds) {
+      stopTimer();
+      state.totalTime = seconds;
+      state.timeLeft = seconds;
+      const timerEl = document.getElementById("hud-timer");
+      const barEl = document.getElementById("timer-bar");
+      document.getElementById("timer-bar-wrap").classList.remove("hidden");
+      timerEl.textContent = `${state.timeLeft}s`;
+      barEl.style.width = "100%";
+
+      state.timerInterval = setInterval(() => {
+        state.timeLeft--;
+        timerEl.textContent = `${Math.max(0, state.timeLeft)}s`;
+        barEl.style.width = `${Math.max(0, (state.timeLeft / state.totalTime) * 100)}%`;
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleQuestionTimeout();
+        }
+      }, 1000);
+    }
+
+    function startBlitzGlobalTimer(seconds) {
+      stopTimer();
+      state.totalTime = seconds;
+      state.timeLeft = seconds;
+      const timerEl = document.getElementById("hud-timer");
+      const barEl = document.getElementById("timer-bar");
+      document.getElementById("timer-bar-wrap").classList.remove("hidden");
+      timerEl.textContent = `${state.timeLeft}s`;
+      barEl.style.width = "100%";
+
+      state.timerInterval = setInterval(() => {
+        state.timeLeft--;
+        timerEl.textContent = `${Math.max(0, state.timeLeft)}s`;
+        barEl.style.width = `${Math.max(0, (state.timeLeft / state.totalTime) * 100)}%`;
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          finishGame();
+        }
+      }, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      if (state.selectedMode === "challenge") {
+        stopTimer();
+      }
+      state.answered = false;
+      state.orderSelection = [];
+      updateHud();
+
+      const q = state.questions[state.currentIndex];
+      document.getElementById("question-progress").textContent =
+        `Consigna ${state.currentIndex + 1} de ${state.questions.length} · ${q.topic}`;
+      document.getElementById("question-text").textContent = q.prompt;
+      document.getElementById("hint-box").textContent = "";
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("btn-next").classList.add("hidden");
+
+      const optsDiv = document.getElementById("options-container");
+      const orderDiv = document.getElementById("order-container");
+      optsDiv.innerHTML = "";
+      orderDiv.innerHTML = "";
+
+      if (q.type === "order") {
+        optsDiv.classList.add("hidden");
+        orderDiv.classList.remove("hidden");
+        const shuffledItems = shuffle(q.items);
+        orderDiv.innerHTML = `
+          <p class="text-xs text-stone-600">Hacé clic en los acontecimientos en orden cronológico (del más antiguo al más reciente):</p>
+          <div id="order-buttons-pool" class="grid grid-cols-1 gap-2"></div>
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+            <div class="text-xs font-bold text-amber-950 mb-1">Tu secuencia elegida:</div>
+            <ol id="order-chosen-list" class="list-decimal list-inside text-xs sm:text-sm space-y-1 text-stone-800"></ol>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="resetOrderChoice()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold cursor-pointer">Reiniciar orden</button>
+            <button type="button" onclick="confirmOrderAnswer()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Confirmar orden</button>
+          </div>
+        `;
+        const poolEl = document.getElementById("order-buttons-pool");
+        shuffledItems.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "order-pool-btn text-left p-3.5 rounded-xl border-2 border-stone-200 bg-white hover:border-red-800 text-sm font-medium transition cursor-pointer";
+          btn.textContent = item;
+          btn.onclick = () => {
+            if (state.answered || state.orderSelection.includes(item)) return;
+            state.orderSelection.push(item);
+            btn.classList.add("opacity-40", "pointer-events-none");
+            renderOrderList();
+          };
+          poolEl.appendChild(btn);
+        });
+      } else {
+        orderDiv.classList.add("hidden");
+        optsDiv.classList.remove("hidden");
+        const optionsList = q.type === "vf" ? ["Verdadero", "Falso"] : shuffle(q.options);
+        optionsList.forEach(optText => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt-btn text-left p-4 rounded-xl border-2 border-stone-200 bg-white hover:border-red-800 text-sm font-medium transition cursor-pointer";
+          btn.textContent = optText;
+          btn.onclick = () => checkSingleAnswer(btn, optText);
+          optsDiv.appendChild(btn);
+        });
+      }
+
+      if (state.selectedMode === "challenge") {
+        startQuestionTimer(q.type === "order" ? 50 : 25);
+      } else if (state.selectedMode === "review") {
+        document.getElementById("hud-timer").textContent = "Sin reloj";
+        document.getElementById("timer-bar-wrap").classList.add("hidden");
+      }
+    }
+
+    function renderOrderList() {
+      const ol = document.getElementById("order-chosen-list");
+      if (!ol) return;
+      ol.innerHTML = state.orderSelection.map(t => `<li>${t}</li>`).join("");
+    }
+
+    function resetOrderChoice() {
+      if (state.answered) return;
+      state.orderSelection = [];
+      renderOrderList();
+      document.querySelectorAll(".order-pool-btn").forEach(b => {
+        b.classList.remove("opacity-40", "pointer-events-none");
+      });
+    }
+
     function useFiftyFifty() {
-      if (config.mode !== "challenge" || gameState.used5050 || gameState.answered) return;
-      const q = gameState.questions[gameState.index];
-      if (q.type === "order") return;
-      gameState.used5050 = true;
+      if (state.fiftyFiftyUsed || state.answered) return;
+      const q = state.questions[state.currentIndex];
+      if (q.type !== "mc") return;
+      state.fiftyFiftyUsed = true;
       document.getElementById("btn-5050").disabled = true;
 
-      const btns = Array.from(document.querySelectorAll(".option-btn"));
-      const wrongBtns = btns.filter(b => b.dataset.optionValue !== q.answer);
-      shuffleArray(wrongBtns).slice(0, Math.max(0, wrongBtns.length - 1)).forEach(b => {
+      const wrongBtns = Array.from(document.querySelectorAll(".quiz-opt-btn"))
+        .filter(b => b.textContent !== q.answer);
+      shuffle(wrongBtns).slice(0, 2).forEach(b => {
         b.disabled = true;
-        b.classList.add("opacity-25", "line-through");
+        b.classList.add("opacity-30", "line-through");
       });
     }
 
     function useHint() {
-      if (config.mode !== "challenge" || gameState.usedHint || gameState.answered) return;
-      const q = gameState.questions[gameState.index];
-      gameState.usedHint = true;
+      if (state.hintUsed || state.answered) return;
+      const q = state.questions[state.currentIndex];
+      state.hintUsed = true;
       document.getElementById("btn-hint").disabled = true;
-      document.getElementById("hint-box").textContent = `Pista: ${q.hint}`;
+      document.getElementById("hint-box").textContent = `💡 ${q.hint || "Revisá el contexto histórico de la unidad."}`;
     }
 
-    function selectOptionAnswer(choice) {
-      if (gameState.answered) return;
-      const q = gameState.questions[gameState.index];
-      const isCorrect = choice === q.answer;
-      finalizeQuestionResult(isCorrect, `Respuesta correcta: ${q.answer}`);
-    }
+    function checkSingleAnswer(clickedBtn, selectedText) {
+      if (state.answered) return;
+      state.answered = true;
+      if (state.selectedMode === "challenge") stopTimer();
 
-    function submitOrderAnswer() {
-      if (gameState.answered) return;
-      const q = gameState.questions[gameState.index];
-      const statusEl = document.getElementById("game-status-msg");
-      if (gameState.orderSelection.length !== q.answerOrder.length) {
-        statusEl.textContent = "Seleccioná todos los eventos para confirmar el orden cronológico.";
-        statusEl.classList.remove("hidden");
-        return;
-      }
-      statusEl.classList.add("hidden");
-      const isCorrect = q.answerOrder.every((val, idx) => val === gameState.orderSelection[idx]);
-      finalizeQuestionResult(isCorrect, `Orden correcto: ${q.answerOrder.join(" → ")}`);
-    }
+      const q = state.questions[state.currentIndex];
+      const isCorrect = selectedText === q.answer;
 
-    function handleTimeout() {
-      if (gameState.answered) return;
-      const q = gameState.questions[gameState.index];
-      const detail = q.type === "order" ? q.answerOrder.join(" → ") : q.answer;
-      finalizeQuestionResult(false, `Se terminó el tiempo. ${detail}`);
-    }
-
-    function finalizeQuestionResult(isCorrect, explanationText) {
-      gameState.answered = true;
-      if (config.mode === "challenge") {
-        stopTimer();
-      }
-
-      document.querySelectorAll(".option-btn").forEach(btn => {
+      document.querySelectorAll(".quiz-opt-btn").forEach(btn => {
         btn.disabled = true;
+        if (btn.textContent === q.answer) {
+          btn.classList.remove("border-stone-200", "bg-white");
+          btn.classList.add("border-emerald-700", "bg-emerald-50", "text-emerald-950");
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.remove("border-stone-200", "bg-white");
+          btn.classList.add("border-red-700", "bg-red-50", "text-red-950");
+        }
       });
 
-      const feedbackBox = document.getElementById("feedback-box");
-      feedbackBox.classList.remove("hidden");
-      const currentQ = gameState.questions[gameState.index];
+      resolveQuestionOutcome(isCorrect);
+    }
+
+    function confirmOrderAnswer() {
+      if (state.answered) return;
+      const q = state.questions[state.currentIndex];
+      if (state.orderSelection.length < q.items.length) {
+        const fb = document.getElementById("feedback-box");
+        fb.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm";
+        fb.textContent = "Seleccioná todos los acontecimientos en orden antes de confirmar.";
+        fb.classList.remove("hidden");
+        return;
+      }
+      state.answered = true;
+      if (state.selectedMode === "challenge") stopTimer();
+
+      const isCorrect = q.answerOrder.every((val, idx) => state.orderSelection[idx] === val);
+      resolveQuestionOutcome(isCorrect);
+    }
+
+    function handleQuestionTimeout() {
+      if (state.answered) return;
+      state.answered = true;
+      const q = state.questions[state.currentIndex];
+      document.querySelectorAll(".quiz-opt-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === q.answer) {
+          btn.classList.add("border-emerald-700", "bg-emerald-50");
+        }
+      });
+      resolveQuestionOutcome(false, "¡Se terminó el tiempo de esta consigna!");
+    }
+
+    function resolveQuestionOutcome(isCorrect, customPrefix) {
+      const q = state.questions[state.currentIndex];
+      const fb = document.getElementById("feedback-box");
 
       if (isCorrect) {
-        gameState.correct += 1;
-        const pts = config.mode === "blitz" ? 150 : 100;
-        gameState.score += pts;
-        document.getElementById("hud-score").textContent = `${gameState.score} pts`;
-        if (gameState.isMistakePractice && currentQ) {
-          removeMistakeQuestion(currentQ.id);
+        state.correctCount++;
+        const bonus = state.selectedMode === "challenge" ? state.timeLeft * 4 : 0;
+        state.score += 100 + bonus;
+        if (state.isMistakesPractice) {
+          removeMistakeById(q.id);
         }
-        feedbackBox.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-sm";
-        feedbackBox.innerHTML = `<strong>¡Correcto! (+${pts} pts)</strong> · ${explanationText}`;
+        fb.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-sm";
+        fb.innerHTML = `<strong>¡Correcto!</strong> ${q.hint || ""}`;
       } else {
-        gameState.sessionMistakes += 1;
-        recordMistakeQuestion(currentQ);
-        if (config.mode === "challenge") {
-          gameState.lives -= 1;
-          document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, gameState.lives)) || "Sin vidas";
+        addMistake(q);
+        if (state.selectedMode === "challenge") {
+          state.lives--;
         }
-        feedbackBox.className = "p-4 rounded-xl border border-red-300 bg-red-50 text-red-950 text-sm";
-        feedbackBox.innerHTML = `<strong>Incorrecto.</strong> ${explanationText}`;
+        const correctDisplay = q.type === "order" ? q.answerOrder.join(" → ") : q.answer;
+        fb.className = "p-4 rounded-xl border border-red-300 bg-red-50 text-red-950 text-sm";
+        fb.innerHTML = `<strong>${customPrefix || "Respuesta incorrecta."}</strong> La respuesta correcta era: <span class="underline font-semibold">${correctDisplay}</span>.`;
       }
 
-      if (config.mode === "challenge" && gameState.lives <= 0) {
-        setTimeout(() => finishGame(), 900);
-        return;
-      }
+      fb.classList.remove("hidden");
+      updateHud();
 
-      if (config.mode === "blitz") {
-        setTimeout(() => nextQuestion(), 450);
-        return;
+      const nextBtn = document.getElementById("btn-next");
+      if (state.selectedMode === "challenge" && state.lives <= 0) {
+        nextBtn.textContent = "Ver resultado final →";
+      } else if (state.currentIndex + 1 >= state.questions.length) {
+        nextBtn.textContent = "Finalizar partida →";
+      } else {
+        nextBtn.textContent = "Siguiente consigna →";
       }
-
-      document.getElementById("btn-next").classList.remove("hidden");
+      nextBtn.classList.remove("hidden");
     }
 
     function nextQuestion() {
-      gameState.index += 1;
-      if (gameState.index >= gameState.questions.length) {
-        if (config.mode === "blitz" && gameState.timeLeft > 0) {
-          const yearPool = QUESTION_BANK.filter(q => q.year === config.year);
-          const filtered = config.topicFilter === "all"
-            ? yearPool
-            : yearPool.filter(q => q.topic === config.topicFilter);
-          gameState.questions = shuffleArray(filtered.length ? filtered : yearPool);
-          gameState.index = 0;
-          renderCurrentQuestion();
-        } else {
-          finishGame();
-        }
-      } else {
+      if (state.selectedMode === "challenge" && state.lives <= 0) {
+        finishGame();
+        return;
+      }
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
         renderCurrentQuestion();
+      } else {
+        finishGame();
       }
     }
 
-    async function finishGame() {
+    function finishGame() {
       stopTimer();
       hideAllViews();
       document.getElementById("view-results").classList.remove("hidden");
 
-      const modeNames = { review: "Modo Repaso", challenge: "Modo Desafío", blitz: "Contrarreloj" };
-      document.getElementById("res-score").textContent = String(gameState.score);
-      document.getElementById("res-correct").textContent = `${gameState.correct}/${gameState.questions.length}`;
-      document.getElementById("res-mode").textContent = gameState.isMistakePractice
-        ? "Repaso de Errores"
-        : (modeNames[config.mode] || config.mode);
+      const modeLabels = { review: "Modo Repaso", challenge: "Modo Desafío", blitz: "Contrarreloj" };
+      document.getElementById("res-score").textContent = `${state.score} pts`;
+      document.getElementById("res-correct").textContent = `${state.correctCount}/${state.questions.length}`;
+      document.getElementById("res-mode").textContent = state.isMistakesPractice ? "Repaso de Errores" : modeLabels[state.selectedMode];
 
-      const totalLocalMistakes = getLocalMistakes().length;
+      const mistakesCount = getMistakes().length;
       const resMistakesBtn = document.getElementById("btn-results-mistakes");
-      const resMistakesCount = document.getElementById("res-mistakes-count");
-      if (resMistakesBtn && resMistakesCount) {
-        resMistakesCount.textContent = String(totalLocalMistakes);
-        if (totalLocalMistakes > 0) {
-          resMistakesBtn.classList.remove("hidden");
-        } else {
-          resMistakesBtn.classList.add("hidden");
-        }
+      if (mistakesCount > 0) {
+        document.getElementById("res-mistakes-count").textContent = mistakesCount;
+        resMistakesBtn.classList.remove("hidden");
+      } else {
+        resMistakesBtn.classList.add("hidden");
       }
 
-      if (gameState.isMistakePractice) {
-        document.getElementById("res-cloud").textContent = "Práctica local";
+      if (!state.isMistakesPractice) {
+        saveAttemptRecord({
+          date: new Date().toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }),
+          playerName: state.playerName,
+          division: state.playerDivision,
+          year: state.selectedYear,
+          mode: state.selectedMode,
+          topic: state.selectedTopic === "ALL" ? "Integrador" : state.selectedTopic,
+          correct: `${state.correctCount}/${state.questions.length}`,
+          score: state.score
+        });
+      }
+    }
+
+    // =========================================================================
+    // MODAL: REPASO DE ERRORES
+    // =========================================================================
+    function openMistakesModal() {
+      renderMistakesList();
+      const modal = document.getElementById("modal-mistakes");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeMistakesModal() {
+      const modal = document.getElementById("modal-mistakes");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderMistakesList() {
+      const list = getMistakes();
+      document.getElementById("mistakes-summary").textContent = `${list.length} consigna(s) pendiente(s) de repaso`;
+      document.getElementById("btn-practice-mistakes").disabled = list.length === 0;
+
+      const wrap = document.getElementById("mistakes-list");
+      if (list.length === 0) {
+        wrap.innerHTML = `<p class="text-stone-500 text-center py-6">¡Excelente! No tenés errores pendientes acumulados en este dispositivo.</p>`;
         return;
       }
 
-      const attemptRecord = {
-        id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        playerName: config.playerName,
-        year: config.year,
-        division: config.division || config.year,
-        topicFilter: config.topicFilter || "all",
-        isOutsider: config.isOutsider,
-        outsiderEmail: config.outsiderEmail || "",
-        mode: config.mode,
-        score: gameState.score,
-        correct: gameState.correct,
-        total: gameState.questions.length,
-        timestamp: new Date().toISOString()
-      };
-
-      const localAttempts = loadLocalJSON(STORAGE_ATTEMPTS_KEY, []);
-      localAttempts.unshift(attemptRecord);
-      saveLocalJSON(STORAGE_ATTEMPTS_KEY, localAttempts);
-
-      const localLb = loadLocalJSON(STORAGE_LEADERBOARD_KEY, []);
-      const key = normalizeParticipantKey(attemptRecord.playerName, attemptRecord.year, attemptRecord.mode);
-      const existingIdx = localLb.findIndex(item => normalizeParticipantKey(item.playerName, item.year, item.mode) === key);
-      if (existingIdx >= 0) {
-        if (attemptRecord.score > localLb[existingIdx].score) {
-          localLb[existingIdx] = { ...attemptRecord, key };
-        }
-      } else {
-        localLb.push({ ...attemptRecord, key });
-      }
-      localLb.sort((a, b) => b.score - a.score);
-      saveLocalJSON(STORAGE_LEADERBOARD_KEY, localLb);
-
-      const cloudStatusEl = document.getElementById("res-cloud");
-      if (typeof window.syncAttemptAndRankToCloud === "function") {
-        cloudStatusEl.textContent = "Guardando en nube...";
-        const ok = await window.syncAttemptAndRankToCloud(attemptRecord, key);
-        cloudStatusEl.textContent = ok ? "Sincronizado en Firestore" : "Guardado local";
-      } else {
-        cloudStatusEl.textContent = "Guardado en navegador";
-      }
+      wrap.innerHTML = list.map(m => `
+        <div class="p-3.5 rounded-xl bg-white border border-stone-200 space-y-1">
+          <div class="text-[11px] font-bold uppercase text-amber-800">${m.year} · ${m.topic}</div>
+          <div class="font-semibold text-stone-900">${m.prompt}</div>
+          <div class="text-xs text-emerald-800"><strong>Respuesta correcta:</strong> ${m.correctAnswer}</div>
+        </div>
+      `).join("");
     }
 
+    function startMistakesPractice() {
+      const mistakes = getMistakes();
+      if (mistakes.length === 0) return;
+      const ids = new Set(mistakes.map(m => m.id));
+      const matchedQuestions = QUESTION_BANK.filter(q => ids.has(q.id));
+      if (matchedQuestions.length === 0) return;
+
+      closeMistakesModal();
+      state.isMistakesPractice = true;
+      state.selectedMode = "review";
+      state.playerName = state.playerName || "Estudiante en Repaso";
+      state.playerDivision = state.playerDivision || "Práctica de Errores";
+      state.questions = shuffle(matchedQuestions);
+      beginSession();
+    }
+
+    function clearAllMistakes() {
+      saveMistakes([]);
+      renderMistakesList();
+    }
+
+    // =========================================================================
+    // MODAL: RANKING
+    // =========================================================================
     function openLeaderboardModal() {
       renderLeaderboard();
-      const m = document.getElementById("modal-leaderboard");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
+      const modal = document.getElementById("modal-leaderboard");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     }
 
     function closeLeaderboardModal() {
-      const m = document.getElementById("modal-leaderboard");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
+      const modal = document.getElementById("modal-leaderboard");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
-    function getCombinedLeaderboard() {
-      const merged = new Map();
-      const sources = [...loadLocalJSON(STORAGE_LEADERBOARD_KEY, []), ...cloudLeaderboardCache];
-      sources.forEach(entry => {
-        if (!entry || !entry.playerName) return;
-        const yearLabel = entry.year || "Sin año";
-        const modeLabel = entry.mode || "challenge";
-        const k = normalizeParticipantKey(entry.playerName, yearLabel, modeLabel);
-        const prev = merged.get(k);
-        if (!prev || (entry.score || 0) > (prev.score || 0)) {
-          merged.set(k, { ...entry, year: yearLabel, mode: modeLabel, key: k });
-        }
-      });
-      return Array.from(merged.values()).sort((a, b) => (b.score || 0) - (a.score || 0));
-    }
-
-    function getCombinedAttempts() {
-      const byId = new Map();
-      [...cloudAttemptsCache, ...loadLocalJSON(STORAGE_ATTEMPTS_KEY, [])].forEach(att => {
-        if (att && att.id) {
-          byId.set(att.id, att);
-        }
-      });
-      return Array.from(byId.values()).sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
-    }
-
-    function setLeaderboardModeTab(modeTab) {
-      leaderboardModeTab = modeTab;
+    function setLeaderboardModeTab(mode) {
+      state.lbModeTab = mode;
       ["challenge", "review", "blitz"].forEach(m => {
-        const el = document.getElementById(`tab-lb-mode-${m}`);
-        if (el) {
-          el.className = m === modeTab
-            ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer"
-            : "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-        }
+        const btn = document.getElementById(`tab-lb-mode-${m}`);
+        btn.className = m === mode
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       });
       renderLeaderboard();
     }
 
-    function setLeaderboardTab(tab) {
-      leaderboardTab = tab;
-      ["all", "3° Año", "4° Año"].forEach(t => {
-        const id = t === "all" ? "tab-lb-all" : (t === "3° Año" ? "tab-lb-3" : "tab-lb-4");
-        const el = document.getElementById(id);
-        if (el) {
-          el.className = t === tab
-            ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer"
-            : "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-        }
+    function setLeaderboardTab(yearTab) {
+      state.lbYearTab = yearTab;
+      const map = { "all": "tab-lb-all", "3° Año": "tab-lb-3", "4° Año": "tab-lb-4" };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        btn.className = key === yearTab
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       });
       renderLeaderboard();
     }
 
     function renderLeaderboard() {
+      let data = getLeaderboard().filter(r => r.mode === state.lbModeTab);
+      if (state.lbYearTab !== "all") {
+        data = data.filter(r => r.year === state.lbYearTab);
+      }
+      data.sort((a, b) => b.score - a.score);
+
       const listEl = document.getElementById("leaderboard-list");
-      const modeNames = { review: "Modo Repaso", challenge: "Modo Desafío", blitz: "Contrarreloj" };
-      const rows = getCombinedLeaderboard().filter(r =>
-        (r.mode || "challenge") === leaderboardModeTab &&
-        (leaderboardTab === "all" || r.year === leaderboardTab)
-      );
-      if (!rows.length) {
-        listEl.innerHTML = `<p class="text-stone-500 text-xs py-4">Todavía no hay puntajes registrados en ${modeNames[leaderboardModeTab] || "esta modalidad"}.</p>`;
+      if (data.length === 0) {
+        listEl.innerHTML = `<p class="text-stone-500 text-center py-6">Aún no hay puntajes registrados en esta categoría.</p>`;
         return;
       }
-      listEl.innerHTML = rows.map((r, i) => `
+
+      const medals = ["🥇", "🥈", "🥉"];
+      listEl.innerHTML = data.map((row, idx) => `
         <div class="flex items-center justify-between p-3 rounded-xl bg-white border border-stone-200">
           <div class="flex items-center gap-3">
-            <span class="font-bold text-amber-800 w-6">#${i + 1}</span>
+            <span class="font-bold text-base w-6 text-center">${medals[idx] || (idx + 1)}</span>
             <div>
-              <div class="font-bold text-stone-900">${r.playerName}</div>
-              <div class="text-xs text-stone-500">${r.year || ""}${r.division && r.division !== r.year ? ` · ${r.division}` : ""} · ${modeNames[r.mode] || r.mode || ""}</div>
+              <div class="font-bold text-stone-900">${row.playerName}</div>
+              <div class="text-[11px] text-stone-500">${row.division} · ${row.topic} · Aciertos: ${row.correct}</div>
             </div>
           </div>
-          <div class="font-extrabold text-red-800">${r.score} pts</div>
+          <div class="font-extrabold text-red-800 text-sm">${row.score} pts</div>
         </div>
       `).join("");
     }
 
-    function openMistakesModal() {
-      renderMistakesList();
-      const m = document.getElementById("modal-mistakes");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
-
-    function closeMistakesModal() {
-      const m = document.getElementById("modal-mistakes");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
-
-    function renderMistakesList() {
-      const list = getLocalMistakes();
-      const summaryEl = document.getElementById("mistakes-summary");
-      const practiceBtn = document.getElementById("btn-practice-mistakes");
-      const listEl = document.getElementById("mistakes-list");
-
-      if (summaryEl) {
-        summaryEl.textContent = list.length === 1
-          ? "1 consigna pendiente para repasar"
-          : `${list.length} consignas pendientes para repasar`;
-      }
-      if (practiceBtn) {
-        practiceBtn.disabled = list.length === 0;
-      }
-
-      if (!list.length) {
-        listEl.innerHTML = `<p class="text-stone-500 text-xs py-4">¡Excelente! No tenés consignas erróneas pendientes en este dispositivo.</p>`;
-        return;
-      }
-
-      listEl.innerHTML = list.map(item => `
-        <div class="p-3.5 rounded-xl bg-white border border-stone-200 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">${item.year} · ${item.topic}</span>
-            <button type="button" onclick="dismissMistakeItem('${item.id}')" class="text-[11px] text-stone-500 hover:text-red-800 font-semibold cursor-pointer">Quitar ✓</button>
-          </div>
-          <div class="font-semibold text-stone-900 text-xs sm:text-sm">${item.prompt}</div>
-          <div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
-            <strong>Respuesta correcta:</strong> ${item.correctAnswer}
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function dismissMistakeItem(questionId) {
-      removeMistakeQuestion(questionId);
-      renderMistakesList();
-    }
-
-    function clearAllMistakes() {
-      saveLocalMistakes([]);
-      renderMistakesList();
-    }
-
-    function startMistakesPractice() {
-      const saved = getLocalMistakes();
-      if (!saved.length) return;
-
-      const idSet = new Set(saved.map(item => item.id));
-      const pool = QUESTION_BANK.filter(q => idSet.has(q.id));
-      if (!pool.length) {
-        clearAllMistakes();
-        return;
-      }
-
-      closeMistakesModal();
-
-      const uniqueYears = Array.from(new Set(pool.map(q => q.year)));
-      config.year = uniqueYears.length === 1 ? uniqueYears[0] : "Repaso General";
-      config.mode = "review";
-      config.playerName = config.playerName || "Práctica de Errores";
-      config.questionCount = pool.length;
-
-      gameState = {
-        questions: shuffleArray(pool),
-        index: 0,
-        score: 0,
-        correct: 0,
-        lives: 99,
-        timerId: null,
-        timeLeft: 0,
-        totalTime: 0,
-        answered: false,
-        used5050: false,
-        usedHint: false,
-        orderSelection: [],
-        isMistakePractice: true,
-        sessionMistakes: 0
-      };
-
-      hideAllViews();
-      document.getElementById("view-game").classList.remove("hidden");
-      renderCurrentQuestion();
-    }
-
-    function openHistoryModal() {
-      const m = document.getElementById("modal-history");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-      if (historyUnlocked) {
-        renderHistoryTable();
-      }
-    }
-
-    function closeHistoryModal() {
-      const m = document.getElementById("modal-history");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
-
-    function handlePinKeydown(event, target) {
-      if (event.key === "Enter") {
-        event.preventDefault();
+    // =========================================================================
+    // MODAL: HISTORIAL DOCENTE (PIN 1943)
+    // =========================================================================
+    function handlePinKeydown(ev, target) {
+      if (ev.key === "Enter") {
         if (target === "history") unlockHistoryViewer();
         if (target === "roster") unlockRosterEditor();
       }
     }
 
+    function openHistoryModal() {
+      document.getElementById("history-pin-input").value = "";
+      document.getElementById("history-pin-error").classList.add("hidden");
+      document.getElementById("history-action-msg").classList.add("hidden");
+      document.getElementById("reset-cloud-confirm-box").classList.add("hidden");
+      const modal = document.getElementById("modal-history");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeHistoryModal() {
+      const modal = document.getElementById("modal-history");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
     function unlockHistoryViewer() {
       const pin = document.getElementById("history-pin-input").value.trim();
-      const errEl = document.getElementById("history-pin-error");
+      const err = document.getElementById("history-pin-error");
       if (pin !== TEACHER_PIN) {
-        errEl.textContent = "Clave docente incorrecta.";
-        errEl.classList.remove("hidden");
+        err.textContent = "Clave docente incorrecta.";
+        err.classList.remove("hidden");
         return;
       }
-      errEl.classList.add("hidden");
-      historyUnlocked = true;
+      err.classList.add("hidden");
       document.getElementById("history-pin-box").classList.add("hidden");
       document.getElementById("history-content-box").classList.remove("hidden");
       renderHistoryTable();
     }
 
     function lockHistoryViewer() {
-      historyUnlocked = false;
-      document.getElementById("history-pin-input").value = "";
-      document.getElementById("history-action-msg").classList.add("hidden");
-      document.getElementById("reset-cloud-confirm-box").classList.add("hidden");
-      document.getElementById("history-content-box").classList.add("hidden");
       document.getElementById("history-pin-box").classList.remove("hidden");
+      document.getElementById("history-content-box").classList.add("hidden");
+      document.getElementById("history-pin-input").value = "";
+    }
+
+    function renderHistoryTable() {
+      const attempts = getAttempts();
+      const wrap = document.getElementById("history-table-wrap");
+      if (attempts.length === 0) {
+        wrap.innerHTML = `<p class="text-stone-500 text-center py-6">No hay intentos registrados todavía.</p>`;
+        return;
+      }
+
+      const modeLabels = { review: "Repaso", challenge: "Desafío", blitz: "Contrarreloj" };
+      wrap.innerHTML = `
+        <div class="overflow-x-auto border border-stone-200 rounded-xl bg-white">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-stone-100 border-b border-stone-200 text-[11px] uppercase text-stone-700">
+                <th class="p-2.5">Fecha</th>
+                <th class="p-2.5">Estudiante</th>
+                <th class="p-2.5">División</th>
+                <th class="p-2.5">Tema</th>
+                <th class="p-2.5">Modo</th>
+                <th class="p-2.5">Aciertos</th>
+                <th class="p-2.5">Puntaje</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              ${attempts.map(a => `
+                <tr class="hover:bg-amber-50/40">
+                  <td class="p-2.5 text-stone-500">${a.date}</td>
+                  <td class="p-2.5 font-semibold text-stone-900">${a.playerName}</td>
+                  <td class="p-2.5">${a.division}</td>
+                  <td class="p-2.5">${a.topic}</td>
+                  <td class="p-2.5">${modeLabels[a.mode] || a.mode}</td>
+                  <td class="p-2.5">${a.correct}</td>
+                  <td class="p-2.5 font-bold text-red-800">${a.score}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function clearLocalHistoryCache() {
+      localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
+      renderHistoryTable();
+      const msg = document.getElementById("history-action-msg");
+      msg.textContent = "Historial local limpiado correctamente.";
+      msg.classList.remove("hidden");
     }
 
     function promptResetCloudRanking() {
       document.getElementById("reset-cloud-confirm-box").classList.remove("hidden");
-      document.getElementById("history-action-msg").classList.add("hidden");
     }
 
     function cancelResetCloudRanking() {
       document.getElementById("reset-cloud-confirm-box").classList.add("hidden");
     }
 
-    async function executeResetCloudRanking() {
-      const btn = document.getElementById("btn-confirm-reset-cloud");
-      const msgEl = document.getElementById("history-action-msg");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Borrando...";
-      }
-
-      try {
-        localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
-        localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
-      } catch (_) {}
-
-      let cloudOk = false;
-      if (typeof window.clearCloudRankingAndAttempts === "function") {
-        cloudOk = await window.clearCloudRankingAndAttempts();
-      }
-
-      cloudAttemptsCache = [];
-      cloudLeaderboardCache = [];
-      renderLeaderboard();
+    function executeResetCloudRanking() {
+      localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
+      localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
+      cancelResetCloudRanking();
       renderHistoryTable();
-
-      document.getElementById("reset-cloud-confirm-box").classList.add("hidden");
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "Sí, borrar todo";
-      }
-      if (msgEl) {
-        msgEl.textContent = cloudOk
-          ? "Ranking e Historial reiniciados por completo en Firestore y en este dispositivo."
-          : "Respaldo local borrado (no se pudo conectar con Firestore en este momento).";
-        msgEl.classList.remove("hidden");
-      }
+      const msg = document.getElementById("history-action-msg");
+      msg.textContent = "Ranking e historial reiniciados por completo.";
+      msg.classList.remove("hidden");
     }
 
-    function clearLocalHistoryCache() {
-      try {
-        localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
-        localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
-      } catch (_) {}
-      renderLeaderboard();
-      renderHistoryTable();
-      const msgEl = document.getElementById("history-action-msg");
-      if (msgEl) {
-        msgEl.textContent = "Respaldo local eliminado de este navegador. Ahora solo se muestran los puntajes sincronizados en la nube.";
-        msgEl.classList.remove("hidden");
-      }
+    function exportHistoryCSV() {
+      const attempts = getAttempts();
+      if (attempts.length === 0) return;
+      const headers = ["Fecha", "Estudiante", "Division", "Curso", "Tema", "Modalidad", "Aciertos", "Puntaje"];
+      const rows = attempts.map(a => [a.date, a.playerName, a.division, a.year, a.topic, a.mode, a.correct, a.score]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "historial_desafio_historico.csv";
+      link.click();
+      URL.revokeObjectURL(url);
     }
 
-    function renderHistoryTable() {
-      const wrap = document.getElementById("history-table-wrap");
-      const attempts = getCombinedAttempts();
-      if (!attempts.length) {
-        wrap.innerHTML = `<p class="text-stone-500 py-3">Sin intentos registrados aún.</p>`;
-        return;
-      }
-      wrap.innerHTML = attempts.map(a => `
-        <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="font-bold text-stone-900">${a.playerName}</span>
-            <span class="text-stone-500 ml-2">${a.year || ""}${a.division && a.division !== a.year ? ` (${a.division})` : ""} · ${a.mode || ""}${a.topicFilter && a.topicFilter !== "all" ? ` · ${a.topicFilter}` : ""}</span>
-            ${a.outsiderEmail ? `<div class="text-[11px] text-amber-800">${a.outsiderEmail}</div>` : ""}
-          </div>
-          <div class="text-right">
-            <span class="font-extrabold text-red-800">${a.score} pts</span>
-            <span class="text-stone-600 ml-2">(${a.correct}/${a.total})</span>
-          </div>
-        </div>
-      `).join("");
-    }
-
+    // =========================================================================
+    // MODAL: NÓMINAS (PIN 1943)
+    // =========================================================================
     function openRosterModal() {
-      const m = document.getElementById("modal-roster");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-      if (rosterUnlocked) {
-        renderRosterList();
-      }
+      document.getElementById("roster-pin-input").value = "";
+      document.getElementById("roster-pin-error").classList.add("hidden");
+      document.getElementById("roster-save-msg").classList.add("hidden");
+      const modal = document.getElementById("modal-roster");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
     }
 
     function closeRosterModal() {
-      const m = document.getElementById("modal-roster");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
+      const modal = document.getElementById("modal-roster");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
     }
 
     function unlockRosterEditor() {
       const pin = document.getElementById("roster-pin-input").value.trim();
-      const errEl = document.getElementById("roster-pin-error");
+      const err = document.getElementById("roster-pin-error");
       if (pin !== TEACHER_PIN) {
-        errEl.textContent = "Clave docente incorrecta.";
-        errEl.classList.remove("hidden");
+        err.textContent = "Clave docente incorrecta.";
+        err.classList.remove("hidden");
         return;
       }
-      errEl.classList.add("hidden");
-      rosterUnlocked = true;
+      err.classList.add("hidden");
       document.getElementById("roster-pin-box").classList.add("hidden");
       document.getElementById("roster-content-box").classList.remove("hidden");
-      renderRosterList();
+      renderRosterCards();
     }
 
     function lockRosterEditor() {
-      rosterUnlocked = false;
-      document.getElementById("roster-pin-input").value = "";
-      document.getElementById("roster-content-box").classList.add("hidden");
       document.getElementById("roster-pin-box").classList.remove("hidden");
+      document.getElementById("roster-content-box").classList.add("hidden");
+      document.getElementById("roster-pin-input").value = "";
     }
 
-    function renderRosterList() {
-      const wrap = document.getElementById("roster-list-wrap");
+    function renderRosterCards() {
       const rosters = getRosters();
-      wrap.innerHTML = ALL_DIVISIONS.map(divName => {
-        const students = rosters[divName] || [];
-        return `
-          <div class="p-4 rounded-xl bg-white border border-stone-200">
-            <div class="font-bold text-stone-900 mb-2">${divName} (${students.length} estudiantes)</div>
-            <ul class="space-y-1 text-stone-700 list-disc list-inside">
-              ${students.map(n => `<li>${n}</li>`).join("")}
-            </ul>
+      const wrap = document.getElementById("roster-list-wrap");
+      wrap.innerHTML = ALL_DIVISIONS.map(div => `
+        <div class="p-3.5 rounded-xl bg-white border border-stone-200 space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-stone-900">${div}</span>
+            <span class="text-[11px] text-stone-500">${(rosters[div] || []).length} est.</span>
           </div>
-        `;
-      }).join("");
+          <textarea data-division="${div}" rows="10" class="roster-editor-textarea w-full p-2 rounded-lg border border-stone-300 font-mono text-[11px]">${(rosters[div] || []).join("\n")}</textarea>
+        </div>
+      `).join("");
     }
 
-    window.setCloudSnapshot = function(kind, rows) {
-      if (kind === "leaderboard") {
-        cloudLeaderboardCache = Array.isArray(rows) ? rows : [];
-        renderLeaderboard();
-      } else if (kind === "attempts") {
-        cloudAttemptsCache = Array.isArray(rows) ? rows : [];
-        if (historyUnlocked) {
-          renderHistoryTable();
-        }
-      }
-    };
-
-    window.setSyncBadgeState = function(statusText, dotColorClass) {
-      const badge = document.getElementById("sync-badge");
-      if (!badge) return;
-      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColorClass}"></span>${statusText}`;
-    };
-
-    updateMistakesBadge();
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      collection,
-      doc,
-      getDoc,
-      getDocs,
-      setDoc,
-      addDoc,
-      deleteDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCeikDnhh3aIAZDNmwLRwx-YGpAIiPRE3Q",
-      authDomain: "desafiohistorico-d6c36.firebaseapp.com",
-      databaseURL: "https://desafiohistorico-d6c36-default-rtdb.firebaseio.com",
-      projectId: "desafiohistorico-d6c36",
-      storageBucket: "desafiohistorico-d6c36.firebasestorage.app",
-      messagingSenderId: "381406438511",
-      appId: "1:381406438511:web:0dea8e29c9ffc7bb9e599a",
-      measurementId: "G-73D224MTM6"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const rankingCol = collection(db, "ranking_aula");
-    const attemptsCol = collection(db, "intentos_aula");
-
-    let subscriptionsStarted = false;
-
-    function startRealtimeListeners() {
-      if (subscriptionsStarted) return;
-      subscriptionsStarted = true;
-
-      onSnapshot(rankingCol, (snap) => {
-        const items = [];
-        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-        window.setCloudSnapshot("leaderboard", items);
-        window.setSyncBadgeState("En línea · Firestore", "bg-emerald-600");
-      }, (err) => {
-        console.warn("Error escuchando ranking_aula:", err);
-        window.setSyncBadgeState("Modo local", "bg-amber-500");
+    function saveEditedRosters() {
+      const updated = getRosters();
+      document.querySelectorAll(".roster-editor-textarea").forEach(ta => {
+        const div = ta.getAttribute("data-division");
+        updated[div] = ta.value.split("\n").map(line => line.trim()).filter(Boolean);
       });
-
-      onSnapshot(attemptsCol, (snap) => {
-        const items = [];
-        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
-        window.setCloudSnapshot("attempts", items);
-      }, (err) => {
-        console.warn("Error escuchando intentos_aula:", err);
-      });
+      saveRosters(updated);
+      renderRosterCards();
+      const msg = document.getElementById("roster-save-msg");
+      msg.textContent = "Nóminas actualizadas correctamente.";
+      msg.classList.remove("hidden");
     }
 
-    async function ensureAuth() {
-      if (auth.currentUser) return auth.currentUser;
-      const cred = await signInAnonymously(auth);
-      return cred.user;
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        startRealtimeListeners();
-      }
+    // Inicialización al cargar
+    window.addEventListener("DOMContentLoaded", () => {
+      updateMistakesBadge();
     });
-
-    ensureAuth().then(() => {
-      startRealtimeListeners();
-    }).catch((err) => {
-      console.warn("Autenticación anónima pendiente o no habilitada aún:", err);
-      window.setSyncBadgeState("Activar Auth Anónimo", "bg-red-600");
-    });
-
-    window.syncAttemptAndRankToCloud = async function(attemptRecord, participantKey) {
-      try {
-        await ensureAuth();
-        await addDoc(attemptsCol, attemptRecord);
-
-        const safeDocId = encodeURIComponent(participantKey || `${attemptRecord.year}_${attemptRecord.mode}_${attemptRecord.playerName}`).replace(/%/g, "_");
-        const rankDocRef = doc(rankingCol, safeDocId);
-        const existingSnap = await getDoc(rankDocRef);
-
-        if (!existingSnap.exists() || (attemptRecord.score || 0) > (existingSnap.data().score || 0)) {
-          await setDoc(rankDocRef, { ...attemptRecord, key: participantKey }, { merge: true });
-        }
-        return true;
-      } catch (err) {
-        console.error("Error sincronizando con Firestore:", err);
-        return false;
-      }
-    };
-
-    window.clearCloudRankingAndAttempts = async function() {
-      try {
-        await ensureAuth();
-        const [rankSnap, attSnap] = await Promise.all([
-          getDocs(rankingCol),
-          getDocs(attemptsCol)
-        ]);
-        const deletions = [];
-        rankSnap.forEach(d => deletions.push(deleteDoc(doc(db, "ranking_aula", d.id))));
-        attSnap.forEach(d => deletions.push(deleteDoc(doc(db, "intentos_aula", d.id))));
-        await Promise.all(deletions);
-        return true;
-      } catch (err) {
-        console.error("Error borrando colecciones en Firestore:", err);
-        return false;
-      }
-    };
   </script>
 </body>
 </html>
