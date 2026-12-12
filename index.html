@@ -80,6 +80,9 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="openMistakesModal()" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs sm:text-sm font-semibold text-amber-950 transition cursor-pointer">
+          📝 Repaso de Errores <span id="mistakes-badge" class="ml-1 px-1.5 py-0.5 rounded-full bg-red-800 text-white text-[10px] hidden">0</span>
+        </button>
         <button type="button" onclick="openLeaderboardModal()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 text-xs sm:text-sm font-semibold text-stone-800 transition cursor-pointer">
           🏆 Ranking
         </button>
@@ -311,11 +314,39 @@
         <button type="button" onclick="goStep1()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
           Jugar de nuevo
         </button>
+        <button id="btn-results-mistakes" type="button" onclick="openMistakesModal()" class="px-5 py-2.5 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-sm font-semibold text-amber-950 cursor-pointer hidden">
+          📝 Repasar mis errores (<span id="res-mistakes-count">0</span>)
+        </button>
         <button type="button" onclick="openLeaderboardModal()" class="px-5 py-2.5 rounded-xl border border-stone-300 bg-white text-sm font-semibold cursor-pointer">
           Ver Ranking
         </button>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL: REPASO DE ERRORES (LOCAL POR ESTUDIANTE) -->
+  <div id="modal-mistakes" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="card-archival rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold">📝 Repaso de Errores</h3>
+          <p class="text-xs text-stone-600">Consignas falladas guardadas localmente en este dispositivo para practicar y corregir.</p>
+        </div>
+        <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+        <span id="mistakes-summary" class="text-xs font-semibold text-stone-700">0 consignas pendientes</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-practice-mistakes" type="button" onclick="startMistakesPractice()" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+            ▶ Practicar estos errores
+          </button>
+          <button type="button" onclick="clearAllMistakes()" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 cursor-pointer">
+            Vaciar lista
+          </button>
+        </div>
+      </div>
+      <div id="mistakes-list" class="space-y-2.5 text-sm"></div>
+    </div>
   </div>
 
   <!-- MODAL: RANKING POR MEJOR PUNTAJE -->
@@ -350,10 +381,14 @@
         <p id="history-pin-error" class="text-xs text-red-700 hidden"></p>
       </div>
       <div id="history-content-box" class="hidden space-y-3">
-        <div class="flex justify-between items-center">
+        <div class="flex flex-wrap justify-between items-center gap-2">
           <span class="text-xs font-semibold text-stone-600">Registro de intentos</span>
-          <button type="button" onclick="lockHistoryViewer()" class="px-3 py-1 rounded-lg border border-stone-300 text-xs font-semibold cursor-pointer">Bloquear</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">🧹 Limpiar respaldo local</button>
+            <button type="button" onclick="lockHistoryViewer()" class="px-3 py-1 rounded-lg border border-stone-300 text-xs font-semibold cursor-pointer">Bloquear</button>
+          </div>
         </div>
+        <p id="history-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
         <div id="history-table-wrap" class="space-y-2 text-xs"></div>
       </div>
     </div>
@@ -389,6 +424,7 @@
     const STORAGE_ATTEMPTS_KEY = "desafio_historico_gnq_attempts_v3";
     const STORAGE_LEADERBOARD_KEY = "desafio_historico_gnq_leaderboard_v3";
     const STORAGE_ROSTER_KEY = "desafio_historico_gnq_roster_v3";
+    const STORAGE_MISTAKES_KEY = "desafio_historico_gnq_mistakes_v1";
 
     const DIVISIONS_BY_YEAR = {
       "3° Año": ["3° Humanidades", "3° Informática"],
@@ -1903,7 +1939,9 @@
       answered: false,
       used5050: false,
       usedHint: false,
-      orderSelection: []
+      orderSelection: [],
+      isMistakePractice: false,
+      sessionMistakes: 0
     };
 
     let cloudAttemptsCache = [];
@@ -1925,6 +1963,53 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (_) {}
+    }
+
+    function getLocalMistakes() {
+      return loadLocalJSON(STORAGE_MISTAKES_KEY, []);
+    }
+
+    function saveLocalMistakes(list) {
+      saveLocalJSON(STORAGE_MISTAKES_KEY, list);
+      updateMistakesBadge();
+    }
+
+    function updateMistakesBadge() {
+      const count = getLocalMistakes().length;
+      const badge = document.getElementById("mistakes-badge");
+      if (!badge) return;
+      badge.textContent = String(count);
+      if (count > 0) {
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function recordMistakeQuestion(q) {
+      if (!q || !q.id) return;
+      const list = getLocalMistakes();
+      const idx = list.findIndex(item => item.id === q.id);
+      const entry = {
+        id: q.id,
+        year: q.year,
+        topic: q.topic,
+        prompt: q.prompt,
+        correctAnswer: q.type === "order" ? q.answerOrder.join(" → ") : q.answer,
+        hint: q.hint || "",
+        lastFailedAt: new Date().toISOString()
+      };
+      if (idx >= 0) {
+        list[idx] = entry;
+      } else {
+        list.unshift(entry);
+      }
+      saveLocalMistakes(list);
+    }
+
+    function removeMistakeQuestion(questionId) {
+      const list = getLocalMistakes().filter(item => item.id !== questionId);
+      saveLocalMistakes(list);
     }
 
     function getRosters() {
@@ -2142,7 +2227,9 @@
         answered: false,
         used5050: false,
         usedHint: false,
-        orderSelection: []
+        orderSelection: [],
+        isMistakePractice: false,
+        sessionMistakes: 0
       };
 
       statusEl.classList.add("hidden");
@@ -2373,15 +2460,21 @@
 
       const feedbackBox = document.getElementById("feedback-box");
       feedbackBox.classList.remove("hidden");
+      const currentQ = gameState.questions[gameState.index];
 
       if (isCorrect) {
         gameState.correct += 1;
         const pts = config.mode === "blitz" ? 150 : 100;
         gameState.score += pts;
         document.getElementById("hud-score").textContent = `${gameState.score} pts`;
+        if (gameState.isMistakePractice && currentQ) {
+          removeMistakeQuestion(currentQ.id);
+        }
         feedbackBox.className = "p-4 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-950 text-sm";
         feedbackBox.innerHTML = `<strong>¡Correcto! (+${pts} pts)</strong> · ${explanationText}`;
       } else {
+        gameState.sessionMistakes += 1;
+        recordMistakeQuestion(currentQ);
         if (config.mode === "challenge") {
           gameState.lives -= 1;
           document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, gameState.lives)) || "Sin vidas";
@@ -2430,7 +2523,26 @@
       const modeNames = { review: "Modo Repaso", challenge: "Modo Desafío", blitz: "Contrarreloj" };
       document.getElementById("res-score").textContent = String(gameState.score);
       document.getElementById("res-correct").textContent = `${gameState.correct}/${gameState.questions.length}`;
-      document.getElementById("res-mode").textContent = modeNames[config.mode] || config.mode;
+      document.getElementById("res-mode").textContent = gameState.isMistakePractice
+        ? "Repaso de Errores"
+        : (modeNames[config.mode] || config.mode);
+
+      const totalLocalMistakes = getLocalMistakes().length;
+      const resMistakesBtn = document.getElementById("btn-results-mistakes");
+      const resMistakesCount = document.getElementById("res-mistakes-count");
+      if (resMistakesBtn && resMistakesCount) {
+        resMistakesCount.textContent = String(totalLocalMistakes);
+        if (totalLocalMistakes > 0) {
+          resMistakesBtn.classList.remove("hidden");
+        } else {
+          resMistakesBtn.classList.add("hidden");
+        }
+      }
+
+      if (gameState.isMistakePractice) {
+        document.getElementById("res-cloud").textContent = "Práctica local";
+        return;
+      }
 
       const attemptRecord = {
         id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -2547,6 +2659,100 @@
       `).join("");
     }
 
+    function openMistakesModal() {
+      renderMistakesList();
+      const m = document.getElementById("modal-mistakes");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeMistakesModal() {
+      const m = document.getElementById("modal-mistakes");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function renderMistakesList() {
+      const list = getLocalMistakes();
+      const summaryEl = document.getElementById("mistakes-summary");
+      const practiceBtn = document.getElementById("btn-practice-mistakes");
+      const listEl = document.getElementById("mistakes-list");
+
+      if (summaryEl) {
+        summaryEl.textContent = list.length === 1
+          ? "1 consigna pendiente para repasar"
+          : `${list.length} consignas pendientes para repasar`;
+      }
+      if (practiceBtn) {
+        practiceBtn.disabled = list.length === 0;
+      }
+
+      if (!list.length) {
+        listEl.innerHTML = `<p class="text-stone-500 text-xs py-4">¡Excelente! No tenés consignas erróneas pendientes en este dispositivo.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = list.map(item => `
+        <div class="p-3.5 rounded-xl bg-white border border-stone-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">${item.year} · ${item.topic}</span>
+            <button type="button" onclick="dismissMistakeItem('${item.id}')" class="text-[11px] text-stone-500 hover:text-red-800 font-semibold cursor-pointer">Quitar ✓</button>
+          </div>
+          <div class="font-semibold text-stone-900 text-xs sm:text-sm">${item.prompt}</div>
+          <div class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5">
+            <strong>Respuesta correcta:</strong> ${item.correctAnswer}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function dismissMistakeItem(questionId) {
+      removeMistakeQuestion(questionId);
+      renderMistakesList();
+    }
+
+    function clearAllMistakes() {
+      saveLocalMistakes([]);
+      renderMistakesList();
+    }
+
+    function startMistakesPractice() {
+      const saved = getLocalMistakes();
+      if (!saved.length) return;
+
+      const idSet = new Set(saved.map(item => item.id));
+      const pool = QUESTION_BANK.filter(q => idSet.has(q.id));
+      if (!pool.length) return;
+
+      closeMistakesModal();
+
+      config.year = pool[0].year;
+      config.mode = "review";
+      config.playerName = config.playerName || "Práctica de Errores";
+      config.questionCount = pool.length;
+
+      gameState = {
+        questions: shuffleArray(pool),
+        index: 0,
+        score: 0,
+        correct: 0,
+        lives: 99,
+        timerId: null,
+        timeLeft: 0,
+        totalTime: 0,
+        answered: false,
+        used5050: false,
+        usedHint: false,
+        orderSelection: [],
+        isMistakePractice: true,
+        sessionMistakes: 0
+      };
+
+      hideAllViews();
+      document.getElementById("view-game").classList.remove("hidden");
+      renderCurrentQuestion();
+    }
+
     function openHistoryModal() {
       const m = document.getElementById("modal-history");
       m.classList.remove("hidden");
@@ -2588,8 +2794,23 @@
     function lockHistoryViewer() {
       historyUnlocked = false;
       document.getElementById("history-pin-input").value = "";
+      document.getElementById("history-action-msg").classList.add("hidden");
       document.getElementById("history-content-box").classList.add("hidden");
       document.getElementById("history-pin-box").classList.remove("hidden");
+    }
+
+    function clearLocalHistoryCache() {
+      try {
+        localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
+        localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
+      } catch (_) {}
+      renderLeaderboard();
+      renderHistoryTable();
+      const msgEl = document.getElementById("history-action-msg");
+      if (msgEl) {
+        msgEl.textContent = "Respaldo local eliminado de este navegador. Ahora solo se muestran los puntajes sincronizados en la nube.";
+        msgEl.classList.remove("hidden");
+      }
     }
 
     function renderHistoryTable() {
@@ -2684,6 +2905,8 @@
       if (!badge) return;
       badge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColorClass}"></span>${statusText}`;
     };
+
+    updateMistakesBadge();
   </script>
 
   <script type="module">
