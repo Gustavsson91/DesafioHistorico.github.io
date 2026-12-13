@@ -115,19 +115,19 @@
 <body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-20">
 
   <!-- Barra superior institucional estilo archivo -->
-  <header class="top-archival-bar sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 cursor-pointer" onclick="playSound('click'); goStep1()">
-        <div class="w-10 h-10 rounded-xl bg-[#5c3d22] text-amber-100 flex items-center justify-center shadow-inner border border-amber-900/40 shrink-0">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <header class="top-archival-bar">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 sm:gap-5 cursor-pointer" onclick="playSound('click'); goStep1()">
+        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#5c3d22] text-amber-100 flex items-center justify-center shadow-inner border border-amber-900/40 shrink-0">
+          <svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-4v7H7v-7H5z"/>
           </svg>
         </div>
         <div>
-          <h1 class="font-display text-sm sm:text-base md:text-lg font-extrabold text-stone-900 tracking-wide leading-tight">
+          <h1 class="font-display text-lg sm:text-2xl md:text-3xl font-extrabold text-stone-900 tracking-wide leading-tight">
             DESAFÍO HISTÓRICO — COLEGIO DON BOSCO
           </h1>
-          <div class="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-widest text-amber-900/80 font-semibold">
+          <div class="flex flex-wrap items-center gap-2.5 mt-1 text-xs sm:text-sm uppercase tracking-widest text-amber-900/80 font-semibold">
             <span>ARCHIVO &amp; TRIVIA CURRICULAR · PROF. GUSTAVO QUIROGA</span>
             <span id="sync-badge" class="inline-flex items-center justify-center p-1 rounded-full bg-amber-100/90 border border-amber-300/80" title="Archivo listo" aria-label="Estado de conexión">
               <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -1139,6 +1139,10 @@
       const btn = document.getElementById("btn-sound-toggle");
       if (btn) {
         btn.textContent = soundEnabled ? "🔊 Sonido: Activado" : "🔇 Sonido: Silenciado";
+      }
+      const profileSel = document.getElementById("sound-profile-select");
+      if (profileSel && profileSel.value !== soundProfile) {
+        profileSel.value = soundProfile;
       }
       const footerIcon = document.getElementById("footer-sound-icon");
       const footerLabel = document.getElementById("footer-sound-label");
@@ -6559,12 +6563,14 @@
         wrap.innerHTML = `<div class="p-4 rounded-xl bg-white border border-stone-200 text-stone-600">No hay partidas registradas aún.</div>`;
         return;
       }
+      const modeNames = { challenge: "Desafío", review: "Repaso", blitz: "Contrarreloj" };
       wrap.innerHTML = list.slice(0, 80).map(a => {
         const dt = a.createdAt ? new Date(a.createdAt).toLocaleString("es-AR") : "-";
+        const modeLabel = modeNames[a.mode] || a.mode || "Desafío";
         return `<div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
           <div>
             <div class="font-bold text-stone-900">${escapeHtml(a.playerName)} <span class="font-normal text-stone-500">(${escapeHtml(a.division || a.year)})</span></div>
-            <div class="text-[11px] text-stone-600">${escapeHtml(a.mode || "challenge")} · ${a.correct}/${a.total} aciertos · ${escapeHtml(dt)}</div>
+            <div class="text-[11px] text-stone-600">${escapeHtml(modeLabel)} · ${a.correct}/${a.total} aciertos · ${escapeHtml(dt)}</div>
           </div>
           <span class="font-extrabold text-red-800">${a.score} pts</span>
         </div>`;
@@ -6572,28 +6578,46 @@
     }
 
     function exportHistoryCSV() {
-      const list = getAttempts();
-      const rows = [["Fecha", "Participante", "Division", "Curso", "Modalidad", "Puntaje", "Aciertos", "Total"]];
-      list.forEach(a => {
-        rows.push([
-          a.createdAt || "",
-          `"${String(a.playerName || "").replace(/"/g, '""')}"`,
-          `"${String(a.division || "").replace(/"/g, '""')}"`,
-          `"${String(a.year || "").replace(/"/g, '""')}"`,
-          a.mode || "challenge",
-          a.score || 0,
-          a.correct || 0,
-          a.total || 0
-        ]);
-      });
-      const csv = rows.map(r => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `historial_desafio_historico_${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-      URL.revokeObjectURL(url);
+      try {
+        const list = getAttempts();
+        const rows = [["Fecha", "Participante", "Division", "Curso", "Modalidad", "Puntaje", "Aciertos", "Total"]];
+        list.forEach(a => {
+          rows.push([
+            a.createdAt || "",
+            `"${String(a.playerName || "").replace(/"/g, '""')}"`,
+            `"${String(a.division || "").replace(/"/g, '""')}"`,
+            `"${String(a.year || "").replace(/"/g, '""')}"`,
+            a.mode || "challenge",
+            a.score || 0,
+            a.correct || 0,
+            a.total || 0
+          ]);
+        });
+        const csv = rows.map(r => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `historial_desafio_historico_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        const msg = document.getElementById("history-action-msg");
+        if (msg) {
+          msg.textContent = "No se pudo descargar el CSV en esta ventana.";
+          msg.classList.remove("hidden");
+        }
+      }
+    }
+
+    function promptResetCloudRanking() {
+      document.getElementById("reset-cloud-confirm-box").classList.remove("hidden");
+    }
+
+    function cancelResetCloudRanking() {
+      document.getElementById("reset-cloud-confirm-box").classList.add("hidden");
     }
 
     function clearLocalHistoryCache() {
@@ -6608,14 +6632,6 @@
         msg.textContent = "Respaldo local limpiado correctamente.";
         msg.classList.remove("hidden");
       }
-    }
-
-    function promptResetCloudRanking() {
-      document.getElementById("reset-cloud-confirm-box").classList.remove("hidden");
-    }
-
-    function cancelResetCloudRanking() {
-      document.getElementById("reset-cloud-confirm-box").classList.add("hidden");
     }
 
     async function executeResetCloudRanking() {
