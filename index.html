@@ -642,10 +642,6 @@
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== "undefined" && __app_id ? __app_id : "desafio-historico-gnq";
-    const rawFirebaseConfig = typeof __firebase_config !== "undefined" && __firebase_config ? __firebase_config : null;
-    const initialAuthToken = typeof __initial_auth_token !== "undefined" && __initial_auth_token ? __initial_auth_token : null;
-
     let firebaseApp = null;
     let firebaseAuth = null;
     let firebaseDb = null;
@@ -658,26 +654,70 @@
     let unsubAttempts = null;
     let unsubLive = null;
 
-    function updateSyncStatusBadge(status, label) {
+    function getResolvedAppId() {
+      const candidates = [
+        typeof __app_id !== "undefined" ? __app_id : null,
+        window.__app_id,
+        globalThis.__app_id,
+        (() => { try { return window.parent && window.parent.__app_id; } catch (e) { return null; } })()
+      ];
+      const found = candidates.find(v => typeof v === "string" && v.trim().length > 0);
+      return found || "desafio-historico-gnq";
+    }
+
+    function getResolvedFirebaseConfig() {
+      const candidates = [
+        typeof __firebase_config !== "undefined" ? __firebase_config : null,
+        window.__firebase_config,
+        globalThis.__firebase_config,
+        (() => { try { return window.parent && window.parent.__firebase_config; } catch (e) { return null; } })(),
+        (() => { try { return window.top && window.top.__firebase_config; } catch (e) { return null; } })()
+      ];
+      for (const raw of candidates) {
+        if (!raw) continue;
+        try {
+          const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+          if (parsed && typeof parsed === "object" && parsed.apiKey) {
+            return parsed;
+          }
+        } catch (e) {
+          // Continuar probando el siguiente candidato
+        }
+      }
+      return null;
+    }
+
+    function getResolvedAuthToken() {
+      const candidates = [
+        typeof __initial_auth_token !== "undefined" ? __initial_auth_token : null,
+        window.__initial_auth_token,
+        globalThis.__initial_auth_token,
+        (() => { try { return window.parent && window.parent.__initial_auth_token; } catch (e) { return null; } })()
+      ];
+      return candidates.find(v => typeof v === "string" && v.trim().length > 0) || null;
+    }
+
+    function updateSyncStatusBadge(status, label, detailTitle = "") {
       const badge = document.getElementById("sync-badge");
       const dot = document.getElementById("sync-dot");
       const text = document.getElementById("sync-text");
       if (text && label) text.textContent = label;
       if (!badge || !dot) return;
+      if (detailTitle) badge.title = detailTitle;
       if (status === "connected") {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-bold";
-        dot.className = "w-2 h-2 rounded-full bg-emerald-600";
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 text-[10px] font-bold";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-600";
       } else if (status === "error") {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 text-[11px] font-bold";
-        dot.className = "w-2 h-2 rounded-full bg-red-600";
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-100 text-red-950 text-[10px] font-bold";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-red-600";
       } else {
-        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold";
-        dot.className = "w-2 h-2 rounded-full bg-amber-500 animate-pulse";
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100/90 text-amber-950 text-[10px] font-bold";
+        dot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
       }
     }
 
     function getPublicCollectionRef(colName) {
-      return collection(firebaseDb, "artifacts", appId, "public", "data", colName);
+      return collection(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", colName);
     }
 
     function attachFirestoreListeners(uid) {
@@ -745,7 +785,7 @@
       if (!cloudReady || !currentUser || !firebaseDb) return;
       try {
         const docId = sessionPayload.id || currentUser.uid;
-        const ref = doc(firebaseDb, "artifacts", appId, "public", "data", "live_sessions", docId);
+        const ref = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "live_sessions", docId);
         await setDoc(ref, {
           ...sessionPayload,
           uid: currentUser.uid,
@@ -760,7 +800,7 @@
       if (!cloudReady || !currentUser || !firebaseDb) return;
       try {
         const docId = sessionId || currentUser.uid;
-        const ref = doc(firebaseDb, "artifacts", appId, "public", "data", "live_sessions", docId);
+        const ref = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "live_sessions", docId);
         await setDoc(ref, {
           id: docId,
           uid: currentUser.uid,
@@ -779,6 +819,7 @@
       }
       const uid = currentUser.uid;
       try {
+        const appId = getResolvedAppId();
         // Guardar intento en historial público compartido para vista docente
         const attemptRef = doc(firebaseDb, "artifacts", appId, "public", "data", "attempts", attemptRecord.id);
         await setDoc(attemptRef, {
@@ -812,6 +853,7 @@
     async function resetAllCloudRecords() {
       if (!cloudReady || !currentUser || !firebaseDb) return false;
       try {
+        const appId = getResolvedAppId();
         const lbDeletes = remoteLeaderboard.map(r =>
           deleteDoc(doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", r.id))
         );
@@ -838,13 +880,21 @@
       resetAllCloudRecords
     };
 
-    async function initCloudConnection() {
+    async function initCloudConnection(attempt = 1) {
       try {
-        if (!rawFirebaseConfig) {
-          updateSyncStatusBadge("local", "Modo local listo");
+        const parsedConfig = getResolvedFirebaseConfig();
+        if (!parsedConfig) {
+          if (attempt < 10) {
+            setTimeout(() => initCloudConnection(attempt + 1), 300);
+            return;
+          }
+          updateSyncStatusBadge(
+            "local",
+            "Modo local · sin config externa",
+            "No se detectó la configuración del entorno en esta vista."
+          );
           return;
         }
-        const parsedConfig = typeof rawFirebaseConfig === "string" ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
         firebaseApp = initializeApp(parsedConfig);
         firebaseAuth = getAuth(firebaseApp);
         firebaseDb = getFirestore(firebaseApp);
@@ -853,22 +903,24 @@
           currentUser = user || null;
           if (user) {
             cloudReady = true;
-            updateSyncStatusBadge("connected", "Sincronización en vivo activa");
+            updateSyncStatusBadge("connected", "En línea · sincronizado", "Sincronización compartida activa.");
             attachFirestoreListeners(user.uid);
           } else {
             cloudReady = false;
           }
         });
 
-        if (initialAuthToken) {
-          await signInWithCustomToken(firebaseAuth, initialAuthToken);
+        const token = getResolvedAuthToken();
+
+        if (token) {
+          await signInWithCustomToken(firebaseAuth, token);
         } else {
           await signInAnonymously(firebaseAuth);
         }
       } catch (err) {
         console.error("Error iniciando sincronización:", err);
         cloudReady = false;
-        updateSyncStatusBadge("error", "Sin conexión · modo local");
+        updateSyncStatusBadge("error", "Sin conexión · sesión local", "No se pudo establecer conexión remota.");
       }
     }
 
