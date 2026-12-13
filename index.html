@@ -142,21 +142,18 @@
 
     <!-- PASO 1: Selección de curso o acceso Outsider -->
     <section id="view-step1" class="space-y-8">
-      <div class="text-center max-w-xl mx-auto space-y-2.5">
+      <div class="text-center max-w-2xl mx-auto space-y-3">
         <div class="inline-block step-pill px-4 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest">
           Paso 1 de 3 · Identificación
         </div>
         <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
           ELEGIR CURSO
         </h2>
-        <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
-          Seleccioná tu año escolar o ingresá como Outsider para habilitar los contenidos correspondientes.
-        </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-4 sm:p-5 text-left space-y-2.5 cursor-pointer flex flex-col justify-between">
-          <div class="space-y-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-5 sm:p-6 text-left space-y-3 cursor-pointer flex flex-col justify-between">
+          <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="w-10 h-10 rounded-xl bg-[#ede0c4] border border-[#c8b288] flex items-center justify-center text-sky-600 shadow-inner">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -168,13 +165,13 @@
             </div>
             <div>
               <h3 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">3° AÑO</h3>
-              <p class="text-xs font-bold text-[#8c4a19] mt-0.5">3° Humanidades · 3° Informática</p>
+              <p class="text-xs font-bold text-[#8c4a19] mt-1">3° Humanidades · 3° Informática</p>
             </div>
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-4 sm:p-5 text-left space-y-2.5 cursor-pointer flex flex-col justify-between">
-          <div class="space-y-2.5">
+        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-5 sm:p-6 text-left space-y-3 cursor-pointer flex flex-col justify-between">
+          <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="w-10 h-10 rounded-xl bg-[#d9e2d5] border border-[#a9b9a4] flex items-center justify-center font-display text-sm font-extrabold text-[#1e3a29] shadow-inner">
                 AR
@@ -183,13 +180,13 @@
             </div>
             <div>
               <h3 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">4° AÑO</h3>
-              <p class="text-xs font-bold text-[#1b5e43] mt-0.5">4° Humanidades · 4° Informática · 4° Economía</p>
+              <p class="text-xs font-bold text-[#1b5e43] mt-1">4° Humanidades · 4° Informática · 4° Economía</p>
             </div>
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-4 sm:p-5 text-left space-y-2.5 cursor-pointer flex flex-col justify-between">
-          <div class="space-y-2.5">
+        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-5 sm:p-6 text-left space-y-3 cursor-pointer flex flex-col justify-between">
+          <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="w-10 h-10 rounded-xl bg-[#f1deda] border border-[#cfaea7] flex items-center justify-center text-base shadow-inner">
                 🧭
@@ -198,7 +195,7 @@
             </div>
             <div>
               <h3 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-snug">SOY OUTSIDER / INVITADO</h3>
-              <p class="text-xs font-bold text-[#8b261d] mt-0.5">Docentes · Directivos · Otros cursos</p>
+              <p class="text-xs font-bold text-[#8b261d] mt-1">Docentes · Directivos · Otros cursos</p>
             </div>
           </div>
         </button>
@@ -446,16 +443,12 @@
   </main>
 
   <!-- Barra inferior fija de herramientas, estado en vivo y gestión docente -->
-  <footer class="bottom-archival-bar fixed bottom-0 inset-x-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center sm:justify-between gap-2">
-      <div class="hidden md:block text-[11px] font-semibold uppercase tracking-wider text-amber-950/75">
-        Accesos y registros del archivo
-      </div>
-      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-        <span id="live-now-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-950" title="Sin partidas activas en este momento">
-          <span id="live-now-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-          <span id="live-now-text">En vivo: 0</span>
-        </span>
+  <footer id="main-footer" class="bottom-archival-bar fixed bottom-0 inset-x-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+      <span id="live-now-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-950" title="Sin partidas activas en este momento">
+        <span id="live-now-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+        <span id="live-now-text">En vivo: 0</span>
+      </span>
 
         <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
           <span>🏆</span>
@@ -471,7 +464,6 @@
         <button type="button" onclick="openTeacherModal('history')" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
           <span>🔐</span>
           <span>Acceso Docente</span>
-          <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#6d4c2f] text-amber-50 text-[10px] font-bold">0</span>
         </button>
 
         <button id="btn-footer-sound-toggle" type="button" onclick="toggleSound()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="Silenciar efectos de sonido">
@@ -5520,8 +5512,7 @@
     }
 
     function updateHistoryCountBadge() {
-      const badge = document.getElementById("history-count-badge");
-      if (badge) badge.textContent = String(getAttempts().length);
+      // Contador oculto por privacidad del Acceso Docente
     }
 
     // ==================== PRESENCIA EN VIVO (QUIÉN ESTÁ JUGANDO AHORA) ====================
@@ -5821,6 +5812,10 @@
       ["view-step1", "view-step2", "view-step3", "view-game", "view-results"].forEach(id => {
         document.getElementById(id).classList.toggle("hidden", id !== viewId);
       });
+      const footer = document.getElementById("main-footer");
+      if (footer) {
+        footer.classList.toggle("hidden", viewId !== "view-step1");
+      }
     }
 
     function stopTimer() {
