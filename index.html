@@ -457,12 +457,6 @@
           <span id="live-now-text">En vivo: 0</span>
         </span>
 
-        <button type="button" onclick="openHistoryModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-          <span>🗂️</span>
-          <span>Historial</span>
-          <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#6d4c2f] text-amber-50 text-[10px] font-bold">0</span>
-        </button>
-
         <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
           <span>🏆</span>
           <span>Ranking</span>
@@ -474,10 +468,10 @@
           <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[10px] font-bold">0</span>
         </button>
 
-        <button type="button" onclick="openRosterModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
-          <span>📋</span>
-          <span class="hidden sm:inline">Nóminas (Docente)</span>
-          <span class="sm:hidden">Nóminas</span>
+        <button type="button" onclick="openTeacherModal('history')" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+          <span>🔐</span>
+          <span>Acceso Docente</span>
+          <span id="history-count-badge" class="px-1.5 py-0.2 rounded-full bg-[#6d4c2f] text-amber-50 text-[10px] font-bold">0</span>
         </button>
 
         <button id="btn-footer-sound-toggle" type="button" onclick="toggleSound()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="Silenciar efectos de sonido">
@@ -499,88 +493,132 @@
         <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-        <span id="mistakes-summary" class="text-xs font-semibold text-stone-700">0 consignas pendientes</span>
-        <div class="flex items-center gap-2">
+        <span id="mistakes-summary" class="text-xs font-semibold text-stone-700">0 consignas guardadas para repasar</span>
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btn-practice-mistakes" type="button" onclick="startMistakesPractice()" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
-            ▶ Practicar estos errores
+            ▶ Practicar mis errores
           </button>
           <button type="button" onclick="clearAllMistakes()" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 cursor-pointer">
             Vaciar lista
           </button>
         </div>
       </div>
-      <div id="mistakes-list" class="space-y-2.5 text-sm"></div>
+      <div id="mistakes-list" class="space-y-2.5 text-xs"></div>
     </div>
   </div>
 
-  <!-- MODAL: RANKING POR MEJOR PUNTAJE -->
+  <!-- MODAL: RANKING -->
   <div id="modal-leaderboard" onclick="handleBackdropClose(event, closeLeaderboardModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="card-archival rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-xl font-bold">🏆 Ranking General (Mejor Puntaje)</h3>
+        <div>
+          <h3 class="font-display text-xl font-bold">🏆 Tabla de Posiciones</h3>
+          <p class="text-xs text-stone-600">Mejores puntajes registrados por modalidad y curso.</p>
+        </div>
         <button type="button" onclick="closeLeaderboardModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="setLeaderboardModeTab('challenge')" id="tab-lb-mode-challenge" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer">⚔️ Desafío</button>
-          <button type="button" onclick="setLeaderboardModeTab('review')" id="tab-lb-mode-review" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📖 Repaso</button>
-          <button type="button" onclick="setLeaderboardModeTab('blitz')" id="tab-lb-mode-blitz" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚡ Contrarreloj</button>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="tab-lb-mode-challenge" onclick="setLeaderboardModeTab('challenge')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer">⚔️ Desafío</button>
+          <button type="button" id="tab-lb-mode-review" onclick="setLeaderboardModeTab('review')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📖 Repaso</button>
+          <button type="button" id="tab-lb-mode-blitz" onclick="setLeaderboardModeTab('blitz')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚡ Contrarreloj</button>
         </div>
-        <div class="flex gap-1.5">
-          <button type="button" onclick="setLeaderboardTab('all')" id="tab-lb-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer">Todos</button>
-          <button type="button" onclick="setLeaderboardTab('3° Año')" id="tab-lb-3" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">3° Año</button>
-          <button type="button" onclick="setLeaderboardTab('4° Año')" id="tab-lb-4" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">4° Año</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="tab-lb-all" onclick="setLeaderboardTab('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer">Todos</button>
+          <button type="button" id="tab-lb-3" onclick="setLeaderboardTab('3° Año')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">3° Año</button>
+          <button type="button" id="tab-lb-4" onclick="setLeaderboardTab('4° Año')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">4° Año</button>
         </div>
       </div>
-      <div id="leaderboard-list" class="space-y-2 text-sm"></div>
+
+      <div id="leaderboard-list" class="space-y-2 text-xs"></div>
     </div>
   </div>
 
-  <!-- MODAL: HISTORIAL DOCENTE (PIN 1943) -->
-  <div id="modal-history" onclick="handleBackdropClose(event, closeHistoryModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+  <!-- MODAL: ACCESO DOCENTE (HISTORIAL + NÓMINAS CON PIN 1943) -->
+  <div id="modal-teacher" onclick="handleBackdropClose(event, closeTeacherModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
     <div class="card-archival rounded-2xl max-w-3xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-xl font-bold">🔒 Historial Docente</h3>
-        <button type="button" onclick="closeHistoryModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+        <h3 class="font-display text-xl font-bold">🔐 Acceso Docente</h3>
+        <button type="button" onclick="closeTeacherModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
-      <div id="history-pin-box" class="space-y-3">
-        <p class="text-sm text-stone-600">Ingresá la clave docente para consultar todos los intentos registrados.</p>
+
+      <div id="teacher-pin-box" class="space-y-3">
+        <p class="text-sm text-stone-600">Ingresá la clave docente para gestionar el historial de partidas, las nóminas de cursos y las opciones de sonido.</p>
         <div class="flex gap-2">
-          <input id="history-pin-input" type="password" placeholder="Clave docente" onkeydown="handlePinKeydown(event, 'history')" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
-          <button type="button" onclick="unlockHistoryViewer()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
+          <input id="teacher-pin-input" type="password" placeholder="Clave docente" onkeydown="handlePinKeydown(event, 'teacher')" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+          <button type="button" onclick="unlockTeacherPanel()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
         </div>
-        <p id="history-pin-error" class="text-xs text-red-700 hidden"></p>
+        <p id="teacher-pin-error" class="text-xs text-red-700 hidden"></p>
       </div>
-      <div id="history-content-box" class="hidden space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <span class="text-xs font-semibold text-stone-600">Registro consolidado de intentos y audio</span>
+
+      <div id="teacher-content-box" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <div class="flex flex-wrap items-center gap-2">
-            <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer" title="Elegir tipo de sonido">
-              <option value="archive">🎹 Archivo / Máquina</option>
-              <option value="classic">🔔 Campanilla Clásica</option>
-              <option value="soft">🌿 Suave / Sutil</option>
+            <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">
+              🗂️ Historial de Partidas
+            </button>
+            <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              📋 Nóminas de Cursos
+            </button>
+          </div>
+          <button type="button" onclick="lockTeacherPanel()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">
+            🔒 Bloquear
+          </button>
+        </div>
+
+        <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
+        <div id="teacher-pane-history" class="space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-xs font-semibold text-stone-600">Registro consolidado de intentos y perfil de audio</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer" title="Elegir tipo de sonido">
+                <option value="archive">🎹 Archivo / Máquina</option>
+                <option value="classic">🔔 Campanilla Clásica</option>
+                <option value="soft">🌿 Suave / Sutil</option>
+              </select>
+              <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer" title="Escuchar muestra">
+                ▶ Probar
+              </button>
+              <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
+                🔊 Sonido: Activado
+              </button>
+              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
+              <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">🧹 Limpiar respaldo local</button>
+              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-900 cursor-pointer">🗑️ Reiniciar Ranking y Registro</button>
+            </div>
+          </div>
+          <div id="reset-cloud-confirm-box" class="hidden p-3 rounded-xl border border-red-300 bg-red-50 space-y-2">
+            <p class="text-xs font-semibold text-red-900">¿Seguro que querés borrar todos los puntajes del Ranking y el Historial?</p>
+            <div class="flex items-center gap-2">
+              <button id="btn-confirm-reset-cloud" type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white text-xs font-bold cursor-pointer">Sí, borrar todo</button>
+              <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 cursor-pointer">Cancelar</button>
+            </div>
+          </div>
+          <p id="history-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
+          <div id="history-table-wrap" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
+        <div id="teacher-pane-roster" class="hidden space-y-4">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (guardado local)</span>
+            <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-white border border-stone-200">
+            <select id="roster-add-division" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
+              <option value="3° Humanidades">3° Humanidades</option>
+              <option value="3° Informática">3° Informática</option>
+              <option value="4° Humanidades">4° Humanidades</option>
+              <option value="4° Economía">4° Economía</option>
+              <option value="4° Informática">4° Informática</option>
             </select>
-            <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer" title="Escuchar muestra">
-              ▶ Probar
-            </button>
-            <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
-              🔊 Sonido: Activado
-            </button>
-            <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
-            <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">🧹 Limpiar respaldo local</button>
-            <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-900 cursor-pointer">🗑️ Reiniciar Ranking y Registro</button>
-            <button type="button" onclick="lockHistoryViewer()" class="px-3 py-1 rounded-lg border border-stone-300 text-xs font-semibold cursor-pointer">Bloquear</button>
+            <input id="roster-add-name" type="text" placeholder="APELLIDO, Nombre del estudiante" onkeydown="if(event.key==='Enter') addStudentToRoster()" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" />
+            <button type="button" onclick="addStudentToRoster()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">+ Agregar</button>
           </div>
+          <p id="roster-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
+          <div id="roster-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
         </div>
-        <div id="reset-cloud-confirm-box" class="hidden p-3 rounded-xl border border-red-300 bg-red-50 space-y-2">
-          <p class="text-xs font-semibold text-red-900">¿Seguro que querés borrar todos los puntajes del Ranking y el Historial?</p>
-          <div class="flex items-center gap-2">
-            <button id="btn-confirm-reset-cloud" type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white text-xs font-bold cursor-pointer">Sí, borrar todo</button>
-            <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 cursor-pointer">Cancelar</button>
-          </div>
-        </div>
-        <p id="history-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
-        <div id="history-table-wrap" class="space-y-2 text-xs"></div>
       </div>
     </div>
   </div>
@@ -5343,8 +5381,8 @@
       timerId: null,
       timeLeft: 0,
       timeLimit: 25,
-      historyUnlocked: false,
-      rosterUnlocked: false,
+      teacherUnlocked: false,
+      teacherActiveTab: "history",
       leaderboardTab: "all",
       leaderboardModeTab: "challenge",
       isMistakePractice: false,
@@ -5770,7 +5808,7 @@
 
     window.onCloudAttemptsUpdated = function() {
       updateHistoryCountBadge();
-      if (state.historyUnlocked) {
+      if (state.teacherUnlocked && state.teacherActiveTab === "history") {
         renderHistoryTable();
       }
     };
@@ -6444,9 +6482,8 @@
     }
 
     function handlePinKeydown(event, target) {
-      if (event.key === "Enter") {
-        if (target === "history") unlockHistoryViewer();
-        else if (target === "roster") unlockRosterEditor();
+      if (event.key === "Enter" && target === "teacher") {
+        unlockTeacherPanel();
       }
     }
 
@@ -6482,12 +6519,13 @@
       playSound("click");
       state.leaderboardTab = tab;
       const map = { "all": "tab-lb-all", "3° Año": "tab-lb-3", "4° Año": "tab-lb-4" };
-      Object.entries(map).forEach(([k, id]) => {
-        const btn = document.getElementById(id);
+      Object.entries(map).forEach(([key, btnId]) => {
+        const btn = document.getElementById(btnId);
         if (!btn) return;
-        btn.className = k === tab
-          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+        const active = key === tab;
+        btn.className = active
+          ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       });
       renderLeaderboard();
     }
@@ -6495,64 +6533,106 @@
     function renderLeaderboard() {
       const container = document.getElementById("leaderboard-list");
       if (!container) return;
-      let list = getLeaderboard().filter(r => (r.mode || "challenge") === state.leaderboardModeTab);
-      if (state.leaderboardTab !== "all") {
-        list = list.filter(r => r.year === state.leaderboardTab);
-      }
-      if (!list.length) {
-        container.innerHTML = `<div class="p-4 rounded-xl bg-white border border-stone-200 text-xs text-stone-600">Todavía no hay puntajes registrados para esta categoría.</div>`;
+      const allEntries = getLeaderboard();
+      const filtered = allEntries.filter(item => {
+        const itemMode = item.mode || "challenge";
+        const matchMode = itemMode === state.leaderboardModeTab;
+        const matchYear = state.leaderboardTab === "all" || item.year === state.leaderboardTab;
+        return matchMode && matchYear;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-white border border-stone-200 text-stone-600">Todavía no hay puntajes registrados para esta combinación de modalidad y curso.</div>`;
         return;
       }
-      container.innerHTML = list.slice(0, 30).map((row, i) => {
-        const medal = i === 0 ? "🥇" : (i === 1 ? "🥈" : (i === 2 ? "🥉" : `#${i + 1}`));
-        return `<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-stone-200">
+
+      container.innerHTML = filtered.slice(0, 50).map((entry, idx) => {
+        const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx + 1}`));
+        return `<div class="p-3 rounded-xl bg-white border border-stone-200 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="font-extrabold text-sm w-7 text-center shrink-0">${medal}</span>
-            <div class="truncate">
-              <div class="font-bold text-stone-900 truncate">${escapeHtml(row.playerName || "Estudiante")}</div>
-              <div class="text-[11px] text-stone-600">${escapeHtml(row.division || row.year || "")} · ${row.correct || 0}/${row.total || 0} aciertos</div>
+            <div class="min-w-0">
+              <div class="font-bold text-stone-900 truncate">${escapeHtml(entry.playerName)}</div>
+              <div class="text-[11px] text-stone-600">${escapeHtml(entry.division || entry.year)} · ${entry.correct}/${entry.total} aciertos</div>
             </div>
           </div>
-          <span class="font-extrabold text-sm text-red-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg shrink-0">${row.score || 0} pts</span>
+          <span class="font-extrabold text-red-800 shrink-0">${entry.score} pts</span>
         </div>`;
       }).join("");
     }
 
-    function openHistoryModal() {
+    function openTeacherModal(initialTab = "history") {
       playSound("click");
       syncSoundButtonsUI();
-      const modal = document.getElementById("modal-history");
+      if (initialTab) state.teacherActiveTab = initialTab;
+      const modal = document.getElementById("modal-teacher");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
-      if (state.historyUnlocked) renderHistoryTable();
+      if (state.teacherUnlocked) {
+        switchTeacherTab(state.teacherActiveTab);
+      } else {
+        setTimeout(() => {
+          const input = document.getElementById("teacher-pin-input");
+          if (input) input.focus();
+        }, 50);
+      }
     }
 
-    function closeHistoryModal() {
-      const modal = document.getElementById("modal-history");
+    function closeTeacherModal() {
+      const modal = document.getElementById("modal-teacher");
       modal.classList.add("hidden");
       modal.classList.remove("flex");
     }
 
-    function unlockHistoryViewer() {
-      const pin = document.getElementById("history-pin-input").value.trim();
-      const err = document.getElementById("history-pin-error");
+    function unlockTeacherPanel() {
+      const pin = document.getElementById("teacher-pin-input").value.trim();
+      const err = document.getElementById("teacher-pin-error");
       if (pin !== TEACHER_PIN) {
         err.textContent = "Clave docente incorrecta.";
         err.classList.remove("hidden");
         return;
       }
       err.classList.add("hidden");
-      state.historyUnlocked = true;
-      document.getElementById("history-pin-box").classList.add("hidden");
-      document.getElementById("history-content-box").classList.remove("hidden");
-      renderHistoryTable();
+      state.teacherUnlocked = true;
+      document.getElementById("teacher-pin-box").classList.add("hidden");
+      document.getElementById("teacher-content-box").classList.remove("hidden");
+      switchTeacherTab(state.teacherActiveTab || "history");
     }
 
-    function lockHistoryViewer() {
-      state.historyUnlocked = false;
-      document.getElementById("history-pin-input").value = "";
-      document.getElementById("history-pin-box").classList.remove("hidden");
-      document.getElementById("history-content-box").classList.add("hidden");
+    function lockTeacherPanel() {
+      state.teacherUnlocked = false;
+      document.getElementById("teacher-pin-input").value = "";
+      document.getElementById("teacher-pin-box").classList.remove("hidden");
+      document.getElementById("teacher-content-box").classList.add("hidden");
+    }
+
+    function switchTeacherTab(tab) {
+      state.teacherActiveTab = tab === "roster" ? "roster" : "history";
+      const isHistory = state.teacherActiveTab === "history";
+
+      const btnHistory = document.getElementById("tab-teacher-history");
+      const btnRoster = document.getElementById("tab-teacher-roster");
+      const paneHistory = document.getElementById("teacher-pane-history");
+      const paneRoster = document.getElementById("teacher-pane-roster");
+
+      if (btnHistory) {
+        btnHistory.className = isHistory
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
+      if (btnRoster) {
+        btnRoster.className = !isHistory
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
+      if (paneHistory) paneHistory.classList.toggle("hidden", !isHistory);
+      if (paneRoster) paneRoster.classList.toggle("hidden", isHistory);
+
+      if (isHistory) {
+        renderHistoryTable();
+      } else {
+        renderRosterList();
+      }
     }
 
     function renderHistoryTable() {
@@ -6648,42 +6728,6 @@
       }
     }
 
-    function openRosterModal() {
-      playSound("click");
-      const modal = document.getElementById("modal-roster");
-      modal.classList.remove("hidden");
-      modal.classList.add("flex");
-      if (state.rosterUnlocked) renderRosterList();
-    }
-
-    function closeRosterModal() {
-      const modal = document.getElementById("modal-roster");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
-
-    function unlockRosterEditor() {
-      const pin = document.getElementById("roster-pin-input").value.trim();
-      const err = document.getElementById("roster-pin-error");
-      if (pin !== TEACHER_PIN) {
-        err.textContent = "Clave docente incorrecta.";
-        err.classList.remove("hidden");
-        return;
-      }
-      err.classList.add("hidden");
-      state.rosterUnlocked = true;
-      document.getElementById("roster-pin-box").classList.add("hidden");
-      document.getElementById("roster-content-box").classList.remove("hidden");
-      renderRosterList();
-    }
-
-    function lockRosterEditor() {
-      state.rosterUnlocked = false;
-      document.getElementById("roster-pin-input").value = "";
-      document.getElementById("roster-pin-box").classList.remove("hidden");
-      document.getElementById("roster-content-box").classList.add("hidden");
-    }
-
     function renderRosterList() {
       const wrap = document.getElementById("roster-list-wrap");
       if (!wrap) return;
@@ -6715,8 +6759,7 @@
       if (e.key === "Escape") {
         closeMistakesModal();
         closeLeaderboardModal();
-        closeHistoryModal();
-        closeRosterModal();
+        closeTeacherModal();
       }
     });
 
