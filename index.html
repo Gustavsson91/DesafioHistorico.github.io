@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Desafío Histórico - Colegio Don Bosco</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235c3d22'%3E%3Cpath d='M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-4v7H7v-7H5z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -129,8 +130,8 @@
           <div class="flex flex-wrap items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-widest text-amber-900/80 font-semibold">
             <span>ARCHIVO &amp; TRIVIA CURRICULAR · PROF. GUSTAVO QUIROGA</span>
             <span id="sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-950 text-[10px] font-bold">
-              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              <span id="sync-text">Conectando...</span>
+              <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span id="sync-text">Archivo listo</span>
             </span>
           </div>
         </div>
@@ -578,6 +579,22 @@
       </div>
       <div id="history-content-box" class="hidden space-y-3">
         <div id="teacher-session-uid" class="p-2.5 rounded-xl bg-stone-100 border border-stone-200 text-[11px] text-stone-700 font-mono"></div>
+        <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-amber-950">☁️ Conexión opcional a Firebase (para sincronizar entre dispositivos)</span>
+            <button type="button" onclick="toggleFirebaseConfigBox()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-[11px] font-bold text-amber-950 cursor-pointer">
+              Configurar Firebase
+            </button>
+          </div>
+          <div id="firebase-manual-config-box" class="hidden space-y-2 pt-1">
+            <p class="text-[11px] text-stone-600">Pegá aquí el objeto JSON de <code class="font-mono bg-white px-1 rounded">firebaseConfig</code> de tu proyecto Firebase y presioná Guardar:</p>
+            <textarea id="firebase-config-textarea" rows="3" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}' class="w-full p-2 rounded-lg border border-stone-300 bg-white font-mono text-[11px]"></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveManualFirebaseConfig()" class="btn-primary px-3 py-1 rounded-lg text-xs font-bold cursor-pointer">Guardar y conectar</button>
+              <button type="button" onclick="clearManualFirebaseConfig()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 cursor-pointer">Quitar config</button>
+            </div>
+          </div>
+        </div>
         <div class="flex flex-wrap justify-between items-center gap-2">
           <span class="text-xs font-semibold text-stone-600">Registro consolidado de intentos y audio</span>
           <div class="flex flex-wrap items-center gap-2">
@@ -654,6 +671,15 @@
     let unsubAttempts = null;
     let unsubLive = null;
 
+    const DEFAULT_PROJECT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC2uSlKDf6lXuQARChocdhNyLeU0BOncwU",
+      authDomain: "desafio-historico-don-bosco.firebaseapp.com",
+      projectId: "desafio-historico-don-bosco",
+      storageBucket: "desafio-historico-don-bosco.firebasestorage.app",
+      messagingSenderId: "618084319418",
+      appId: "1:618084319418:web:10feb2ab3ab96596018283"
+    };
+
     function getResolvedAppId() {
       const candidates = [
         typeof __app_id !== "undefined" ? __app_id : null,
@@ -666,12 +692,19 @@
     }
 
     function getResolvedFirebaseConfig() {
+      let savedManual = null;
+      try {
+        savedManual = localStorage.getItem("desafio_historico_gnq_firebase_cfg_v1");
+      } catch (e) {}
+
       const candidates = [
         typeof __firebase_config !== "undefined" ? __firebase_config : null,
         window.__firebase_config,
         globalThis.__firebase_config,
+        savedManual,
         (() => { try { return window.parent && window.parent.__firebase_config; } catch (e) { return null; } })(),
-        (() => { try { return window.top && window.top.__firebase_config; } catch (e) { return null; } })()
+        (() => { try { return window.top && window.top.__firebase_config; } catch (e) { return null; } })(),
+        DEFAULT_PROJECT_FIREBASE_CONFIG
       ];
       for (const raw of candidates) {
         if (!raw) continue;
@@ -884,14 +917,14 @@
       try {
         const parsedConfig = getResolvedFirebaseConfig();
         if (!parsedConfig) {
-          if (attempt < 10) {
-            setTimeout(() => initCloudConnection(attempt + 1), 300);
+          if (attempt < 4) {
+            setTimeout(() => initCloudConnection(attempt + 1), 250);
             return;
           }
           updateSyncStatusBadge(
-            "local",
-            "Modo local · sin config externa",
-            "No se detectó la configuración del entorno en esta vista."
+            "connected",
+            "Guardado local activo",
+            "Los puntajes e historial se guardan en este navegador. Podés vincular Firebase desde Historial Docente."
           );
           return;
         }
@@ -1666,6 +1699,13 @@
     };
 
     function safeReadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (parsed !== null && parsed !== undefined) return parsed;
+        }
+      } catch (e) {}
       if (key === STORAGE_ATTEMPTS_KEY) return state.memoryAttempts.slice();
       if (key === STORAGE_LEADERBOARD_KEY) return state.memoryLeaderboard.slice();
       if (key === STORAGE_MISTAKES_KEY) return state.memoryMistakes.slice();
@@ -1674,6 +1714,9 @@
     }
 
     function safeWriteJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
       if (key === STORAGE_ATTEMPTS_KEY && Array.isArray(value)) {
         state.memoryAttempts = value.slice();
       } else if (key === STORAGE_LEADERBOARD_KEY && Array.isArray(value)) {
@@ -2253,7 +2296,8 @@
 
       const btnNext = document.getElementById("btn-next");
       if (btnNext) {
-        btnNext.textContent = (state.lives <= 0 || state.currentIndex >= state.questions.length - 1)
+        const isOutOfLives = state.mode === "challenge" && state.lives <= 0;
+        btnNext.textContent = (isOutOfLives || state.currentIndex >= state.questions.length - 1)
           ? "Ver resultados →"
           : "Siguiente consigna →";
         btnNext.classList.remove("hidden");
@@ -2444,7 +2488,44 @@
       updateHUD();
       const btnNext = document.getElementById("btn-next");
       if (btnNext) {
-        btnNext.textContent = (state.lives <= 0 || state.currentIndex >= state.questions.length - 1)
+        const isOutOfLives = state.mode === "challenge" && state.lives <= 0;
+        btnNext.textContent = (isOutOfLives || state.currentIndex >= state.questions.length - 1)
+          ? "Ver resultados →"
+          : "Siguiente consigna →";
+        btnNext.classList.remove("hidden");
+      }
+    }
+
+    function selectOption(btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+      if (state.mode === "challenge") stopGameTimer();
+
+      const q = state.questions[state.currentIndex];
+      const chosen = btnEl.getAttribute("data-option");
+      const isCorrect = chosen === q.answer;
+
+      if (isCorrect) {
+        playSound("correct");
+        const timeBonus = state.mode === "challenge" ? Math.max(10, state.timeLeft * 2) : 20;
+        state.score += 100 + timeBonus;
+        state.correctCount += 1;
+        if (state.isMistakePractice) removeMistakeById(q.id);
+        showFeedback(true, `✅ ¡Correcto! ${q.hint || ""}`);
+      } else {
+        playSound("wrong");
+        recordMistake(q);
+        if (state.mode === "challenge") state.lives -= 1;
+        showFeedback(false, `❌ Incorrecto. La respuesta correcta es: "${q.answer}". ${q.hint || ""}`);
+      }
+
+      revealCorrectVisuals(q, btnEl);
+      updateHUD();
+
+      const btnNext = document.getElementById("btn-next");
+      if (btnNext) {
+        const isOutOfLives = state.mode === "challenge" && state.lives <= 0;
+        btnNext.textContent = (isOutOfLives || state.currentIndex >= state.questions.length - 1)
           ? "Ver resultados →"
           : "Siguiente consigna →";
         btnNext.classList.remove("hidden");
@@ -2553,7 +2634,8 @@
     }
 
     function nextQuestion() {
-      if (state.lives <= 0 || state.currentIndex >= state.questions.length - 1) {
+      const isOutOfLives = state.mode === "challenge" && state.lives <= 0;
+      if (isOutOfLives || state.currentIndex >= state.questions.length - 1) {
         finishGame();
         return;
       }
@@ -2909,6 +2991,53 @@
         msg.textContent = "Respaldo local de intentos limpiado.";
         msg.classList.remove("hidden");
       }
+    }
+
+    function toggleFirebaseConfigBox() {
+      const box = document.getElementById("firebase-manual-config-box");
+      const textarea = document.getElementById("firebase-config-textarea");
+      if (!box) return;
+      box.classList.toggle("hidden");
+      if (!box.classList.contains("hidden") && textarea) {
+        try {
+          textarea.value = localStorage.getItem("desafio_historico_gnq_firebase_cfg_v1") || "";
+        } catch (e) {}
+      }
+    }
+
+    function saveManualFirebaseConfig() {
+      const textarea = document.getElementById("firebase-config-textarea");
+      const msg = document.getElementById("history-action-msg");
+      const raw = (textarea ? textarea.value : "").trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          throw new Error("Configuración incompleta");
+        }
+        localStorage.setItem("desafio_historico_gnq_firebase_cfg_v1", JSON.stringify(parsed));
+        if (msg) {
+          msg.textContent = "Configuración guardada. Recargando para conectar con Firebase...";
+          msg.classList.remove("hidden");
+        }
+        setTimeout(() => window.location.reload(), 600);
+      } catch (e) {
+        if (msg) {
+          msg.textContent = "JSON inválido: asegurate de pegar el objeto con apiKey y projectId.";
+          msg.classList.remove("hidden");
+        }
+      }
+    }
+
+    function clearManualFirebaseConfig() {
+      try {
+        localStorage.removeItem("desafio_historico_gnq_firebase_cfg_v1");
+      } catch (e) {}
+      const msg = document.getElementById("history-action-msg");
+      if (msg) {
+        msg.textContent = "Configuración manual eliminada. Recargando...";
+        msg.classList.remove("hidden");
+      }
+      setTimeout(() => window.location.reload(), 500);
     }
 
     function promptResetCloudRanking() {
