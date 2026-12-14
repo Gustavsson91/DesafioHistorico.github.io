@@ -687,8 +687,8 @@
             <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               📋 Nóminas de Cursos
             </button>
-            <button type="button" id="tab-teacher-image" onclick="switchTeacherTab('image')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              🖼️ Imagen de portada
+            <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              🎨 Formato
             </button>
             <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               ⚙️ Modos y ejes
@@ -760,26 +760,13 @@
           </div>
         </div>
 
-        <!-- SUBPESTAÑA: IMAGEN DE PORTADA -->
-        <div id="teacher-pane-image" class="hidden space-y-3">
-          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="space-y-0.5">
-              <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
-              <p class="text-[11px] text-stone-500">Pegá una URL de imagen institucional o dejá vacío para usar la ilustración histórica.</p>
+        <!-- SUBPESTAÑA: FORMATO (SONIDO E IMAGEN) -->
+        <div id="teacher-pane-format" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
+            <div>
+              <div class="text-xs font-bold text-stone-800">🔊 Sonido del juego</div>
+              <p class="text-[11px] text-stone-500">Elegí el perfil de sonido que se aplicará a todos los participantes.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input id="teacher-hero-url-input" type="url" placeholder="https://... (opcional)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs w-48 sm:w-56" />
-              <button type="button" onclick="saveCustomHeroImage()" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Aplicar</button>
-              <button type="button" onclick="resetCustomHeroImage()" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">Por defecto</button>
-            </div>
-          </div>
-
-          <p id="hero-image-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
-        </div>
-
-        <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
-        <div id="teacher-pane-history" class="hidden space-y-3">
-          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
                 🔊 Sonido: Activado
@@ -793,24 +780,44 @@
                 ▶ Probar
               </button>
             </div>
+          </div>
+          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
+              <p class="text-[11px] text-stone-500">Pegá una URL de imagen institucional o dejá vacío para usar la ilustración histórica.</p>
+            </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">
-                📥 Exportar CSV
-              </button>
-              <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
-                Limpiar caché local
-              </button>
-              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">
-                🗑️ Reiniciar todo
-              </button>
+              <input id="teacher-hero-url-input" type="url" placeholder="https://... (opcional)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs w-48 sm:w-56" />
+              <button type="button" onclick="saveCustomHeroImage()" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Aplicar</button>
+              <button type="button" onclick="resetCustomHeroImage()" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">Por defecto</button>
+            </div>
+          </div>
+          <p id="hero-image-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
+        </div>
+
+        <!-- SUBPESTAÑA: HISTORIAL DE PARTIDAS -->
+        <div id="teacher-pane-history" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] text-stone-600">Administrá por separado los mejores puntajes y el registro de partidas.</div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
+              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">🗑️ Limpiar ranking</button>
+              <button type="button" onclick="promptResetCloudHistory()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">🧾 Limpiar historial</button>
             </div>
           </div>
 
-          <div id="reset-cloud-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
-            <span class="font-semibold">¿Confirmás borrar todo el historial y el ranking público? Esta acción no se puede deshacer.</span>
+          <div id="reset-cloud-ranking-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
+            <span class="font-semibold">¿Borrar el ranking público y local? El historial de partidas se conservará.</span>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, borrar todo</button>
+              <button type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, limpiar ranking</button>
               <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold cursor-pointer">Cancelar</button>
+            </div>
+          </div>
+          <div id="reset-cloud-history-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
+            <span class="font-semibold">¿Borrar el historial de partidas público y local? El ranking se conservará.</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="executeResetCloudHistory()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, limpiar historial</button>
+              <button type="button" onclick="cancelResetCloudHistory()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold cursor-pointer">Cancelar</button>
             </div>
           </div>
 
@@ -1168,22 +1175,26 @@
       }
     }
 
-    async function resetAllCloudRecords() {
+    async function resetCloudCollection(collectionName, rows) {
       if (!cloudReady || !currentUser || !firebaseDb) return false;
       try {
         const appId = getResolvedAppId();
-        const lbDeletes = remoteLeaderboard.map(r =>
-          deleteDoc(doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", r.id))
-        );
-        const attDeletes = remoteAttempts.map(a =>
-          deleteDoc(doc(firebaseDb, "artifacts", appId, "public", "data", "attempts", a.id))
-        );
-        await Promise.all([...lbDeletes, ...attDeletes]);
+        await Promise.all(rows.map(row =>
+          deleteDoc(doc(firebaseDb, "artifacts", appId, "public", "data", collectionName, row.id))
+        ));
         return true;
       } catch (err) {
         console.error("Error borrando registros en nube:", err);
         return false;
       }
+    }
+
+    async function resetCloudLeaderboard() {
+      return resetCloudCollection("leaderboard", remoteLeaderboard);
+    }
+
+    async function resetCloudAttempts() {
+      return resetCloudCollection("attempts", remoteAttempts);
     }
 
     window.__cloudBridge = {
@@ -1199,7 +1210,8 @@
       syncGameAvailability: syncGameAvailabilityToCloud,
       syncRoomSettings: syncRoomSettingsToCloud,
       saveGameResult: persistAttemptAndRankingToCloud,
-      resetAllCloudRecords
+      resetCloudLeaderboard,
+      resetCloudAttempts
     };
 
     async function initCloudConnection(attempt = 1) {
@@ -7368,19 +7380,19 @@
       const isLive = tabName === "live";
       const isHistory = tabName === "history";
       const isRoster = tabName === "roster";
-      const isImage = tabName === "image";
+      const isFormat = tabName === "format";
       const isAvailability = tabName === "availability";
 
       document.getElementById("teacher-pane-live")?.classList.toggle("hidden", !isLive);
       document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
       document.getElementById("teacher-pane-roster")?.classList.toggle("hidden", !isRoster);
-      document.getElementById("teacher-pane-image")?.classList.toggle("hidden", !isImage);
+      document.getElementById("teacher-pane-format")?.classList.toggle("hidden", !isFormat);
       document.getElementById("teacher-pane-availability")?.classList.toggle("hidden", !isAvailability);
 
       const btnLive = document.getElementById("tab-teacher-live");
       const btnHist = document.getElementById("tab-teacher-history");
       const btnRost = document.getElementById("tab-teacher-roster");
-      const btnImage = document.getElementById("tab-teacher-image");
+      const btnFormat = document.getElementById("tab-teacher-format");
       const btnAvailability = document.getElementById("tab-teacher-availability");
 
       if (btnLive) {
@@ -7399,8 +7411,8 @@
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       }
 
-      if (btnImage) {
-        btnImage.className = isImage
+      if (btnFormat) {
+        btnFormat.className = isFormat
           ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       }
@@ -7552,36 +7564,47 @@
       URL.revokeObjectURL(url);
     }
 
-    function clearLocalHistoryCache() {
-      localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
+    function promptResetCloudRanking() {
+      document.getElementById("reset-cloud-history-confirm-box")?.classList.add("hidden");
+      document.getElementById("reset-cloud-ranking-confirm-box")?.classList.remove("hidden");
+    }
+
+    function cancelResetCloudRanking() {
+      document.getElementById("reset-cloud-ranking-confirm-box")?.classList.add("hidden");
+    }
+
+    async function executeResetCloudRanking() {
       localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
+      const cloud = window.__cloudBridge;
+      const shared = Boolean(cloud && cloud.isReady() && await cloud.resetCloudLeaderboard());
+      cancelResetCloudRanking();
+      renderLeaderboard();
       renderTeacherHistory();
       const msg = document.getElementById("history-action-msg");
       if (msg) {
-        msg.textContent = "Respaldo local limpiado correctamente.";
+        msg.textContent = shared ? "Ranking limpiado. El historial de partidas se conservó." : "Ranking local limpiado; no se pudo borrar el ranking compartido.";
         msg.classList.remove("hidden");
       }
     }
 
-    function promptResetCloudRanking() {
-      document.getElementById("reset-cloud-confirm-box")?.classList.remove("hidden");
+    function promptResetCloudHistory() {
+      document.getElementById("reset-cloud-ranking-confirm-box")?.classList.add("hidden");
+      document.getElementById("reset-cloud-history-confirm-box")?.classList.remove("hidden");
     }
 
-    function cancelResetCloudRanking() {
-      document.getElementById("reset-cloud-confirm-box")?.classList.add("hidden");
+    function cancelResetCloudHistory() {
+      document.getElementById("reset-cloud-history-confirm-box")?.classList.add("hidden");
     }
 
-    async function executeResetCloudRanking() {
+    async function executeResetCloudHistory() {
       localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
-      localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
-      if (window.__cloudBridge && typeof window.__cloudBridge.resetAllCloudRecords === "function") {
-        await window.__cloudBridge.resetAllCloudRecords();
-      }
-      cancelResetCloudRanking();
+      const cloud = window.__cloudBridge;
+      const shared = Boolean(cloud && cloud.isReady() && await cloud.resetCloudAttempts());
+      cancelResetCloudHistory();
       renderTeacherHistory();
       const msg = document.getElementById("history-action-msg");
       if (msg) {
-        msg.textContent = "Ranking e historial reiniciados.";
+        msg.textContent = shared ? "Historial limpiado. El ranking se conservó." : "Historial local limpiado; no se pudo borrar el historial compartido.";
         msg.classList.remove("hidden");
       }
     }
