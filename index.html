@@ -465,6 +465,24 @@
       </div>
     </section>
 
+    <!-- SALA DE ESPERA PARA PARTIDAS EN VIVO -->
+    <section id="view-lobby" class="hidden card-archival rounded-2xl p-6 sm:p-10 max-w-2xl mx-auto text-center space-y-5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-amber-400 bg-amber-50 text-xs font-bold uppercase tracking-widest text-amber-950">
+        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+        Sala de espera
+      </div>
+      <div class="space-y-2">
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900">Esperando al docente</h2>
+        <p id="lobby-waiting-message" class="text-sm sm:text-base text-stone-700">Ya estás en la sala. Las consignas comenzarán cuando el docente habilite la partida.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Participante</div><div id="lobby-player" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Modalidad</div><div id="lobby-mode" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Código de sala</div><div id="lobby-room-code" class="font-typewriter text-sm font-bold text-stone-900 mt-1"></div></div>
+      </div>
+      <button type="button" onclick="leaveWaitingRoom()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Salir de la sala</button>
+    </section>
+
     <!-- VISTA DE JUEGO -->
     <section id="view-game" class="hidden card-archival rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
@@ -682,7 +700,7 @@
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Código de sesión para el pizarrón</div>
-              <p class="text-xs text-stone-600">Activá un código de 4 caracteres para exigir que solo entren quienes están en el aula y monitorear sus sesiones en tiempo real.</p>
+              <p class="text-xs text-stone-600">Activá un código de 4 caracteres para abrir el lobby del aula. Los estudiantes ingresan y esperan hasta que habilites la partida para todos.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
               <div id="teacher-room-code-display" class="px-4 py-2 rounded-xl bg-stone-900 text-amber-200 font-typewriter text-xl font-extrabold tracking-[0.25em] border border-amber-700 select-all">
@@ -694,8 +712,13 @@
               <button id="btn-clear-room-code" type="button" onclick="clearRoomCode()" class="hidden px-3 py-2.5 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer">
                 🔓 Liberar sala
               </button>
+              <button id="btn-start-room" type="button" onclick="startRoomForAll()" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                ▶ Iniciar para todos
+              </button>
             </div>
           </div>
+          <div id="teacher-room-state" class="p-3 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700">No hay una sala activa.</div>
+          <p id="teacher-room-action-msg" class="text-xs font-semibold text-emerald-800 hidden"></p>
 
           <div id="teacher-live-alerts" class="hidden p-3.5 rounded-xl border border-red-300 bg-red-50 text-xs text-red-950 space-y-1"></div>
 
@@ -983,6 +1006,7 @@
         const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
         await setDoc(settingsRef, {
           activeRoomCode: roomPayload.activeRoomCode || "",
+          liveRoomStatus: roomPayload.liveRoomStatus || (roomPayload.activeRoomCode ? "waiting" : "closed"),
           roomUpdatedAt: roomPayload.roomUpdatedAt || new Date().toISOString(),
           updatedBy: currentUser.uid
         }, { merge: true });
@@ -1263,6 +1287,7 @@
     const LOCAL_TAB_SESSION_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
     let liveHeartbeatTimer = null;
     let activeRoomCode = "";
+    let activeRoomStatus = "closed";
     let soundEnabled = true;
     let soundProfile = "archive"; // "archive" | "classic" | "soft"
     let audioCtx = null;
@@ -5600,6 +5625,8 @@
       teacherUnlocked: false,
       teacherActiveTab: "live",
       isMistakePractice: false,
+      isWaitingInLobby: false,
+      waitingRoomCode: "",
       lastSessionMistakesCount: 0
     };
 
@@ -5608,6 +5635,10 @@
       review: { label: "Modo Repaso", hasLives: false, duration: 0, hasLifelines: true, speedBonus: 0 },
       blitz: { label: "Contrarreloj", hasLives: false, duration: 15, hasLifelines: false, speedBonus: 2 }
     };
+
+    function isLiveEligibleMode(modeKey = state.selectedMode) {
+      return modeKey === "challenge" || modeKey === "blitz";
+    }
 
     function getRosters() {
       try {
@@ -5647,12 +5678,12 @@
 
     // ==================== NAVEGACIÓN ENTRE PASOS ====================
     function showOnlyView(viewId) {
-      ["view-step1", "view-step2", "view-step3", "view-game", "view-results"].forEach(id => {
+      ["view-step1", "view-step2", "view-step3", "view-lobby", "view-game", "view-results"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", id !== viewId);
       });
       const footer = document.getElementById("main-footer");
-      if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-game"].includes(viewId));
+      if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-lobby", "view-game"].includes(viewId));
     }
 
     function goStep1() {
@@ -5749,16 +5780,19 @@
         const raw = JSON.parse(localStorage.getItem(STORAGE_ROOM_SETTINGS_KEY) || "null");
         if (raw && typeof raw.activeRoomCode === "string") {
           activeRoomCode = raw.activeRoomCode.toUpperCase();
+          activeRoomStatus = raw.liveRoomStatus || (activeRoomCode ? "waiting" : "closed");
         }
       } catch (e) {}
       syncRoomCodeUI();
     }
 
-    function saveRoomSettingsLocal(code) {
+    function saveRoomSettingsLocal(code, status = null) {
       activeRoomCode = (code || "").toUpperCase();
+      activeRoomStatus = status || (activeRoomCode ? "waiting" : "closed");
       try {
         localStorage.setItem(STORAGE_ROOM_SETTINGS_KEY, JSON.stringify({
           activeRoomCode,
+          liveRoomStatus: activeRoomStatus,
           roomUpdatedAt: new Date().toISOString()
         }));
       } catch (e) {}
@@ -5774,14 +5808,39 @@
       if (btnClear) {
         btnClear.classList.toggle("hidden", !activeRoomCode);
       }
+      updateTeacherRoomControls();
       syncRoomCodeStep3UI();
       renderTeacherLiveMonitor();
+    }
+
+    function updateTeacherRoomControls() {
+      const status = document.getElementById("teacher-room-state");
+      const startButton = document.getElementById("btn-start-room");
+      if (startButton) startButton.classList.toggle("hidden", !activeRoomCode || activeRoomStatus !== "waiting");
+      if (!status) return;
+      if (!activeRoomCode) {
+        status.textContent = "No hay una sala activa. Generá un código para abrir el lobby.";
+        status.className = "p-3 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700";
+      } else if (activeRoomStatus === "started") {
+        status.textContent = `Partida habilitada para la sala ${activeRoomCode}.`;
+        status.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-900";
+      } else {
+        status.textContent = `Lobby abierto (${activeRoomCode}). Los estudiantes quedan en espera hasta que inicies para todos.`;
+        status.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950";
+      }
+    }
+
+    function setTeacherRoomMessage(message, isError = false) {
+      const msg = document.getElementById("teacher-room-action-msg");
+      if (!msg) return;
+      msg.textContent = message;
+      msg.className = `text-xs font-semibold ${isError ? "text-red-700" : "text-emerald-800"}`;
     }
 
     function syncRoomCodeStep3UI() {
       const topicWrap = document.getElementById("topic-col-wrap");
       const codeWrap = document.getElementById("room-code-step3-wrap");
-      const hasCode = Boolean(activeRoomCode);
+      const hasCode = Boolean(activeRoomCode && isLiveEligibleMode());
       if (topicWrap) {
         topicWrap.className = hasCode ? "sm:col-span-8" : "sm:col-span-12";
       }
@@ -5796,24 +5855,45 @@
       for (let i = 0; i < 4; i++) {
         code += alphabet[Math.floor(Math.random() * alphabet.length)];
       }
-      saveRoomSettingsLocal(code);
+      saveRoomSettingsLocal(code, "waiting");
+      setTeacherRoomMessage("");
       playSound("lifeline");
-      if (window.__cloudBridge && typeof window.__cloudBridge.syncRoomSettings === "function") {
-        await window.__cloudBridge.syncRoomSettings({
-          activeRoomCode: code,
-          roomUpdatedAt: new Date().toISOString()
-        });
+      const cloud = window.__cloudBridge;
+      const synced = Boolean(cloud && cloud.isReady() && await cloud.syncRoomSettings({
+        activeRoomCode: code,
+        liveRoomStatus: "waiting",
+        roomUpdatedAt: new Date().toISOString()
+      }));
+      setTeacherRoomMessage(synced ? "Lobby publicado. Los estudiantes ya pueden ingresar." : "El código quedó guardado en este dispositivo, pero no se pudo publicar para los estudiantes.", !synced);
+    }
+
+    async function startRoomForAll() {
+      if (!activeRoomCode || activeRoomStatus !== "waiting") return;
+      const code = activeRoomCode;
+      const cloud = window.__cloudBridge;
+      const synced = Boolean(cloud && cloud.isReady() && await cloud.syncRoomSettings({
+        activeRoomCode: code,
+        liveRoomStatus: "started",
+        roomUpdatedAt: new Date().toISOString()
+      }));
+      if (!synced) {
+        setTeacherRoomMessage("No se pudo iniciar: verificá la conexión antes de habilitar la partida.", true);
+        return;
       }
+      saveRoomSettingsLocal(code, "started");
+      setTeacherRoomMessage("Partida habilitada. Los estudiantes que esperan empezarán juntos.");
+      playSound("start");
     }
 
     async function clearRoomCode() {
-      saveRoomSettingsLocal("");
+      saveRoomSettingsLocal("", "closed");
       const input = document.getElementById("room-code-input");
       if (input) input.value = "";
       playSound("click");
       if (window.__cloudBridge && typeof window.__cloudBridge.syncRoomSettings === "function") {
         await window.__cloudBridge.syncRoomSettings({
           activeRoomCode: "",
+          liveRoomStatus: "closed",
           roomUpdatedAt: new Date().toISOString()
         });
       }
@@ -5821,7 +5901,15 @@
 
     window.onCloudRoomSettingsUpdated = function(data) {
       if (!data) return;
-      saveRoomSettingsLocal(data.activeRoomCode || "");
+      const roomCode = (data.activeRoomCode || "").toUpperCase();
+      const roomStatus = data.liveRoomStatus || (roomCode ? "waiting" : "closed");
+      saveRoomSettingsLocal(roomCode, roomStatus);
+      if (!state.isWaitingInLobby) return;
+      if (!roomCode || roomCode !== state.waitingRoomCode || roomStatus === "closed") {
+        leaveWaitingRoom("El docente cerró o cambió la sala. Volvé a ingresar con el nuevo código.");
+      } else if (roomStatus === "started") {
+        beginPreparedGame();
+      }
     };
 
     function getLocalLiveSessions() {
@@ -5849,8 +5937,13 @@
       refreshLiveIndicators();
     }
 
-    function startLivePresence() {
-      stopLivePresence();
+    function startLivePresence(presenceStatus = "playing") {
+      if (liveHeartbeatTimer) clearInterval(liveHeartbeatTimer);
+      liveHeartbeatTimer = null;
+      if (!isLiveEligibleMode()) {
+        stopLivePresence();
+        return;
+      }
       const pushBeat = () => {
         const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
         const payload = {
@@ -5863,7 +5956,8 @@
           modeLabel: meta.label,
           topic: state.topicLabel || "",
           roomCode: activeRoomCode || "LIBRE",
-          progress: `${Math.min(state.currentIndex + 1, Math.max(1, state.questions.length))}/${Math.max(1, state.questions.length)}`,
+          presenceStatus,
+          progress: presenceStatus === "waiting" ? "En espera" : `${Math.min(state.currentIndex + 1, Math.max(1, state.questions.length))}/${Math.max(1, state.questions.length)}`,
           score: state.score || 0,
           isOutsider: Boolean(state.isOutsider),
           lastSeen: Date.now()
@@ -6026,8 +6120,9 @@
       if (!listWrap) return;
 
       const activeList = getActiveLiveSessionsCount();
+      const waitingCount = activeList.filter(s => s.presenceStatus === "waiting").length;
       if (summaryEl) {
-        summaryEl.textContent = `${activeList.length} participante(s) conectado(s) en este momento`;
+        summaryEl.textContent = `${activeList.length} participante(s) conectado(s) · ${waitingCount} en sala de espera`;
       }
 
       // Detectar nombres duplicados conectados simultáneamente
@@ -6057,7 +6152,12 @@
       listWrap.innerHTML = activeList.map(s => {
         const norm = String(s.playerName || "").trim().toLowerCase();
         const isDuplicate = (nameCounts.get(norm) || 0) > 1;
-        const borderClass = isDuplicate ? "border-red-500 bg-red-50/70" : "border-stone-200 bg-white";
+        const isWaiting = s.presenceStatus === "waiting";
+        const borderClass = isDuplicate ? "border-red-500 bg-red-50/70" : isWaiting ? "border-amber-300 bg-amber-50/70" : "border-stone-200 bg-white";
+        const presenceTag = isWaiting
+          ? `<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">EN ESPERA</span>`
+          : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">EN PARTIDA</span>`;
+        const presenceDotClass = isWaiting ? "bg-amber-500" : "bg-emerald-600";
         const codeTag = s.roomCode && s.roomCode !== "LIBRE"
           ? `<span class="px-2 py-0.5 rounded bg-stone-900 text-amber-200 font-typewriter text-[10px] font-bold">SALA ${escapeHtml(s.roomCode)}</span>`
           : `<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-semibold">LIBRE</span>`;
@@ -6068,8 +6168,9 @@
           <div class="p-3 rounded-xl border ${borderClass} flex flex-wrap items-center justify-between gap-2">
             <div class="space-y-0.5 min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                <span class="w-2 h-2 rounded-full ${presenceDotClass} shrink-0"></span>
                 <span class="font-bold text-stone-900 truncate">${escapeHtml(s.playerName)}</span>
+                ${presenceTag}
                 ${dupTag}
                 ${codeTag}
               </div>
@@ -6078,7 +6179,7 @@
               </div>
             </div>
             <div class="text-right shrink-0">
-              <div class="font-extrabold text-stone-900">Consigna ${escapeHtml(s.progress || "1/10")}</div>
+              <div class="font-extrabold text-stone-900">${isWaiting ? "Esperando inicio" : `Consigna ${escapeHtml(s.progress || "1/10")}`}</div>
               <div class="text-[11px] font-bold text-red-800">${s.score || 0} pts</div>
             </div>
           </div>
@@ -6095,11 +6196,43 @@
     });
 
     // ==================== INICIO Y DESARROLLO DE PARTIDA ====================
+    function enterWaitingRoom() {
+      state.isWaitingInLobby = true;
+      state.waitingRoomCode = activeRoomCode;
+      document.getElementById("lobby-player").textContent = state.playerLabel;
+      document.getElementById("lobby-mode").textContent = MODE_META[state.selectedMode]?.label || "Partida";
+      document.getElementById("lobby-room-code").textContent = activeRoomCode;
+      startLivePresence("waiting");
+      showOnlyView("view-lobby");
+    }
+
+    function leaveWaitingRoom(message = "") {
+      if (!state.isWaitingInLobby) return;
+      state.isWaitingInLobby = false;
+      state.waitingRoomCode = "";
+      stopLivePresence();
+      showOnlyView("view-step3");
+      const err = document.getElementById("step3-error");
+      if (err) {
+        err.textContent = message;
+        err.classList.toggle("hidden", !message);
+      }
+    }
+
+    function beginPreparedGame() {
+      state.isWaitingInLobby = false;
+      state.waitingRoomCode = "";
+      playSound("start");
+      startLivePresence("playing");
+      showOnlyView("view-game");
+      renderCurrentQuestion();
+    }
+
     function startGame() {
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
 
-      if (activeRoomCode) {
+      if (activeRoomCode && isLiveEligibleMode()) {
         const enteredCode = (document.getElementById("room-code-input")?.value || "").trim().toUpperCase();
         if (!enteredCode) {
           if (errEl) {
@@ -6176,10 +6309,11 @@
       state.isMistakePractice = false;
       state.lastSessionMistakesCount = 0;
 
-      playSound("start");
-      startLivePresence();
-      showOnlyView("view-game");
-      renderCurrentQuestion();
+      if (isLiveEligibleMode() && activeRoomCode && activeRoomStatus !== "started") {
+        enterWaitingRoom();
+        return;
+      }
+      beginPreparedGame();
     }
 
     function renderCurrentQuestion() {
@@ -6784,6 +6918,7 @@
       if (matched.length === 0) return;
 
       closeMistakesModal();
+      stopLivePresence();
       state.selectedMode = "review";
       state.playerLabel = state.playerLabel || "Repaso Personal";
       state.divisionLabel = state.divisionLabel || "Práctica de Errores";
