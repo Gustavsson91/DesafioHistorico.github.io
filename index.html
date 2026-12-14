@@ -473,7 +473,7 @@
           <div id="hud-meta" class="text-[11px] sm:text-xs text-stone-600 truncate"></div>
         </div>
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 bg-[#f4ecdc]/80 sm:bg-transparent p-2 sm:p-0 rounded-xl border border-[#d8c7ab] sm:border-0">
-          <span id="hud-live-count" class="inline-flex items-center text-[11px] sm:text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">En vivo: 1</span>
+          
           <span id="hud-lives" class="text-xs sm:text-sm font-bold text-red-800"></span>
           <span id="hud-timer" class="font-typewriter text-xs sm:text-sm px-2.5 py-1 rounded-lg bg-stone-900 text-amber-100"></span>
           <span id="hud-score" class="text-xs sm:text-sm font-extrabold text-amber-950 bg-[#f2e4c9] border border-[#c8ae82] px-2.5 py-1 rounded-lg">0 pts</span>
@@ -560,10 +560,7 @@
   <!-- Barra inferior fija de herramientas, estado en vivo y gestión docente -->
   <footer id="main-footer" class="bottom-archival-bar safe-bottom-bar fixed bottom-0 inset-x-0 z-30">
     <div class="max-w-6xl mx-auto px-2 sm:px-6 pt-2 flex items-center justify-between sm:justify-center gap-1 sm:gap-2">
-      <span id="live-now-badge" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[10px] sm:text-[11px] font-bold text-amber-950 shrink-0" title="Sin partidas activas en este momento">
-        <span id="live-now-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-        <span id="live-now-text">En vivo: 0</span>
-      </span>
+
 
       <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
         <span>🏆</span>
@@ -671,6 +668,9 @@
             <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               📋 Nóminas de Cursos
             </button>
+            <button type="button" id="tab-teacher-image" onclick="switchTeacherTab('image')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              🖼️ Imagen de portada
+            </button>
           </div>
           <button type="button" onclick="lockTeacherPanel()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">
             🔒 Bloquear
@@ -707,8 +707,8 @@
           <div id="teacher-live-list" class="space-y-2 text-xs"></div>
         </div>
 
-        <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
-        <div id="teacher-pane-history" class="hidden space-y-3">
+        <!-- SUBPESTAÑA: IMAGEN DE PORTADA -->
+        <div id="teacher-pane-image" class="hidden space-y-3">
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="space-y-0.5">
               <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
@@ -721,6 +721,11 @@
             </div>
           </div>
 
+          <p id="hero-image-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
+        </div>
+
+        <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
+        <div id="teacher-pane-history" class="hidden space-y-3">
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
@@ -961,6 +966,9 @@
             if (data && Object.prototype.hasOwnProperty.call(data, "activeRoomCode") && typeof window.onCloudRoomSettingsUpdated === "function") {
               window.onCloudRoomSettingsUpdated(data);
             }
+            if (data && Object.prototype.hasOwnProperty.call(data, "heroImageUrl") && typeof window.onCloudHeroImageUpdated === "function") {
+              window.onCloudHeroImageUpdated(data.heroImageUrl);
+            }
           }
         },
         (err) => {
@@ -997,6 +1005,22 @@
         return true;
       } catch (err) {
         console.error("Error guardando perfil de sonido en nube:", err);
+        return false;
+      }
+    }
+
+    async function syncHeroImageToCloud(url) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
+        await setDoc(settingsRef, {
+          heroImageUrl: url || "",
+          heroImageUpdatedAt: new Date().toISOString(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando imagen de portada compartida:", err);
         return false;
       }
     }
@@ -1097,6 +1121,7 @@
       syncLiveSession: syncLiveSessionToCloud,
       removeLiveSession: removeLiveSessionFromCloud,
       syncSoundProfile: syncSoundProfileToCloud,
+      syncHeroImage: syncHeroImageToCloud,
       syncRoomSettings: syncRoomSettingsToCloud,
       saveGameResult: persistAttemptAndRankingToCloud,
       resetAllCloudRecords
@@ -5626,6 +5651,8 @@
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", id !== viewId);
       });
+      const footer = document.getElementById("main-footer");
+      if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-game"].includes(viewId));
     }
 
     function goStep1() {
@@ -5980,11 +6007,6 @@
           footerDot.className = "w-2 h-2 rounded-full bg-amber-500 shrink-0";
           footerBadge.title = "Sin partidas activas en este momento";
         }
-      }
-
-      const hudLive = document.getElementById("hud-live-count");
-      if (hudLive) {
-        hudLive.textContent = `En vivo: ${Math.max(1, count)}`;
       }
 
       const teacherTabBadge = document.getElementById("teacher-live-tab-badge");
@@ -6987,14 +7009,17 @@
       const isLive = tabName === "live";
       const isHistory = tabName === "history";
       const isRoster = tabName === "roster";
+      const isImage = tabName === "image";
 
       document.getElementById("teacher-pane-live")?.classList.toggle("hidden", !isLive);
       document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
       document.getElementById("teacher-pane-roster")?.classList.toggle("hidden", !isRoster);
+      document.getElementById("teacher-pane-image")?.classList.toggle("hidden", !isImage);
 
       const btnLive = document.getElementById("tab-teacher-live");
       const btnHist = document.getElementById("tab-teacher-history");
       const btnRost = document.getElementById("tab-teacher-roster");
+      const btnImage = document.getElementById("tab-teacher-image");
 
       if (btnLive) {
         btnLive.className = isLive
@@ -7012,11 +7037,17 @@
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       }
 
+      if (btnImage) {
+        btnImage.className = isImage
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
+
       if (isLive) {
         syncRoomCodeUI();
       } else if (isHistory) {
         renderTeacherHistory();
-      } else {
+      } else if (isRoster) {
         renderRosterEditor();
       }
     }
@@ -7176,6 +7207,14 @@
     }
 
     // ==================== IMAGEN DE PORTADA EN EL INICIO ====================
+    window.onCloudHeroImageUpdated = function(url) {
+      try {
+        if (url) localStorage.setItem(STORAGE_HERO_IMG_KEY, url);
+        else localStorage.removeItem(STORAGE_HERO_IMG_KEY);
+      } catch (e) {}
+      applyHeroImage(url || "");
+    };
+
     function applyHeroImage(url) {
       const img = document.getElementById("home-hero-img");
       const svgBox = document.getElementById("home-hero-svg");
@@ -7204,7 +7243,7 @@
       if (svgBox) svgBox.classList.remove("hidden");
     }
 
-    function saveCustomHeroImage() {
+    async function saveCustomHeroImage() {
       const input = document.getElementById("teacher-hero-url-input");
       const url = (input?.value || "").trim();
       try {
@@ -7215,23 +7254,31 @@
         }
       } catch (e) {}
       applyHeroImage(url);
+      const cloud = window.__cloudBridge;
+      const shared = Boolean(cloud && cloud.isReady() && await cloud.syncHeroImage(url));
       playSound("correct");
-      const msg = document.getElementById("history-action-msg");
+      const msg = document.getElementById("hero-image-action-msg");
       if (msg) {
-        msg.textContent = url ? "Imagen de portada actualizada." : "Se restauró la ilustración histórica por defecto.";
+        msg.textContent = shared
+          ? (url ? "Imagen de portada actualizada para todos los participantes." : "Ilustración histórica restaurada para todos los participantes.")
+          : "Imagen guardada en este navegador; no se pudo sincronizar con los demás participantes.";
         msg.classList.remove("hidden");
       }
     }
 
-    function resetCustomHeroImage() {
+    async function resetCustomHeroImage() {
       try {
         localStorage.removeItem(STORAGE_HERO_IMG_KEY);
       } catch (e) {}
       applyHeroImage("");
+      const cloud = window.__cloudBridge;
+      const shared = Boolean(cloud && cloud.isReady() && await cloud.syncHeroImage(""));
       playSound("click");
-      const msg = document.getElementById("history-action-msg");
+      const msg = document.getElementById("hero-image-action-msg");
       if (msg) {
-        msg.textContent = "Ilustración histórica restaurada.";
+        msg.textContent = shared
+          ? "Ilustración histórica restaurada para todos los participantes."
+          : "Ilustración histórica restaurada en este navegador; no se pudo sincronizar con los demás participantes.";
         msg.classList.remove("hidden");
       }
     }
