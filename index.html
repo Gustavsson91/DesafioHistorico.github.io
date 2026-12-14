@@ -865,6 +865,26 @@
             </div>
           </div>
 
+          <div class="p-4 rounded-2xl border border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div><h4 class="text-sm font-bold text-stone-900">📊 Resumen del curso</h4><p class="mt-0.5 text-[11px] text-stone-600">Aciertos generales, resultados por eje y consignas que requieren más atención.</p></div>
+              <label class="text-[11px] font-semibold text-stone-700">Curso
+                <select id="course-summary-division" onchange="renderCourseSummary()" class="ml-1 min-w-40 px-2.5 py-2 rounded-lg border border-[#b69c77] bg-white text-xs font-semibold">
+                  <option value="ALL">Todos los cursos</option>
+                  <option value="3° Humanidades">3° Humanidades</option><option value="3° Informática">3° Informática</option>
+                  <option value="4° Humanidades">4° Humanidades</option><option value="4° Economía">4° Economía</option><option value="4° Informática">4° Informática</option>
+                </select>
+              </label>
+            </div>
+            <div id="course-summary-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Rendimiento por eje</h5><div id="course-summary-topics" class="space-y-2 text-xs"></div></section>
+              <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Consignas con más errores</h5><div id="course-summary-hard-questions" class="space-y-2 text-xs"></div></section>
+            </div>
+            <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Justificaciones de V/F incorrectas más elegidas</h5><div id="course-summary-justifications" class="space-y-2 text-xs"></div></section>
+            <p class="text-[10px] leading-relaxed text-stone-500">El rendimiento general usa el resultado de cada partida. El desglose por eje y consigna se basa en las respuestas registradas; los historiales anteriores pueden tener datos parciales.</p>
+          </div>
+
           <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2">
             <div>
               <h4 class="text-xs font-bold text-amber-950">Opciones incorrectas más elegidas</h4>
@@ -5843,6 +5863,8 @@
       lastSessionMistakesCount: 0,
       fillAssignments: [],
       selectedFillWordIndex: null,
+      fillPointerDrag: null,
+      suppressFillClickUntil: 0,
       vfChosenAnswer: null,
       reviewQuestionCountPreference: 10,
       requiresRosterIdentity: false,
@@ -6975,7 +6997,7 @@
         const selected = state.selectedFillWordIndex === index;
         const disabled = used ? "disabled" : "";
         const wordClass = used ? "border-stone-200 bg-stone-100 text-stone-400 opacity-50" : selected ? "border-amber-700 bg-amber-200 text-amber-950 ring-2 ring-amber-400" : "border-[#c8b288] bg-white text-stone-900 hover:bg-amber-50";
-        return "<button type=\"button\" draggable=\"true\" ondragstart=\"dragFillWord(event, " + index + ")\" onclick=\"selectFillWord(" + index + ")\" " + disabled + " class=\"rounded-xl border px-3 py-2 text-sm font-semibold " + wordClass + " cursor-pointer\">" + escapeHtml(word) + "</button>";
+        return "<button type=\"button\" draggable=\"true\" style=\"touch-action:none\" ondragstart=\"dragFillWord(event, " + index + ")\" onpointerdown=\"startFillPointerDrag(event, " + index + ")\" onpointermove=\"moveFillPointerDrag(event)\" onpointerup=\"endFillPointerDrag(event)\" onpointercancel=\"cancelFillPointerDrag(event)\" onclick=\"selectFillWord(" + index + ")\" " + disabled + " class=\"rounded-xl border px-3 py-2 text-sm font-semibold " + wordClass + " cursor-grab active:cursor-grabbing\">" + escapeHtml(word) + "</button>";
       }).join("");
       const complete = state.fillAssignments.length === q.fillAnswers.length && state.fillAssignments.every(index => index !== null);
       const disabledSubmit = complete ? "" : "disabled";
@@ -6986,7 +7008,62 @@
         "<button id=\"btn-submit-fill\" type=\"button\" onclick=\"submitFillAnswer()\" " + disabledSubmit + " class=\"btn-primary w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl text-sm sm:text-xs font-bold cursor-pointer " + submitClass + "\">Comprobar respuestas ✓</button>";
     }
 
+    function startFillPointerDrag(event, wordIndex) {
+      if (event.pointerType === "mouse" || state.answered || state.fillAssignments.includes(wordIndex)) return;
+      state.fillPointerDrag = { wordIndex, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, active: false, ghost: null, hoveredSlot: null };
+      try { event.currentTarget.setPointerCapture(event.pointerId); } catch (e) {}
+    }
+
+    function moveFillPointerDrag(event) {
+      const drag = state.fillPointerDrag;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      const distance = Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY);
+      if (!drag.active && distance < 8) return;
+      if (!drag.active) {
+        drag.active = true;
+        state.suppressFillClickUntil = Date.now() + 700;
+        const q = state.questions[state.currentIndex];
+        const ghost = document.createElement("div");
+        ghost.textContent = q.fillWordBank[drag.wordIndex];
+        ghost.style.cssText = "position:fixed;left:0;top:0;z-index:99999;pointer-events:none;transform:translate(-50%,-50%);padding:10px 14px;border:2px solid #8b5e34;border-radius:12px;background:#fff8e8;color:#3f2b1b;font-weight:700;box-shadow:0 8px 24px rgba(45,30,10,.25);white-space:nowrap";
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
+      }
+      event.preventDefault();
+      drag.ghost.style.left = event.clientX + "px";
+      drag.ghost.style.top = event.clientY + "px";
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-fill-slot]") || null;
+      if (drag.hoveredSlot && drag.hoveredSlot !== target) drag.hoveredSlot.classList.remove("ring-2", "ring-emerald-500");
+      if (target) target.classList.add("ring-2", "ring-emerald-500");
+      drag.hoveredSlot = target;
+    }
+
+    function endFillPointerDrag(event) {
+      const drag = state.fillPointerDrag;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      let slotIndex = null;
+      if (drag.active) {
+        event.preventDefault();
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-fill-slot]");
+        if (target) slotIndex = Number(target.dataset.fillSlot);
+        state.suppressFillClickUntil = Date.now() + 700;
+      }
+      if (drag.ghost) drag.ghost.remove();
+      if (drag.hoveredSlot) drag.hoveredSlot.classList.remove("ring-2", "ring-emerald-500");
+      state.fillPointerDrag = null;
+      if (Number.isInteger(slotIndex)) placeFillWord(slotIndex, drag.wordIndex);
+    }
+
+    function cancelFillPointerDrag(event) {
+      const drag = state.fillPointerDrag;
+      if (!drag || (event && drag.pointerId !== event.pointerId)) return;
+      if (drag.ghost) drag.ghost.remove();
+      if (drag.hoveredSlot) drag.hoveredSlot.classList.remove("ring-2", "ring-emerald-500");
+      state.fillPointerDrag = null;
+    }
+
     function selectFillWord(wordIndex) {
+      if (Date.now() < state.suppressFillClickUntil) { state.suppressFillClickUntil = 0; return; }
       if (state.answered || state.fillAssignments.includes(wordIndex)) return;
       state.selectedFillWordIndex = state.selectedFillWordIndex === wordIndex ? null : wordIndex;
       renderFillQuestion(state.questions[state.currentIndex], true);
@@ -7032,6 +7109,8 @@
       if (!q || state.fillAssignments.some(index => index === null)) return;
       state.answered = true;
       const isCorrect = q.fillAnswers.every((answer, index) => String(q.fillWordBank[state.fillAssignments[index]]).toLocaleLowerCase("es") === String(answer).toLocaleLowerCase("es"));
+      const selectedWords = state.fillAssignments.map(index => q.fillWordBank[index]);
+      recordQuestionResponse(q, selectedWords.join(" · "), isCorrect, { selectedWords });
       resolveAnswerOutcome(q, isCorrect, false);
     }
 
@@ -7169,17 +7248,9 @@
       playSound("lifeline");
     }
 
-    function recordQuestionResponse(q, selectedOption, isCorrect) {
-      if (!q || !["mc", "vf"].includes(q.type)) return;
-      state.questionResponses.push({
-        questionId: q.id,
-        prompt: q.prompt,
-        year: q.year,
-        topic: q.topic,
-        type: q.type,
-        selectedOption,
-        isCorrect: Boolean(isCorrect)
-      });
+    function recordQuestionResponse(q, selectedOption, isCorrect, extra = {}) {
+      if (!q) return;
+      state.questionResponses.push({ questionId: q.id, prompt: q.prompt, year: q.year, topic: q.topic, type: q.type, selectedOption, isCorrect: Boolean(isCorrect), ...extra });
     }
 
     function chooseVFAnswer(btn) {
@@ -7201,9 +7272,7 @@
       const q = state.questions[state.currentIndex];
       const chosenJustification = btn.dataset.justification;
       const isCorrect = state.vfChosenAnswer === q.answer && chosenJustification === q.correctJustification;
-      recordQuestionResponse(q, chosenJustification, isCorrect);
-      state.questionResponses[state.questionResponses.length - 1].selectedAnswer = state.vfChosenAnswer;
-      state.questionResponses[state.questionResponses.length - 1].selectedJustification = chosenJustification;
+      recordQuestionResponse(q, chosenJustification, isCorrect, { selectedAnswer: state.vfChosenAnswer, selectedJustification: chosenJustification, answerCorrect: state.vfChosenAnswer === q.answer, justificationCorrect: chosenJustification === q.correctJustification });
       document.querySelectorAll(".vf-justification-btn").forEach(optionButton => {
         optionButton.disabled = true;
         if (optionButton.dataset.justification === q.correctJustification) optionButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
@@ -7245,6 +7314,7 @@
       const rows = Array.from(document.querySelectorAll("#order-items-list .order-row"));
       const userOrder = rows.map(r => r.dataset.item);
       const isCorrect = userOrder.every((val, idx) => val === q.answerOrder[idx]);
+      recordQuestionResponse(q, userOrder.join(" → "), isCorrect, { selectedOrder: userOrder });
 
       const btnSubmit = document.getElementById("btn-submit-order");
       if (btnSubmit) btnSubmit.disabled = true;
@@ -7275,6 +7345,7 @@
         });
       }
 
+      recordQuestionResponse(q, q.type === "vf" ? (state.vfChosenAnswer || "Sin respuesta") : "Sin respuesta", false, { timedOut: true, selectedAnswer: state.vfChosenAnswer || null });
       resolveAnswerOutcome(q, false, true);
     }
 
@@ -7378,6 +7449,7 @@
         isOutsider: Boolean(state.isOutsider),
         isGroup: String(state.playerLabel || "").startsWith("Equipo ("),
         questionResponses: state.questionResponses.slice(),
+        responseTrackingVersion: 2,
         createdAt: new Date().toISOString()
       };
 
@@ -7945,6 +8017,58 @@
       await persistGameAvailability();
     }
 
+    function renderCourseSummary(rows = getConsolidatedAttempts()) {
+      const division = document.getElementById("course-summary-division")?.value || "ALL";
+      const kpis = document.getElementById("course-summary-kpis");
+      const topicsWrap = document.getElementById("course-summary-topics");
+      const hardWrap = document.getElementById("course-summary-hard-questions");
+      const justificationsWrap = document.getElementById("course-summary-justifications");
+      if (!kpis || !topicsWrap || !hardWrap || !justificationsWrap) return;
+      const validDivisions = Object.values(DIVISIONS_BY_YEAR).flat();
+      const attempts = rows.filter(attempt => validDivisions.includes(attempt.division) && (division === "ALL" || attempt.division === division));
+      const totalCorrect = attempts.reduce((sum, attempt) => sum + (Number(attempt.correct) || 0), 0);
+      const totalQuestions = attempts.reduce((sum, attempt) => sum + (Number(attempt.total) || 0), 0);
+      const participants = new Set(attempts.filter(attempt => !attempt.isGroup && !attempt.isOutsider && attempt.playerName).map(attempt => attempt.playerName)).size;
+      const responses = attempts.flatMap(attempt => (Array.isArray(attempt.questionResponses) ? attempt.questionResponses : []).map(response => ({ ...response, attempt })));
+      const rate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
+      const kpi = (label, value, note) => '<div class="rounded-xl border border-[#e4d5bb] bg-white/90 p-3"><div class="text-[10px] font-semibold uppercase tracking-wide text-stone-500">' + label + '</div><div class="mt-1 text-xl font-extrabold text-[#633b20]">' + value + '</div><div class="text-[10px] text-stone-500">' + note + '</div></div>';
+      kpis.innerHTML = kpi("Partidas", String(attempts.length), "registradas en el curso") + kpi("Acierto general", totalQuestions ? rate + "%" : "—", totalQuestions ? totalCorrect + " de " + totalQuestions + " consignas" : "sin resultados") + kpi("Estudiantes", String(participants), "con participación individual") + kpi("Respuestas detalladas", String(responses.length), "registradas por consigna");
+
+      const topicMap = new Map();
+      const questionMap = new Map();
+      const justificationMap = new Map();
+      responses.forEach(response => {
+        const topic = response.topic || response.attempt.topic || "Eje sin identificar";
+        const year = response.year || response.attempt.year || "";
+        const topicKey = year + " · " + topic;
+        const topicRow = topicMap.get(topicKey) || { topic: topicKey, correct: 0, total: 0 };
+        topicRow.total += 1;
+        if (response.isCorrect) topicRow.correct += 1;
+        topicMap.set(topicKey, topicRow);
+        if (response.questionId) {
+          const question = questionMap.get(response.questionId) || { prompt: response.prompt || response.questionId, topic: topicKey, correct: 0, total: 0, wrong: 0 };
+          question.total += 1;
+          if (response.isCorrect) question.correct += 1; else question.wrong += 1;
+          questionMap.set(response.questionId, question);
+        }
+        if (response.type === "vf" && response.selectedJustification && response.justificationCorrect === false) {
+          const key = JSON.stringify([response.questionId, response.selectedJustification]);
+          const item = justificationMap.get(key) || { prompt: response.prompt || response.questionId, text: response.selectedJustification, topic: topicKey, count: 0 };
+          item.count += 1;
+          justificationMap.set(key, item);
+        }
+      });
+      const topicRows = Array.from(topicMap.values()).sort((a, b) => (a.correct / a.total) - (b.correct / b.total));
+      topicsWrap.innerHTML = topicRows.length ? topicRows.map(item => {
+        const percent = Math.round(item.correct / item.total * 100);
+        return '<div class="space-y-1"><div class="flex justify-between gap-2"><span class="font-medium text-stone-700">' + escapeHtml(item.topic) + '</span><span class="font-bold text-stone-800">' + percent + '% · ' + item.correct + '/' + item.total + '</span></div><div class="h-2 overflow-hidden rounded-full bg-stone-100"><div class="h-full rounded-full bg-emerald-600" style="width:' + percent + '%"></div></div></div>';
+      }).join("") : '<p class="text-stone-500">Todavía no hay respuestas por eje registradas para este curso.</p>';
+      const hardRows = Array.from(questionMap.values()).filter(item => item.wrong > 0).sort((a, b) => b.wrong - a.wrong || (a.correct / a.total) - (b.correct / b.total)).slice(0, 5);
+      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[10px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + ' de ' + item.total + '</span></div><p class="text-stone-800">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-500">Todavía no aparecen consignas respondidas incorrectamente.</p>';
+      const justificationRows = Array.from(justificationMap.values()).sort((a, b) => b.count - a.count).slice(0, 5);
+      justificationsWrap.innerHTML = justificationRows.length ? justificationRows.map(item => '<div class="rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[10px] font-semibold text-amber-900"><span>' + escapeHtml(item.topic) + '</span><span>' + item.count + ' elección' + (item.count === 1 ? '' : 'es') + '</span></div><p class="font-medium text-stone-800">' + escapeHtml(item.prompt) + '</p><p class="text-stone-600">Justificación elegida: ' + escapeHtml(item.text) + '</p></div>').join("") : '<p class="text-stone-500">Las justificaciones incorrectas aparecerán cuando se registren nuevas partidas.</p>';
+    }
+
     function renderWrongOptionInsights(rows) {
       const wrap = document.getElementById("wrong-option-insights");
       if (!wrap) return;
@@ -7954,7 +8078,7 @@
         const responses = Array.isArray(attempt.questionResponses) ? attempt.questionResponses : [];
         savedResponses += responses.length;
         responses.forEach(response => {
-          if (!response || response.isCorrect || !response.selectedOption) return;
+          if (!response || response.isCorrect || !response.selectedOption || response.timedOut || !["mc", "vf"].includes(response.type)) return;
           const key = JSON.stringify([response.questionId, response.selectedOption]);
           const existing = counts.get(key) || {
             prompt: response.prompt || response.questionId || "Consigna",
@@ -7988,6 +8112,7 @@
       const wrap = document.getElementById("history-table-wrap");
       if (!wrap) return;
       const rows = getConsolidatedAttempts();
+      renderCourseSummary(rows);
       renderWrongOptionInsights(rows);
       if (rows.length === 0) {
         wrap.innerHTML = `<p class="text-stone-600 py-4 text-center">No hay partidas registradas aún.</p>`;
