@@ -358,18 +358,6 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase">Competitivo</span>
-            <span class="text-2xl">⚔️</span>
-          </div>
-          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Desafío</h3>
-          <p class="text-xs text-stone-700 leading-relaxed">
-            3 vidas, 40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.
-          </p>
-          <div id="mode-action-challenge" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
-        </button>
-
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase">Estudio</span>
@@ -380,6 +368,18 @@
             Sin límite de tiempo ni vidas. Ideal para estudiar tranquilo cada eje temático antes de evaluar.
           </p>
           <div id="mode-action-review" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Repaso →</div>
+        </button>
+
+        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase">Competitivo</span>
+            <span class="text-2xl">⚔️</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Desafío</h3>
+          <p class="text-xs text-stone-700 leading-relaxed">
+            3 vidas, 40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.
+          </p>
+          <div id="mode-action-challenge" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
         </button>
 
         <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
@@ -453,22 +453,46 @@
         </div>
       </div>
 
-      <div id="review-settings" class="hidden p-4 rounded-2xl border border-[#c8b288] bg-white space-y-3">
-        <div>
-          <h3 class="text-sm font-bold text-stone-900">Configuración del modo Repaso</h3>
-          <p class="text-xs text-stone-600">La cantidad puede quedar fija según los tipos elegidos. Se incluirán hasta 3 consignas de ordenar.</p>
+      <div id="review-settings" class="hidden p-4 sm:p-5 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] shadow-sm space-y-4">
+        <div class="flex items-start gap-3">
+          <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl border border-[#d9c29e] bg-white text-xl shadow-sm">📚</span>
+          <div>
+            <h3 class="text-base font-bold text-stone-900">Configurá tu repaso</h3>
+            <p class="mt-0.5 text-xs leading-relaxed text-stone-600">Elegí la cantidad y los tipos de consigna. Algunas selecciones fijan automáticamente la cantidad.</p>
+          </div>
         </div>
-        <div class="max-w-xs">
-          <label for="review-question-count" class="block text-xs font-semibold text-stone-700 mb-1">Cantidad de preguntas</label>
-          <select id="review-question-count" onchange="rememberReviewQuestionCount()" class="w-full px-3 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm">
+        <div class="flex flex-col gap-2 rounded-xl border border-[#e4d5bb] bg-white/80 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <label for="review-question-count" class="block text-sm font-bold text-stone-800">Cantidad de preguntas</label>
+            <p class="text-[11px] text-stone-500">Elegí 5, 10 o 15 cuando la cantidad no esté fija.</p>
+          </div>
+          <select id="review-question-count" onchange="rememberReviewQuestionCount()" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-[#fffdf8] text-sm font-semibold text-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#c8a878]">
             <option value="5">5 preguntas</option><option value="10" selected>10 preguntas</option><option value="15">15 preguntas</option>
           </select>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="vf" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Verdadero o falso</label>
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="mc" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Marcar la opción correcta</label>
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="order" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Ordenar cronológicamente (máx. 3)</label>
-          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="fill" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Completar Texto</label>
+        <div>
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold uppercase tracking-wide text-stone-700">Tipos de consigna</h4>
+            <span class="text-[10px] text-stone-500">Podés elegir varios</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="vf" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span><span class="block text-sm font-semibold text-stone-800">Verdadero o falso</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Elegí la respuesta y su justificación.</span></span>
+            </label>
+            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="mc" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span><span class="block text-sm font-semibold text-stone-800">Marcar la opción correcta</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Identificá la respuesta correcta entre varias opciones.</span></span>
+            </label>
+            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="order" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span><span class="block text-sm font-semibold text-stone-800">Ordenar cronológicamente</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Hasta 3 consignas. Si elegís solo esta opción, serán 3 preguntas.</span></span>
+            </label>
+            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="fill" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span><span class="block text-sm font-semibold text-stone-800">Completar Texto</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Completá los espacios con palabras del banco.</span></span>
+            </label>
+          </div>
         </div>
       </div>
       <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
@@ -6062,6 +6086,14 @@
       const select = document.getElementById("review-question-count");
       if (!select) return;
       const selected = Array.from(document.querySelectorAll('[name="review-question-type"]:checked')).map(input => input.value);
+      document.querySelectorAll('[name="review-question-type"]').forEach(input => {
+        const card = input.closest(".review-type-option");
+        if (card) {
+          card.style.borderColor = input.checked ? "#ad8250" : "#e7ddca";
+          card.style.backgroundColor = input.checked ? "#f7efdf" : "#fffdfa";
+          card.style.boxShadow = input.checked ? "0 0 0 1px rgba(173,130,80,0.16)" : "none";
+        }
+      });
       const orderOnly = selected.length === 1 && selected.includes("order");
       const fillOnly = selected.length === 1 && selected.includes("fill");
       const orderAndFillOnly = selected.length === 2 && selected.includes("order") && selected.includes("fill");
