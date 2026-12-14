@@ -443,7 +443,7 @@
       <div class="pt-2 border-t border-[#d8c7ab]">
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
           <div id="topic-col-wrap" class="sm:col-span-12">
-            <label for="topic-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">Eje temático / Unidad curricular (10 consignas por partida)</label>
+            <label for="topic-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">Eje temático / Unidad curricular</label>
             <select id="topic-filter-select" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
           </div>
           <div id="room-code-step3-wrap" class="hidden sm:col-span-4">
@@ -453,6 +453,24 @@
         </div>
       </div>
 
+      <div id="review-settings" class="hidden p-4 rounded-2xl border border-[#c8b288] bg-white space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-stone-900">Configuración del modo Repaso</h3>
+          <p class="text-xs text-stone-600">La cantidad puede quedar fija según los tipos elegidos. Se incluirán hasta 3 consignas de ordenar.</p>
+        </div>
+        <div class="max-w-xs">
+          <label for="review-question-count" class="block text-xs font-semibold text-stone-700 mb-1">Cantidad de preguntas</label>
+          <select id="review-question-count" onchange="rememberReviewQuestionCount()" class="w-full px-3 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm">
+            <option value="5">5 preguntas</option><option value="10" selected>10 preguntas</option><option value="15">15 preguntas</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="vf" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Verdadero o falso</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="mc" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Marcar la opción correcta</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="order" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Ordenar cronológicamente (máx. 3)</label>
+          <label class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200"><input name="review-question-type" type="checkbox" value="fill" checked class="w-4 h-4" onchange="updateReviewQuestionCountLock()" /> Completar Texto</label>
+        </div>
+      </div>
       <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
       <p id="identity-correction-msg" class="text-xs text-amber-900 font-semibold hidden"></p>
       <p id="game-status-msg" class="text-xs text-amber-900 font-medium hidden"></p>
@@ -512,6 +530,7 @@
       <p id="order-status-msg" class="text-xs text-red-700 font-semibold hidden"></p>
       <div id="options-container" class="grid grid-cols-1 gap-2.5 sm:gap-3"></div>
       <div id="order-container" class="hidden space-y-3"></div>
+      <div id="fill-container" class="hidden space-y-3"></div>
 
       <div id="lifelines-bar" class="flex flex-wrap items-center gap-2 hidden">
         <button id="btn-5050" type="button" onclick="useFiftyFifty()" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
@@ -5798,6 +5817,10 @@
       lobbyCountdownTimer: null,
       lobbyStartAt: 0,
       lastSessionMistakesCount: 0,
+      fillAssignments: [],
+      selectedFillWordIndex: null,
+      vfChosenAnswer: null,
+      reviewQuestionCountPreference: 10,
       requiresRosterIdentity: false,
       nameCorrectionHandled: false
     };
@@ -5846,6 +5869,88 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    function makeFillQuestion(source) {
+      if (!source || !["mc", "vf"].includes(source.type) || !source.answer || !source.hint) return null;
+      const hint = String(source.hint).trim();
+      const text = [hint, String(source.answer).trim()].join(" ").replace(/\s+/g, " ").trim();
+      const answerStart = hint.length + 1;
+      const tokenPattern = /[\p{L}\p{N}]+(?:[-’'][\p{L}\p{N}]+)*/gu;
+      const tokens = Array.from(text.matchAll(tokenPattern), match => ({ word: match[0], start: match.index, end: match.index + match[0].length }));
+      const stopWords = new Set(["para","como","cuando","donde","desde","hasta","entre","sobre","hacia","porque","pero","también","fue","eran","ser","que","del","las","los","una","uno","unos","unas","con","sin","por","sus","esta","este","estos","estas","todo","toda","todos","todas","más","muy","cada","otro","otra","otros","otras"]);
+      const candidates = [];
+      const seen = new Set();
+      const addCandidates = list => list.forEach(token => {
+        const normalized = token.word.toLocaleLowerCase("es");
+        if (normalized.length < 4 || stopWords.has(normalized) || seen.has(normalized)) return;
+        seen.add(normalized);
+        candidates.push(token);
+      });
+      addCandidates(tokens.filter(token => token.start >= answerStart));
+      addCandidates(tokens.filter(token => token.start < answerStart));
+      if (candidates.length < 5) return null;
+      const selected = shuffleArray(candidates).slice(0, 5).sort((a, b) => a.start - b.start);
+      const parts = [];
+      const answers = [];
+      let cursor = 0;
+      selected.forEach(token => {
+        parts.push(text.slice(cursor, token.start));
+        answers.push(token.word);
+        cursor = token.end;
+      });
+      parts.push(text.slice(cursor));
+      return { ...source, type: "fill", fillParts: parts, fillAnswers: answers, fillWordBank: shuffleArray(answers.slice()), answer: source.answer };
+    }
+
+    function attachVFJustifications(questions, availablePool = QUESTION_BANK) {
+      return questions.map(question => {
+        if (question.type !== "vf") return question;
+        const correct = String(question.hint || "").trim();
+        const relatedPool = availablePool.filter(candidate => candidate.id !== question.id && candidate.year === question.year && candidate.topic === question.topic && candidate.hint);
+        const sameYearPool = availablePool.filter(candidate => candidate.id !== question.id && candidate.year === question.year && candidate.hint);
+        const alternativePool = relatedPool.length >= 2 ? relatedPool : sameYearPool;
+        const allAlternatives = alternativePool
+          .filter(candidate => ["vf", "mc"].includes(candidate.type))
+          .map(candidate => String(candidate.hint).trim())
+          .filter((hint, index, list) => hint && hint !== correct && list.indexOf(hint) === index);
+        let alternatives = allAlternatives.filter(hint => hint.length >= correct.length);
+        if (alternatives.length < 2) alternatives = allAlternatives;
+        alternatives = shuffleArray(alternatives).slice(0, 2);
+        return { ...question, justificationOptions: shuffleArray([correct, ...alternatives]), correctJustification: correct };
+      });
+    }
+
+    function buildReviewQuestionSet(pool, requestedCount, selectedTypes) {
+      const buckets = {};
+      if (selectedTypes.includes("vf")) buckets.vf = shuffleArray(pool.filter(q => q.type === "vf"));
+      if (selectedTypes.includes("mc")) buckets.mc = shuffleArray(pool.filter(q => q.type === "mc"));
+      if (selectedTypes.includes("order")) buckets.order = shuffleArray(pool.filter(q => q.type === "order"));
+      if (selectedTypes.includes("fill")) buckets.fill = shuffleArray(pool.filter(q => ["mc", "vf"].includes(q.type)).map(makeFillQuestion).filter(Boolean));
+      const types = shuffleArray(selectedTypes);
+      const chosen = [];
+      const usedIds = new Set();
+      let orderCount = 0;
+      while (chosen.length < requestedCount) {
+        let added = false;
+        for (const type of types) {
+          if (chosen.length >= requestedCount) break;
+          if (type === "order" && orderCount >= 3) continue;
+          const bucket = buckets[type] || [];
+          let question = null;
+          while (bucket.length && !question) {
+            const candidate = bucket.pop();
+            if (!usedIds.has(candidate.id)) question = candidate;
+          }
+          if (!question) continue;
+          chosen.push(question);
+          usedIds.add(question.id);
+          if (type === "order") orderCount += 1;
+          added = true;
+        }
+        if (!added) break;
+      }
+      return chosen;
     }
 
     function assignBalancedAnswerPositions(questions) {
@@ -5942,6 +6047,43 @@
       showOnlyView("view-step2");
     }
 
+    function updateReviewSettingsVisibility() {
+      const panel = document.getElementById("review-settings");
+      if (panel) panel.classList.toggle("hidden", state.selectedMode !== "review");
+      updateReviewQuestionCountLock();
+    }
+
+    function rememberReviewQuestionCount() {
+      const select = document.getElementById("review-question-count");
+      if (select && !select.disabled) state.reviewQuestionCountPreference = Number(select.value) || 10;
+    }
+
+    function updateReviewQuestionCountLock() {
+      const select = document.getElementById("review-question-count");
+      if (!select) return;
+      const selected = Array.from(document.querySelectorAll('[name="review-question-type"]:checked')).map(input => input.value);
+      const orderOnly = selected.length === 1 && selected.includes("order");
+      const fillOnly = selected.length === 1 && selected.includes("fill");
+      const orderAndFillOnly = selected.length === 2 && selected.includes("order") && selected.includes("fill");
+      const fixedCount = orderOnly ? 3 : (fillOnly || orderAndFillOnly ? 5 : null);
+      let threeOption = select.querySelector('option[value="3"]');
+      if (fixedCount === 3 && !threeOption) {
+        threeOption = document.createElement("option");
+        threeOption.value = "3";
+        threeOption.textContent = "3 preguntas";
+        select.insertBefore(threeOption, select.firstChild);
+      } else if (fixedCount !== 3 && threeOption) {
+        threeOption.remove();
+      }
+      select.disabled = fixedCount !== null;
+      if (fixedCount !== null) {
+        select.value = String(fixedCount);
+      } else {
+        const preferred = [5, 10, 15].includes(state.reviewQuestionCountPreference) ? state.reviewQuestionCountPreference : 10;
+        select.value = String(preferred);
+      }
+    }
+
     function chooseMode(modeKey) {
       if (!isModeAvailable(modeKey)) {
         const msg = document.getElementById("availability-mode-msg");
@@ -5975,6 +6117,7 @@
 
       populateDivisionFilter();
       populateTopicFilter();
+      updateReviewSettingsVisibility();
       syncRoomCodeStep3UI();
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
@@ -6623,7 +6766,22 @@
         pool = pool.filter(q => q.topic === chosenTopic);
       }
 
-      state.questions = assignBalancedAnswerPositions(shuffleArray(pool).slice(0, 10));
+      if (state.selectedMode === "review") {
+        const requestedCount = Number(document.getElementById("review-question-count")?.value || 10);
+        const selectedTypes = Array.from(document.querySelectorAll('[name="review-question-type"]:checked')).map(input => input.value);
+        if (selectedTypes.length === 0) {
+          if (errEl) { errEl.textContent = "Elegí al menos un tipo de pregunta para repasar."; errEl.classList.remove("hidden"); }
+          return;
+        }
+        const selectedReviewQuestions = buildReviewQuestionSet(pool, requestedCount, selectedTypes);
+        if (selectedReviewQuestions.length < requestedCount) {
+          if (errEl) { errEl.textContent = "Con esa selección solo hay " + selectedReviewQuestions.length + " preguntas disponibles. Elegí más tipos o reducí la cantidad."; errEl.classList.remove("hidden"); }
+          return;
+        }
+        state.questions = assignBalancedAnswerPositions(attachVFJustifications(shuffleArray(selectedReviewQuestions), pool));
+      } else {
+        state.questions = assignBalancedAnswerPositions(attachVFJustifications(shuffleArray(pool).slice(0, 10), pool));
+      }
       state.questionResponses = [];
       state.topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
       state.currentIndex = 0;
@@ -6652,6 +6810,9 @@
         finishGame();
         return;
       }
+      state.fillAssignments = [];
+      state.selectedFillWordIndex = null;
+      state.vfChosenAnswer = null;
 
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
 
@@ -6691,13 +6852,21 @@
 
       const optionsContainer = document.getElementById("options-container");
       const orderContainer = document.getElementById("order-container");
+      const fillContainer = document.getElementById("fill-container");
 
       if (q.type === "order") {
         optionsContainer.classList.add("hidden");
+        fillContainer.classList.add("hidden");
         orderContainer.classList.remove("hidden");
         renderOrderQuestion(q);
+      } else if (q.type === "fill") {
+        optionsContainer.classList.add("hidden");
+        orderContainer.classList.add("hidden");
+        fillContainer.classList.remove("hidden");
+        renderFillQuestion(q);
       } else {
         orderContainer.classList.add("hidden");
+        fillContainer.classList.add("hidden");
         optionsContainer.classList.remove("hidden");
         renderMultipleChoiceQuestion(q);
       }
@@ -6735,7 +6904,15 @@
 
     function renderMultipleChoiceQuestion(q) {
       const container = document.getElementById("options-container");
-      const opts = q.type === "vf" ? q.options.slice() : (q.displayOptions || shuffleArray(q.options));
+      if (q.type === "vf") {
+        const opts = q.options.slice();
+        container.innerHTML = opts.map((opt, idx) => `
+          <button type="button" data-option="${escapeHtml(opt)}" onclick="chooseVFAnswer(this)" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition font-medium text-sm text-stone-900 cursor-pointer">
+            <span class="inline-flex w-7 h-7 mr-2 rounded-full bg-[#efe3c8] border border-[#c2a87e] items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>${escapeHtml(opt)}
+          </button>`).join("");
+        return;
+      }
+      const opts = q.displayOptions || shuffleArray(q.options);
       container.innerHTML = opts.map((opt, idx) => `
         <button type="button" data-option="${escapeHtml(opt)}" onclick="submitOptionAnswer(this)"
           class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 hover:border-amber-700 transition font-medium text-xs sm:text-sm text-stone-900 cursor-pointer flex items-start gap-2.5 sm:gap-3 min-h-[52px]">
@@ -6743,6 +6920,87 @@
           <span class="leading-snug">${escapeHtml(opt)}</span>
         </button>
       `).join("");
+    }
+
+    function renderFillQuestion(q, preserveAssignments = false) {
+      const container = document.getElementById("fill-container");
+      if (!container) return;
+      if (!preserveAssignments || state.fillAssignments.length !== q.fillAnswers.length) {
+        state.fillAssignments = Array(q.fillAnswers.length).fill(null);
+        state.selectedFillWordIndex = null;
+      }
+      const paragraph = q.fillParts.map((part, index) => {
+        let markup = escapeHtml(part);
+        if (index < q.fillAnswers.length) {
+          const wordIndex = state.fillAssignments[index];
+          const word = wordIndex === null ? "________" : q.fillWordBank[wordIndex];
+          markup += "<button type=\"button\" data-fill-slot=\"" + index + "\" onclick=\"clickFillSlot(" + index + ")\" ondragover=\"allowFillDrop(event)\" ondrop=\"dropFillWord(event, " + index + ")\" class=\"mx-1 inline-flex min-w-[5.5rem] justify-center rounded-md border-b-2 border-amber-700 bg-amber-50 px-2 py-1 font-bold text-amber-950 align-baseline\">" + escapeHtml(word) + "</button>";
+        }
+        return markup;
+      }).join("");
+      const words = q.fillWordBank.map((word, index) => {
+        const used = state.fillAssignments.includes(index);
+        const selected = state.selectedFillWordIndex === index;
+        const disabled = used ? "disabled" : "";
+        const wordClass = used ? "border-stone-200 bg-stone-100 text-stone-400 opacity-50" : selected ? "border-amber-700 bg-amber-200 text-amber-950 ring-2 ring-amber-400" : "border-[#c8b288] bg-white text-stone-900 hover:bg-amber-50";
+        return "<button type=\"button\" draggable=\"true\" ondragstart=\"dragFillWord(event, " + index + ")\" onclick=\"selectFillWord(" + index + ")\" " + disabled + " class=\"rounded-xl border px-3 py-2 text-sm font-semibold " + wordClass + " cursor-pointer\">" + escapeHtml(word) + "</button>";
+      }).join("");
+      const complete = state.fillAssignments.length === q.fillAnswers.length && state.fillAssignments.every(index => index !== null);
+      const disabledSubmit = complete ? "" : "disabled";
+      const submitClass = complete ? "" : "opacity-50";
+      container.innerHTML = "<p class=\"text-xs text-stone-600\">Completá las cinco palabras. Arrastralas a los espacios o tocá una palabra y después el espacio.</p>" +
+        "<p class=\"rounded-xl border border-[#d8c7ab] bg-white p-4 text-sm leading-8 text-stone-900\">" + paragraph + "</p>" +
+        "<div class=\"flex flex-wrap gap-2\">" + words + "</div>" +
+        "<button id=\"btn-submit-fill\" type=\"button\" onclick=\"submitFillAnswer()\" " + disabledSubmit + " class=\"btn-primary w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl text-sm sm:text-xs font-bold cursor-pointer " + submitClass + "\">Comprobar respuestas ✓</button>";
+    }
+
+    function selectFillWord(wordIndex) {
+      if (state.answered || state.fillAssignments.includes(wordIndex)) return;
+      state.selectedFillWordIndex = state.selectedFillWordIndex === wordIndex ? null : wordIndex;
+      renderFillQuestion(state.questions[state.currentIndex], true);
+    }
+
+    function clickFillSlot(slotIndex) {
+      if (state.answered) return;
+      if (state.selectedFillWordIndex !== null) placeFillWord(slotIndex, state.selectedFillWordIndex);
+      else if (state.fillAssignments[slotIndex] !== null) {
+        state.fillAssignments[slotIndex] = null;
+        renderFillQuestion(state.questions[state.currentIndex], true);
+      }
+    }
+
+    function placeFillWord(slotIndex, wordIndex) {
+      if (state.answered || !Number.isInteger(wordIndex) || wordIndex < 0 || slotIndex < 0 || slotIndex >= state.fillAssignments.length) return;
+      const existingSlot = state.fillAssignments.indexOf(wordIndex);
+      if (existingSlot >= 0) state.fillAssignments[existingSlot] = null;
+      state.fillAssignments[slotIndex] = wordIndex;
+      state.selectedFillWordIndex = null;
+      renderFillQuestion(state.questions[state.currentIndex], true);
+    }
+
+    function dragFillWord(event, wordIndex) {
+      event.dataTransfer.setData("text/plain", String(wordIndex));
+      event.dataTransfer.effectAllowed = "move";
+    }
+
+    function allowFillDrop(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+    }
+
+    function dropFillWord(event, slotIndex) {
+      event.preventDefault();
+      const wordIndex = Number(event.dataTransfer.getData("text/plain"));
+      placeFillWord(slotIndex, wordIndex);
+    }
+
+    function submitFillAnswer() {
+      if (state.answered) return;
+      const q = state.questions[state.currentIndex];
+      if (!q || state.fillAssignments.some(index => index === null)) return;
+      state.answered = true;
+      const isCorrect = q.fillAnswers.every((answer, index) => String(q.fillWordBank[state.fillAssignments[index]]).toLocaleLowerCase("es") === String(answer).toLocaleLowerCase("es"));
+      resolveAnswerOutcome(q, isCorrect, false);
     }
 
     function renderOrderQuestion(q) {
@@ -6892,6 +7150,36 @@
       });
     }
 
+    function chooseVFAnswer(btn) {
+      if (state.answered || state.vfChosenAnswer !== null) return;
+      const q = state.questions[state.currentIndex];
+      state.vfChosenAnswer = btn.dataset.option;
+      document.getElementById("options-container").innerHTML =
+        '<p class="text-sm font-semibold text-stone-800">Marcaste <strong>' + escapeHtml(state.vfChosenAnswer) + '</strong>. Ahora elegí la justificación correcta:</p>' +
+        (q.justificationOptions || [q.hint]).map((option, index) =>
+          '<button type="button" data-justification="' + escapeHtml(option) + '" onclick="submitVFJustification(this)" class="vf-justification-btn w-full text-left p-3.5 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition text-xs sm:text-sm text-stone-900 cursor-pointer flex gap-2.5 items-start">' +
+          '<span class="w-6 h-6 rounded-full bg-[#efe3c8] border border-[#c2a87e] text-xs font-bold flex items-center justify-center shrink-0">' + String.fromCharCode(65 + index) + '</span><span>' + escapeHtml(option) + '</span></button>'
+        ).join("");
+    }
+
+    function submitVFJustification(btn) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerId);
+      const q = state.questions[state.currentIndex];
+      const chosenJustification = btn.dataset.justification;
+      const isCorrect = state.vfChosenAnswer === q.answer && chosenJustification === q.correctJustification;
+      recordQuestionResponse(q, chosenJustification, isCorrect);
+      state.questionResponses[state.questionResponses.length - 1].selectedAnswer = state.vfChosenAnswer;
+      state.questionResponses[state.questionResponses.length - 1].selectedJustification = chosenJustification;
+      document.querySelectorAll(".vf-justification-btn").forEach(optionButton => {
+        optionButton.disabled = true;
+        if (optionButton.dataset.justification === q.correctJustification) optionButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
+        else if (optionButton === btn) optionButton.classList.add("bg-red-100", "border-red-600", "text-red-950");
+      });
+      resolveAnswerOutcome(q, isCorrect, false);
+    }
+
     function submitOptionAnswer(btn) {
       if (state.answered) return;
       state.answered = true;
@@ -6946,9 +7234,9 @@
         const btnSubmit = document.getElementById("btn-submit-order");
         if (btnSubmit) btnSubmit.disabled = true;
       } else {
-        document.querySelectorAll(".option-btn").forEach(b => {
+        document.querySelectorAll(".option-btn, .vf-justification-btn").forEach(b => {
           b.disabled = true;
-          if (b.dataset.option === q.answer) {
+          if (b.dataset.option === q.answer || b.dataset.justification === q.correctJustification) {
             b.classList.remove("bg-white");
             b.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
           }
@@ -6991,7 +7279,8 @@
 
         const rightText = q.type === "order"
           ? q.answerOrder.map((x, i) => `${i + 1}. ${x}`).join(" → ")
-          : q.answer;
+          : q.type === "fill" ? q.fillAnswers.join(" · ")
+          : q.type === "vf" ? q.answer + " — " + (q.correctJustification || q.hint) : q.answer;
 
         feedbackBox.className = "p-4 rounded-xl border border-red-400 bg-red-50 text-red-950 text-sm";
         feedbackBox.innerHTML = `<strong>${timedOut ? "⏱️ ¡Tiempo agotado!" : "✗ Respuesta incorrecta"}</strong>
@@ -7190,7 +7479,7 @@
           year: question.year,
           topic: question.topic,
           prompt: question.prompt,
-          answer: question.type === "order" ? question.answerOrder.join(" → ") : question.answer
+          answer: question.type === "order" ? question.answerOrder.join(" → ") : question.type === "fill" ? question.fillAnswers.join(" · ") : question.answer
         });
         saveMistakesList(list.slice(0, 100));
       }
@@ -7273,7 +7562,7 @@
       state.selectedMode = "review";
       state.playerLabel = state.playerLabel || "Repaso Personal";
       state.divisionLabel = state.divisionLabel || "Práctica de Errores";
-      state.questions = assignBalancedAnswerPositions(shuffleArray(matched));
+      state.questions = assignBalancedAnswerPositions(attachVFJustifications(shuffleArray(matched), QUESTION_BANK));
       state.questionResponses = [];
       state.currentIndex = 0;
       state.score = 0;
