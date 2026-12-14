@@ -592,19 +592,252 @@
   <div id="modal-mistakes" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase">Competitivo</span>
+            <span class="text-2xl">⚔️</span>
+          </div>
+          <h3 class="font-display text-xl font-extrabold text-stone-900">Modo Desafío</h3>
+          <p class="text-xs text-stone-700 leading-relaxed">
+            3 vidas, 25 segundos por consigna y comodines 50/50 y Pista disponibles. Suma puntaje por velocidad.
+          </p>
+          <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
+        </button>
+
+        <button type="button" onclick="playSound('click'); chooseMode('review')" class="course-card rounded-2xl p-6 text-left space-y-3 cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase">Estudio</span>
+            <span class="text-2xl">📖</span>
+          </div>
+          <h3 class="font-display text-xl font-extrabold text-stone-900">Modo Repaso</h3>
+          <p class="text-xs text-stone-700 leading-relaxed">
+            Sin límite de tiempo ni vidas. Ideal para estudiar tranquilo cada eje temático antes de evaluar.
+          </p>
+          <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Repaso →</div>
+        </button>
+
+        <button type="button" onclick="playSound('click'); chooseMode('blitz')" class="course-card rounded-2xl p-6 text-left space-y-3 cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase">Velocidad</span>
+            <span class="text-2xl">⚡</span>
+          </div>
+          <h3 class="font-display text-xl font-extrabold text-stone-900">Contrarreloj</h3>
+          <p class="text-xs text-stone-700 leading-relaxed">
+            15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
+          </p>
+          <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Contrarreloj →</div>
+        </button>
+      </div>
+
+      <div class="flex justify-start">
+        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+          ← Volver al Paso 1
+        </button>
+      </div>
+    </section>
+
+    <!-- PASO 3: Configuración de participante y eje temático -->
+    <section id="view-step3" class="hidden card-archival rounded-2xl p-5 sm:p-8 max-w-3xl mx-auto space-y-6">
+      <div class="space-y-1.5">
+        <div class="inline-block step-pill px-4 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest">
+          Paso 3 de 3 · <span id="step3-summary-label">3° Año · Modo Desafío</span>
+        </div>
+        <h2 class="font-display text-2xl font-extrabold text-stone-900">Configurar partida</h2>
+        <p class="text-xs text-stone-700">Identificate en la nómina y elegí el eje temático a evaluar.</p>
+      </div>
+
+      <!-- Selección de división y estudiante(s) -->
+      <div id="roster-selection-box" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label for="division-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">División</label>
+            <select id="division-filter-select" onchange="onDivisionFilterChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
+          </div>
+          <div id="single-student-col" class="sm:col-span-7">
+            <label for="student-select" class="block text-xs font-semibold text-stone-700 mb-1">Estudiante</label>
+            <select id="student-select" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm">
+              <option value="">-- Primero elegí tu división --</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
+          <input id="group-mode-checkbox" type="checkbox" onchange="toggleGroupMode(this.checked)" class="rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d]" />
+          <span>Jugar en equipo (2 a 4 integrantes de la misma división)</span>
+        </label>
+
+        <div id="group-members-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#f6efe1] border border-[#d8c7ab]">
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-[#d8c7ab]">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div id="topic-col-wrap" class="sm:col-span-12">
+            <label for="topic-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">Eje temático / Unidad curricular (10 consignas por partida)</label>
+            <select id="topic-filter-select" class="w-full px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
+          </div>
+          <div id="room-code-step3-wrap" class="hidden sm:col-span-4">
+            <label for="room-code-input" class="block text-xs font-semibold text-red-900 mb-1">🔑 Código de sala (pizarrón)</label>
+            <input id="room-code-input" type="text" maxlength="4" placeholder="Ej. A7K2" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-red-700/70 bg-amber-50/70 font-typewriter text-sm font-bold uppercase tracking-widest text-stone-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal" />
+          </div>
+        </div>
+      </div>
+
+      <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
+      <p id="game-status-msg" class="text-xs text-amber-900 font-medium hidden"></p>
+
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="playSound('click'); goStep2()" class="nav-chip px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">
+          ← Cambiar modalidad
+        </button>
+        <button type="button" onclick="startGame()" class="btn-primary px-6 py-3 rounded-xl text-sm font-bold cursor-pointer shadow">
+          Comenzar partida →
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA DE JUEGO -->
+    <section id="view-game" class="hidden card-archival rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span id="hud-player" class="font-bold text-stone-900"></span>
+          <span id="hud-meta" class="text-xs text-stone-600 ml-2"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="hud-live-count" class="inline-flex items-center text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">En vivo: 1</span>
+          <span id="hud-lives" class="text-sm font-bold text-red-800"></span>
+          <span id="hud-timer" class="font-typewriter text-sm px-3 py-1 rounded-lg bg-stone-900 text-amber-100"></span>
+          <span id="hud-score" class="text-sm font-extrabold text-amber-950 bg-[#f2e4c9] border border-[#c8ae82] px-3 py-1 rounded-lg">0 pts</span>
+        </div>
+      </div>
+
+      <div id="timer-bar-wrap" class="w-full h-2 bg-[#e3d4b9] rounded-full overflow-hidden">
+        <div id="timer-bar" class="h-full bg-red-800 transition-all duration-200" style="width: 100%;"></div>
+      </div>
+
+      <div id="lifelines-bar" class="flex flex-wrap items-center gap-2 hidden">
+        <button id="btn-5050" type="button" onclick="useFiftyFifty()" class="px-3 py-1.5 rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
+          🌗 Comodín 50/50
+        </button>
+        <button id="btn-hint" type="button" onclick="useHint()" class="px-3 py-1.5 rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
+          💡 Pista
+        </button>
+        <span id="hint-box" class="text-xs italic text-stone-700 ml-1"></span>
+      </div>
+
+      <div>
+        <div class="text-xs uppercase tracking-wider text-amber-900 font-bold mb-1" id="question-progress"></div>
+        <h2 id="question-text" class="text-lg sm:text-xl font-bold text-stone-900"></h2>
+      </div>
+
+      <p id="order-status-msg" class="text-xs text-red-700 font-semibold hidden"></p>
+      <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+      <div id="order-container" class="hidden space-y-3"></div>
+
+      <div id="feedback-box" class="hidden p-4 rounded-xl border text-sm"></div>
+
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+          Salir al inicio
+        </button>
+        <button id="btn-next" type="button" onclick="playSound('click'); nextQuestion()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold hidden cursor-pointer">
+          Siguiente consigna →
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA DE RESULTADOS -->
+    <section id="view-results" class="hidden card-archival rounded-2xl p-5 sm:p-8 space-y-6">
+      <div>
+        <div class="inline-block step-pill px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-1.5">
+          Partida finalizada
+        </div>
+        <h2 class="font-display text-2xl font-bold">Resultado del participante</h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-xs text-stone-500">Puntaje final</div>
+          <div id="res-score" class="text-2xl font-extrabold text-red-800">0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-xs text-stone-500">Aciertos</div>
+          <div id="res-correct" class="text-2xl font-extrabold text-stone-900">0/0</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-xs text-stone-500">Modalidad</div>
+          <div id="res-mode" class="text-sm font-bold text-stone-800 mt-1">-</div>
+        </div>
+        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-xs text-stone-500">Estado registro</div>
+          <div id="res-cloud" class="text-xs font-semibold text-emerald-800 mt-2">Sincronizando...</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" onclick="playSound('click'); goStep1()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+          Jugar de nuevo
+        </button>
+        <button id="btn-results-mistakes" type="button" onclick="playSound('click'); openMistakesModal()" class="px-5 py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-sm font-semibold text-amber-950 cursor-pointer hidden">
+          📕 Repasar mis errores (<span id="res-mistakes-count">0</span>)
+        </button>
+        <button type="button" onclick="playSound('click'); openLeaderboardModal()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
+          🏆 Ver Ranking
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra inferior fija de herramientas, estado en vivo y gestión docente -->
+  <footer id="main-footer" class="bottom-archival-bar fixed bottom-0 inset-x-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+      <span id="live-now-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-950" title="Sin partidas activas en este momento">
+        <span id="live-now-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+        <span id="live-now-text">En vivo: 0</span>
+      </span>
+
+      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+        <span>🏆</span>
+        <span>Ranking</span>
+      </button>
+
+      <button type="button" onclick="openMistakesModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+        <span>📕</span>
+        <span>Repaso</span>
+        <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[10px] font-bold">0</span>
+      </button>
+
+      <button type="button" onclick="openTeacherModal('history')" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+        <span>🔐</span>
+        <span>Acceso Docente</span>
+      </button>
+
+      <button id="btn-footer-sound-toggle" type="button" onclick="toggleSound()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="Silenciar efectos de sonido">
+        <span id="footer-sound-icon">🔊</span>
+        <span id="footer-sound-label" class="hidden sm:inline">Sonido</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL: REPASO DE ERRORES -->
+  <div id="modal-mistakes" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="card-archival rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">📝 Repaso de Errores</h3>
           <p class="text-xs text-stone-600">Consignas falladas guardadas para practicar y corregir.</p>
         </div>
-        <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+        <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <span id="mistakes-summary" class="text-xs font-semibold text-stone-700">0 consignas guardadas para repasar</span>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-practice-mistakes" type="button" onclick="startMistakesPractice()" class="btn-primary px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+          <button id="btn-practice-mistakes" type="button" onclick="startMistakesPractice()" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
             ▶ Practicar mis errores
           </button>
-          <button type="button" onclick="clearAllMistakes()" class="px-3 py-2 sm:py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 cursor-pointer">
+          <button type="button" onclick="clearAllMistakes()" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 cursor-pointer">
             Vaciar lista
           </button>
         </div>
@@ -708,7 +941,7 @@
         </div>
 
         <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
-        <div id="teacher-pane-history" class="hidden space-y-3">
+        <div id="teacher-pane-history" class="space-y-3">
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="space-y-0.5">
               <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
@@ -721,47 +954,6 @@
             </div>
           </div>
 
-          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
-                🔊 Sonido: Activado
-              </button>
-              <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
-                <option value="archive">Perfil: Archivo / Máquina</option>
-                <option value="classic">Perfil: Campanilla Clásica</option>
-                <option value="soft">Perfil: Suave / Aula</option>
-              </select>
-              <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-950 cursor-pointer">
-                ▶ Probar
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">
-                📥 Exportar CSV
-              </button>
-              <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
-                Limpiar caché local
-              </button>
-              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">
-                🗑️ Reiniciar todo
-              </button>
-            </div>
-          </div>
-
-          <div id="reset-cloud-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
-            <span class="font-semibold">¿Confirmás borrar todo el historial y el ranking público? Esta acción no se puede deshacer.</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, borrar todo</button>
-              <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold cursor-pointer">Cancelar</button>
-            </div>
-          </div>
-
-          <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
-          <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
-        </div>
-
-        <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
-        <div id="teacher-pane-roster" class="hidden space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (guardado local)</span>
             <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
