@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Desafío Histórico - Colegio Don Bosco</title>
+  <title>Desafío Histórico - Prof. Gustavo Quiroga</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235c3d22'%3E%3Cpath d='M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-4v7H7v-7H5z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -157,10 +157,10 @@
         </div>
         <div class="min-w-0">
           <h1 class="font-display text-lg sm:text-2xl md:text-3xl font-extrabold text-stone-900 tracking-wide leading-tight whitespace-normal">
-            DESAFÍO HISTÓRICO — COLEGIO DON BOSCO
+            DESAFÍO HISTÓRICO — Prof. Gustavo Quiroga
           </h1>
           <div class="flex items-center gap-2 mt-0.5 sm:mt-1 text-[10px] sm:text-sm uppercase tracking-wider sm:tracking-widest text-amber-900/80 font-semibold">
-            <span class="truncate">· PROF. GUSTAVO QUIROGA</span>
+            <span class="truncate">· Colegio Don Bosco</span>
             <span id="sync-badge" class="inline-flex items-center justify-center p-1 rounded-full bg-amber-100/90 border border-amber-300/80 shrink-0" title="Archivo listo" aria-label="Estado de conexión">
               <span id="sync-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500"></span>
             </span>
@@ -354,10 +354,11 @@
         <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
           Seleccioná cómo querés afrontar las consignas históricas.
         </p>
+        <p id="availability-mode-msg" class="hidden text-xs font-semibold text-red-700"></p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-        <button type="button" onclick="playSound('click'); chooseMode('challenge')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase">Competitivo</span>
             <span class="text-2xl">⚔️</span>
@@ -366,10 +367,10 @@
           <p class="text-xs text-stone-700 leading-relaxed">
             3 vidas, 25 segundos por consigna y comodines 50/50 y Pista disponibles. Suma puntaje por velocidad.
           </p>
-          <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
+          <div id="mode-action-challenge" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('review')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase">Estudio</span>
             <span class="text-2xl">📖</span>
@@ -378,10 +379,10 @@
           <p class="text-xs text-stone-700 leading-relaxed">
             Sin límite de tiempo ni vidas. Ideal para estudiar tranquilo cada eje temático antes de evaluar.
           </p>
-          <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Repaso →</div>
+          <div id="mode-action-review" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Repaso →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('blitz')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase">Velocidad</span>
             <span class="text-2xl">⚡</span>
@@ -390,7 +391,7 @@
           <p class="text-xs text-stone-700 leading-relaxed">
             15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
           </p>
-          <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Contrarreloj →</div>
+          <div id="mode-action-blitz" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Contrarreloj →</div>
         </button>
       </div>
 
@@ -487,7 +488,7 @@
     <section id="view-game" class="hidden card-archival rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
         <div class="min-w-0">
-          <div id="hud-player" class="font-bold text-sm sm:text-base text-stone-900 truncate"></div>
+          <div id="hud-player" class="hidden font-bold text-sm sm:text-base text-stone-900 truncate"></div>
           <div id="hud-meta" class="text-[11px] sm:text-xs text-stone-600 truncate"></div>
         </div>
         <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 bg-[#f4ecdc]/80 sm:bg-transparent p-2 sm:p-0 rounded-xl border border-[#d8c7ab] sm:border-0">
@@ -502,6 +503,15 @@
         <div id="timer-bar" class="h-full bg-red-800 transition-all duration-200" style="width: 100%;"></div>
       </div>
 
+      <div>
+        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-amber-900 font-bold mb-1" id="question-progress"></div>
+        <h2 id="question-text" class="text-base sm:text-xl font-bold text-stone-900 leading-snug"></h2>
+      </div>
+
+      <p id="order-status-msg" class="text-xs text-red-700 font-semibold hidden"></p>
+      <div id="options-container" class="grid grid-cols-1 gap-2.5 sm:gap-3"></div>
+      <div id="order-container" class="hidden space-y-3"></div>
+
       <div id="lifelines-bar" class="flex flex-wrap items-center gap-2 hidden">
         <button id="btn-5050" type="button" onclick="useFiftyFifty()" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
           🌗 Comodín 50/50
@@ -511,15 +521,6 @@
         </button>
         <span id="hint-box" class="w-full sm:w-auto text-xs italic text-stone-700 mt-1 sm:mt-0 sm:ml-1"></span>
       </div>
-
-      <div>
-        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-amber-900 font-bold mb-1" id="question-progress"></div>
-        <h2 id="question-text" class="text-base sm:text-xl font-bold text-stone-900 leading-snug"></h2>
-      </div>
-
-      <p id="order-status-msg" class="text-xs text-red-700 font-semibold hidden"></p>
-      <div id="options-container" class="grid grid-cols-1 gap-2.5 sm:gap-3"></div>
-      <div id="order-container" class="hidden space-y-3"></div>
 
       <div id="feedback-box" class="hidden p-3.5 sm:p-4 rounded-xl border text-xs sm:text-sm"></div>
 
@@ -665,7 +666,7 @@
       </div>
 
       <div id="teacher-pin-box" class="space-y-3">
-        <p class="text-sm text-stone-600">Ingresá la clave docente para gestionar el historial de partidas, las nóminas de cursos y las opciones de sonido.</p>
+        <p class="text-sm text-stone-600">Ingresá la clave docente para gestionar el historial, las nóminas, los modos, los ejes temáticos, la imagen de portada y el sonido.</p>
         <div class="flex gap-2">
           <input id="teacher-pin-input" type="password" autocomplete="off" placeholder="Clave docente" onkeydown="handlePinKeydown(event, 'teacher')" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
           <button id="btn-teacher-unlock" type="button" onclick="unlockTeacherPanel()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
@@ -688,6 +689,9 @@
             </button>
             <button type="button" id="tab-teacher-image" onclick="switchTeacherTab('image')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               🖼️ Imagen de portada
+            </button>
+            <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              ⚙️ Modos y ejes
             </button>
           </div>
           <button type="button" onclick="lockTeacherPanel()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">
@@ -728,6 +732,32 @@
           </div>
 
           <div id="teacher-live-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: MODOS Y EJES TEMÁTICOS -->
+        <div id="teacher-pane-availability" class="hidden space-y-4">
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-stone-900">Disponibilidad para los estudiantes</h4>
+            <p class="text-xs text-stone-600">Los cambios se comparten con todos cuando hay conexión. Podés bloquear todas las modalidades; mantené al menos un eje habilitado por curso.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Modalidades</h5>
+            <div id="availability-modes" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">3° Año · Ejes temáticos</h5>
+              <div id="availability-topics-3" class="space-y-2"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">4° Año · Ejes temáticos</h5>
+              <div id="availability-topics-4" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p id="availability-action-msg" class="text-xs font-semibold text-emerald-800 hidden"></p>
+            <button type="button" onclick="resetGameAvailability()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer">Restaurar todos los modos y ejes</button>
+          </div>
         </div>
 
         <!-- SUBPESTAÑA: IMAGEN DE PORTADA -->
@@ -992,6 +1022,9 @@
             if (data && Object.prototype.hasOwnProperty.call(data, "heroImageUrl") && typeof window.onCloudHeroImageUpdated === "function") {
               window.onCloudHeroImageUpdated(data.heroImageUrl);
             }
+            if (data && data.gameAvailability && typeof window.onCloudGameAvailabilityUpdated === "function") {
+              window.onCloudGameAvailabilityUpdated(data.gameAvailability);
+            }
           }
         },
         (err) => {
@@ -1007,6 +1040,7 @@
         await setDoc(settingsRef, {
           activeRoomCode: roomPayload.activeRoomCode || "",
           liveRoomStatus: roomPayload.liveRoomStatus || (roomPayload.activeRoomCode ? "waiting" : "closed"),
+          liveRoomStartAt: Number(roomPayload.liveRoomStartAt) || 0,
           roomUpdatedAt: roomPayload.roomUpdatedAt || new Date().toISOString(),
           updatedBy: currentUser.uid
         }, { merge: true });
@@ -1045,6 +1079,22 @@
         return true;
       } catch (err) {
         console.error("Error guardando imagen de portada compartida:", err);
+        return false;
+      }
+    }
+
+    async function syncGameAvailabilityToCloud(availability) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
+        await setDoc(settingsRef, {
+          gameAvailability: availability,
+          availabilityUpdatedAt: new Date().toISOString(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando disponibilidad de modos y ejes:", err);
         return false;
       }
     }
@@ -1146,6 +1196,7 @@
       removeLiveSession: removeLiveSessionFromCloud,
       syncSoundProfile: syncSoundProfileToCloud,
       syncHeroImage: syncHeroImageToCloud,
+      syncGameAvailability: syncGameAvailabilityToCloud,
       syncRoomSettings: syncRoomSettingsToCloud,
       saveGameResult: persistAttemptAndRankingToCloud,
       resetAllCloudRecords
@@ -1288,6 +1339,7 @@
     let liveHeartbeatTimer = null;
     let activeRoomCode = "";
     let activeRoomStatus = "closed";
+    let activeRoomStartAt = 0;
     let soundEnabled = true;
     let soundProfile = "archive"; // "archive" | "classic" | "soft"
     let audioCtx = null;
@@ -1489,6 +1541,81 @@
       "6- Presidencia de Menem (1989-1999)",
       "7- Presidencia de De La Rúa y Crisis del 2001"
     ];
+
+    const STORAGE_GAME_AVAILABILITY_KEY = "desafio_historico_gnq_game_availability_v1";
+    const AVAILABILITY_MODE_KEYS = ["challenge", "review", "blitz"];
+
+    function createDefaultGameAvailability() {
+      return {
+        modes: { challenge: true, review: true, blitz: true },
+        topics: { "3° Año": TOPICS_3_ANIO.slice(), "4° Año": TOPICS_4_ANIO.slice() }
+      };
+    }
+
+    function normalizeGameAvailability(raw) {
+      const defaults = createDefaultGameAvailability();
+      const modes = {};
+      AVAILABILITY_MODE_KEYS.forEach(key => {
+        modes[key] = raw?.modes && Object.prototype.hasOwnProperty.call(raw.modes, key)
+          ? Boolean(raw.modes[key])
+          : true;
+      });
+      const topics = {};
+      [["3° Año", TOPICS_3_ANIO], ["4° Año", TOPICS_4_ANIO]].forEach(([year, allTopics]) => {
+        const saved = raw?.topics?.[year];
+        topics[year] = Array.isArray(saved) ? allTopics.filter(topic => saved.includes(topic)) : allTopics.slice();
+        if (topics[year].length === 0) topics[year] = defaults.topics[year].slice();
+      });
+      return { modes, topics };
+    }
+
+    let gameAvailability = createDefaultGameAvailability();
+    try {
+      const savedAvailability = JSON.parse(localStorage.getItem(STORAGE_GAME_AVAILABILITY_KEY) || "null");
+      if (savedAvailability) gameAvailability = normalizeGameAvailability(savedAvailability);
+    } catch (e) {}
+
+    function isModeAvailable(modeKey) {
+      return gameAvailability.modes[modeKey] !== false;
+    }
+
+    function getEnabledTopics(year) {
+      const allTopics = year === "4° Año" ? TOPICS_4_ANIO : TOPICS_3_ANIO;
+      const enabledTopics = gameAvailability.topics[year];
+      return Array.isArray(enabledTopics) ? allTopics.filter(topic => enabledTopics.includes(topic)) : allTopics.slice();
+    }
+
+    function applyGameAvailabilityToUI() {
+      AVAILABILITY_MODE_KEYS.forEach(key => {
+        const available = isModeAvailable(key);
+        const card = document.getElementById("mode-card-" + key);
+        if (card) {
+          card.disabled = !available;
+          card.classList.toggle("opacity-60", !available);
+          card.classList.toggle("cursor-pointer", available);
+          card.classList.toggle("cursor-not-allowed", !available);
+          card.setAttribute("aria-disabled", String(!available));
+        }
+        const action = document.getElementById("mode-action-" + key);
+        if (action) {
+          action.textContent = available
+            ? "Seleccionar " + MODE_META[key].label.replace("Modo ", "") + " →"
+            : "🔒 Deshabilitado por el docente";
+          action.className = available
+            ? "text-xs font-bold text-[#8b261d] pt-1"
+            : "text-xs font-bold text-stone-500 pt-1";
+        }
+      });
+      const step3 = document.getElementById("view-step3");
+      if (step3 && !step3.classList.contains("hidden")) populateTopicFilter();
+    }
+
+    window.onCloudGameAvailabilityUpdated = function(rawAvailability) {
+      gameAvailability = normalizeGameAvailability(rawAvailability);
+      try { localStorage.setItem(STORAGE_GAME_AVAILABILITY_KEY, JSON.stringify(gameAvailability)); } catch (e) {}
+      applyGameAvailabilityToUI();
+      if (state.teacherUnlocked && state.teacherActiveTab === "availability") renderAvailabilityEditor();
+    };
 
     const DEFAULT_ROSTERS = {
       "3° Humanidades": [
@@ -5627,6 +5754,8 @@
       isMistakePractice: false,
       isWaitingInLobby: false,
       waitingRoomCode: "",
+      lobbyCountdownTimer: null,
+      lobbyStartAt: 0,
       lastSessionMistakesCount: 0
     };
 
@@ -5684,6 +5813,7 @@
       });
       const footer = document.getElementById("main-footer");
       if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-lobby", "view-game"].includes(viewId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function goStep1() {
@@ -5743,10 +5873,21 @@
           ? `Outsider (${state.selectedYear})`
           : state.selectedYear;
       }
+      applyGameAvailabilityToUI();
       showOnlyView("view-step2");
     }
 
     function chooseMode(modeKey) {
+      if (!isModeAvailable(modeKey)) {
+        const msg = document.getElementById("availability-mode-msg");
+        if (msg) {
+          msg.textContent = "Esa modalidad fue inhabilitada por el docente.";
+          msg.classList.remove("hidden");
+        }
+        return;
+      }
+      const msg = document.getElementById("availability-mode-msg");
+      if (msg) msg.classList.add("hidden");
       state.selectedMode = modeKey;
       goStep3();
     }
@@ -5781,18 +5922,21 @@
         if (raw && typeof raw.activeRoomCode === "string") {
           activeRoomCode = raw.activeRoomCode.toUpperCase();
           activeRoomStatus = raw.liveRoomStatus || (activeRoomCode ? "waiting" : "closed");
+          activeRoomStartAt = Number(raw.liveRoomStartAt) || 0;
         }
       } catch (e) {}
       syncRoomCodeUI();
     }
 
-    function saveRoomSettingsLocal(code, status = null) {
+    function saveRoomSettingsLocal(code, status = null, startAt = 0) {
       activeRoomCode = (code || "").toUpperCase();
       activeRoomStatus = status || (activeRoomCode ? "waiting" : "closed");
+      activeRoomStartAt = Number(startAt) || 0;
       try {
         localStorage.setItem(STORAGE_ROOM_SETTINGS_KEY, JSON.stringify({
           activeRoomCode,
           liveRoomStatus: activeRoomStatus,
+          liveRoomStartAt: activeRoomStartAt,
           roomUpdatedAt: new Date().toISOString()
         }));
       } catch (e) {}
@@ -5816,7 +5960,13 @@
     function updateTeacherRoomControls() {
       const status = document.getElementById("teacher-room-state");
       const startButton = document.getElementById("btn-start-room");
-      if (startButton) startButton.classList.toggle("hidden", !activeRoomCode || activeRoomStatus !== "waiting");
+      const waitingCount = activeRoomCode
+        ? getActiveLiveSessionsCount().filter(s => s.presenceStatus === "waiting" && s.roomCode === activeRoomCode).length
+        : 0;
+      if (startButton) {
+        startButton.classList.toggle("hidden", !activeRoomCode || activeRoomStatus !== "waiting");
+        startButton.textContent = `▶ Iniciar para todos (${waitingCount})`;
+      }
       if (!status) return;
       if (!activeRoomCode) {
         status.textContent = "No hay una sala activa. Generá un código para abrir el lobby.";
@@ -5824,8 +5974,11 @@
       } else if (activeRoomStatus === "started") {
         status.textContent = `Partida habilitada para la sala ${activeRoomCode}.`;
         status.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-900";
+      } else if (activeRoomStatus === "starting") {
+        status.textContent = `Cuenta regresiva en curso para la sala ${activeRoomCode}.`;
+        status.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-900";
       } else {
-        status.textContent = `Lobby abierto (${activeRoomCode}). Los estudiantes quedan en espera hasta que inicies para todos.`;
+        status.textContent = `Lobby abierto (${activeRoomCode}). ${waitingCount} estudiante(s) en espera.`;
         status.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950";
       }
     }
@@ -5870,19 +6023,26 @@
     async function startRoomForAll() {
       if (!activeRoomCode || activeRoomStatus !== "waiting") return;
       const code = activeRoomCode;
+      const startAt = Date.now() + 5000;
       const cloud = window.__cloudBridge;
       const synced = Boolean(cloud && cloud.isReady() && await cloud.syncRoomSettings({
         activeRoomCode: code,
-        liveRoomStatus: "started",
+        liveRoomStatus: "starting",
+        liveRoomStartAt: startAt,
         roomUpdatedAt: new Date().toISOString()
       }));
       if (!synced) {
         setTeacherRoomMessage("No se pudo iniciar: verificá la conexión antes de habilitar la partida.", true);
         return;
       }
-      saveRoomSettingsLocal(code, "started");
-      setTeacherRoomMessage("Partida habilitada. Los estudiantes que esperan empezarán juntos.");
+      saveRoomSettingsLocal(code, "starting", startAt);
+      setTeacherRoomMessage("Cuenta regresiva común de 5 segundos enviada a la sala.");
       playSound("start");
+      setTimeout(() => {
+        if (activeRoomCode === code && activeRoomStatus === "starting" && activeRoomStartAt === startAt) {
+          saveRoomSettingsLocal(code, "started", startAt);
+        }
+      }, Math.max(0, startAt - Date.now()));
     }
 
     async function clearRoomCode() {
@@ -5902,11 +6062,15 @@
     window.onCloudRoomSettingsUpdated = function(data) {
       if (!data) return;
       const roomCode = (data.activeRoomCode || "").toUpperCase();
-      const roomStatus = data.liveRoomStatus || (roomCode ? "waiting" : "closed");
-      saveRoomSettingsLocal(roomCode, roomStatus);
+      const startAt = Number(data.liveRoomStartAt) || 0;
+      let roomStatus = data.liveRoomStatus || (roomCode ? "waiting" : "closed");
+      if (roomStatus === "starting" && startAt > 0 && startAt <= Date.now()) roomStatus = "started";
+      saveRoomSettingsLocal(roomCode, roomStatus, startAt);
       if (!state.isWaitingInLobby) return;
       if (!roomCode || roomCode !== state.waitingRoomCode || roomStatus === "closed") {
         leaveWaitingRoom("El docente cerró o cambió la sala. Volvé a ingresar con el nuevo código.");
+      } else if (roomStatus === "starting" && startAt > Date.now()) {
+        scheduleLobbyStart(startAt);
       } else if (roomStatus === "started") {
         beginPreparedGame();
       }
@@ -6060,8 +6224,8 @@
     function populateTopicFilter() {
       const topicSelect = document.getElementById("topic-filter-select");
       if (!topicSelect) return;
-      const topics = state.selectedYear === "4° Año" ? TOPICS_4_ANIO : TOPICS_3_ANIO;
-      topicSelect.innerHTML = `<option value="ALL">Todos los ejes temáticos (mezclado)</option>` +
+      const topics = getEnabledTopics(state.selectedYear);
+      topicSelect.innerHTML = `<option value="ALL">Todos los ejes disponibles (mezclado)</option>` +
         topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
     }
 
@@ -6120,6 +6284,7 @@
       if (!listWrap) return;
 
       const activeList = getActiveLiveSessionsCount();
+      updateTeacherRoomControls();
       const waitingCount = activeList.filter(s => s.presenceStatus === "waiting").length;
       if (summaryEl) {
         summaryEl.textContent = `${activeList.length} participante(s) conectado(s) · ${waitingCount} en sala de espera`;
@@ -6196,6 +6361,28 @@
     });
 
     // ==================== INICIO Y DESARROLLO DE PARTIDA ====================
+    function scheduleLobbyStart(startAt) {
+      if (state.lobbyCountdownTimer) clearInterval(state.lobbyCountdownTimer);
+      state.lobbyStartAt = Number(startAt) || 0;
+      const message = document.getElementById("lobby-waiting-message");
+      const updateCountdown = () => {
+        const remaining = Math.max(0, state.lobbyStartAt - Date.now());
+        if (remaining <= 0) {
+          if (state.lobbyCountdownTimer) clearInterval(state.lobbyCountdownTimer);
+          state.lobbyCountdownTimer = null;
+          if (message) message.textContent = "¡Comenzamos!";
+          if (state.isWaitingInLobby) {
+            saveRoomSettingsLocal(activeRoomCode, "started", state.lobbyStartAt);
+            beginPreparedGame();
+          }
+          return;
+        }
+        if (message) message.textContent = `El docente habilitó el inicio. Comenzamos en ${Math.ceil(remaining / 1000)}…`;
+      };
+      updateCountdown();
+      state.lobbyCountdownTimer = setInterval(updateCountdown, 100);
+    }
+
     function enterWaitingRoom() {
       state.isWaitingInLobby = true;
       state.waitingRoomCode = activeRoomCode;
@@ -6204,10 +6391,15 @@
       document.getElementById("lobby-room-code").textContent = activeRoomCode;
       startLivePresence("waiting");
       showOnlyView("view-lobby");
+      if (activeRoomStatus === "starting" && activeRoomStartAt > Date.now()) {
+        scheduleLobbyStart(activeRoomStartAt);
+      }
     }
 
     function leaveWaitingRoom(message = "") {
       if (!state.isWaitingInLobby) return;
+      if (state.lobbyCountdownTimer) clearInterval(state.lobbyCountdownTimer);
+      state.lobbyCountdownTimer = null;
       state.isWaitingInLobby = false;
       state.waitingRoomCode = "";
       stopLivePresence();
@@ -6220,6 +6412,8 @@
     }
 
     function beginPreparedGame() {
+      if (state.lobbyCountdownTimer) clearInterval(state.lobbyCountdownTimer);
+      state.lobbyCountdownTimer = null;
       state.isWaitingInLobby = false;
       state.waitingRoomCode = "";
       playSound("start");
@@ -6292,8 +6486,19 @@
         }
       }
 
+      if (!isModeAvailable(state.selectedMode)) {
+        goStep2();
+        const msg = document.getElementById("availability-mode-msg");
+        if (msg) {
+          msg.textContent = "El docente inhabilitó esta modalidad. Elegí otra para continuar.";
+          msg.classList.remove("hidden");
+        }
+        return;
+      }
+
       const chosenTopic = document.getElementById("topic-filter-select")?.value || "ALL";
-      let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear);
+      const enabledTopics = getEnabledTopics(state.selectedYear);
+      let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
       if (chosenTopic !== "ALL") {
         pool = pool.filter(q => q.topic === chosenTopic);
       }
@@ -6309,7 +6514,8 @@
       state.isMistakePractice = false;
       state.lastSessionMistakesCount = 0;
 
-      if (isLiveEligibleMode() && activeRoomCode && activeRoomStatus !== "started") {
+      const roomStartHasPassed = activeRoomStatus === "starting" && activeRoomStartAt > 0 && activeRoomStartAt <= Date.now();
+      if (isLiveEligibleMode() && activeRoomCode && activeRoomStatus !== "started" && !roomStartHasPassed) {
         enterWaitingRoom();
         return;
       }
@@ -7145,16 +7351,19 @@
       const isHistory = tabName === "history";
       const isRoster = tabName === "roster";
       const isImage = tabName === "image";
+      const isAvailability = tabName === "availability";
 
       document.getElementById("teacher-pane-live")?.classList.toggle("hidden", !isLive);
       document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
       document.getElementById("teacher-pane-roster")?.classList.toggle("hidden", !isRoster);
       document.getElementById("teacher-pane-image")?.classList.toggle("hidden", !isImage);
+      document.getElementById("teacher-pane-availability")?.classList.toggle("hidden", !isAvailability);
 
       const btnLive = document.getElementById("tab-teacher-live");
       const btnHist = document.getElementById("tab-teacher-history");
       const btnRost = document.getElementById("tab-teacher-roster");
       const btnImage = document.getElementById("tab-teacher-image");
+      const btnAvailability = document.getElementById("tab-teacher-availability");
 
       if (btnLive) {
         btnLive.className = isLive
@@ -7177,6 +7386,11 @@
           ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       }
+      if (btnAvailability) {
+        btnAvailability.className = isAvailability
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
 
       if (isLive) {
         syncRoomCodeUI();
@@ -7184,7 +7398,84 @@
         renderTeacherHistory();
       } else if (isRoster) {
         renderRosterEditor();
+      } else if (isAvailability) {
+        renderAvailabilityEditor();
       }
+    }
+
+    function renderAvailabilityEditor() {
+      const modesWrap = document.getElementById("availability-modes");
+      if (!modesWrap) return;
+      modesWrap.innerHTML = AVAILABILITY_MODE_KEYS.map(key => `
+        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-stone-200 bg-stone-50 text-sm font-semibold text-stone-800 cursor-pointer">
+          <input type="checkbox" ${isModeAvailable(key) ? "checked" : ""} onchange="setModeAvailability('${key}', this.checked)" class="w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d]" />
+          <span>${escapeHtml(MODE_META[key].label)}</span>
+        </label>
+      `).join("");
+
+      const renderTopics = (year, containerId) => {
+        const wrap = document.getElementById(containerId);
+        if (!wrap) return;
+        const enabledTopics = getEnabledTopics(year);
+        const allTopics = year === "4° Año" ? TOPICS_4_ANIO : TOPICS_3_ANIO;
+        wrap.innerHTML = allTopics.map(topic => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-stone-200 bg-stone-50 text-xs font-medium text-stone-800 cursor-pointer">
+            <input type="checkbox" ${enabledTopics.includes(topic) ? "checked" : ""} onchange="setTopicAvailability('${year}', '${escapeHtml(topic)}', this.checked)" class="mt-0.5 w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d] shrink-0" />
+            <span>${escapeHtml(topic)}</span>
+          </label>
+        `).join("");
+      };
+      renderTopics("3° Año", "availability-topics-3");
+      renderTopics("4° Año", "availability-topics-4");
+    }
+
+    function setAvailabilityActionMessage(message, isError = false) {
+      const msg = document.getElementById("availability-action-msg");
+      if (!msg) return;
+      msg.textContent = message;
+      msg.className = `text-xs font-semibold ${isError ? "text-red-700" : "text-emerald-800"}`;
+      msg.classList.remove("hidden");
+    }
+
+    async function persistGameAvailability() {
+      try { localStorage.setItem(STORAGE_GAME_AVAILABILITY_KEY, JSON.stringify(gameAvailability)); } catch (e) {}
+      const cloud = window.__cloudBridge;
+      const synced = Boolean(cloud && cloud.isReady() && await cloud.syncGameAvailability(gameAvailability));
+      setAvailabilityActionMessage(
+        synced ? "Disponibilidad actualizada para todos los participantes." : "Cambios guardados en este navegador; no se pudieron compartir con los estudiantes.",
+        !synced
+      );
+    }
+
+    async function setModeAvailability(modeKey, enabled) {
+      if (!AVAILABILITY_MODE_KEYS.includes(modeKey)) return;
+      gameAvailability.modes = { ...gameAvailability.modes, [modeKey]: Boolean(enabled) };
+      applyGameAvailabilityToUI();
+      renderAvailabilityEditor();
+      await persistGameAvailability();
+    }
+
+    async function setTopicAvailability(year, topic, enabled) {
+      const allTopics = year === "4° Año" ? TOPICS_4_ANIO : year === "3° Año" ? TOPICS_3_ANIO : null;
+      if (!allTopics || !allTopics.includes(topic)) return;
+      const next = new Set(getEnabledTopics(year));
+      if (enabled) next.add(topic); else next.delete(topic);
+      if (next.size === 0) {
+        renderAvailabilityEditor();
+        setAvailabilityActionMessage(`Dejá al menos un eje habilitado para ${year}.`, true);
+        return;
+      }
+      gameAvailability.topics[year] = allTopics.filter(item => next.has(item));
+      applyGameAvailabilityToUI();
+      renderAvailabilityEditor();
+      await persistGameAvailability();
+    }
+
+    async function resetGameAvailability() {
+      gameAvailability = createDefaultGameAvailability();
+      applyGameAvailabilityToUI();
+      renderAvailabilityEditor();
+      await persistGameAvailability();
     }
 
     function renderTeacherHistory() {
@@ -7427,6 +7718,7 @@
       updateMistakesBadge();
       syncSoundButtonsUI();
       applyTeacherLockUI();
+      applyGameAvailabilityToUI();
       refreshLiveIndicators();
       setInterval(refreshLiveIndicators, 4000);
     });
