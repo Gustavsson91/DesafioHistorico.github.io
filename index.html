@@ -36,6 +36,29 @@
         ),
         radial-gradient(circle at 50% 0%, rgba(255, 250, 240, 0.55), transparent 70%);
       min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Evita el zoom automático en iOS/Android al enfocar campos de texto o selectores */
+    @media (max-width: 640px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+
+    /* Áreas táctiles cómodas y feedback al presionar en pantalla táctil */
+    button, select, input {
+      touch-action: manipulation;
+    }
+
+    .course-card:active, .option-btn:active:not(:disabled), .btn-primary:active:not(:disabled), .nav-chip:active {
+      transform: scale(0.985);
+    }
+
+    .safe-bottom-bar {
+      padding-bottom: max(0.55rem, env(safe-area-inset-bottom));
     }
 
     .font-display {
@@ -111,26 +134,35 @@
       cursor: not-allowed;
     }
   </style>
+  <script>
+    // Definición temprana para evitar ReferenceError si el navegador evalúa onerror antes de cargar el script inferior
+    function handleHeroImageError() {
+      const img = document.getElementById("home-hero-img");
+      const svgBox = document.getElementById("home-hero-svg");
+      if (img) img.classList.add("hidden");
+      if (svgBox) svgBox.classList.remove("hidden");
+    }
+  </script>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-20">
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-24 sm:pb-20">
 
   <!-- Barra superior institucional estilo archivo -->
-  <header class="top-archival-bar">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5 sm:gap-5 cursor-pointer" onclick="playSound('click'); goStep1()">
-        <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-[#5c3d22] text-amber-100 flex items-center justify-center shadow-inner border border-amber-900/40 shrink-0">
-          <svg class="w-6 h-6 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <header class="top-archival-bar sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 flex items-center justify-between gap-2.5 sm:gap-4">
+      <div class="flex items-center gap-2.5 sm:gap-5 cursor-pointer min-w-0" onclick="playSound('click'); goStep1()">
+        <div class="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-[#5c3d22] text-amber-100 flex items-center justify-center shadow-inner border border-amber-900/40 shrink-0">
+          <svg class="w-5 h-5 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-4v7H7v-7H5z"/>
           </svg>
         </div>
-        <div>
-          <h1 class="font-display text-lg sm:text-2xl md:text-3xl font-extrabold text-stone-900 tracking-wide leading-tight">
+        <div class="min-w-0">
+          <h1 class="font-display text-sm sm:text-2xl md:text-3xl font-extrabold text-stone-900 tracking-wide leading-snug truncate sm:whitespace-normal">
             DESAFÍO HISTÓRICO — COLEGIO DON BOSCO
           </h1>
-          <div class="flex flex-wrap items-center gap-2.5 mt-1 text-xs sm:text-sm uppercase tracking-widest text-amber-900/80 font-semibold">
-            <span>· PROF. GUSTAVO QUIROGA</span>
-            <span id="sync-badge" class="inline-flex items-center justify-center p-1 rounded-full bg-amber-100/90 border border-amber-300/80" title="Archivo listo" aria-label="Estado de conexión">
-              <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <div class="flex items-center gap-2 mt-0.5 sm:mt-1 text-[10px] sm:text-sm uppercase tracking-wider sm:tracking-widest text-amber-900/80 font-semibold">
+            <span class="truncate">· PROF. GUSTAVO QUIROGA</span>
+            <span id="sync-badge" class="inline-flex items-center justify-center p-1 rounded-full bg-amber-100/90 border border-amber-300/80 shrink-0" title="Archivo listo" aria-label="Estado de conexión">
+              <span id="sync-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500"></span>
             </span>
           </div>
         </div>
@@ -138,21 +170,98 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-7 sm:py-11 space-y-6">
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-10 space-y-5 sm:space-y-6">
 
     <!-- PASO 1: Selección de curso o acceso Outsider -->
-    <section id="view-step1" class="space-y-8">
-      <div class="text-center max-w-2xl mx-auto space-y-3">
-        <div class="inline-block step-pill px-4 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest">
+    <section id="view-step1" class="space-y-5 sm:space-y-8">
+      <!-- Ilustración / imagen de portada en el inicio -->
+      <div class="max-w-3xl mx-auto">
+        <div class="card-archival rounded-2xl p-2 sm:p-3 overflow-hidden">
+          <div class="relative rounded-xl overflow-hidden border border-[#b69c77] bg-[#e6d6b8] aspect-[16/7] sm:aspect-[21/7] flex items-center justify-center">
+            <img
+              id="home-hero-img"
+              alt="Archivo Histórico - Colegio Don Bosco"
+              class="hidden w-full h-full object-cover sepia-[.18] contrast-[1.03]"
+              onerror="handleHeroImageError()"
+            />
+            <!-- Ilustración SVG de archivo histórico por defecto (nítida y adaptable) -->
+            <div id="home-hero-svg" class="w-full h-full flex items-center justify-center">
+              <svg viewBox="0 0 900 280" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración histórica de archivo">
+                <defs>
+                  <linearGradient id="parchGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#f3e6ce" />
+                    <stop offset="55%" stop-color="#e5d1ae" />
+                    <stop offset="100%" stop-color="#d5bc92" />
+                  </linearGradient>
+                  <pattern id="gridLines" width="36" height="36" patternUnits="userSpaceOnUse">
+                    <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#8b6f47" stroke-opacity="0.12" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect width="900" height="280" fill="url(#parchGrad)" />
+                <rect width="900" height="280" fill="url(#gridLines)" />
+                <!-- Marco interior doble estilo grabado -->
+                <rect x="14" y="14" width="872" height="252" rx="12" fill="none" stroke="#7c5d36" stroke-width="1.5" stroke-opacity="0.55" />
+                <rect x="20" y="20" width="860" height="240" rx="9" fill="none" stroke="#8b261d" stroke-width="0.9" stroke-opacity="0.35" stroke-dasharray="6 4" />
+
+                <!-- Globo terráqueo estilizado a la izquierda (Historia Mundial) -->
+                <g transform="translate(155, 140)" stroke="#5c3d22" fill="none" opacity="0.82">
+                  <circle cx="0" cy="0" r="68" stroke-width="2" fill="#f7eedc" fill-opacity="0.55" />
+                  <ellipse cx="0" cy="0" rx="34" ry="68" stroke-width="1.3" />
+                  <ellipse cx="0" cy="0" rx="56" ry="68" stroke-width="1" stroke-dasharray="3 3" />
+                  <line x1="-68" y1="0" x2="68" y2="0" stroke-width="1.3" />
+                  <path d="M -59 -34 Q 0 -22 59 -34" stroke-width="1.2" />
+                  <path d="M -59 34 Q 0 22 59 34" stroke-width="1.2" />
+                  <path d="M -45 78 L 45 78 M 0 68 L 0 78" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Emblema central: Columnas clásicas y antorcha del saber -->
+                <g transform="translate(450, 140)">
+                  <circle cx="0" cy="0" r="82" fill="#faf3e3" stroke="#8b261d" stroke-width="1.8" stroke-opacity="0.65" />
+                  <circle cx="0" cy="0" r="74" fill="none" stroke="#7c5d36" stroke-width="1" stroke-dasharray="4 3" />
+                  <!-- Frontón y columnas -->
+                  <polygon points="0,-46 -52,-20 52,-20" fill="#8b261d" fill-opacity="0.85" />
+                  <rect x="-46" y="-18" width="92" height="5" fill="#5c3d22" />
+                  <rect x="-38" y="-11" width="9" height="44" fill="#6e4b2a" />
+                  <rect x="-14" y="-11" width="9" height="44" fill="#6e4b2a" />
+                  <rect x="5" y="-11" width="9" height="44" fill="#6e4b2a" />
+                  <rect x="29" y="-11" width="9" height="44" fill="#6e4b2a" />
+                  <rect x="-50" y="34" width="100" height="6" rx="2" fill="#5c3d22" />
+                  <rect x="-56" y="41" width="112" height="6" rx="2" fill="#3f2915" />
+                </g>
+
+                <!-- Rosa de los vientos y pergamino a la derecha (Historia Argentina) -->
+                <g transform="translate(745, 140)" stroke="#5c3d22" fill="none" opacity="0.85">
+                  <circle cx="0" cy="0" r="64" stroke-width="1.6" fill="#f7eedc" fill-opacity="0.55" />
+                  <circle cx="0" cy="0" r="46" stroke-width="1" stroke-dasharray="2 3" />
+                  <!-- Puntas cardinales -->
+                  <polygon points="0,-58 9,-9 0,0 -9,-9" fill="#8b261d" stroke="none" />
+                  <polygon points="0,58 9,9 0,0 -9,9" fill="#5c3d22" stroke="none" />
+                  <polygon points="-58,0 -9,-9 0,0 -9,9" fill="#5c3d22" stroke="none" />
+                  <polygon points="58,0 9,-9 0,0 9,9" fill="#8b261d" stroke="none" />
+                  <circle cx="0" cy="0" r="6" fill="#faf3e3" stroke="#5c3d22" stroke-width="2" />
+                </g>
+
+                <!-- Leyenda inferior integrada -->
+                <text x="450" y="250" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-size="13" font-weight="700" letter-spacing="4" fill="#4a331d">
+                  HISTORIA MUNDIAL Y CONTEMPORÁNEA · SIGLOS XIX – XXI
+                </text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center max-w-2xl mx-auto space-y-2 sm:space-y-3">
+        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 1 de 3 · Identificación
         </div>
-        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
+        <h2 class="font-display text-xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
           ELEGIR CURSO
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-5 sm:p-6 text-left space-y-3 cursor-pointer flex flex-col justify-between">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
+        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer flex flex-col justify-between min-h-[104px]">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="w-10 h-10 rounded-xl bg-[#ede0c4] border border-[#c8b288] flex items-center justify-center text-sky-600 shadow-inner">
@@ -170,7 +279,7 @@
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-5 sm:p-6 text-left space-y-3 cursor-pointer flex flex-col justify-between">
+        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer flex flex-col justify-between min-h-[104px]">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="w-10 h-10 rounded-xl bg-[#d9e2d5] border border-[#a9b9a4] flex items-center justify-center font-display text-sm font-extrabold text-[#1e3a29] shadow-inner">
@@ -185,7 +294,7 @@
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-5 sm:p-6 text-left space-y-3 cursor-pointer flex flex-col justify-between">
+        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer flex flex-col justify-between min-h-[104px]">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="w-10 h-10 rounded-xl bg-[#f1deda] border border-[#cfaea7] flex items-center justify-center text-base shadow-inner">
@@ -226,7 +335,7 @@
         </div>
         <p id="outsider-error" class="text-xs text-red-700 font-semibold hidden"></p>
         <div class="flex justify-end">
-          <button type="button" onclick="playSound('click'); submitOutsider()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+          <button type="button" onclick="playSound('click'); submitOutsider()" class="btn-primary w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl text-sm sm:text-xs font-bold cursor-pointer">
             Continuar al Paso 2 →
           </button>
         </div>
@@ -234,12 +343,12 @@
     </section>
 
     <!-- PASO 2: Selección de modalidad de juego -->
-    <section id="view-step2" class="hidden space-y-8">
-      <div class="text-center max-w-xl mx-auto space-y-2.5">
-        <div class="inline-block step-pill px-4 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest">
+    <section id="view-step2" class="hidden space-y-5 sm:space-y-8">
+      <div class="text-center max-w-xl mx-auto space-y-2">
+        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 2 de 3 · Modalidad · <span id="step2-course-label">3° Año</span>
         </div>
-        <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
+        <h2 class="font-display text-xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
           ELEGIR MODALIDAD
         </h2>
         <p class="text-xs sm:text-sm text-stone-700 leading-relaxed">
@@ -247,37 +356,37 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <button type="button" onclick="playSound('click'); chooseMode('challenge')" class="course-card rounded-2xl p-6 text-left space-y-3 cursor-pointer">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <button type="button" onclick="playSound('click'); chooseMode('challenge')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase">Competitivo</span>
             <span class="text-2xl">⚔️</span>
           </div>
-          <h3 class="font-display text-xl font-extrabold text-stone-900">Modo Desafío</h3>
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Desafío</h3>
           <p class="text-xs text-stone-700 leading-relaxed">
             3 vidas, 25 segundos por consigna y comodines 50/50 y Pista disponibles. Suma puntaje por velocidad.
           </p>
           <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('review')" class="course-card rounded-2xl p-6 text-left space-y-3 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('review')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase">Estudio</span>
             <span class="text-2xl">📖</span>
           </div>
-          <h3 class="font-display text-xl font-extrabold text-stone-900">Modo Repaso</h3>
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Repaso</h3>
           <p class="text-xs text-stone-700 leading-relaxed">
             Sin límite de tiempo ni vidas. Ideal para estudiar tranquilo cada eje temático antes de evaluar.
           </p>
           <div class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Repaso →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('blitz')" class="course-card rounded-2xl p-6 text-left space-y-3 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('blitz')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase">Velocidad</span>
             <span class="text-2xl">⚡</span>
           </div>
-          <h3 class="font-display text-xl font-extrabold text-stone-900">Contrarreloj</h3>
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Contrarreloj</h3>
           <p class="text-xs text-stone-700 leading-relaxed">
             15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
           </p>
@@ -286,19 +395,19 @@
       </div>
 
       <div class="flex justify-start">
-        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-xs font-semibold cursor-pointer text-center">
           ← Volver al Paso 1
         </button>
       </div>
     </section>
 
     <!-- PASO 3: Configuración de participante y eje temático -->
-    <section id="view-step3" class="hidden card-archival rounded-2xl p-5 sm:p-8 max-w-3xl mx-auto space-y-6">
+    <section id="view-step3" class="hidden card-archival rounded-2xl p-4 sm:p-8 max-w-3xl mx-auto space-y-5 sm:space-y-6">
       <div class="space-y-1.5">
-        <div class="inline-block step-pill px-4 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest">
+        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 3 de 3 · <span id="step3-summary-label">3° Año · Modo Desafío</span>
         </div>
-        <h2 class="font-display text-2xl font-extrabold text-stone-900">Configurar partida</h2>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">Configurar partida</h2>
         <p class="text-xs text-stone-700">Identificate en la nómina y elegí el eje temático a evaluar.</p>
       </div>
 
@@ -307,61 +416,67 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-5">
             <label for="division-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">División</label>
-            <select id="division-filter-select" onchange="onDivisionFilterChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
+            <select id="division-filter-select" onchange="onDivisionFilterChange()" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
           </div>
           <div id="single-student-col" class="sm:col-span-7">
             <label for="student-select" class="block text-xs font-semibold text-stone-700 mb-1">Estudiante</label>
-            <select id="student-select" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm">
+            <select id="student-select" disabled class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm">
               <option value="">-- Primero elegí tu división --</option>
             </select>
           </div>
         </div>
 
-        <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
-          <input id="group-mode-checkbox" type="checkbox" onchange="toggleGroupMode(this.checked)" class="rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d]" />
+        <label class="inline-flex items-center gap-2.5 py-1 text-xs font-semibold text-stone-800 cursor-pointer select-none">
+          <input id="group-mode-checkbox" type="checkbox" onchange="toggleGroupMode(this.checked)" class="w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d]" />
           <span>Jugar en equipo (2 a 4 integrantes de la misma división)</span>
         </label>
 
-        <div id="group-members-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#f6efe1] border border-[#d8c7ab]">
-          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
-          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
-          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
-          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+        <div id="group-members-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 sm:p-4 rounded-xl bg-[#f6efe1] border border-[#d8c7ab]">
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
+          <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
         </div>
       </div>
 
       <div class="pt-2 border-t border-[#d8c7ab]">
-        <div>
-          <label for="topic-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">Eje temático / Unidad curricular (10 consignas por partida)</label>
-          <select id="topic-filter-select" class="w-full px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+          <div id="topic-col-wrap" class="sm:col-span-12">
+            <label for="topic-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">Eje temático / Unidad curricular (10 consignas por partida)</label>
+            <select id="topic-filter-select" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
+          </div>
+          <div id="room-code-step3-wrap" class="hidden sm:col-span-4">
+            <label for="room-code-input" class="block text-xs font-semibold text-red-900 mb-1">🔑 Código de sala (pizarrón)</label>
+            <input id="room-code-input" type="text" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="Ej. A7K2" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border-2 border-red-700/70 bg-amber-50/70 font-typewriter text-base font-bold uppercase tracking-widest text-stone-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal" />
+          </div>
         </div>
       </div>
 
       <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
       <p id="game-status-msg" class="text-xs text-amber-900 font-medium hidden"></p>
 
-      <div class="flex items-center justify-between pt-2">
-        <button type="button" onclick="playSound('click'); goStep2()" class="nav-chip px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
+        <button type="button" onclick="playSound('click'); goStep2()" class="nav-chip px-4 py-3 sm:py-2.5 rounded-xl text-xs font-semibold cursor-pointer text-center">
           ← Cambiar modalidad
         </button>
-        <button type="button" onclick="startGame()" class="btn-primary px-6 py-3 rounded-xl text-sm font-bold cursor-pointer shadow">
+        <button type="button" onclick="startGame()" class="btn-primary px-6 py-3.5 sm:py-3 rounded-xl text-sm font-bold cursor-pointer shadow text-center">
           Comenzar partida →
         </button>
       </div>
     </section>
 
     <!-- VISTA DE JUEGO -->
-    <section id="view-game" class="hidden card-archival rounded-2xl p-5 sm:p-6 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span id="hud-player" class="font-bold text-stone-900"></span>
-          <span id="hud-meta" class="text-xs text-stone-600 ml-2"></span>
+    <section id="view-game" class="hidden card-archival rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div class="min-w-0">
+          <div id="hud-player" class="font-bold text-sm sm:text-base text-stone-900 truncate"></div>
+          <div id="hud-meta" class="text-[11px] sm:text-xs text-stone-600 truncate"></div>
         </div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span id="hud-live-count" class="inline-flex items-center text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">En vivo: 1</span>
-          <span id="hud-lives" class="text-sm font-bold text-red-800"></span>
-          <span id="hud-timer" class="font-typewriter text-sm px-3 py-1 rounded-lg bg-stone-900 text-amber-100"></span>
-          <span id="hud-score" class="text-sm font-extrabold text-amber-950 bg-[#f2e4c9] border border-[#c8ae82] px-3 py-1 rounded-lg">0 pts</span>
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2.5 bg-[#f4ecdc]/80 sm:bg-transparent p-2 sm:p-0 rounded-xl border border-[#d8c7ab] sm:border-0">
+          <span id="hud-live-count" class="inline-flex items-center text-[11px] sm:text-xs font-semibold text-emerald-900 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">En vivo: 1</span>
+          <span id="hud-lives" class="text-xs sm:text-sm font-bold text-red-800"></span>
+          <span id="hud-timer" class="font-typewriter text-xs sm:text-sm px-2.5 py-1 rounded-lg bg-stone-900 text-amber-100"></span>
+          <span id="hud-score" class="text-xs sm:text-sm font-extrabold text-amber-950 bg-[#f2e4c9] border border-[#c8ae82] px-2.5 py-1 rounded-lg">0 pts</span>
         </div>
       </div>
 
@@ -370,72 +485,72 @@
       </div>
 
       <div id="lifelines-bar" class="flex flex-wrap items-center gap-2 hidden">
-        <button id="btn-5050" type="button" onclick="useFiftyFifty()" class="px-3 py-1.5 rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
+        <button id="btn-5050" type="button" onclick="useFiftyFifty()" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
           🌗 Comodín 50/50
         </button>
-        <button id="btn-hint" type="button" onclick="useHint()" class="px-3 py-1.5 rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
+        <button id="btn-hint" type="button" onclick="useHint()" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg border border-amber-700 bg-amber-50 hover:bg-amber-100 text-xs font-bold text-amber-950 cursor-pointer">
           💡 Pista
         </button>
-        <span id="hint-box" class="text-xs italic text-stone-700 ml-1"></span>
+        <span id="hint-box" class="w-full sm:w-auto text-xs italic text-stone-700 mt-1 sm:mt-0 sm:ml-1"></span>
       </div>
 
       <div>
-        <div class="text-xs uppercase tracking-wider text-amber-900 font-bold mb-1" id="question-progress"></div>
-        <h2 id="question-text" class="text-lg sm:text-xl font-bold text-stone-900"></h2>
+        <div class="text-[11px] sm:text-xs uppercase tracking-wider text-amber-900 font-bold mb-1" id="question-progress"></div>
+        <h2 id="question-text" class="text-base sm:text-xl font-bold text-stone-900 leading-snug"></h2>
       </div>
 
       <p id="order-status-msg" class="text-xs text-red-700 font-semibold hidden"></p>
-      <div id="options-container" class="grid grid-cols-1 gap-3"></div>
+      <div id="options-container" class="grid grid-cols-1 gap-2.5 sm:gap-3"></div>
       <div id="order-container" class="hidden space-y-3"></div>
 
-      <div id="feedback-box" class="hidden p-4 rounded-xl border text-sm"></div>
+      <div id="feedback-box" class="hidden p-3.5 sm:p-4 rounded-xl border text-xs sm:text-sm"></div>
 
-      <div class="flex items-center justify-between pt-2">
-        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
+        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip px-4 py-3 sm:py-2 rounded-xl text-xs font-semibold cursor-pointer text-center">
           Salir al inicio
         </button>
-        <button id="btn-next" type="button" onclick="playSound('click'); nextQuestion()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold hidden cursor-pointer">
+        <button id="btn-next" type="button" onclick="playSound('click'); nextQuestion()" class="btn-primary px-5 py-3.5 sm:py-2.5 rounded-xl text-sm font-bold hidden cursor-pointer text-center shadow">
           Siguiente consigna →
         </button>
       </div>
     </section>
 
     <!-- VISTA DE RESULTADOS -->
-    <section id="view-results" class="hidden card-archival rounded-2xl p-5 sm:p-8 space-y-6">
+    <section id="view-results" class="hidden card-archival rounded-2xl p-4 sm:p-8 space-y-5 sm:space-y-6">
       <div>
         <div class="inline-block step-pill px-3 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-widest mb-1.5">
           Partida finalizada
         </div>
-        <h2 class="font-display text-2xl font-bold">Resultado del participante</h2>
+        <h2 class="font-display text-xl sm:text-2xl font-bold">Resultado del participante</h2>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-xs text-stone-500">Puntaje final</div>
-          <div id="res-score" class="text-2xl font-extrabold text-red-800">0</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-[11px] sm:text-xs text-stone-500">Puntaje final</div>
+          <div id="res-score" class="text-xl sm:text-2xl font-extrabold text-red-800">0</div>
         </div>
-        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-xs text-stone-500">Aciertos</div>
-          <div id="res-correct" class="text-2xl font-extrabold text-stone-900">0/0</div>
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-[11px] sm:text-xs text-stone-500">Aciertos</div>
+          <div id="res-correct" class="text-xl sm:text-2xl font-extrabold text-stone-900">0/0</div>
         </div>
-        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-xs text-stone-500">Modalidad</div>
-          <div id="res-mode" class="text-sm font-bold text-stone-800 mt-1">-</div>
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-[11px] sm:text-xs text-stone-500">Modalidad</div>
+          <div id="res-mode" class="text-xs sm:text-sm font-bold text-stone-800 mt-1">-</div>
         </div>
-        <div class="p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-xs text-stone-500">Estado registro</div>
-          <div id="res-cloud" class="text-xs font-semibold text-emerald-800 mt-2">Sincronizando...</div>
+        <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
+          <div class="text-[11px] sm:text-xs text-stone-500">Estado registro</div>
+          <div id="res-cloud" class="text-[11px] sm:text-xs font-semibold text-emerald-800 mt-1.5">Sincronizando...</div>
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-3">
-        <button type="button" onclick="playSound('click'); goStep1()" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">
+      <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
+        <button type="button" onclick="playSound('click'); goStep1()" class="btn-primary px-5 py-3 sm:py-2.5 rounded-xl text-sm font-bold cursor-pointer text-center">
           Jugar de nuevo
         </button>
-        <button id="btn-results-mistakes" type="button" onclick="playSound('click'); openMistakesModal()" class="px-5 py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-sm font-semibold text-amber-950 cursor-pointer hidden">
+        <button id="btn-results-mistakes" type="button" onclick="playSound('click'); openMistakesModal()" class="px-5 py-3 sm:py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-sm font-semibold text-amber-950 cursor-pointer hidden text-center">
           📕 Repasar mis errores (<span id="res-mistakes-count">0</span>)
         </button>
-        <button type="button" onclick="playSound('click'); openLeaderboardModal()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">
+        <button type="button" onclick="playSound('click'); openLeaderboardModal()" class="nav-chip px-5 py-3 sm:py-2.5 rounded-xl text-sm font-semibold cursor-pointer text-center">
           🏆 Ver Ranking
         </button>
       </div>
@@ -443,30 +558,30 @@
   </main>
 
   <!-- Barra inferior fija de herramientas, estado en vivo y gestión docente -->
-  <footer id="main-footer" class="bottom-archival-bar fixed bottom-0 inset-x-0 z-30">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-      <span id="live-now-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-950" title="Sin partidas activas en este momento">
+  <footer id="main-footer" class="bottom-archival-bar safe-bottom-bar fixed bottom-0 inset-x-0 z-30">
+    <div class="max-w-6xl mx-auto px-2 sm:px-6 pt-2 flex items-center justify-between sm:justify-center gap-1 sm:gap-2">
+      <span id="live-now-badge" class="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-[10px] sm:text-[11px] font-bold text-amber-950 shrink-0" title="Sin partidas activas en este momento">
         <span id="live-now-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
         <span id="live-now-text">En vivo: 0</span>
       </span>
 
-      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
         <span>🏆</span>
         <span>Ranking</span>
       </button>
 
-      <button type="button" onclick="openMistakesModal()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
         <span>📕</span>
         <span>Repaso</span>
         <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[10px] font-bold">0</span>
       </button>
 
-      <button type="button" onclick="openTeacherModal('history')" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+      <button type="button" onclick="openTeacherModal('live')" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
         <span>🔐</span>
-        <span>Acceso Docente</span>
+        <span>Docente</span>
       </button>
 
-      <button id="btn-footer-sound-toggle" type="button" onclick="toggleSound()" class="nav-chip px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer" title="Silenciar efectos de sonido">
+      <button id="btn-footer-sound-toggle" type="button" onclick="toggleSound()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0" title="Silenciar efectos de sonido" aria-label="Alternar sonido">
         <span id="footer-sound-icon">🔊</span>
         <span id="footer-sound-label" class="hidden sm:inline">Sonido</span>
       </button>
@@ -474,22 +589,22 @@
   </footer>
 
   <!-- MODAL: REPASO DE ERRORES -->
-  <div id="modal-mistakes" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="card-archival rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+  <div id="modal-mistakes" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">📝 Repaso de Errores</h3>
           <p class="text-xs text-stone-600">Consignas falladas guardadas para practicar y corregir.</p>
         </div>
-        <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+        <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <span id="mistakes-summary" class="text-xs font-semibold text-stone-700">0 consignas guardadas para repasar</span>
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-practice-mistakes" type="button" onclick="startMistakesPractice()" class="btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer">
+          <button id="btn-practice-mistakes" type="button" onclick="startMistakesPractice()" class="btn-primary px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold cursor-pointer">
             ▶ Practicar mis errores
           </button>
-          <button type="button" onclick="clearAllMistakes()" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 cursor-pointer">
+          <button type="button" onclick="clearAllMistakes()" class="px-3 py-2 sm:py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-700 cursor-pointer">
             Vaciar lista
           </button>
         </div>
@@ -499,8 +614,8 @@
   </div>
 
   <!-- MODAL: RANKING -->
-  <div id="modal-leaderboard" onclick="handleBackdropClose(event, closeLeaderboardModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="card-archival rounded-2xl max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+  <div id="modal-leaderboard" onclick="handleBackdropClose(event, closeLeaderboardModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">🏆 Tabla de Posiciones</h3>
@@ -527,8 +642,8 @@
   </div>
 
   <!-- MODAL: ACCESO DOCENTE (HISTORIAL + NÓMINAS PROTEGIDAS POR HASH) -->
-  <div id="modal-teacher" onclick="handleBackdropClose(event, closeTeacherModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
-    <div class="card-archival rounded-2xl max-w-3xl w-full p-6 max-h-[85vh] overflow-y-auto space-y-4">
+  <div id="modal-teacher" onclick="handleBackdropClose(event, closeTeacherModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-3xl w-full p-4 sm:p-6 max-h-[90vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold">🔐 Acceso Docente</h3>
         <button type="button" onclick="closeTeacherModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
@@ -546,7 +661,11 @@
       <div id="teacher-content-box" class="hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">
+            <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5">
+              <span>📡 Sala en Vivo</span>
+              <span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span>
+            </button>
+            <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               🗂️ Historial de Partidas
             </button>
             <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
@@ -558,40 +677,91 @@
           </button>
         </div>
 
-        <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
-        <div id="teacher-pane-history" class="space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="text-xs font-semibold text-stone-600">Registro consolidado de intentos y perfil de audio</span>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer" title="Elegir tipo de sonido">
-                <option value="archive">🎹 Archivo / Máquina</option>
-                <option value="classic">🔔 Campanilla Clásica</option>
-                <option value="soft">🌿 Suave / Sutil</option>
-              </select>
-              <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer" title="Escuchar muestra">
-                ▶ Probar
+        <!-- SUBPESTAÑA: SALA EN VIVO / CONTROL PRESENCIAL EN CLASE -->
+        <div id="teacher-pane-live" class="space-y-4">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Código de sesión para el pizarrón</div>
+              <p class="text-xs text-stone-600">Activá un código de 4 caracteres para exigir que solo entren quienes están en el aula y monitorear sus sesiones en tiempo real.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div id="teacher-room-code-display" class="px-4 py-2 rounded-xl bg-stone-900 text-amber-200 font-typewriter text-xl font-extrabold tracking-[0.25em] border border-amber-700 select-all">
+                LIBRE
+              </div>
+              <button type="button" onclick="generateNewRoomCode()" class="btn-primary px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                🎲 Generar código
               </button>
-              <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
+              <button id="btn-clear-room-code" type="button" onclick="clearRoomCode()" class="hidden px-3 py-2.5 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer">
+                🔓 Liberar sala
+              </button>
+            </div>
+          </div>
+
+          <div id="teacher-live-alerts" class="hidden p-3.5 rounded-xl border border-red-300 bg-red-50 text-xs text-red-950 space-y-1"></div>
+
+          <div class="flex items-center justify-between">
+            <span id="teacher-live-summary" class="text-xs font-bold text-stone-800">0 participantes conectados en este momento</span>
+            <span class="text-[11px] text-stone-500">Actualización automática en tiempo real</span>
+          </div>
+
+          <div id="teacher-live-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: HISTORIAL Y AUDIO -->
+        <div id="teacher-pane-history" class="hidden space-y-3">
+          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
+              <p class="text-[11px] text-stone-500">Pegá una URL de imagen institucional o dejá vacío para usar la ilustración histórica.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <input id="teacher-hero-url-input" type="url" placeholder="https://... (opcional)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs w-48 sm:w-56" />
+              <button type="button" onclick="saveCustomHeroImage()" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Aplicar</button>
+              <button type="button" onclick="resetCustomHeroImage()" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">Por defecto</button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
                 🔊 Sonido: Activado
               </button>
-              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
-              <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">🧹 Limpiar respaldo local</button>
-              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-900 cursor-pointer">🗑️ Reiniciar Ranking y Registro</button>
+              <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
+                <option value="archive">Perfil: Archivo / Máquina</option>
+                <option value="classic">Perfil: Campanilla Clásica</option>
+                <option value="soft">Perfil: Suave / Aula</option>
+              </select>
+              <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-950 cursor-pointer">
+                ▶ Probar
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">
+                📥 Exportar CSV
+              </button>
+              <button type="button" onclick="clearLocalHistoryCache()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">
+                Limpiar caché local
+              </button>
+              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">
+                🗑️ Reiniciar todo
+              </button>
             </div>
           </div>
-          <div id="reset-cloud-confirm-box" class="hidden p-3 rounded-xl border border-red-300 bg-red-50 space-y-2">
-            <p class="text-xs font-semibold text-red-900">¿Seguro que querés borrar todos los puntajes del Ranking y el Historial?</p>
+
+          <div id="reset-cloud-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
+            <span class="font-semibold">¿Confirmás borrar todo el historial y el ranking público? Esta acción no se puede deshacer.</span>
             <div class="flex items-center gap-2">
-              <button id="btn-confirm-reset-cloud" type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 hover:bg-red-900 text-white text-xs font-bold cursor-pointer">Sí, borrar todo</button>
-              <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-700 cursor-pointer">Cancelar</button>
+              <button type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, borrar todo</button>
+              <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold cursor-pointer">Cancelar</button>
             </div>
           </div>
-          <p id="history-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
-          <div id="history-table-wrap" class="space-y-2 text-xs"></div>
+
+          <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
+          <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
-        <div id="teacher-pane-roster" class="hidden space-y-4">
+        <div id="teacher-pane-roster" class="hidden space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (guardado local)</span>
             <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
@@ -760,7 +930,7 @@
         }
       );
 
-      // 3. Sesiones activas en vivo
+      // 3. Sesiones activas en vivo para el monitor docente y el indicador del pie
       unsubLive = onSnapshot(
         getPublicCollectionRef("live_sessions"),
         (snapshot) => {
@@ -778,7 +948,7 @@
         }
       );
 
-      // 4. Configuración global compartida (perfil de sonido docente)
+      // 4. Configuración global compartida (perfil de sonido docente y sala en vivo)
       const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
       unsubSettings = onSnapshot(
         settingsRef,
@@ -788,12 +958,31 @@
             if (data && data.soundProfile && typeof window.onCloudSoundProfileUpdated === "function") {
               window.onCloudSoundProfileUpdated(data.soundProfile);
             }
+            if (data && Object.prototype.hasOwnProperty.call(data, "activeRoomCode") && typeof window.onCloudRoomSettingsUpdated === "function") {
+              window.onCloudRoomSettingsUpdated(data);
+            }
           }
         },
         (err) => {
           console.error("Error leyendo configuración compartida:", err);
         }
       );
+    }
+
+    async function syncRoomSettingsToCloud(roomPayload) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
+        await setDoc(settingsRef, {
+          activeRoomCode: roomPayload.activeRoomCode || "",
+          roomUpdatedAt: roomPayload.roomUpdatedAt || new Date().toISOString(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando código de sala en nube:", err);
+        return false;
+      }
     }
 
     async function syncSoundProfileToCloud(profile) {
@@ -908,6 +1097,7 @@
       syncLiveSession: syncLiveSessionToCloud,
       removeLiveSession: removeLiveSessionFromCloud,
       syncSoundProfile: syncSoundProfileToCloud,
+      syncRoomSettings: syncRoomSettingsToCloud,
       saveGameResult: persistAttemptAndRankingToCloud,
       resetAllCloudRecords
     };
@@ -1042,11 +1232,12 @@
     const STORAGE_ROSTER_KEY = "desafio_historico_gnq_roster_v3";
     const STORAGE_MISTAKES_KEY = "desafio_historico_gnq_mistakes_v1";
     const STORAGE_LIVE_SESSIONS_KEY = "desafio_historico_gnq_live_sessions_v1";
+    const STORAGE_ROOM_SETTINGS_KEY = "desafio_historico_gnq_room_settings_v1";
+    const STORAGE_HERO_IMG_KEY = "desafio_historico_gnq_hero_img_v1";
     const LIVE_SESSION_TTL_MS = 14000;
     const LOCAL_TAB_SESSION_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
     let liveHeartbeatTimer = null;
-
-    // ==================== MOTOR DE SONIDO SINTETIZADO (WEB AUDIO API) ====================
+    let activeRoomCode = "";
     let soundEnabled = true;
     let soundProfile = "archive"; // "archive" | "classic" | "soft"
     let audioCtx = null;
@@ -5382,7 +5573,7 @@
       leaderboardModeTab: "challenge",
       leaderboardTab: "all",
       teacherUnlocked: false,
-      teacherActiveTab: "history",
+      teacherActiveTab: "live",
       isMistakePractice: false,
       lastSessionMistakesCount: 0
     };
@@ -5520,83 +5711,92 @@
 
       populateDivisionFilter();
       populateTopicFilter();
+      syncRoomCodeStep3UI();
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
       showOnlyView("view-step3");
     }
-
-    function populateDivisionFilter() {
-      const divSelect = document.getElementById("division-filter-select");
-      if (!divSelect) return;
-      const divisions = DIVISIONS_BY_YEAR[state.selectedYear] || [];
-      divSelect.innerHTML = `<option value="">-- Elegí tu división --</option>` +
-        divisions.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-      onDivisionFilterChange();
-    }
-
-    function onDivisionFilterChange() {
-      const divSelect = document.getElementById("division-filter-select");
-      const studentSelect = document.getElementById("student-select");
-      const groupSelects = document.querySelectorAll(".group-member-select");
-      const chosenDiv = divSelect ? divSelect.value : "";
-
-      if (!chosenDiv) {
-        if (studentSelect) {
-          studentSelect.innerHTML = `<option value="">-- Primero elegí tu división --</option>`;
-          studentSelect.disabled = true;
+    // ==================== CÓDIGO DE SALA Y MONITOR EN VIVO ====================
+    function loadSavedRoomSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_ROOM_SETTINGS_KEY) || "null");
+        if (raw && typeof raw.activeRoomCode === "string") {
+          activeRoomCode = raw.activeRoomCode.toUpperCase();
         }
-        groupSelects.forEach((sel, idx) => {
-          sel.innerHTML = `<option value="">Integrante ${idx + 1} (elegí división)</option>`;
-          sel.disabled = true;
-        });
-        return;
+      } catch (e) {}
+      syncRoomCodeUI();
+    }
+
+    function saveRoomSettingsLocal(code) {
+      activeRoomCode = (code || "").toUpperCase();
+      try {
+        localStorage.setItem(STORAGE_ROOM_SETTINGS_KEY, JSON.stringify({
+          activeRoomCode,
+          roomUpdatedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+      syncRoomCodeUI();
+    }
+
+    function syncRoomCodeUI() {
+      const display = document.getElementById("teacher-room-code-display");
+      const btnClear = document.getElementById("btn-clear-room-code");
+      if (display) {
+        display.textContent = activeRoomCode || "LIBRE";
       }
-
-      const rosters = getRosters();
-      const students = (rosters[chosenDiv] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
-      const optionsHtml = students.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
-
-      if (studentSelect) {
-        studentSelect.disabled = false;
-        studentSelect.innerHTML = `<option value="">-- Seleccioná tu nombre --</option>` + optionsHtml;
+      if (btnClear) {
+        btnClear.classList.toggle("hidden", !activeRoomCode);
       }
-
-      groupSelects.forEach((sel, idx) => {
-        sel.disabled = false;
-        sel.innerHTML = `<option value="">Integrante ${idx + 1}${idx < 2 ? " (obligatorio)" : " (opcional)"}</option>` + optionsHtml;
-      });
+      syncRoomCodeStep3UI();
+      renderTeacherLiveMonitor();
     }
 
-    function toggleGroupMode(isGroup) {
-      const singleCol = document.getElementById("single-student-col");
-      const groupBox = document.getElementById("group-members-box");
-      if (singleCol) singleCol.classList.toggle("hidden", isGroup);
-      if (groupBox) groupBox.classList.toggle("hidden", !isGroup);
-      syncGroupSelectOptions();
+    function syncRoomCodeStep3UI() {
+      const topicWrap = document.getElementById("topic-col-wrap");
+      const codeWrap = document.getElementById("room-code-step3-wrap");
+      const hasCode = Boolean(activeRoomCode);
+      if (topicWrap) {
+        topicWrap.className = hasCode ? "sm:col-span-8" : "sm:col-span-12";
+      }
+      if (codeWrap) {
+        codeWrap.classList.toggle("hidden", !hasCode);
+      }
     }
 
-    function syncGroupSelectOptions() {
-      const selects = Array.from(document.querySelectorAll(".group-member-select"));
-      const selectedValues = selects.map(s => s.value).filter(Boolean);
-      selects.forEach(sel => {
-        const currentVal = sel.value;
-        Array.from(sel.options).forEach(opt => {
-          if (!opt.value) return;
-          opt.disabled = opt.value !== currentVal && selectedValues.includes(opt.value);
+    async function generateNewRoomCode() {
+      const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += alphabet[Math.floor(Math.random() * alphabet.length)];
+      }
+      saveRoomSettingsLocal(code);
+      playSound("lifeline");
+      if (window.__cloudBridge && typeof window.__cloudBridge.syncRoomSettings === "function") {
+        await window.__cloudBridge.syncRoomSettings({
+          activeRoomCode: code,
+          roomUpdatedAt: new Date().toISOString()
         });
-      });
+      }
     }
 
-    function populateTopicFilter() {
-      const topicSelect = document.getElementById("topic-filter-select");
-      if (!topicSelect) return;
-      const topics = state.selectedYear === "3° Año" ? TOPICS_3_ANIO : TOPICS_4_ANIO;
-      topicSelect.innerHTML =
-        `<option value="ALL">Todos los ejes temáticos (10 consignas aleatorias)</option>` +
-        topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    async function clearRoomCode() {
+      saveRoomSettingsLocal("");
+      const input = document.getElementById("room-code-input");
+      if (input) input.value = "";
+      playSound("click");
+      if (window.__cloudBridge && typeof window.__cloudBridge.syncRoomSettings === "function") {
+        await window.__cloudBridge.syncRoomSettings({
+          activeRoomCode: "",
+          roomUpdatedAt: new Date().toISOString()
+        });
+      }
     }
 
-    // ==================== PRESENCIA EN VIVO ====================
+    window.onCloudRoomSettingsUpdated = function(data) {
+      if (!data) return;
+      saveRoomSettingsLocal(data.activeRoomCode || "");
+    };
+
     function getLocalLiveSessions() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_LIVE_SESSIONS_KEY) || "[]");
@@ -5625,6 +5825,7 @@
     function startLivePresence() {
       stopLivePresence();
       const pushBeat = () => {
+        const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
         const payload = {
           id: LOCAL_TAB_SESSION_ID,
           active: true,
@@ -5632,6 +5833,12 @@
           year: state.selectedYear,
           division: state.divisionLabel || "",
           mode: state.selectedMode,
+          modeLabel: meta.label,
+          topic: state.topicLabel || "",
+          roomCode: activeRoomCode || "LIBRE",
+          progress: `${Math.min(state.currentIndex + 1, Math.max(1, state.questions.length))}/${Math.max(1, state.questions.length)}`,
+          score: state.score || 0,
+          isOutsider: Boolean(state.isOutsider),
           lastSeen: Date.now()
         };
         updateLocalLiveSession(payload);
@@ -5640,7 +5847,7 @@
         }
       };
       pushBeat();
-      liveHeartbeatTimer = setInterval(pushBeat, 5000);
+      liveHeartbeatTimer = setInterval(pushBeat, 4000);
     }
 
     function stopLivePresence() {
@@ -5652,6 +5859,89 @@
       if (window.__cloudBridge && typeof window.__cloudBridge.removeLiveSession === "function") {
         window.__cloudBridge.removeLiveSession(LOCAL_TAB_SESSION_ID);
       }
+    }
+
+    // ==================== SELECTORES DEL PASO 3 (DIVISIÓN, ESTUDIANTES Y EJES) ====================
+    function populateDivisionFilter() {
+      const divSelect = document.getElementById("division-filter-select");
+      const studentSelect = document.getElementById("student-select");
+      if (!divSelect) return;
+
+      const divisions = DIVISIONS_BY_YEAR[state.selectedYear] || [];
+      divSelect.innerHTML = `<option value="">-- Elegí tu división --</option>` +
+        divisions.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+
+      if (studentSelect) {
+        studentSelect.innerHTML = `<option value="">-- Primero elegí tu división --</option>`;
+        studentSelect.disabled = true;
+      }
+      resetGroupMemberSelects([]);
+    }
+
+    function onDivisionFilterChange() {
+      const divSelect = document.getElementById("division-filter-select");
+      const studentSelect = document.getElementById("student-select");
+      const chosenDiv = divSelect?.value || "";
+      const rosters = getRosters();
+      const students = (rosters[chosenDiv] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
+
+      if (studentSelect) {
+        if (!chosenDiv) {
+          studentSelect.innerHTML = `<option value="">-- Primero elegí tu división --</option>`;
+          studentSelect.disabled = true;
+        } else {
+          studentSelect.innerHTML = `<option value="">-- Elegí tu nombre (${students.length}) --</option>` +
+            students.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+          studentSelect.disabled = false;
+        }
+      }
+      resetGroupMemberSelects(students);
+    }
+
+    function toggleGroupMode(enabled) {
+      const singleCol = document.getElementById("single-student-col");
+      const groupBox = document.getElementById("group-members-box");
+      if (singleCol) singleCol.classList.toggle("hidden", enabled);
+      if (groupBox) groupBox.classList.toggle("hidden", !enabled);
+
+      const chosenDiv = document.getElementById("division-filter-select")?.value || "";
+      const rosters = getRosters();
+      const students = (rosters[chosenDiv] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
+      resetGroupMemberSelects(students);
+    }
+
+    function resetGroupMemberSelects(students) {
+      const selects = Array.from(document.querySelectorAll(".group-member-select"));
+      selects.forEach((sel, idx) => {
+        if (!students || students.length === 0) {
+          sel.innerHTML = `<option value="">Integrante ${idx + 1}</option>`;
+          sel.disabled = true;
+        } else {
+          sel.innerHTML = `<option value="">-- Integrante ${idx + 1} ${idx < 2 ? "(obligatorio)" : "(opcional)"} --</option>` +
+            students.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+          sel.disabled = false;
+        }
+      });
+    }
+
+    function syncGroupSelectOptions() {
+      const selects = Array.from(document.querySelectorAll(".group-member-select"));
+      const chosenValues = selects.map(s => s.value).filter(Boolean);
+      selects.forEach(sel => {
+        const ownVal = sel.value;
+        Array.from(sel.options).forEach(opt => {
+          if (!opt.value) return;
+          opt.disabled = opt.value !== ownVal && chosenValues.includes(opt.value);
+        });
+      });
+    }
+
+    function populateTopicFilter() {
+      const topicSelect = document.getElementById("topic-filter-select");
+      if (!topicSelect) return;
+      const topics = state.selectedYear === "4° Año" ? TOPICS_4_ANIO : TOPICS_3_ANIO;
+      topicSelect.innerHTML = `<option value="ALL">Todos los ejes temáticos (mezclado)</option>` +
+        topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
     }
 
     function getActiveLiveSessionsCount() {
@@ -5696,6 +5986,82 @@
       if (hudLive) {
         hudLive.textContent = `En vivo: ${Math.max(1, count)}`;
       }
+
+      const teacherTabBadge = document.getElementById("teacher-live-tab-badge");
+      if (teacherTabBadge) {
+        teacherTabBadge.textContent = String(count);
+      }
+
+      if (state.teacherUnlocked && state.teacherActiveTab === "live") {
+        renderTeacherLiveMonitor();
+      }
+    }
+
+    function renderTeacherLiveMonitor() {
+      const listWrap = document.getElementById("teacher-live-list");
+      const summaryEl = document.getElementById("teacher-live-summary");
+      const alertsEl = document.getElementById("teacher-live-alerts");
+      if (!listWrap) return;
+
+      const activeList = getActiveLiveSessionsCount();
+      if (summaryEl) {
+        summaryEl.textContent = `${activeList.length} participante(s) conectado(s) en este momento`;
+      }
+
+      // Detectar nombres duplicados conectados simultáneamente
+      const nameCounts = new Map();
+      activeList.forEach(s => {
+        const norm = String(s.playerName || "").trim().toLowerCase();
+        nameCounts.set(norm, (nameCounts.get(norm) || 0) + 1);
+      });
+      const duplicatedNames = Array.from(nameCounts.entries())
+        .filter(([, cnt]) => cnt > 1)
+        .map(([name]) => name);
+
+      if (alertsEl) {
+        if (duplicatedNames.length > 0) {
+          alertsEl.innerHTML = `<strong>⚠️ Alerta de sesión duplicada detectada:</strong> Hay más de una conexión activa con el mismo nombre (${duplicatedNames.map(n => escapeHtml(n.toUpperCase())).join(", ")}).`;
+          alertsEl.classList.remove("hidden");
+        } else {
+          alertsEl.classList.add("hidden");
+        }
+      }
+
+      if (activeList.length === 0) {
+        listWrap.innerHTML = `<p class="text-stone-600 py-5 text-center bg-white rounded-xl border border-stone-200">No hay estudiantes conectados jugando en este instante.</p>`;
+        return;
+      }
+
+      listWrap.innerHTML = activeList.map(s => {
+        const norm = String(s.playerName || "").trim().toLowerCase();
+        const isDuplicate = (nameCounts.get(norm) || 0) > 1;
+        const borderClass = isDuplicate ? "border-red-500 bg-red-50/70" : "border-stone-200 bg-white";
+        const codeTag = s.roomCode && s.roomCode !== "LIBRE"
+          ? `<span class="px-2 py-0.5 rounded bg-stone-900 text-amber-200 font-typewriter text-[10px] font-bold">SALA ${escapeHtml(s.roomCode)}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-semibold">LIBRE</span>`;
+        const dupTag = isDuplicate
+          ? `<span class="px-2 py-0.5 rounded bg-red-700 text-white text-[10px] font-bold uppercase">⚠️ Duplicado</span>`
+          : "";
+        return `
+          <div class="p-3 rounded-xl border ${borderClass} flex flex-wrap items-center justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                <span class="font-bold text-stone-900 truncate">${escapeHtml(s.playerName)}</span>
+                ${dupTag}
+                ${codeTag}
+              </div>
+              <div class="text-[11px] text-stone-600">
+                ${escapeHtml(s.division || s.year)} · ${escapeHtml(s.modeLabel || s.mode || "")} · ${escapeHtml(s.topic || "General")}
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-extrabold text-stone-900">Consigna ${escapeHtml(s.progress || "1/10")}</div>
+              <div class="text-[11px] font-bold text-red-800">${s.score || 0} pts</div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     window.onCloudLiveUpdated = function() {
@@ -5710,6 +6076,26 @@
     function startGame() {
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
+
+      if (activeRoomCode) {
+        const enteredCode = (document.getElementById("room-code-input")?.value || "").trim().toUpperCase();
+        if (!enteredCode) {
+          if (errEl) {
+            errEl.textContent = "Ingresá el código de sala de 4 caracteres anotado en el pizarrón.";
+            errEl.classList.remove("hidden");
+          }
+          playSound("wrong");
+          return;
+        }
+        if (enteredCode !== activeRoomCode) {
+          if (errEl) {
+            errEl.textContent = "El código de sala ingresado no coincide con el de la clase activa.";
+            errEl.classList.remove("hidden");
+          }
+          playSound("wrong");
+          return;
+        }
+      }
 
       if (state.isOutsider && state.outsiderData) {
         state.playerLabel = `${state.outsiderData.name} (Outsider)`;
@@ -5868,9 +6254,9 @@
       const opts = q.type === "vf" ? q.options.slice() : shuffleArray(q.options);
       container.innerHTML = opts.map((opt, idx) => `
         <button type="button" data-option="${escapeHtml(opt)}" onclick="submitOptionAnswer(this)"
-          class="option-btn w-full text-left p-4 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 hover:border-amber-700 transition font-medium text-sm text-stone-900 cursor-pointer flex items-start gap-3">
+          class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 hover:border-amber-700 transition font-medium text-xs sm:text-sm text-stone-900 cursor-pointer flex items-start gap-2.5 sm:gap-3 min-h-[52px]">
           <span class="w-6 h-6 rounded-full bg-[#efe3c8] border border-[#c2a87e] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
-          <span>${escapeHtml(opt)}</span>
+          <span class="leading-snug">${escapeHtml(opt)}</span>
         </button>
       `).join("");
     }
@@ -5882,29 +6268,77 @@
         [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
       }
       container.innerHTML = `
-        <p class="text-xs text-stone-600">Usá las flechas ↑ y ↓ para ubicar los hechos desde el más antiguo (arriba) hasta el más reciente (abajo):</p>
-        <div id="order-items-list" class="space-y-2">
+        <p class="text-xs text-stone-600">Usá las flechas ↑ y ↓ (o tocá las tarjetas para intercambiar) desde el hecho más antiguo (1) al más reciente:</p>
+        <div id="order-items-list" class="space-y-2.5">
           ${shuffled.map((item, idx) => `
-            <div data-item="${escapeHtml(item)}" class="order-row flex items-center justify-between gap-2 p-3.5 rounded-xl border border-[#c3ab84] bg-white text-sm">
-              <div class="flex items-center gap-2.5">
+            <div data-item="${escapeHtml(item)}" onclick="handleOrderRowTap(this, event)" class="order-row flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl border border-[#c3ab84] bg-white text-xs sm:text-sm transition cursor-pointer select-none">
+              <div class="flex items-center gap-2.5 min-w-0">
                 <span class="order-pos w-6 h-6 rounded-full bg-stone-800 text-amber-100 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
-                <span class="font-medium text-stone-900">${escapeHtml(item)}</span>
+                <span class="font-medium text-stone-900 leading-snug">${escapeHtml(item)}</span>
               </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="moveOrderItem(this, -1)" class="px-2 py-1 rounded border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-bold cursor-pointer" title="Subir">↑</button>
-                <button type="button" onclick="moveOrderItem(this, 1)" class="px-2 py-1 rounded border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-bold cursor-pointer" title="Bajar">↓</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="event.stopPropagation(); moveOrderItem(this, -1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-stone-300 bg-stone-100 active:bg-amber-200 hover:bg-stone-200 text-sm font-bold cursor-pointer flex items-center justify-center" title="Subir" aria-label="Subir elemento">↑</button>
+                <button type="button" onclick="event.stopPropagation(); moveOrderItem(this, 1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-stone-300 bg-stone-100 active:bg-amber-200 hover:bg-stone-200 text-sm font-bold cursor-pointer flex items-center justify-center" title="Bajar" aria-label="Bajar elemento">↓</button>
               </div>
             </div>
           `).join("")}
         </div>
-        <button id="btn-submit-order" type="button" onclick="submitOrderAnswer()" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+        <button id="btn-submit-order" type="button" onclick="submitOrderAnswer()" class="btn-primary w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl text-sm sm:text-xs font-bold cursor-pointer text-center">
           Confirmar orden cronológico ✓
         </button>
       `;
     }
 
+    let selectedOrderRow = null;
+
+    function handleOrderRowTap(row, event) {
+      if (state.answered) return;
+      if (event && event.target && event.target.closest("button")) return;
+      const list = document.getElementById("order-items-list");
+      if (!list || !row) return;
+
+      if (!selectedOrderRow) {
+        selectedOrderRow = row;
+        row.classList.add("ring-2", "ring-amber-600", "bg-amber-50");
+        playSound("click");
+        return;
+      }
+
+      if (selectedOrderRow === row) {
+        row.classList.remove("ring-2", "ring-amber-600", "bg-amber-50");
+        selectedOrderRow = null;
+        playSound("click");
+        return;
+      }
+
+      // Intercambiar posiciones entre la tarjeta seleccionada y la tocada
+      const rows = Array.from(list.children);
+      const idxA = rows.indexOf(selectedOrderRow);
+      const idxB = rows.indexOf(row);
+      if (idxA >= 0 && idxB >= 0) {
+        const placeholder = document.createElement("div");
+        list.insertBefore(placeholder, selectedOrderRow);
+        list.insertBefore(selectedOrderRow, row);
+        list.insertBefore(row, placeholder);
+        list.removeChild(placeholder);
+      }
+
+      selectedOrderRow.classList.remove("ring-2", "ring-amber-600", "bg-amber-50");
+      selectedOrderRow = null;
+      playSound("click");
+
+      Array.from(list.children).forEach((r, i) => {
+        const badge = r.querySelector(".order-pos");
+        if (badge) badge.textContent = String(i + 1);
+      });
+    }
+
     function moveOrderItem(btn, delta) {
       if (state.answered) return;
+      if (selectedOrderRow) {
+        selectedOrderRow.classList.remove("ring-2", "ring-amber-600", "bg-amber-50");
+        selectedOrderRow = null;
+      }
       playSound("click");
       const row = btn.closest(".order-row");
       const list = document.getElementById("order-items-list");
@@ -6430,7 +6864,7 @@
     }
 
     // ==================== ACCESO DOCENTE (VERIFICACIÓN POR HASH SHA-256) ====================
-    function openTeacherModal(defaultTab = "history") {
+    function openTeacherModal(defaultTab = "live") {
       playSound("click");
       state.teacherActiveTab = defaultTab;
       const modal = document.getElementById("modal-teacher");
@@ -6550,24 +6984,37 @@
 
     function switchTeacherTab(tabName) {
       state.teacherActiveTab = tabName;
+      const isLive = tabName === "live";
       const isHistory = tabName === "history";
-      document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
-      document.getElementById("teacher-pane-roster")?.classList.toggle("hidden", isHistory);
+      const isRoster = tabName === "roster";
 
+      document.getElementById("teacher-pane-live")?.classList.toggle("hidden", !isLive);
+      document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
+      document.getElementById("teacher-pane-roster")?.classList.toggle("hidden", !isRoster);
+
+      const btnLive = document.getElementById("tab-teacher-live");
       const btnHist = document.getElementById("tab-teacher-history");
       const btnRost = document.getElementById("tab-teacher-roster");
+
+      if (btnLive) {
+        btnLive.className = isLive
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer inline-flex items-center gap-1.5";
+      }
       if (btnHist) {
         btnHist.className = isHistory
           ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       }
       if (btnRost) {
-        btnRost.className = !isHistory
+        btnRost.className = isRoster
           ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
           : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
       }
 
-      if (isHistory) {
+      if (isLive) {
+        syncRoomCodeUI();
+      } else if (isHistory) {
         renderTeacherHistory();
       } else {
         renderRosterEditor();
@@ -6728,13 +7175,78 @@
       }
     }
 
+    // ==================== IMAGEN DE PORTADA EN EL INICIO ====================
+    function applyHeroImage(url) {
+      const img = document.getElementById("home-hero-img");
+      const svgBox = document.getElementById("home-hero-svg");
+      const input = document.getElementById("teacher-hero-url-input");
+      const cleanUrl = (url || "").trim();
+      if (input && input.value !== cleanUrl) {
+        input.value = cleanUrl;
+      }
+      if (!img || !svgBox) return;
+
+      if (cleanUrl) {
+        img.src = cleanUrl;
+        img.classList.remove("hidden");
+        svgBox.classList.add("hidden");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        svgBox.classList.remove("hidden");
+      }
+    }
+
+    function handleHeroImageError() {
+      const img = document.getElementById("home-hero-img");
+      const svgBox = document.getElementById("home-hero-svg");
+      if (img) img.classList.add("hidden");
+      if (svgBox) svgBox.classList.remove("hidden");
+    }
+
+    function saveCustomHeroImage() {
+      const input = document.getElementById("teacher-hero-url-input");
+      const url = (input?.value || "").trim();
+      try {
+        if (url) {
+          localStorage.setItem(STORAGE_HERO_IMG_KEY, url);
+        } else {
+          localStorage.removeItem(STORAGE_HERO_IMG_KEY);
+        }
+      } catch (e) {}
+      applyHeroImage(url);
+      playSound("correct");
+      const msg = document.getElementById("history-action-msg");
+      if (msg) {
+        msg.textContent = url ? "Imagen de portada actualizada." : "Se restauró la ilustración histórica por defecto.";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    function resetCustomHeroImage() {
+      try {
+        localStorage.removeItem(STORAGE_HERO_IMG_KEY);
+      } catch (e) {}
+      applyHeroImage("");
+      playSound("click");
+      const msg = document.getElementById("history-action-msg");
+      if (msg) {
+        msg.textContent = "Ilustración histórica restaurada.";
+        msg.classList.remove("hidden");
+      }
+    }
+
     // Inicialización al cargar
     document.addEventListener("DOMContentLoaded", () => {
+      try {
+        applyHeroImage(localStorage.getItem(STORAGE_HERO_IMG_KEY) || "");
+      } catch (e) {}
+      loadSavedRoomSettings();
       updateMistakesBadge();
       syncSoundButtonsUI();
       applyTeacherLockUI();
       refreshLiveIndicators();
-      setInterval(refreshLiveIndicators, 5000);
+      setInterval(refreshLiveIndicators, 4000);
     });
   </script>
 </body>
