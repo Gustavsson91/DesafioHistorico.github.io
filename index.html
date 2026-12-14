@@ -454,6 +454,7 @@
       </div>
 
       <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
+      <p id="identity-correction-msg" class="text-xs text-amber-900 font-semibold hidden"></p>
       <p id="game-status-msg" class="text-xs text-amber-900 font-medium hidden"></p>
 
       <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
@@ -821,6 +822,13 @@
             </div>
           </div>
 
+          <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2">
+            <div>
+              <h4 class="text-xs font-bold text-amber-950">Opciones incorrectas más elegidas</h4>
+              <p class="text-[11px] text-stone-600">Repeticiones por pregunta y eje, a partir de las respuestas guardadas en nuevas partidas.</p>
+            </div>
+            <div id="wrong-option-insights" class="space-y-2 text-xs"></div>
+          </div>
           <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
           <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
         </div>
@@ -1121,6 +1129,21 @@
       }
     }
 
+    async function requestNameCorrectionFromCloud(sessionId) {
+      if (!cloudReady || !currentUser || !firebaseDb || !sessionId) return false;
+      try {
+        const sessionRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "live_sessions", sessionId);
+        await setDoc(sessionRef, {
+          nameCorrectionRequested: true,
+          nameCorrectionRequestedAt: new Date().toISOString()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error solicitando corrección de nombre:", err);
+        return false;
+      }
+    }
+
     async function removeLiveSessionFromCloud(sessionId) {
       if (!cloudReady || !currentUser || !firebaseDb) return;
       try {
@@ -1153,19 +1176,22 @@
           createdAt: attemptRecord.createdAt || new Date().toISOString()
         });
 
-        // Actualizar mejor puntaje del jugador para ese año y modalidad
-        const safeKey = `${attemptRecord.playerName}_${attemptRecord.year}_${attemptRecord.mode}`
-          .toLowerCase()
-          .replace(/[^a-z0-9_]/g, "_");
-        const existingBest = remoteLeaderboard.find(r => r.id === safeKey);
-        if (!existingBest || (attemptRecord.score || 0) >= (existingBest.score || 0)) {
-          const lbRef = doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", safeKey);
-          await setDoc(lbRef, {
-            ...attemptRecord,
-            id: safeKey,
-            uid,
-            updatedAt: new Date().toISOString()
-          });
+        // Las partidas grupales se guardan en el historial, pero no compiten en el ranking.
+        const isGroupAttempt = Boolean(attemptRecord.isGroup) || String(attemptRecord.playerName || "").startsWith("Equipo (");
+        if (!isGroupAttempt) {
+          const safeKey = [attemptRecord.playerName, attemptRecord.year, attemptRecord.mode].join("_")
+            .toLowerCase()
+            .replace(/[^a-z0-9_]/g, "_");
+          const existingBest = remoteLeaderboard.find(r => r.id === safeKey);
+          if (!existingBest || (attemptRecord.score || 0) >= (existingBest.score || 0)) {
+            const lbRef = doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", safeKey);
+            await setDoc(lbRef, {
+              ...attemptRecord,
+              id: safeKey,
+              uid,
+              updatedAt: new Date().toISOString()
+            });
+          }
         }
 
         return { savedCloud: true, uid };
@@ -1204,6 +1230,7 @@
       getRemoteAttempts: () => remoteAttempts.slice(),
       getRemoteLiveSessions: () => remoteLiveSessions.slice(),
       syncLiveSession: syncLiveSessionToCloud,
+      requestNameCorrection: requestNameCorrectionFromCloud,
       removeLiveSession: removeLiveSessionFromCloud,
       syncSoundProfile: syncSoundProfileToCloud,
       syncHeroImage: syncHeroImageToCloud,
@@ -5747,6 +5774,7 @@
       isOutsider: false,
       outsiderData: null,
       questions: [],
+      questionResponses: [],
       currentIndex: 0,
       score: 0,
       correctCount: 0,
@@ -5769,7 +5797,9 @@
       waitingRoomCode: "",
       lobbyCountdownTimer: null,
       lobbyStartAt: 0,
-      lastSessionMistakesCount: 0
+      lastSessionMistakesCount: 0,
+      requiresRosterIdentity: false,
+      nameCorrectionHandled: false
     };
 
     const MODE_META = {
@@ -5877,6 +5907,13 @@
       const email = (emailInput?.value || "").trim();
       const track = trackSelect?.value || "3° Año";
 
+      if (state.requiresRosterIdentity) {
+        if (errEl) {
+          errEl.textContent = "El docente pidió que vuelvas a ingresar con tu nombre de la nómina del curso.";
+          errEl.classList.remove("hidden");
+        }
+        return;
+      }
       if (name.length < 3) {
         if (errEl) {
           errEl.textContent = "Ingresá tu nombre y apellido completo para continuar.";
@@ -6152,6 +6189,7 @@
           progress: presenceStatus === "waiting" ? "En espera" : `${Math.min(state.currentIndex + 1, Math.max(1, state.questions.length))}/${Math.max(1, state.questions.length)}`,
           score: state.score || 0,
           isOutsider: Boolean(state.isOutsider),
+          nameCorrectionRequested: false,
           lastSeen: Date.now()
         };
         updateLocalLiveSession(payload);
@@ -6305,6 +6343,15 @@
       }
     }
 
+    async function requestParticipantNameCorrection(sessionId) {
+      const cloud = window.__cloudBridge;
+      const sent = Boolean(cloud && cloud.isReady() && typeof cloud.requestNameCorrection === "function" && await cloud.requestNameCorrection(sessionId));
+      setTeacherRoomMessage(sent
+        ? "Se pidió al participante que vuelva a ingresar con su nombre de la nómina."
+        : "No se pudo enviar la solicitud. Verificá que haya conexión con la sala.", !sent);
+      if (sent) playSound("click");
+    }
+
     function renderTeacherLiveMonitor() {
       const listWrap = document.getElementById("teacher-live-list");
       const summaryEl = document.getElementById("teacher-live-summary");
@@ -6371,16 +6418,57 @@
                 ${escapeHtml(s.division || s.year)} · ${escapeHtml(s.modeLabel || s.mode || "")} · ${escapeHtml(s.topic || "General")}
               </div>
             </div>
-            <div class="text-right shrink-0">
+            <div class="text-right shrink-0 space-y-1.5">
               <div class="font-extrabold text-stone-900">${isWaiting ? "Esperando inicio" : `Consigna ${escapeHtml(s.progress || "1/10")}`}</div>
               <div class="text-[11px] font-bold text-red-800">${s.score || 0} pts</div>
+              <button type="button" onclick="requestParticipantNameCorrection('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[10px] font-bold text-amber-950 cursor-pointer">Pedir reingreso con nombre</button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    window.onCloudLiveUpdated = function() {
+    function handleNameCorrectionRequest() {
+      if (state.nameCorrectionHandled) return;
+      state.nameCorrectionHandled = true;
+      state.requiresRosterIdentity = true;
+      state.isOutsider = false;
+      state.outsiderData = null;
+      state.playerLabel = "";
+      state.score = 0;
+      state.correctCount = 0;
+      state.currentIndex = 0;
+      state.questions = [];
+      state.isWaitingInLobby = false;
+      state.waitingRoomCode = "";
+      if (state.lobbyCountdownTimer) clearInterval(state.lobbyCountdownTimer);
+      state.lobbyCountdownTimer = null;
+      clearInterval(state.timerId);
+      stopLivePresence();
+      const groupMode = document.getElementById("group-mode-checkbox");
+      if (groupMode) {
+        groupMode.checked = false;
+        toggleGroupMode(false);
+      }
+      const studentSelect = document.getElementById("student-select");
+      const divisionSelect = document.getElementById("division-filter-select");
+      if (studentSelect) studentSelect.value = "";
+      if (divisionSelect) divisionSelect.value = "";
+      goStep3();
+      const msg = document.getElementById("identity-correction-msg");
+      if (msg) {
+        msg.textContent = "El docente te pidió volver a ingresar con tu nombre de la nómina. Elegí tu división y nombre, y volvé a entrar a la sala.";
+        msg.classList.remove("hidden");
+      }
+    }
+
+    window.onCloudLiveUpdated = function(rows = []) {
+      const ownSession = Array.isArray(rows) ? rows.find(session => session && session.id === LOCAL_TAB_SESSION_ID) : null;
+      if (ownSession && ownSession.nameCorrectionRequested && ownSession.active) {
+        handleNameCorrectionRequest();
+      } else if (ownSession && !ownSession.nameCorrectionRequested) {
+        state.nameCorrectionHandled = false;
+      }
       refreshLiveIndicators();
     };
 
@@ -6513,6 +6601,10 @@
           state.divisionLabel = chosenDiv;
         }
       }
+      if (state.requiresRosterIdentity && !state.isOutsider) {
+        state.requiresRosterIdentity = false;
+        document.getElementById("identity-correction-msg")?.classList.add("hidden");
+      }
 
       if (!isModeAvailable(state.selectedMode)) {
         goStep2();
@@ -6532,6 +6624,7 @@
       }
 
       state.questions = assignBalancedAnswerPositions(shuffleArray(pool).slice(0, 10));
+      state.questionResponses = [];
       state.topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
       state.currentIndex = 0;
       state.score = 0;
@@ -6786,6 +6879,19 @@
       playSound("lifeline");
     }
 
+    function recordQuestionResponse(q, selectedOption, isCorrect) {
+      if (!q || !["mc", "vf"].includes(q.type)) return;
+      state.questionResponses.push({
+        questionId: q.id,
+        prompt: q.prompt,
+        year: q.year,
+        topic: q.topic,
+        type: q.type,
+        selectedOption,
+        isCorrect: Boolean(isCorrect)
+      });
+    }
+
     function submitOptionAnswer(btn) {
       if (state.answered) return;
       state.answered = true;
@@ -6794,6 +6900,7 @@
       const q = state.questions[state.currentIndex];
       const chosen = btn.dataset.option;
       const isCorrect = chosen === q.answer;
+      recordQuestionResponse(q, chosen, isCorrect);
 
       document.querySelectorAll(".option-btn").forEach(b => {
         b.disabled = true;
@@ -6869,7 +6976,8 @@
         }
 
         feedbackBox.className = "p-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950 text-sm";
-        feedbackBox.innerHTML = `<strong>¡Correcto! +${gained} pts</strong>${q.hint ? `<p class="text-xs mt-1">${escapeHtml(q.hint)}</p>` : ""}`;
+        feedbackBox.innerHTML = "<strong>¡Correcto! +" + gained + " pts</strong>" +
+          (q.hint ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(q.hint) + "</p>" : "");
       } else {
         playSound("wrong");
         if (meta.hasLives) {
@@ -6888,7 +6996,7 @@
         feedbackBox.className = "p-4 rounded-xl border border-red-400 bg-red-50 text-red-950 text-sm";
         feedbackBox.innerHTML = `<strong>${timedOut ? "⏱️ ¡Tiempo agotado!" : "✗ Respuesta incorrecta"}</strong>
           <p class="text-xs mt-1"><strong>Respuesta correcta:</strong> ${escapeHtml(rightText)}</p>
-          ${q.hint ? `<p class="text-xs mt-1 italic">${escapeHtml(q.hint)}</p>` : ""}`;
+          ${q.hint ? `<p class="text-xs mt-1"><strong>Explicación:</strong> ${escapeHtml(q.hint)}</p>` : ""}`;
       }
 
       document.getElementById("hud-score").textContent = `${state.score} pts`;
@@ -6947,6 +7055,8 @@
         correct: state.correctCount,
         total: state.questions.length,
         isOutsider: Boolean(state.isOutsider),
+        isGroup: String(state.playerLabel || "").startsWith("Equipo ("),
+        questionResponses: state.questionResponses.slice(),
         createdAt: new Date().toISOString()
       };
 
@@ -6975,10 +7085,14 @@
       }
     }
 
+    function isGroupGameRecord(record) {
+      return Boolean(record && (record.isGroup || String(record.playerName || "").startsWith("Equipo (")));
+    }
+
     function getLocalLeaderboard() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_LEADERBOARD_KEY) || "[]");
-        return Array.isArray(raw) ? raw : [];
+        return Array.isArray(raw) ? raw.filter(record => !isGroupGameRecord(record)) : [];
       } catch (e) {
         return [];
       }
@@ -6989,6 +7103,7 @@
         const attempts = getLocalAttempts();
         attempts.unshift(record);
         localStorage.setItem(STORAGE_ATTEMPTS_KEY, JSON.stringify(attempts.slice(0, 500)));
+        if (isGroupGameRecord(record)) return;
 
         const lb = getLocalLeaderboard();
         const key = `${record.playerName}_${record.year}_${record.mode}`.toLowerCase();
@@ -7007,7 +7122,7 @@
     function getConsolidatedLeaderboard() {
       const map = new Map();
       const addRow = (r) => {
-        if (!r || !r.playerName) return;
+        if (!r || !r.playerName || isGroupGameRecord(r)) return;
         const key = `${r.playerName}_${r.year}_${r.mode}`.toLowerCase();
         const existing = map.get(key);
         if (!existing || (r.score || 0) >= (existing.score || 0)) {
@@ -7159,6 +7274,7 @@
       state.playerLabel = state.playerLabel || "Repaso Personal";
       state.divisionLabel = state.divisionLabel || "Práctica de Errores";
       state.questions = assignBalancedAnswerPositions(shuffleArray(matched));
+      state.questionResponses = [];
       state.currentIndex = 0;
       state.score = 0;
       state.correctCount = 0;
@@ -7508,10 +7624,50 @@
       await persistGameAvailability();
     }
 
+    function renderWrongOptionInsights(rows) {
+      const wrap = document.getElementById("wrong-option-insights");
+      if (!wrap) return;
+      const counts = new Map();
+      let savedResponses = 0;
+      rows.forEach(attempt => {
+        const responses = Array.isArray(attempt.questionResponses) ? attempt.questionResponses : [];
+        savedResponses += responses.length;
+        responses.forEach(response => {
+          if (!response || response.isCorrect || !response.selectedOption) return;
+          const key = JSON.stringify([response.questionId, response.selectedOption]);
+          const existing = counts.get(key) || {
+            prompt: response.prompt || response.questionId || "Consigna",
+            option: response.selectedOption,
+            year: response.year || attempt.year || "",
+            topic: response.topic || attempt.topic || "",
+            count: 0
+          };
+          existing.count += 1;
+          counts.set(key, existing);
+        });
+      });
+      if (savedResponses === 0) {
+        wrap.innerHTML = '<p class="text-stone-600">Las partidas anteriores no guardaron las opciones elegidas. Este informe se completará con las próximas partidas.</p>';
+        return;
+      }
+      const top = Array.from(counts.values()).sort((a, b) => b.count - a.count || a.prompt.localeCompare(b.prompt, "es")).slice(0, 10);
+      if (top.length === 0) {
+        wrap.innerHTML = '<p class="text-stone-600">Todavía no se repitieron opciones incorrectas en las partidas registradas.</p>';
+        return;
+      }
+      wrap.innerHTML = top.map(item =>
+        '<div class="p-2.5 rounded-lg bg-white border border-amber-100 space-y-1">' +
+          '<div class="flex flex-wrap items-center justify-between gap-1"><span class="font-semibold text-stone-700">' + escapeHtml(item.year) + " · " + escapeHtml(item.topic) + '</span><span class="font-bold text-amber-900">Elegida ' + item.count + " " + (item.count === 1 ? "vez" : "veces") + '</span></div>' +
+          '<p class="font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p>' +
+          '<p class="text-red-800">Opción: ' + escapeHtml(item.option) + '</p></div>'
+      ).join("");
+    }
+
     function renderTeacherHistory() {
       const wrap = document.getElementById("history-table-wrap");
       if (!wrap) return;
       const rows = getConsolidatedAttempts();
+      renderWrongOptionInsights(rows);
       if (rows.length === 0) {
         wrap.innerHTML = `<p class="text-stone-600 py-4 text-center">No hay partidas registradas aún.</p>`;
         return;
