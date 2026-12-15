@@ -3035,7 +3035,7 @@
       try {
         const result = await validateSecureCurrentAnswer({ words: selectedWords });
         state.validationPending = false;
-        recordQuestionResponse(q, selectedWords.join(" · "), result.isCorrect, { selectedWords });
+        recordQuestionResponse(q, selectedWords.join(" · "), result.isCorrect, { selectedWords, scoreRatio: result.scoreRatio });
         resolveAnswerOutcome(q, result.isCorrect, false, result);
       } catch (error) {
         state.validationPending = false;
@@ -3222,7 +3222,7 @@
       try {
         const result = await validateSecureCurrentAnswer({ answer: state.vfChosenAnswer, justification: chosenJustification });
         state.validationPending = false;
-        recordQuestionResponse(q, chosenJustification, result.isCorrect, { selectedAnswer: state.vfChosenAnswer, selectedJustification: chosenJustification, answerCorrect: state.vfChosenAnswer === result.correctAnswer, justificationCorrect: chosenJustification === result.correctJustification });
+        recordQuestionResponse(q, chosenJustification, result.isCorrect, { selectedAnswer: state.vfChosenAnswer, selectedJustification: chosenJustification, answerCorrect: state.vfChosenAnswer === result.correctAnswer, justificationCorrect: chosenJustification === result.correctJustification, scoreRatio: result.scoreRatio });
         document.querySelectorAll(".vf-justification-btn").forEach(optionButton => {
           optionButton.disabled = true;
           if (optionButton.dataset.justification === result.correctJustification) optionButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
@@ -3275,7 +3275,7 @@
       try {
         const result = await validateSecureCurrentAnswer({ order: userOrder });
         state.validationPending = false;
-        recordQuestionResponse(q, userOrder.join(" → "), result.isCorrect, { selectedOrder: userOrder });
+        recordQuestionResponse(q, userOrder.join(" → "), result.isCorrect, { selectedOrder: userOrder, scoreRatio: result.scoreRatio });
         rows.forEach((row, index) => {
           const right = row.dataset.item === result.correctOrder[index];
           row.classList.remove("bg-white");
@@ -3321,12 +3321,13 @@
       const feedbackBox = document.getElementById("feedback-box");
       const btnNext = document.getElementById("btn-next");
       const explanation = secureResult.explanation || "";
+      const scoreRatio = isCorrect ? 1 : Math.max(0, Math.min(1, Number(secureResult.scoreRatio) || 0));
+      const timeRatio = state.questionDuration > 0 ? state.timeLeft / state.questionDuration : 0;
+      const bonus = meta.speedBonus ? Math.round(timeRatio * meta.duration * 5 * meta.speedBonus) : 0;
+      const gained = scoreRatio > 0 ? Math.round((100 + bonus) * scoreRatio) : 0;
+      if (gained) state.score += gained;
       if (isCorrect) {
         playSound("correct");
-        const timeRatio = state.questionDuration > 0 ? state.timeLeft / state.questionDuration : 0;
-        const bonus = meta.speedBonus ? Math.round(timeRatio * meta.duration * 5 * meta.speedBonus) : 0;
-        const gained = 100 + bonus;
-        state.score += gained;
         state.correctCount += 1;
         if (state.isMistakePractice) removeMistakeById(q.id);
         feedbackBox.className = "p-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950 text-sm";
@@ -3340,8 +3341,14 @@
         recordMistake(q, secureResult);
         state.lastSessionMistakesCount += 1;
         const rightText = secureResult.correctText || (q.type === "order" ? (secureResult.correctOrder || []).map((item, index) => (index + 1) + ". " + item).join(" → ") : q.type === "fill" ? (secureResult.correctFillAnswers || []).join(" · ") : q.type === "vf" ? secureResult.correctAnswer + " — " + secureResult.correctJustification : secureResult.correctAnswer);
-        feedbackBox.className = "p-4 rounded-xl border border-red-400 bg-red-50 text-red-950 text-sm";
-        feedbackBox.innerHTML = '<strong>' + (timedOut ? "⏱️ ¡Tiempo agotado!" : "✗ Respuesta incorrecta") + "</strong><p class=\"text-xs mt-1\"><strong>Respuesta correcta:</strong> " + escapeHtml(rightText) + "</p>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
+        if (scoreRatio > 0) {
+          feedbackBox.className = "p-4 rounded-xl border border-amber-400 bg-amber-50 text-amber-950 text-sm";
+          const units = secureResult.correctUnits + "/" + secureResult.totalUnits;
+          feedbackBox.innerHTML = '<strong>Respuesta parcialmente correcta · ' + units + ' · +' + gained + ' pts</strong><p class="text-xs mt-1"><strong>Respuesta completa:</strong> ' + escapeHtml(rightText) + "</p>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
+        } else {
+          feedbackBox.className = "p-4 rounded-xl border border-red-400 bg-red-50 text-red-950 text-sm";
+          feedbackBox.innerHTML = '<strong>' + (timedOut ? "⏱️ ¡Tiempo agotado!" : "✗ Respuesta incorrecta") + "</strong><p class=\"text-xs mt-1\"><strong>Respuesta correcta:</strong> " + escapeHtml(rightText) + "</p>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
+        }
       }
       document.getElementById("hud-score").textContent = state.score + " pts";
       feedbackBox.classList.remove("hidden");
