@@ -2797,7 +2797,10 @@
 
       document.getElementById("question-progress").textContent =
         `Consigna ${state.currentIndex + 1} de ${state.questions.length} · ${q.topic}`;
-      document.getElementById("question-text").textContent = q.prompt;
+      const questionTitle = String(q.prompt || "").replace(/^[\s:–—-]+/, "");
+      document.getElementById("question-text").textContent = q.type === "order" && !/^orden[áa] cronol[oó]gicamente\b/i.test(questionTitle)
+        ? "Ordená cronológicamente: " + questionTitle
+        : questionTitle;
 
       const lifelinesBar = document.getElementById("lifelines-bar");
       const btn5050 = document.getElementById("btn-5050");
