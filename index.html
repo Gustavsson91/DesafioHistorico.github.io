@@ -837,6 +837,23 @@
             </div>
           </div>
           <p id="hero-image-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
+
+          <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
+            <div>
+              <div class="text-xs font-bold text-stone-800">🔑 Clave docente</div>
+              <p class="text-[11px] text-stone-500">Cambiá la clave de acceso a este panel. Se guarda solo en este dispositivo y navegador. Conviene usar 8 o más caracteres.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="pwd-current" type="password" autocomplete="off" placeholder="Clave actual" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
+              <input id="pwd-new" type="password" autocomplete="new-password" placeholder="Nueva clave" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
+              <input id="pwd-confirm" type="password" autocomplete="new-password" placeholder="Repetir nueva clave" onkeydown="if(event.key==='Enter') changeTeacherPassword()" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="changeTeacherPassword()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Cambiar clave</button>
+              <button type="button" onclick="restoreOriginalTeacherPassword()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">Restaurar clave original</button>
+            </div>
+            <p id="pwd-change-msg" class="text-xs font-semibold hidden"></p>
+          </div>
         </div>
 
         <!-- SUBPESTAÑA: HISTORIAL DE PARTIDAS -->
@@ -1361,6 +1378,17 @@
     // Verificación criptográfica de clave docente mediante SHA-256 con sal (sin clave en texto plano)
     const TEACHER_AUTH_SALT = "CDB_HISTORIA_GNQ_2026::";
     const TEACHER_AUTH_HASH = "213211646592066a2a4aa53ea5b04f1fd6bafedc1f56921274f0b5beb05e4c4c";
+    const TEACHER_CUSTOM_HASH_STORAGE_KEY = "desafio_historico_gnq_teacher_custom_hash_v1";
+    const MIN_TEACHER_PASSWORD_LENGTH = 4;
+
+    // Si el docente cambió la clave desde el panel, se usa ese hash (guardado en este dispositivo).
+    function getActiveTeacherHash() {
+      try {
+        const saved = localStorage.getItem(TEACHER_CUSTOM_HASH_STORAGE_KEY);
+        if (saved && /^[0-9a-f]{64}$/.test(saved)) return saved;
+      } catch (e) {}
+      return TEACHER_AUTH_HASH;
+    }
     const TEACHER_LOCK_STORAGE_KEY = "desafio_historico_gnq_teacher_perm_lock_v2";
     const TEACHER_ATTEMPTS_STORAGE_KEY = "desafio_historico_gnq_teacher_attempts_v2";
     const MAX_TEACHER_ATTEMPTS = 4;
@@ -1838,6 +1866,7 @@
       nameCorrectionHandled: false
     };
 
+    const FILL_QUESTION_DURATION = 50;
     const MODE_META = {
       challenge: { label: "Modo Desafío", hasLives: true, duration: 40, hasLifelines: true, maxBonus: 125 },
       review: { label: "Modo Repaso", hasLives: false, duration: 0, hasLifelines: true, maxBonus: 0 },
@@ -2834,7 +2863,8 @@
       const barWrap = document.getElementById("timer-bar-wrap");
       const bar = document.getElementById("timer-bar");
 
-      state.questionDuration = meta.duration;
+      // Las consignas de completar el texto necesitan más tiempo (50 s) en los modos con reloj.
+      state.questionDuration = (q.type === "fill" && meta.duration > 0) ? FILL_QUESTION_DURATION : meta.duration;
       if (state.questionDuration > 0) {
         state.timeLeft = state.questionDuration;
         timerEl.classList.remove("hidden");
@@ -3188,12 +3218,24 @@
       if (state.answered || state.vfChosenAnswer !== null) return;
       const q = state.questions[state.currentIndex];
       state.vfChosenAnswer = btn.dataset.option;
-      document.getElementById("options-container").innerHTML =
+      const container = document.getElementById("options-container");
+      // Los botones Verdadero/Falso quedan a la vista; se marca el elegido y se bloquean.
+      container.querySelectorAll(".option-btn").forEach(button => {
+        button.disabled = true;
+        if (button === btn) button.classList.add("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600");
+        else button.classList.add("opacity-50");
+      });
+      const block = document.createElement("div");
+      block.id = "vf-justification-block";
+      block.className = "space-y-2.5 pt-3";
+      block.innerHTML =
         '<p class="text-sm font-semibold text-stone-800">Marcaste <strong>' + escapeHtml(state.vfChosenAnswer) + '</strong>. Ahora elegí la justificación correcta:</p>' +
         (q.justificationOptions || []).map((option, index) =>
           '<button type="button" data-justification="' + escapeHtml(option) + '" onclick="submitVFJustification(this)" class="vf-justification-btn w-full text-left p-3.5 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition text-xs sm:text-sm text-stone-900 cursor-pointer flex gap-2.5 items-start">' +
           '<span class="w-6 h-6 rounded-full bg-[#efe3c8] border border-[#c2a87e] text-xs font-bold flex items-center justify-center shrink-0">' + String.fromCharCode(65 + index) + '</span><span>' + escapeHtml(option) + '</span></button>'
         ).join("");
+      container.appendChild(block);
+      block.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     async function submitVFJustification(btn) {
@@ -3207,6 +3249,11 @@
         const result = await validateSecureCurrentAnswer({ answer: state.vfChosenAnswer, justification: chosenJustification });
         state.validationPending = false;
         recordQuestionResponse(q, chosenJustification, result.isCorrect, { selectedAnswer: state.vfChosenAnswer, selectedJustification: chosenJustification, answerCorrect: state.vfChosenAnswer === result.correctAnswer, justificationCorrect: chosenJustification === result.correctJustification, scoreRatio: result.scoreRatio });
+        document.querySelectorAll("#options-container .option-btn").forEach(vfButton => {
+          vfButton.classList.remove("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600", "opacity-50");
+          if (vfButton.dataset.option === result.correctAnswer) vfButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
+          else if (vfButton.dataset.option === state.vfChosenAnswer) vfButton.classList.add("bg-red-100", "border-red-600", "text-red-950");
+        });
         document.querySelectorAll(".vf-justification-btn").forEach(optionButton => {
           optionButton.disabled = true;
           if (optionButton.dataset.justification === result.correctJustification) optionButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
@@ -3785,7 +3832,7 @@
 
       try {
         const computedHash = await computeSaltedSha256(entered);
-        const isExpectedDefault = timingSafeEqualHex(computedHash, TEACHER_AUTH_HASH);
+        const isExpectedDefault = timingSafeEqualHex(computedHash, getActiveTeacherHash());
 
         if (isExpectedDefault) {
           setFailedPinAttempts(0);
@@ -3825,8 +3872,92 @@
       }
     }
 
+    function setPasswordChangeMessage(text, isError) {
+      const msg = document.getElementById("pwd-change-msg");
+      if (!msg) return;
+      msg.textContent = text;
+      msg.className = "text-xs font-semibold " + (isError ? "text-red-700" : "text-emerald-800");
+    }
+
+    function clearPasswordChangeFields() {
+      ["pwd-current", "pwd-new", "pwd-confirm"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+    }
+
+    // Verifica la clave actual; suma intentos fallidos al mismo contador del bloqueo.
+    async function verifyCurrentTeacherPassword() {
+      if (isTeacherPermanentlyLocked()) {
+        lockTeacherPanel();
+        applyTeacherLockUI();
+        return false;
+      }
+      const current = (document.getElementById("pwd-current")?.value || "").trim();
+      if (!current) {
+        setPasswordChangeMessage("Ingresá la clave actual.", true);
+        return false;
+      }
+      const hash = await computeSaltedSha256(current);
+      if (timingSafeEqualHex(hash, getActiveTeacherHash())) {
+        setFailedPinAttempts(0);
+        return true;
+      }
+      const attempts = getFailedPinAttempts() + 1;
+      setFailedPinAttempts(attempts);
+      clearPasswordChangeFields();
+      if (attempts >= MAX_TEACHER_ATTEMPTS) {
+        engagePermanentTeacherLock();
+        lockTeacherPanel();
+        applyTeacherLockUI();
+        playSound("wrong");
+        return false;
+      }
+      const remaining = MAX_TEACHER_ATTEMPTS - attempts;
+      setPasswordChangeMessage("La clave actual es incorrecta. " + (remaining === 1 ? "Te queda 1 intento" : "Te quedan " + remaining + " intentos") + " antes del bloqueo definitivo.", true);
+      playSound("wrong");
+      return false;
+    }
+
+    async function changeTeacherPassword() {
+      try {
+        const next = (document.getElementById("pwd-new")?.value || "").trim();
+        const confirmation = (document.getElementById("pwd-confirm")?.value || "").trim();
+        if (next.length < MIN_TEACHER_PASSWORD_LENGTH) {
+          setPasswordChangeMessage("La nueva clave debe tener al menos " + MIN_TEACHER_PASSWORD_LENGTH + " caracteres.", true);
+          return;
+        }
+        if (next !== confirmation) {
+          setPasswordChangeMessage("La nueva clave y su repetición no coinciden.", true);
+          return;
+        }
+        if (!(await verifyCurrentTeacherPassword())) return;
+        const newHash = await computeSaltedSha256(next);
+        localStorage.setItem(TEACHER_CUSTOM_HASH_STORAGE_KEY, newHash);
+        clearPasswordChangeFields();
+        setPasswordChangeMessage("Clave actualizada en este dispositivo. Usá la nueva la próxima vez que ingreses.", false);
+        playSound("correct");
+      } catch (e) {
+        setPasswordChangeMessage("No se pudo cambiar la clave en este navegador.", true);
+      }
+    }
+
+    async function restoreOriginalTeacherPassword() {
+      try {
+        if (!(await verifyCurrentTeacherPassword())) return;
+        localStorage.removeItem(TEACHER_CUSTOM_HASH_STORAGE_KEY);
+        clearPasswordChangeFields();
+        setPasswordChangeMessage("Se restauró la clave original del proyecto.", false);
+        playSound("click");
+      } catch (e) {
+        setPasswordChangeMessage("No se pudo restaurar la clave.", true);
+      }
+    }
+
     function lockTeacherPanel() {
       state.teacherUnlocked = false;
+      clearPasswordChangeFields();
+      document.getElementById("pwd-change-msg")?.classList.add("hidden");
       const input = document.getElementById("teacher-pin-input");
       if (input) input.value = "";
       document.getElementById("teacher-content-box")?.classList.add("hidden");
