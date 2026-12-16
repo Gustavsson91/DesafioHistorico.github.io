@@ -2880,6 +2880,7 @@
         rosterBox.classList.toggle("hidden", state.isOutsider);
       }
 
+      warmUpSecureFunctions();
       populateDivisionFilter();
       renderLastPlayerBox();
       populateTopicFilter();
@@ -4042,6 +4043,32 @@
       }
     }
 
+    // Respuesta inmediata en pantalla mientras el servidor verifica.
+    function showVerifying(btn) {
+      if (btn) btn.classList.add("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600");
+      document.querySelectorAll("#options-container .option-btn").forEach(button => {
+        button.disabled = true;
+        if (button !== btn) button.classList.add("opacity-60");
+      });
+      const box = document.getElementById("feedback-box");
+      if (box) {
+        box.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm font-semibold";
+        box.textContent = "⏳ Verificando tu respuesta…";
+        box.classList.remove("hidden");
+      }
+    }
+
+    // "Despierta" las funciones del servidor mientras el alumno elige nombre y eje, para que la primera respuesta no demore.
+    let lastSecureWarmUp = 0;
+    function warmUpSecureFunctions() {
+      const cloud = window.__cloudBridge;
+      if (!cloud || !cloud.isReady || !cloud.isReady()) return;
+      if (Date.now() - lastSecureWarmUp < 4 * 60 * 1000) return;
+      lastSecureWarmUp = Date.now();
+      try { cloud.validateSecureAnswer({}).catch(() => {}); } catch (e) {}
+      try { cloud.prepareSecureQuiz([]).catch(() => {}); } catch (e) {}
+    }
+
     async function validateSecureCurrentAnswer(answer) {
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady() || !state.secureQuizToken) throw new Error("No hay una sesión segura activa.");
@@ -4091,6 +4118,12 @@
         else button.classList.add("opacity-50");
       });
 
+      const vfBox = document.getElementById("feedback-box");
+      if (vfBox) {
+        vfBox.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm font-semibold";
+        vfBox.textContent = "⏳ Verificando…";
+        vfBox.classList.remove("hidden");
+      }
       let result;
       try {
         // Primero se valida solo el Verdadero/Falso.
@@ -4103,6 +4136,7 @@
         return;
       }
       state.validationPending = false;
+      if (result.pending && vfBox) vfBox.classList.add("hidden");
 
       if (!result.pending) {
         // Verdadero/Falso incorrecto: la consigna termina acá, sin pedir justificación.
@@ -4139,6 +4173,17 @@
       state.answered = true;
       state.validationPending = true;
       clearInterval(state.timerId);
+      document.querySelectorAll(".vf-justification-btn").forEach(optionButton => {
+        optionButton.disabled = true;
+        if (optionButton === btn) optionButton.classList.add("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600");
+        else optionButton.classList.add("opacity-60");
+      });
+      const verifyBox = document.getElementById("feedback-box");
+      if (verifyBox) {
+        verifyBox.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-950 text-sm font-semibold";
+        verifyBox.textContent = "⏳ Verificando tu respuesta…";
+        verifyBox.classList.remove("hidden");
+      }
       try {
         const result = await validateSecureCurrentAnswer({ answer: state.vfChosenAnswer, justification: chosenJustification });
         state.validationPending = false;
@@ -4176,6 +4221,7 @@
       state.answered = true;
       state.validationPending = true;
       clearInterval(state.timerId);
+      showVerifying(btn);
       try {
         const result = await validateSecureCurrentAnswer({ option: chosen });
         state.validationPending = false;
