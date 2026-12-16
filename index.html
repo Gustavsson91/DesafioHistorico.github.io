@@ -432,6 +432,16 @@
 
       <!-- Selección de división y estudiante(s) -->
       <div id="roster-selection-box" class="space-y-4">
+        <div id="last-player-box" class="hidden flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 p-3.5 rounded-xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8]">
+          <div class="flex-1 min-w-0 text-sm text-stone-800">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-stone-600">Último perfil en este dispositivo</span>
+            <span id="last-player-label" class="block font-display text-base font-bold text-stone-900 break-words"></span>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" id="btn-last-player-use" onclick="playSound('click'); useLastPlayer()" class="btn-primary flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Seguir como este perfil</button>
+            <button type="button" onclick="playSound('click'); forgetLastPlayer()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">No soy yo</button>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-5">
             <label for="division-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">División</label>
@@ -749,6 +759,15 @@
   </div>
 
   <!-- VISOR DE IMAGEN AMPLIADA -->
+  <!-- VENTANA EMERGENTE: MEDALLA GANADA -->
+  <div id="medal-popup" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[70]">
+    <div class="card-archival rounded-2xl max-w-sm w-full p-6 text-center space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div id="medal-popup-title" class="font-display text-2xl font-extrabold text-amber-900"></div>
+      <div id="medal-popup-list" class="space-y-3"></div>
+      <button type="button" onclick="closeMedalPopup()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">¡Genial!</button>
+    </div>
+  </div>
+
   <div id="image-lightbox" onclick="closeImageLightbox()" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-3 z-[60] cursor-zoom-out">
     <img id="image-lightbox-img" alt="" class="max-w-full max-h-full object-contain rounded-lg" />
   </div>
@@ -1811,6 +1830,7 @@
     const STORAGE_LIVE_SESSIONS_KEY = "desafio_historico_gnq_live_sessions_v1";
     const STORAGE_ROOM_SETTINGS_KEY = "desafio_historico_gnq_room_settings_v1";
     const STORAGE_HERO_IMG_KEY = "desafio_historico_gnq_hero_img_v1";
+    const STORAGE_LAST_PLAYER_KEY = "desafio_historico_gnq_last_player_v1";
     const LIVE_SESSION_TTL_MS = 14000;
     const LOCAL_TAB_SESSION_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
     let liveHeartbeatTimer = null;
@@ -1855,6 +1875,13 @@
         osc.start(now + startOffset);
         osc.stop(now + startOffset + duration + 0.02);
       };
+
+      // Tic-tac suave del reloj (Desafío): dos tonos graves y breves que se alternan.
+      if (kind === "tic" || kind === "tac") {
+        if (kind === "tic") playTone(1180, 0, 0.022, "triangle", 0.022, 760);
+        else playTone(880, 0, 0.026, "triangle", 0.02, 560);
+        return;
+      }
 
       // Perfil 1: Archivo / Máquina de escribir (percusivo y mecánico)
       if (soundProfile === "archive") {
@@ -2854,6 +2881,7 @@
       }
 
       populateDivisionFilter();
+      renderLastPlayerBox();
       populateTopicFilter();
       updateReviewSettingsVisibility();
       syncRoomCodeStep3UI();
@@ -3095,6 +3123,58 @@
     }
 
     // ==================== SELECTORES DEL PASO 3 (DIVISIÓN, ESTUDIANTES Y EJES) ====================
+    // ==================== ÚLTIMO PERFIL DEL DISPOSITIVO ====================
+    function saveLastPlayer(name, division) {
+      try { localStorage.setItem(STORAGE_LAST_PLAYER_KEY, JSON.stringify({ name, division })); } catch (e) {}
+    }
+
+    function loadLastPlayer() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_LAST_PLAYER_KEY) || "null");
+        if (raw && typeof raw.name === "string" && typeof raw.division === "string") return raw;
+      } catch (e) {}
+      return null;
+    }
+
+    function renderLastPlayerBox() {
+      const box = document.getElementById("last-player-box");
+      if (!box) return;
+      const saved = state.isOutsider ? null : loadLastPlayer();
+      const divisions = DIVISIONS_BY_YEAR[state.selectedYear] || [];
+      const inRoster = saved && divisions.includes(saved.division) &&
+        ((getRosters()[saved.division] || []).includes(saved.name));
+      if (!inRoster) {
+        box.classList.add("hidden");
+        return;
+      }
+      document.getElementById("last-player-label").textContent = `${saved.name} · ${saved.division}`;
+      box.classList.remove("hidden");
+    }
+
+    function useLastPlayer() {
+      const saved = loadLastPlayer();
+      if (!saved) return;
+      const groupCb = document.getElementById("group-mode-checkbox");
+      if (groupCb && groupCb.checked) {
+        groupCb.checked = false;
+        toggleGroupMode(false);
+      }
+      const divSelect = document.getElementById("division-filter-select");
+      const studentSelect = document.getElementById("student-select");
+      if (!divSelect || !studentSelect) return;
+      divSelect.value = saved.division;
+      onDivisionFilterChange();
+      studentSelect.value = saved.name;
+      document.getElementById("last-player-box")?.classList.add("hidden");
+      document.getElementById("step3-error")?.classList.add("hidden");
+      document.getElementById("topic-filter-select")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function forgetLastPlayer() {
+      try { localStorage.removeItem(STORAGE_LAST_PLAYER_KEY); } catch (e) {}
+      document.getElementById("last-player-box")?.classList.add("hidden");
+    }
+
     function populateDivisionFilter() {
       const divSelect = document.getElementById("division-filter-select");
       const studentSelect = document.getElementById("student-select");
@@ -3465,6 +3545,7 @@
           }
           state.playerLabel = student;
           state.divisionLabel = chosenDiv;
+          saveLastPlayer(student, chosenDiv);
         }
       }
       pullMedalProfile(medalPlayerName());
@@ -3643,6 +3724,8 @@
           bar.style.width = `${Math.max(0, (state.timeLeft / state.questionDuration) * 100)}%`;
           if (state.timeLeft > 0 && state.timeLeft <= 5) {
             playSound("tick");
+          } else if (state.timeLeft > 5 && state.selectedMode === "challenge") {
+            playSound(state.timeLeft % 2 === 0 ? "tic" : "tac");
           }
           if (state.timeLeft <= 0) {
             clearInterval(state.timerId);
@@ -3661,8 +3744,8 @@
       if (q.type === "vf") {
         const opts = q.options.slice();
         container.innerHTML = opts.map((opt, idx) => `
-          <button type="button" data-option="${escapeHtml(opt)}" onclick="chooseVFAnswer(this)" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition font-medium text-sm text-stone-900 cursor-pointer">
-            <span class="inline-flex w-7 h-7 mr-2 rounded-full bg-[#efe3c8] border border-[#c2a87e] items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>${escapeHtml(opt)}
+          <button type="button" data-option="${escapeHtml(opt)}" onclick="chooseVFAnswer(this)" class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition font-medium text-sm text-stone-900 cursor-pointer flex items-center">
+            <span class="inline-flex w-7 h-7 mr-2 shrink-0 rounded-full bg-[#efe3c8] border border-[#c2a87e] items-center justify-center text-xs font-bold">${String.fromCharCode(65 + idx)}</span>${escapeHtml(opt)}
           </button>`).join("");
         return;
       }
@@ -4032,6 +4115,10 @@
           else if (button === btn) button.classList.add("bg-red-100", "border-red-600", "text-red-950");
         });
         resolveAnswerOutcome(q, false, false, result);
+        container.querySelectorAll(".option-btn").forEach(button => {
+          if (button === btn) tagAnswerButton(button, "lose");
+          else if (button.dataset.option === result.correctAnswer) tagAnswerButton(button, "right");
+        });
         return;
       }
 
@@ -4066,7 +4153,14 @@
           if (optionButton.dataset.justification === result.correctJustification) optionButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
           else if (optionButton === btn && !result.isCorrect) optionButton.classList.add("bg-red-100", "border-red-600", "text-red-950");
         });
-        resolveAnswerOutcome(q, result.isCorrect, false, result);
+        const gainedPts = resolveAnswerOutcome(q, result.isCorrect, false, result);
+        document.querySelectorAll("#options-container .option-btn").forEach(vfButton => {
+          if (vfButton.dataset.option === state.vfChosenAnswer && vfButton.dataset.option === result.correctAnswer) tagAnswerButton(vfButton, "win", gainedPts);
+        });
+        document.querySelectorAll(".vf-justification-btn").forEach(optionButton => {
+          if (optionButton.dataset.justification === result.correctJustification) tagAnswerButton(optionButton, "right");
+          else if (optionButton === btn) tagAnswerButton(optionButton, "lose");
+        });
       } catch (error) {
         state.validationPending = false;
         state.answered = false;
@@ -4091,7 +4185,12 @@
           if (button.dataset.option === result.correctOption) button.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
           else if (button === btn && !result.isCorrect) button.classList.add("bg-red-100", "border-red-600", "text-red-950");
         });
-        resolveAnswerOutcome(q, result.isCorrect, false, result);
+        const gainedPts = resolveAnswerOutcome(q, result.isCorrect, false, result);
+        document.querySelectorAll(".option-btn").forEach(button => {
+          if (button === btn && result.isCorrect) tagAnswerButton(button, "win", gainedPts);
+          else if (button === btn) tagAnswerButton(button, "lose");
+          else if (button.dataset.option === result.correctOption) tagAnswerButton(button, "right");
+        });
       } catch (error) {
         state.validationPending = false;
         state.answered = false;
@@ -4154,6 +4253,24 @@
       }
     }
 
+    // Etiqueta dentro del botón: "✓ +120 pts", "✓ Correcta" o "✗".
+    function tagAnswerButton(btn, kind, gained) {
+      if (!btn) return;
+      btn.querySelector(".answer-tag")?.remove();
+      const tag = document.createElement("span");
+      const styles = {
+        win: "bg-emerald-600 text-white",
+        right: "bg-emerald-200 text-emerald-950",
+        lose: "bg-red-600 text-white"
+      };
+      tag.className = "answer-tag ml-auto pl-2 shrink-0 self-center";
+      const pill = document.createElement("span");
+      pill.className = "inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold " + (styles[kind] || styles.right);
+      pill.textContent = kind === "win" ? "✓ +" + gained + " pts" : kind === "right" ? "✓ Correcta" : "✗ Incorrecta";
+      tag.appendChild(pill);
+      btn.appendChild(tag);
+    }
+
     function resolveAnswerOutcome(q, isCorrect, timedOut, secureResult = {}) {
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
       const feedbackBox = document.getElementById("feedback-box");
@@ -4198,6 +4315,7 @@
       btnNext.textContent = (outOfLives || isLast) ? "Ver resultado final →" : "Siguiente consigna →";
       btnNext.classList.remove("hidden");
       if (state.duel && !(outOfLives || isLast)) duelPushProgress(false);
+      return gained;
     }
 
     function nextQuestion() {
@@ -4444,7 +4562,13 @@
       if (!Array.isArray(st.duelsPlayed)) st.duelsPlayed = [];
       if (!Array.isArray(st.duelWins)) st.duelWins = [];
       if (!profile.earned || typeof profile.earned !== "object") profile.earned = {};
+      if (typeof profile.resetAt !== "string") profile.resetAt = "";
+      if (!profile.revoked || typeof profile.revoked !== "object") profile.revoked = {};
       return profile;
+    }
+
+    function freshMedalStats() {
+      return getMedalProfile({ players: {} }, "x").stats;
     }
 
     function localDateKey() {
@@ -4460,16 +4584,33 @@
 
     // Une dos perfiles del mismo alumno (por ejemplo, el de este dispositivo y el de la nube).
     function mergeMedalProfiles(a, b) {
-      const out = { earned: {}, stats: {} };
+      const out = { earned: {}, stats: {}, resetAt: "", revoked: {} };
+      const ra = String((a && a.resetAt) || "");
+      const rb = String((b && b.resetAt) || "");
+      const reset = ra > rb ? ra : rb;
+      out.resetAt = reset;
       [a, b].forEach(profile => {
-        if (!profile || !profile.earned) return;
-        Object.entries(profile.earned).forEach(([id, when]) => {
+        if (!profile) return;
+        Object.entries(profile.revoked || {}).forEach(([id, when]) => {
+          if (!out.revoked[id] || String(when) > String(out.revoked[id])) out.revoked[id] = when;
+        });
+        Object.entries(profile.earned || {}).forEach(([id, when]) => {
           if (!out.earned[id] || String(when) < String(out.earned[id])) out.earned[id] = when;
         });
       });
+      // Lo que el docente quitó no vuelve desde un dispositivo con datos anteriores a la baja.
+      Object.keys(out.earned).forEach(id => {
+        const when = String(out.earned[id]);
+        if ((reset && when <= reset) || (out.revoked[id] && when <= String(out.revoked[id]))) delete out.earned[id];
+      });
+      const st = out.stats;
       const sa = (a && a.stats) || {};
       const sb = (b && b.stats) || {};
-      const st = out.stats;
+      if (ra !== rb) {
+        // Si hubo un reinicio, valen solo las estadísticas del lado reiniciado.
+        Object.assign(st, JSON.parse(JSON.stringify(ra > rb ? sa : sb)));
+        return out;
+      }
       ["games", "correctTotal", "orderCorrect"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
       ["days", "duelsPlayed", "duelWins"].forEach(key => {
         st[key] = Array.from(new Set([...(Array.isArray(sa[key]) ? sa[key] : []), ...(Array.isArray(sb[key]) ? sb[key] : [])]));
@@ -4489,7 +4630,7 @@
       try {
         const remote = await Promise.race([
           cloud.fetchMedalProfile(name),
-          new Promise(resolve => setTimeout(() => resolve(null), 3000))
+          new Promise(resolve => setTimeout(() => resolve(null), 2000))
         ]);
         if (!remote) return;
         const store = loadMedalStore();
@@ -4509,6 +4650,8 @@
       cloud.saveMedalProfile(name, {
         earned: profile.earned,
         stats: profile.stats,
+        resetAt: profile.resetAt || "",
+        revoked: profile.revoked || {},
         count: Object.keys(profile.earned).length,
         division: String(state.divisionLabel || ""),
         year: String(state.selectedYear || "")
@@ -4611,7 +4754,32 @@
       const count = list.children.length;
       title.textContent = count === 1 ? "🏅 ¡Ganaste una medalla!" : "🏅 ¡Ganaste " + count + " medallas!";
       box.classList.remove("hidden");
+      showMedalPopup(medals, append);
       playSound("lifeline");
+    }
+
+    function showMedalPopup(medals, append) {
+      const popup = document.getElementById("medal-popup");
+      const list = document.getElementById("medal-popup-list");
+      const title = document.getElementById("medal-popup-title");
+      if (!popup || !list || !title) return;
+      if (!append || popup.classList.contains("hidden")) list.innerHTML = "";
+      list.insertAdjacentHTML("beforeend", medals.map(m => `
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-100 border-2 border-amber-400 shadow-sm">
+          <div class="text-6xl leading-none mb-2">${m.icon}</div>
+          <div class="font-display text-lg font-extrabold text-stone-900">${escapeHtml(m.name)}</div>
+          <div class="text-xs text-stone-700 leading-snug mt-1">${escapeHtml(m.desc)}</div>
+        </div>`).join(""));
+      const count = list.children.length;
+      title.textContent = count === 1 ? "🏅 ¡Ganaste una medalla!" : "🏅 ¡Ganaste " + count + " medallas!";
+      popup.classList.remove("hidden");
+      popup.classList.add("flex");
+    }
+
+    function closeMedalPopup() {
+      playSound("click");
+      const popup = document.getElementById("medal-popup");
+      if (popup) { popup.classList.add("hidden"); popup.classList.remove("flex"); }
     }
 
     function openMedalsModal() {
@@ -5432,12 +5600,46 @@
             <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(row.playerName || "Alumno")}</div>
             <div class="text-[11px] text-stone-500">${escapeHtml(row.division || "Sin división")}</div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-lg tracking-wide" title="${escapeHtml(owned.map(m => m.name).join(", "))}">${owned.map(m => m.icon).join(" ")}</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${owned.map(m => `<button type="button" onclick="teacherRevokeMedal('${row.id}', '${m.id}')" title="Quitar «${escapeHtml(m.name)}»" class="px-1.5 py-0.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-red-50 hover:border-red-400 text-base leading-none cursor-pointer">${m.icon}<span class="ml-0.5 text-[10px] font-bold text-red-700">✕</span></button>`).join("")}
             <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${row.count}/${MEDALS.length}</span>
+            <button type="button" onclick="teacherRevokeMedal('${row.id}', null)" class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 cursor-pointer">🗑️ Borrar todas</button>
           </div>
         </div>`;
       }).join("");
+    }
+
+    async function teacherRevokeMedal(rowId, medalId) {
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.getRemoteMedals !== "function") return;
+      const row = cloud.getRemoteMedals().find(r => r.id === rowId);
+      if (!row) return;
+      const who = row.playerName || "este alumno";
+      const medal = medalId ? MEDALS.find(m => m.id === medalId) : null;
+      const question = medal
+        ? "¿Quitarle la medalla «" + medal.name + "» a " + who + "?"
+        : "¿Borrar TODAS las medallas de " + who + " y reiniciar sus estadísticas de medallas?";
+      if (!window.confirm(question)) return;
+      playSound("click");
+      const now = new Date().toISOString();
+      let payload;
+      if (!medal) {
+        payload = { earned: {}, stats: freshMedalStats(), resetAt: now, revoked: {}, count: 0 };
+      } else {
+        const earned = { ...(row.earned || {}) };
+        delete earned[medalId];
+        payload = {
+          earned,
+          stats: row.stats || freshMedalStats(),
+          resetAt: row.resetAt || "",
+          revoked: { ...(row.revoked || {}), [medalId]: now },
+          count: Object.keys(earned).length
+        };
+      }
+      payload.division = String(row.division || "");
+      payload.year = String(row.year || "");
+      const ok = typeof cloud.saveMedalProfile === "function" ? await cloud.saveMedalProfile(row.playerName, payload) : false;
+      if (!ok) window.alert("No se pudo borrar en la nube. Revisá la conexión e intentá de nuevo.");
     }
 
     window.onCloudMedalsUpdated = function() {
