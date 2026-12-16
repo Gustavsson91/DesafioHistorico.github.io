@@ -382,8 +382,8 @@
             <span class="text-2xl">⚔️</span>
           </div>
           <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Desafío</h3>
-          <p class="text-xs text-stone-700 leading-relaxed">
-            3 vidas, 40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.
+          <p id="mode-desc-challenge" class="text-xs text-stone-700 leading-relaxed">
+            40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.
           </p>
           <div id="mode-action-challenge" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
         </button>
@@ -970,6 +970,10 @@
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
             <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Modalidades</h5>
             <div id="availability-modes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Reglas del Desafío</h5>
+            <div id="availability-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
@@ -2053,6 +2057,7 @@
     function createDefaultGameAvailability() {
       return {
         modes: { challenge: true, review: true, blitz: true, duel: true },
+        options: { lives: false },
         topics: { "3° Año": TOPICS_3_ANIO.slice(), "4° Año": TOPICS_4_ANIO.slice() }
       };
     }
@@ -2071,7 +2076,10 @@
         topics[year] = Array.isArray(saved) ? allTopics.filter(topic => saved.includes(topic)) : allTopics.slice();
         if (topics[year].length === 0) topics[year] = defaults.topics[year].slice();
       });
-      return { modes, topics };
+      const options = {
+        lives: raw?.options && Object.prototype.hasOwnProperty.call(raw.options, "lives") ? Boolean(raw.options.lives) : false
+      };
+      return { modes, options, topics };
     }
 
     let gameAvailability = createDefaultGameAvailability();
@@ -2079,6 +2087,15 @@
       const savedAvailability = JSON.parse(localStorage.getItem(STORAGE_GAME_AVAILABILITY_KEY) || "null");
       if (savedAvailability) gameAvailability = normalizeGameAvailability(savedAvailability);
     } catch (e) {}
+
+    // Las vidas del Modo Desafío las activa o desactiva el docente (por defecto, desactivadas).
+    function livesEnabled() {
+      return gameAvailability.options && gameAvailability.options.lives === true;
+    }
+
+    function modeHasLives(meta) {
+      return Boolean(meta && meta.hasLives && livesEnabled());
+    }
 
     function isModeAvailable(modeKey) {
       return gameAvailability.modes[modeKey] !== false;
@@ -2111,6 +2128,10 @@
             : "text-xs font-bold text-stone-500 pt-1";
         }
       });
+      const challengeDesc = document.getElementById("mode-desc-challenge");
+      if (challengeDesc) {
+        challengeDesc.textContent = (livesEnabled() ? "3 vidas, " : "") + "40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.";
+      }
       const step3 = document.getElementById("view-step3");
       if (step3 && !step3.classList.contains("hidden")) populateTopicFilter();
     }
@@ -3650,7 +3671,7 @@
       document.getElementById("hud-player").textContent = state.playerLabel;
       document.getElementById("hud-meta").textContent = `${state.divisionLabel} · ${meta.label}`;
       document.getElementById("hud-score").textContent = `${state.score} pts`;
-      document.getElementById("hud-lives").textContent = meta.hasLives
+      document.getElementById("hud-lives").textContent = modeHasLives(meta)
         ? "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives))
         : "∞";
 
@@ -4338,7 +4359,7 @@
         feedbackBox.innerHTML = "<strong>¡Correcto! +" + gained + " pts</strong>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
       } else {
         playSound("wrong");
-        if (meta.hasLives) {
+        if (modeHasLives(meta)) {
           state.lives -= 1;
           document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives));
         }
@@ -4356,7 +4377,7 @@
       }
       document.getElementById("hud-score").textContent = state.score + " pts";
       feedbackBox.classList.remove("hidden");
-      const outOfLives = meta.hasLives && state.lives <= 0;
+      const outOfLives = modeHasLives(meta) && state.lives <= 0;
       const isLast = state.currentIndex >= state.questions.length - 1;
       btnNext.textContent = (outOfLives || isLast) ? "Ver resultado final →" : "Siguiente consigna →";
       btnNext.classList.remove("hidden");
@@ -4366,7 +4387,7 @@
 
     function nextQuestion() {
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
-      const outOfLives = meta.hasLives && state.lives <= 0;
+      const outOfLives = modeHasLives(meta) && state.lives <= 0;
       if (outOfLives || state.currentIndex >= state.questions.length - 1) {
         finishGame();
         return;
@@ -4744,7 +4765,7 @@
       if (competitive && total >= 5 && state.correctCount === total) grant("perfect");
       if (competitive && maxStreak >= 5) grant("streak5");
       if (competitive && (state.fastCorrectCount || 0) >= 3) grant("lightning");
-      if (state.selectedMode === "challenge" && state.lives === 3 && total >= 5 && responses.length === total) grant("survivor");
+      if (state.selectedMode === "challenge" && livesEnabled() && state.lives === 3 && total >= 5 && responses.length === total) grant("survivor");
       if (st.orderCorrect >= 10) grant("chronicler");
       if (st.correctTotal >= 100) grant("historian");
       if (st.days.length >= 3) grant("constant3");
@@ -5714,8 +5735,23 @@
           </label>
         `).join("");
       };
+      const livesWrap = document.getElementById("availability-options");
+      if (livesWrap) {
+        livesWrap.innerHTML = `
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 bg-stone-50 text-sm font-semibold text-stone-800 cursor-pointer">
+            <input type="checkbox" ${livesEnabled() ? "checked" : ""} onchange="setLivesOption(this.checked)" class="mt-0.5 w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d] shrink-0" />
+            <span>❤️ Vidas en el Modo Desafío<span class="block text-[11px] font-medium text-stone-500 leading-snug mt-0.5">Con vidas, la partida termina al perder 3. Sin vidas, todos completan las 10 consignas.</span></span>
+          </label>`;
+      }
       renderTopics("3° Año", "availability-topics-3");
       renderTopics("4° Año", "availability-topics-4");
+    }
+
+    async function setLivesOption(enabled) {
+      gameAvailability.options = { ...(gameAvailability.options || {}), lives: Boolean(enabled) };
+      applyGameAvailabilityToUI();
+      renderAvailabilityEditor();
+      await persistGameAvailability();
     }
 
     function setAvailabilityActionMessage(message, isError = false) {
