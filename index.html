@@ -510,8 +510,8 @@
       <div id="duel-panel" class="hidden p-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50/60 space-y-3">
         <div class="text-xs font-bold text-indigo-950 uppercase tracking-wide">🤺 Duelo 1 vs 1</div>
         <div class="grid grid-cols-2 gap-2">
-          <button id="duel-role-create" type="button" onclick="setDuelRole('create')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Crear duelo</button>
-          <button id="duel-role-join" type="button" onclick="setDuelRole('join')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Unirme con código</button>
+          <button id="duel-role-create" type="button" onclick="setDuelRole('create')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Quiero retar a alguien</button>
+          <button id="duel-role-join" type="button" onclick="setDuelRole('join')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Tengo un código</button>
         </div>
         <p id="duel-role-help" class="text-xs text-stone-700"></p>
         <div id="duel-join-wrap" class="hidden">
@@ -638,6 +638,11 @@
         <h2 class="font-display text-xl sm:text-2xl font-bold">Resultado del participante</h2>
       </div>
 
+      <div id="medals-new-box" class="hidden p-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-br from-amber-50 to-yellow-100 space-y-2">
+        <div id="medals-new-title" class="font-display text-lg sm:text-xl font-extrabold text-amber-950"></div>
+        <div id="medals-new-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
       <div id="duel-result-box" class="hidden p-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50 space-y-1.5">
         <div id="duel-result-title" class="font-display text-xl sm:text-2xl font-extrabold text-indigo-950"></div>
         <div id="duel-result-detail" class="text-sm text-indigo-950"></div>
@@ -692,6 +697,11 @@
         <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[10px] font-bold">0</span>
       </button>
 
+      <button type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
+        <span>🏅</span>
+        <span>Medallas</span>
+      </button>
+
       <button type="button" onclick="openTeacherModal('live')" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
         <span>🔐</span>
         <span>Docente</span>
@@ -703,6 +713,24 @@
       </button>
     </div>
   </footer>
+
+  <!-- MODAL: MEDALLAS -->
+  <div id="modal-medals" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold">🏅 Mis medallas</h3>
+          <p class="text-xs text-stone-600">Se ganan jugando. Quedan guardadas en tu nombre y las ve tu docente.</p>
+        </div>
+        <button type="button" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+        <select id="medals-player-select" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
+        <span id="medals-summary" class="text-xs font-semibold text-stone-700"></span>
+      </div>
+      <div id="medals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
 
   <!-- MODAL: REPASO DE ERRORES -->
   <div id="modal-mistakes" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
@@ -793,6 +821,9 @@
             <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               ⚙️ Modos y ejes
             </button>
+            <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              🏅 Medallas
+            </button>
           </div>
           <button type="button" onclick="lockTeacherPanel()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">
             🔒 Bloquear
@@ -832,6 +863,18 @@
           </div>
 
           <div id="teacher-live-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: MEDALLAS DE LOS ALUMNOS -->
+        <div id="teacher-pane-medals" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">Medallas de los alumnos</h4>
+              <p id="teacher-medals-summary" class="text-xs text-stone-600"></p>
+            </div>
+            <select id="teacher-medals-division" onchange="renderTeacherMedals()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
+          </div>
+          <div id="teacher-medals-list" class="space-y-2"></div>
         </div>
 
         <!-- SUBPESTAÑA: MODOS Y EJES TEMÁTICOS -->
@@ -997,7 +1040,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
 
     let firebaseApp = null;
@@ -1008,6 +1051,8 @@
     let remoteLeaderboard = [];
     let remoteAttempts = [];
     let remoteLiveSessions = [];
+    let remoteMedals = [];
+    let unsubMedals = null;
     let unsubLeaderboard = null;
     let unsubAttempts = null;
     let unsubLive = null;
@@ -1102,6 +1147,7 @@
       if (unsubAttempts) unsubAttempts();
       if (unsubLive) unsubLive();
       if (unsubSettings) unsubSettings();
+      if (unsubMedals) unsubMedals();
       if (!firebaseDb || !uid) return;
 
       // 1. Ranking general público
@@ -1155,6 +1201,24 @@
         },
         (err) => {
           console.error("Error leyendo sesiones en vivo:", err);
+        }
+      );
+
+      // 3b. Medallas de los alumnos (para el panel docente)
+      unsubMedals = onSnapshot(
+        getPublicCollectionRef("medals"),
+        (snapshot) => {
+          const rows = [];
+          snapshot.forEach((snapDoc) => {
+            rows.push({ id: snapDoc.id, ...snapDoc.data() });
+          });
+          remoteMedals = rows;
+          if (typeof window.onCloudMedalsUpdated === "function") {
+            window.onCloudMedalsUpdated(rows);
+          }
+        },
+        (err) => {
+          console.error("Error leyendo medallas:", err);
         }
       );
 
@@ -1458,7 +1522,49 @@
       }
     }
 
+    // ===== Medallas por alumno: artifacts/{appId}/public/data/medals/{nombre normalizado} =====
+    function medalDocKey(name) {
+      return String(name || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 120);
+    }
+
+    async function fetchMedalProfile(name) {
+      if (!cloudReady || !currentUser || !firebaseDb) return null;
+      const key = medalDocKey(name);
+      if (!key) return null;
+      try {
+        const snap = await getDoc(doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "medals", key));
+        return snap.exists() ? snap.data() : null;
+      } catch (err) {
+        console.error("Error leyendo medallas del alumno:", err);
+        return null;
+      }
+    }
+
+    async function saveMedalProfile(name, payload) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      const key = medalDocKey(name);
+      if (!key) return false;
+      try {
+        await setDoc(doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "medals", key), {
+          ...payload,
+          id: key,
+          playerName: String(name),
+          uid: currentUser.uid,
+          updatedAt: new Date().toISOString()
+        });
+        return true;
+      } catch (err) {
+        console.error("Error guardando medallas del alumno:", err);
+        return false;
+      }
+    }
+
     window.__cloudBridge = {
+      getRemoteMedals: () => remoteMedals.slice(),
+      fetchMedalProfile,
+      saveMedalProfile,
       duelCreate,
       duelJoin,
       duelWatch,
@@ -2284,10 +2390,10 @@
       document.getElementById("topic-col-wrap")?.classList.toggle("hidden", isJoin);
       const help = document.getElementById("duel-role-help");
       if (help) help.textContent = isJoin
-        ? "Elegí tu nombre abajo e ingresá el código que te pasó tu rival. Vas a jugar el curso y el eje que eligió él."
-        : "Elegí tu nombre y el eje temático. Al crear el duelo te damos un código para pasarle a tu rival.";
+        ? "Elegí tu nombre, ingresá el código que te pasó tu rival y tocá el botón de abajo. Vas a jugar el curso y el eje que eligió él."
+        : "Elegí tu nombre y el eje temático, y tocá el botón de abajo: te damos un código para pasarle a tu rival.";
       const btn = document.getElementById("btn-start-game");
-      if (btn) btn.textContent = isJoin ? "Unirme al duelo →" : "Crear duelo →";
+      if (btn) btn.textContent = isJoin ? "Entrar al duelo →" : "Generar código del duelo →";
     }
 
     function syncDuelStep3UI() {
@@ -2613,9 +2719,17 @@
       if (opp.finished) {
         title.textContent = mine > theirs ? "🏆 ¡Ganaste el duelo!" : mine < theirs ? "Perdiste el duelo" : "🤝 ¡Empate!";
         detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts";
+        if (!duel.outcomeRegistered) {
+          duel.outcomeRegistered = true;
+          registerDuelOutcomeForMedals(duel.code, mine > theirs).then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
+        }
       } else if (duelOpponentGone()) {
         title.textContent = "🏆 Ganaste: tu rival abandonó";
         detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts (se desconectó)";
+        if (!duel.outcomeRegistered) {
+          duel.outcomeRegistered = true;
+          registerDuelOutcomeForMedals(duel.code, true).then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
+        }
       } else {
         title.textContent = "⏳ Esperando que termine " + oppName + "…";
         detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts (en juego)";
@@ -3275,6 +3389,7 @@
           state.divisionLabel = chosenDiv;
         }
       }
+      pullMedalProfile(medalPlayerName());
       if (state.requiresRosterIdentity && !state.isOutsider) {
         state.requiresRosterIdentity = false;
         document.getElementById("identity-correction-msg")?.classList.add("hidden");
@@ -3366,6 +3481,7 @@
       state.selectedFillWordIndex = null;
       state.vfChosenAnswer = null;
       if (state.duel) state.duel.waitingNext = false;
+      if (state.currentIndex === 0) state.fastCorrectCount = 0;
       updateDuelHud();
 
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
@@ -3966,6 +4082,9 @@
       const explanation = secureResult.explanation || "";
       const scoreRatio = isCorrect ? 1 : Math.max(0, Math.min(1, Number(secureResult.scoreRatio) || 0));
       const timeRatio = state.questionDuration > 0 ? state.timeLeft / state.questionDuration : 0;
+      if (isCorrect && state.questionDuration > 0 && (state.questionDuration - state.timeLeft) <= 5) {
+        state.fastCorrectCount = (state.fastCorrectCount || 0) + 1;
+      }
       const bonus = meta.maxBonus ? Math.round(timeRatio * meta.maxBonus) : 0;
       const gained = scoreRatio > 0 ? Math.round((100 + bonus) * scoreRatio) : 0;
       if (gained) state.score += gained;
@@ -4045,6 +4164,7 @@
         duelPushProgress(true);
         updateDuelResultUI();
       }
+      processMedalsAfterGame().then(medals => renderNewMedals(medals, false)).catch(e => console.error("Error con las medallas:", e));
 
       if (state.isMistakePractice) {
         document.getElementById("res-cloud").textContent = "Sesión de repaso completada";
@@ -4085,6 +4205,279 @@
       } else if (cloudLabel) {
         cloudLabel.textContent = "✓ Guardado en este navegador";
       }
+    }
+
+    // ==================== MEDALLAS ====================
+    const MEDALS_STORAGE_KEY = "desafio_historico_gnq_medals_v1";
+    const MEDALS = [
+      { id: "first", icon: "🎓", name: "Aprendiz", desc: "Completá tu primera partida." },
+      { id: "perfect", icon: "💯", name: "Partida perfecta", desc: "Respondé bien todas las consignas de una partida (no vale Repaso)." },
+      { id: "streak5", icon: "🔥", name: "Racha de fuego", desc: "Encadená 5 aciertos seguidos en una partida (no vale Repaso)." },
+      { id: "lightning", icon: "⚡", name: "Relámpago", desc: "Acertá 3 consignas en los primeros 5 segundos, en una misma partida." },
+      { id: "survivor", icon: "❤️", name: "Sobreviviente", desc: "Terminá una partida de Desafío sin perder ninguna vida." },
+      { id: "chronicler", icon: "📜", name: "Cronista", desc: "Ordená bien 10 consignas de orden cronológico.", prog: st => [st.orderCorrect, 10] },
+      { id: "historian", icon: "🏛️", name: "Historiador", desc: "Sumá 100 respuestas correctas.", prog: st => [st.correctTotal, 100] },
+      { id: "constant3", icon: "📅", name: "Constante", desc: "Jugá en 3 días distintos.", prog: st => [st.days.length, 3] },
+      { id: "constant7", icon: "🗓️", name: "Perseverante", desc: "Jugá en 7 días distintos.", prog: st => [st.days.length, 7] },
+      { id: "expert", icon: "🧭", name: "Experto en un eje", desc: "Lográ 80% o más en 3 partidas del mismo eje temático.", prog: st => [Math.max(0, ...Object.values(st.topicGood)), 3] },
+      { id: "duelist", icon: "🤺", name: "Duelista", desc: "Jugá tu primer duelo 1 vs 1." },
+      { id: "duelwin", icon: "🏆", name: "Campeón del duelo", desc: "Ganá un duelo." },
+      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] }
+    ];
+
+    function loadMedalStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(MEDALS_STORAGE_KEY) || "null");
+        if (raw && typeof raw === "object" && raw.players && typeof raw.players === "object") return raw;
+      } catch (e) {}
+      return { players: {}, last: "" };
+    }
+
+    function saveMedalStore(store) {
+      try { localStorage.setItem(MEDALS_STORAGE_KEY, JSON.stringify(store)); } catch (e) {}
+    }
+
+    function getMedalProfile(store, name) {
+      if (!store.players[name]) store.players[name] = { earned: {}, stats: {} };
+      const profile = store.players[name];
+      const st = profile.stats || (profile.stats = {});
+      st.games = Number(st.games) || 0;
+      st.correctTotal = Number(st.correctTotal) || 0;
+      st.orderCorrect = Number(st.orderCorrect) || 0;
+      if (!Array.isArray(st.days)) st.days = [];
+      if (!st.topicGood || typeof st.topicGood !== "object") st.topicGood = {};
+      if (!Array.isArray(st.duelsPlayed)) st.duelsPlayed = [];
+      if (!Array.isArray(st.duelWins)) st.duelWins = [];
+      if (!profile.earned || typeof profile.earned !== "object") profile.earned = {};
+      return profile;
+    }
+
+    function localDateKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function medalPlayerName() {
+      const name = String(state.playerLabel || "");
+      if (!name || name.startsWith("Equipo (")) return "";
+      return name;
+    }
+
+    // Une dos perfiles del mismo alumno (por ejemplo, el de este dispositivo y el de la nube).
+    function mergeMedalProfiles(a, b) {
+      const out = { earned: {}, stats: {} };
+      [a, b].forEach(profile => {
+        if (!profile || !profile.earned) return;
+        Object.entries(profile.earned).forEach(([id, when]) => {
+          if (!out.earned[id] || String(when) < String(out.earned[id])) out.earned[id] = when;
+        });
+      });
+      const sa = (a && a.stats) || {};
+      const sb = (b && b.stats) || {};
+      const st = out.stats;
+      ["games", "correctTotal", "orderCorrect"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
+      ["days", "duelsPlayed", "duelWins"].forEach(key => {
+        st[key] = Array.from(new Set([...(Array.isArray(sa[key]) ? sa[key] : []), ...(Array.isArray(sb[key]) ? sb[key] : [])]));
+      });
+      st.topicGood = {};
+      [sa.topicGood, sb.topicGood].forEach(map => {
+        if (!map || typeof map !== "object") return;
+        Object.entries(map).forEach(([topic, count]) => { st.topicGood[topic] = Math.max(st.topicGood[topic] || 0, Number(count) || 0); });
+      });
+      return out;
+    }
+
+    // Trae el perfil de la nube y lo une con el local. Si la nube no responde, sigue con el local.
+    async function pullMedalProfile(name) {
+      const cloud = window.__cloudBridge;
+      if (!name || !cloud || !cloud.isReady() || typeof cloud.fetchMedalProfile !== "function") return;
+      try {
+        const remote = await Promise.race([
+          cloud.fetchMedalProfile(name),
+          new Promise(resolve => setTimeout(() => resolve(null), 3000))
+        ]);
+        if (!remote) return;
+        const store = loadMedalStore();
+        const merged = mergeMedalProfiles(getMedalProfile(store, name), remote);
+        store.players[name] = merged;
+        getMedalProfile(store, name);
+        saveMedalStore(store);
+      } catch (e) {
+        console.error("No se pudieron traer las medallas de la nube:", e);
+      }
+    }
+
+    function pushMedalProfile(name) {
+      const cloud = window.__cloudBridge;
+      if (!name || !cloud || !cloud.isReady() || typeof cloud.saveMedalProfile !== "function") return;
+      const profile = getMedalProfile(loadMedalStore(), name);
+      cloud.saveMedalProfile(name, {
+        earned: profile.earned,
+        stats: profile.stats,
+        count: Object.keys(profile.earned).length,
+        division: String(state.divisionLabel || ""),
+        year: String(state.selectedYear || "")
+      });
+    }
+
+    // Actualiza estadísticas y entrega las medallas que correspondan al terminar una partida.
+    async function processMedalsAfterGame() {
+      const name = medalPlayerName();
+      if (!name || state.isMistakePractice) return [];
+      await pullMedalProfile(name);
+      const store = loadMedalStore();
+      const profile = getMedalProfile(store, name);
+      const st = profile.stats;
+      const responses = state.questionResponses || [];
+      const total = state.questions.length;
+      const competitive = state.selectedMode !== "review";
+
+      st.games += 1;
+      st.correctTotal += state.correctCount;
+      st.orderCorrect += responses.filter(r => r.type === "order" && r.isCorrect).length;
+      const today = localDateKey();
+      if (!st.days.includes(today)) st.days.push(today);
+      const topic = String(state.topicLabel || "");
+      if (competitive && total > 0 && state.correctCount / total >= 0.8 && topic && topic !== "Todos los ejes") {
+        st.topicGood[topic] = (st.topicGood[topic] || 0) + 1;
+      }
+      if (state.duel && !st.duelsPlayed.includes(state.duel.code)) st.duelsPlayed.push(state.duel.code);
+
+      let maxStreak = 0;
+      let streak = 0;
+      responses.forEach(r => {
+        streak = r.isCorrect ? streak + 1 : 0;
+        maxStreak = Math.max(maxStreak, streak);
+      });
+
+      const gained = [];
+      const grant = id => {
+        if (profile.earned[id]) return;
+        profile.earned[id] = new Date().toISOString();
+        gained.push(id);
+      };
+      grant("first");
+      if (competitive && total >= 5 && state.correctCount === total) grant("perfect");
+      if (competitive && maxStreak >= 5) grant("streak5");
+      if (competitive && (state.fastCorrectCount || 0) >= 3) grant("lightning");
+      if (state.selectedMode === "challenge" && state.lives === 3 && total >= 5 && responses.length === total) grant("survivor");
+      if (st.orderCorrect >= 10) grant("chronicler");
+      if (st.correctTotal >= 100) grant("historian");
+      if (st.days.length >= 3) grant("constant3");
+      if (st.days.length >= 7) grant("constant7");
+      if (Object.values(st.topicGood).some(count => count >= 3)) grant("expert");
+      if (st.duelsPlayed.length >= 1) grant("duelist");
+
+      store.last = name;
+      saveMedalStore(store);
+      pushMedalProfile(name);
+      return gained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
+    }
+
+    // Se llama una sola vez por duelo, cuando ya se conoce el resultado.
+    async function registerDuelOutcomeForMedals(code, won) {
+      const name = medalPlayerName();
+      if (!name || !won) return [];
+      await pullMedalProfile(name);
+      const store = loadMedalStore();
+      const profile = getMedalProfile(store, name);
+      const st = profile.stats;
+      if (st.duelWins.includes(code)) return [];
+      st.duelWins.push(code);
+      const gained = [];
+      const grant = id => {
+        if (profile.earned[id]) return;
+        profile.earned[id] = new Date().toISOString();
+        gained.push(id);
+      };
+      grant("duelwin");
+      if (st.duelWins.length >= 3) grant("duelwin3");
+      store.last = name;
+      saveMedalStore(store);
+      pushMedalProfile(name);
+      return gained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
+    }
+
+    function renderNewMedals(medals, append) {
+      const box = document.getElementById("medals-new-box");
+      const list = document.getElementById("medals-new-list");
+      const title = document.getElementById("medals-new-title");
+      if (!box || !list || !title) return;
+      if (!append) list.innerHTML = "";
+      if (!medals || medals.length === 0) {
+        if (!append) box.classList.add("hidden");
+        return;
+      }
+      list.insertAdjacentHTML("beforeend", medals.map(m => `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-amber-300 shadow-sm">
+          <span class="text-3xl">${m.icon}</span>
+          <div><div class="text-sm font-extrabold text-stone-900">${escapeHtml(m.name)}</div><div class="text-[11px] text-stone-600 leading-snug">${escapeHtml(m.desc)}</div></div>
+        </div>`).join(""));
+      const count = list.children.length;
+      title.textContent = count === 1 ? "🏅 ¡Ganaste una medalla!" : "🏅 ¡Ganaste " + count + " medallas!";
+      box.classList.remove("hidden");
+      playSound("lifeline");
+    }
+
+    function openMedalsModal() {
+      playSound("click");
+      renderMedalsModal();
+      const who = medalPlayerName() || loadMedalStore().last;
+      if (who) pullMedalProfile(who).then(() => {
+        const modal = document.getElementById("modal-medals");
+        if (modal && !modal.classList.contains("hidden")) renderMedalsModal(who);
+      });
+      const modal = document.getElementById("modal-medals");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeMedalsModal() {
+      const modal = document.getElementById("modal-medals");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function renderMedalsModal(selectedName) {
+      const store = loadMedalStore();
+      const names = Object.keys(store.players).sort((a, b) => a.localeCompare(b, "es"));
+      const select = document.getElementById("medals-player-select");
+      const grid = document.getElementById("medals-grid");
+      const summary = document.getElementById("medals-summary");
+      if (!select || !grid || !summary) return;
+      const current = selectedName && names.includes(selectedName)
+        ? selectedName
+        : (names.includes(medalPlayerName()) ? medalPlayerName() : (names.includes(store.last) ? store.last : (names[0] || "")));
+      select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === current ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
+      select.classList.toggle("hidden", names.length < 2);
+      const profile = current ? getMedalProfile(store, current) : { earned: {}, stats: getMedalProfile({ players: {} }, "x").stats };
+      const earnedCount = MEDALS.filter(m => profile.earned[m.id]).length;
+      summary.textContent = current
+        ? (names.length === 1 ? current + " · " : "") + earnedCount + " de " + MEDALS.length + " medallas"
+        : "Todavía no hay medallas en este dispositivo. Elegí tu nombre al empezar una partida y se cargan tus medallas.";
+      grid.innerHTML = MEDALS.map(m => {
+        const when = profile.earned[m.id];
+        if (when) {
+          const date = new Date(when).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
+          return `<div class="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-br from-amber-50 to-yellow-100 border border-amber-300">
+            <span class="text-3xl">${m.icon}</span>
+            <div><div class="text-sm font-extrabold text-stone-900">${escapeHtml(m.name)}</div><div class="text-[11px] text-stone-600 leading-snug">${escapeHtml(m.desc)}</div><div class="text-[10px] font-semibold text-amber-900 mt-0.5">Conseguida el ${escapeHtml(date)}</div></div>
+          </div>`;
+        }
+        let progress = "";
+        if (m.prog) {
+          const [cur, max] = m.prog(profile.stats);
+          progress = `<div class="text-[10px] font-semibold text-stone-500 mt-0.5">Progreso: ${Math.min(cur, max)}/${max}</div>`;
+        }
+        return `<div class="flex items-center gap-3 p-3 rounded-xl bg-stone-100 border border-stone-200 opacity-70">
+          <span class="text-3xl" style="filter: brightness(0); opacity: 0.35;" aria-hidden="true">${m.icon}</span>
+          <div><div class="text-sm font-bold text-stone-700">🔒 ${escapeHtml(m.name)}</div><div class="text-[11px] text-stone-600 leading-snug">${escapeHtml(m.desc)}</div>${progress}</div>
+        </div>`;
+      }).join("");
     }
 
     // ==================== PERSISTENCIA LOCAL Y EN NUBE ====================
@@ -4601,6 +4994,14 @@
       const isRoster = tabName === "roster";
       const isFormat = tabName === "format";
       const isAvailability = tabName === "availability";
+      const isMedals = tabName === "medals";
+      document.getElementById("teacher-pane-medals")?.classList.toggle("hidden", !isMedals);
+      const btnMedals = document.getElementById("tab-teacher-medals");
+      if (btnMedals) {
+        btnMedals.className = isMedals
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
 
       document.getElementById("teacher-pane-live")?.classList.toggle("hidden", !isLive);
       document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
@@ -4649,8 +5050,51 @@
         renderRosterEditor();
       } else if (isAvailability) {
         renderAvailabilityEditor();
+      } else if (isMedals) {
+        renderTeacherMedals();
       }
     }
+
+    function renderTeacherMedals() {
+      const list = document.getElementById("teacher-medals-list");
+      const select = document.getElementById("teacher-medals-division");
+      const summary = document.getElementById("teacher-medals-summary");
+      if (!list || !select || !summary) return;
+      const cloud = window.__cloudBridge;
+      const all = (cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [])
+        .filter(row => row && row.earned && Object.keys(row.earned).length > 0);
+      const divisions = Array.from(new Set(all.map(row => row.division || "Sin división"))).sort((a, b) => a.localeCompare(b, "es"));
+      const previous = select.value || "ALL";
+      select.innerHTML = '<option value="ALL">Todas las divisiones</option>' +
+        divisions.map(d => `<option value="${escapeHtml(d)}" ${d === previous ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
+      const chosen = divisions.includes(previous) ? previous : "ALL";
+      select.value = chosen;
+      const rows = all
+        .filter(row => chosen === "ALL" || (row.division || "Sin división") === chosen)
+        .map(row => ({ ...row, count: Object.keys(row.earned).length }))
+        .sort((a, b) => b.count - a.count || String(a.playerName).localeCompare(String(b.playerName), "es"));
+      const totalMedals = rows.reduce((sum, row) => sum + row.count, 0);
+      summary.textContent = rows.length === 0
+        ? "Todavía ningún alumno ganó medallas."
+        : rows.length + (rows.length === 1 ? " alumno con medallas" : " alumnos con medallas") + " · " + totalMedals + " medallas en total";
+      list.innerHTML = rows.map(row => {
+        const owned = MEDALS.filter(m => row.earned[m.id]);
+        return `<div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(row.playerName || "Alumno")}</div>
+            <div class="text-[11px] text-stone-500">${escapeHtml(row.division || "Sin división")}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg tracking-wide" title="${escapeHtml(owned.map(m => m.name).join(", "))}">${owned.map(m => m.icon).join(" ")}</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${row.count}/${MEDALS.length}</span>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    window.onCloudMedalsUpdated = function() {
+      if (state.teacherUnlocked && state.teacherActiveTab === "medals") renderTeacherMedals();
+    };
 
     function renderAvailabilityEditor() {
       const modesWrap = document.getElementById("availability-modes");
