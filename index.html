@@ -315,8 +315,8 @@
       </div>
 
       <!-- Panel desplegable Outsider -->
-      <div id="outsider-panel" onclick="handleBackdropClose(event, toggleOutsiderForm)" class="fixed inset-0 bg-black/50 hidden items-start sm:items-center justify-center p-3 pt-6 sm:p-4 z-50 overflow-y-auto">
-       <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4">
+      <div id="outsider-panel" onclick="handleBackdropClose(event, toggleOutsiderForm)" class="fixed inset-0 bg-black/50 hidden justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+       <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 m-auto">
         <div class="flex items-center justify-between">
           <h3 class="font-display text-base font-bold text-stone-900">Registro de participante Outsider</h3>
           <button type="button" onclick="toggleOutsiderForm()" class="text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">✕ Cerrar</button>
@@ -755,7 +755,7 @@
 
   <!-- MODAL: MEDALLAS -->
   <div id="modal-medals" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">🏅 Mis medallas</h3>
@@ -825,7 +825,7 @@
   </div>
 
   <!-- MODAL: ACCESO DOCENTE (HISTORIAL + NÓMINAS PROTEGIDAS POR HASH) -->
-  <div id="modal-teacher" onclick="handleBackdropClose(event, closeTeacherModal)" class="fixed inset-0 bg-black/50 hidden items-start sm:items-center justify-center p-3 pt-6 sm:p-4 z-50">
+  <div id="modal-teacher" onclick="handleBackdropClose(event, closeTeacherModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
     <div class="card-archival rounded-2xl max-w-3xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold">🔐 Acceso Docente</h3>
@@ -835,8 +835,8 @@
       <div id="teacher-pin-box" class="space-y-3">
         <p class="text-sm text-stone-600">Ingresá la clave docente para gestionar el historial, las nóminas, los modos, los ejes temáticos, la imagen de portada y el sonido.</p>
         <div class="flex gap-2">
-          <input id="teacher-pin-input" type="password" autocomplete="off" placeholder="Clave docente" onkeydown="handlePinKeydown(event, 'teacher')" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
-          <button id="btn-teacher-unlock" type="button" onclick="unlockTeacherPanel()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
+          <input id="teacher-pin-input" type="password" autocomplete="off" placeholder="Clave docente" onkeydown="handlePinKeydown(event, 'teacher')" class="flex-1 min-w-0 w-full px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+          <button id="btn-teacher-unlock" type="button" onclick="unlockTeacherPanel()" class="btn-primary shrink-0 px-4 py-2 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
         </div>
         <p id="teacher-pin-error" class="text-xs text-red-700 hidden"></p>
       </div>
