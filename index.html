@@ -4305,7 +4305,8 @@
     function updateInstallButton() {
       const btn = document.getElementById("btn-install-app");
       if (!btn) return;
-      const canInstall = !isStandaloneApp() && (deferredInstallPrompt || isIosDevice());
+      const isMobile = isIosDevice() || /android/i.test(navigator.userAgent);
+      const canInstall = !isStandaloneApp() && (Boolean(deferredInstallPrompt) || isMobile);
       btn.classList.toggle("hidden", !canInstall);
       document.getElementById("install-banner")?.classList.toggle("hidden", !canInstall);
     }
@@ -4323,7 +4324,7 @@
       if (text) {
         text.textContent = isIosDevice()
           ? "En iPhone o iPad: abrí esta página en Safari, tocá el botón Compartir (el cuadrado con la flecha hacia arriba) y elegí “Añadir a pantalla de inicio”."
-          : "Abrí el menú del navegador (⋮) y elegí “Instalar app” o “Añadir a pantalla de inicio”.";
+          : "Abrí esta página en Chrome (no desde WhatsApp ni desde otra app), tocá el menú ⋮ de arriba a la derecha y elegí “Instalar app” o “Añadir a pantalla de inicio”.";
       }
       const modal = document.getElementById("modal-install");
       if (modal) {
