@@ -357,7 +357,7 @@
         <p id="availability-mode-msg" class="hidden text-xs font-semibold text-red-700"></p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
           <div class="flex items-center justify-between">
             <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase">Estudio</span>
@@ -392,6 +392,18 @@
             15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
           </p>
           <div id="mode-action-blitz" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Contrarreloj →</div>
+        </button>
+
+        <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-[11px] font-bold text-indigo-900 uppercase">1 vs 1</span>
+            <span class="text-2xl">🤺</span>
+          </div>
+          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Duelo</h3>
+          <p class="text-xs text-stone-700 leading-relaxed">
+            Un compañero crea el duelo y comparte el código; el otro se une. Mismas consignas, al mismo tiempo. Cuenta para el ranking de Desafío.
+          </p>
+          <div class="text-xs font-bold text-[#8b261d] pt-1">Jugar un duelo →</div>
         </button>
       </div>
 
@@ -495,6 +507,18 @@
           </div>
         </div>
       </div>
+      <div id="duel-panel" class="hidden p-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50/60 space-y-3">
+        <div class="text-xs font-bold text-indigo-950 uppercase tracking-wide">🤺 Duelo 1 vs 1</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="duel-role-create" type="button" onclick="setDuelRole('create')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Crear duelo</button>
+          <button id="duel-role-join" type="button" onclick="setDuelRole('join')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Unirme con código</button>
+        </div>
+        <p id="duel-role-help" class="text-xs text-stone-700"></p>
+        <div id="duel-join-wrap" class="hidden">
+          <label for="duel-code-input" class="block text-xs font-semibold text-indigo-950 mb-1">🔑 Código del duelo</label>
+          <input id="duel-code-input" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Ej. K7M2P" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-sm font-typewriter font-bold tracking-widest uppercase" />
+        </div>
+      </div>
       <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
       <p id="identity-correction-msg" class="text-xs text-amber-900 font-semibold hidden"></p>
       <p id="game-status-msg" class="text-xs text-amber-900 font-medium hidden"></p>
@@ -503,7 +527,7 @@
         <button type="button" onclick="playSound('click'); goStep2()" class="nav-chip px-4 py-3 sm:py-2.5 rounded-xl text-xs font-semibold cursor-pointer text-center">
           ← Cambiar modalidad
         </button>
-        <button type="button" onclick="startGame()" class="btn-primary px-6 py-3.5 sm:py-3 rounded-xl text-sm font-bold cursor-pointer shadow text-center">
+        <button id="btn-start-game" type="button" onclick="startGame()" class="btn-primary px-6 py-3.5 sm:py-3 rounded-xl text-sm font-bold cursor-pointer shadow text-center">
           Comenzar partida →
         </button>
       </div>
@@ -527,6 +551,28 @@
       <button type="button" onclick="leaveWaitingRoom()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Salir de la sala</button>
     </section>
 
+    <!-- SALA DE ESPERA DEL DUELO -->
+    <section id="view-duel-lobby" class="hidden card-archival rounded-2xl p-6 sm:p-10 max-w-2xl mx-auto text-center space-y-5">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-indigo-400 bg-indigo-50 text-xs font-bold uppercase tracking-widest text-indigo-950">
+        <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+        Duelo 1 vs 1
+      </div>
+      <div class="space-y-2">
+        <h2 id="duel-lobby-title" class="font-display text-2xl sm:text-3xl font-extrabold text-stone-900">Esperando rival</h2>
+        <p id="duel-lobby-message" class="text-sm sm:text-base text-stone-700"></p>
+      </div>
+      <div id="duel-lobby-code-box" class="space-y-1">
+        <div class="text-[11px] uppercase font-bold text-stone-500">Código del duelo</div>
+        <div id="duel-lobby-code" class="font-typewriter text-4xl sm:text-5xl font-extrabold tracking-[0.3em] text-indigo-900 select-all"></div>
+        <p class="text-xs text-stone-600">Pasale este código a tu rival.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Vos</div><div id="duel-lobby-me" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Rival</div><div id="duel-lobby-opp" class="text-sm font-bold text-stone-900 mt-1">Esperando…</div></div>
+      </div>
+      <button type="button" onclick="cancelDuelLobby()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Cancelar duelo</button>
+    </section>
+
     <!-- VISTA DE JUEGO -->
     <section id="view-game" class="hidden card-archival rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
@@ -540,6 +586,11 @@
           <span id="hud-timer" class="font-typewriter text-xs sm:text-sm px-2.5 py-1 rounded-lg bg-stone-900 text-amber-100"></span>
           <span id="hud-score" class="text-xs sm:text-sm font-extrabold text-amber-950 bg-[#f2e4c9] border border-[#c8ae82] px-2.5 py-1 rounded-lg">0 pts</span>
         </div>
+      </div>
+
+      <div id="duel-hud" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-xs sm:text-sm text-indigo-950">
+        <span class="font-bold truncate">🤺 Rival: <span id="duel-hud-name"></span></span>
+        <span class="flex items-center gap-2 font-semibold"><span id="duel-hud-progress"></span><span id="duel-hud-score" class="px-2 py-0.5 rounded-lg bg-white border border-indigo-200 font-extrabold"></span></span>
       </div>
 
       <div id="timer-bar-wrap" class="w-full h-2 bg-[#e3d4b9] rounded-full overflow-hidden">
@@ -585,6 +636,11 @@
           Partida finalizada
         </div>
         <h2 class="font-display text-xl sm:text-2xl font-bold">Resultado del participante</h2>
+      </div>
+
+      <div id="duel-result-box" class="hidden p-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50 space-y-1.5">
+        <div id="duel-result-title" class="font-display text-xl sm:text-2xl font-extrabold text-indigo-950"></div>
+        <div id="duel-result-detail" class="text-sm text-indigo-950"></div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
@@ -941,7 +997,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
 
     let firebaseApp = null;
@@ -1304,7 +1360,110 @@
       return resetCloudCollection("attempts", remoteAttempts);
     }
 
+    // ===== Duelo 1 vs 1: documento artifacts/{appId}/public/data/duels/{código} =====
+    function duelDocRef(code) {
+      return doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "duels", String(code));
+    }
+
+    function duelPlayerFrom(info) {
+      return {
+        uid: currentUser.uid,
+        name: String(info.name || "Jugador"),
+        division: String(info.division || ""),
+        score: 0,
+        correct: 0,
+        answered: 0,
+        lives: 3,
+        finished: false,
+        abandoned: false,
+        beat: Date.now()
+      };
+    }
+
+    async function duelCreate(code, info, meta, specs) {
+      if (!cloudReady || !currentUser || !firebaseDb) return { ok: false, reason: "offline" };
+      const ref = duelDocRef(code);
+      try {
+        return await runTransaction(firebaseDb, async tx => {
+          const snap = await tx.get(ref);
+          if (snap.exists()) return { ok: false, reason: "exists" };
+          tx.set(ref, {
+            code,
+            status: "waiting",
+            year: meta.year,
+            topic: meta.topic,
+            specs,
+            createdAt: Date.now(),
+            host: duelPlayerFrom(info),
+            guest: null
+          });
+          return { ok: true };
+        });
+      } catch (err) {
+        console.error("Error creando el duelo:", err);
+        return { ok: false, reason: "error" };
+      }
+    }
+
+    async function duelJoin(code, info) {
+      if (!cloudReady || !currentUser || !firebaseDb) return { ok: false, reason: "offline" };
+      const ref = duelDocRef(code);
+      try {
+        return await runTransaction(firebaseDb, async tx => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return { ok: false, reason: "notfound" };
+          const data = snap.data();
+          if (data.host && data.host.uid === currentUser.uid) return { ok: false, reason: "self" };
+          if (data.guest && data.guest.uid !== currentUser.uid) return { ok: false, reason: "full" };
+          if (data.status !== "waiting" && !(data.guest && data.guest.uid === currentUser.uid)) return { ok: false, reason: "started" };
+          if (!data.guest) {
+            tx.update(ref, { guest: duelPlayerFrom(info), status: "starting" });
+          }
+          return { ok: true, data };
+        });
+      } catch (err) {
+        console.error("Error uniéndose al duelo:", err);
+        return { ok: false, reason: "error" };
+      }
+    }
+
+    function duelWatch(code, callback) {
+      if (!cloudReady || !firebaseDb) return () => {};
+      return onSnapshot(duelDocRef(code), snap => callback(snap.exists() ? snap.data() : null), err => {
+        console.error("Error escuchando el duelo:", err);
+      });
+    }
+
+    async function duelUpdateMine(code, role, patch) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const payload = {};
+        Object.keys(patch).forEach(key => { payload[role + "." + key] = patch[key]; });
+        await updateDoc(duelDocRef(code), payload);
+        return true;
+      } catch (err) {
+        console.error("Error actualizando el duelo:", err);
+        return false;
+      }
+    }
+
+    async function duelDelete(code) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        await deleteDoc(duelDocRef(code));
+        return true;
+      } catch (err) {
+        console.error("Error cancelando el duelo:", err);
+        return false;
+      }
+    }
+
     window.__cloudBridge = {
+      duelCreate,
+      duelJoin,
+      duelWatch,
+      duelUpdateMine,
+      duelDelete,
       isReady: () => cloudReady && Boolean(currentUser),
       getUid: () => (currentUser ? currentUser.uid : null),
       getRemoteLeaderboard: () => remoteLeaderboard.slice(),
@@ -1861,6 +2020,9 @@
       fillPointerDrag: null,
       suppressFillClickUntil: 0,
       vfChosenAnswer: null,
+      duelIntent: false,
+      duelRole: "create",
+      duel: null,
       reviewQuestionCountPreference: 10,
       requiresRosterIdentity: false,
       nameCorrectionHandled: false
@@ -1947,12 +2109,13 @@
 
     // ==================== NAVEGACIÓN ENTRE PASOS ====================
     function showOnlyView(viewId) {
-      ["view-step1", "view-step2", "view-step3", "view-lobby", "view-game", "view-results"].forEach(id => {
+      if (state.duel && !["view-duel-lobby", "view-game", "view-results"].includes(viewId)) stopDuel(false);
+      ["view-step1", "view-step2", "view-step3", "view-lobby", "view-duel-lobby", "view-game", "view-results"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", id !== viewId);
       });
       const footer = document.getElementById("main-footer");
-      if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-lobby", "view-game"].includes(viewId));
+      if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-lobby", "view-duel-lobby", "view-game"].includes(viewId));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -2081,7 +2244,404 @@
       const msg = document.getElementById("availability-mode-msg");
       if (msg) msg.classList.add("hidden");
       state.selectedMode = modeKey;
+      state.duelIntent = false;
       goStep3();
+    }
+
+    // ==================== MODO DUELO 1 VS 1 ====================
+    const DUEL_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const DUEL_QUESTION_COUNT = 10;
+    const DUEL_STALE_MS = 25000;
+
+    function chooseDuel() {
+      if (!isModeAvailable("challenge")) {
+        const msg = document.getElementById("availability-mode-msg");
+        if (msg) {
+          msg.textContent = "El Modo Desafío está inhabilitado por el docente, y el duelo cuenta como Desafío.";
+          msg.classList.remove("hidden");
+        }
+        return;
+      }
+      const msg = document.getElementById("availability-mode-msg");
+      if (msg) msg.classList.add("hidden");
+      state.selectedMode = "challenge";
+      state.duelIntent = true;
+      state.duelRole = "create";
+      goStep3();
+    }
+
+    function setDuelRole(role) {
+      state.duelRole = role === "join" ? "join" : "create";
+      const isJoin = state.duelRole === "join";
+      const on = "border-indigo-700 bg-indigo-700 text-white";
+      const off = "border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100";
+      const btnCreate = document.getElementById("duel-role-create");
+      const btnJoin = document.getElementById("duel-role-join");
+      if (btnCreate) btnCreate.className = "px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer " + (isJoin ? off : on);
+      if (btnJoin) btnJoin.className = "px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer " + (isJoin ? on : off);
+      document.getElementById("duel-join-wrap")?.classList.toggle("hidden", !isJoin);
+      document.getElementById("topic-col-wrap")?.classList.toggle("hidden", isJoin);
+      const help = document.getElementById("duel-role-help");
+      if (help) help.textContent = isJoin
+        ? "Elegí tu nombre abajo e ingresá el código que te pasó tu rival. Vas a jugar el curso y el eje que eligió él."
+        : "Elegí tu nombre y el eje temático. Al crear el duelo te damos un código para pasarle a tu rival.";
+      const btn = document.getElementById("btn-start-game");
+      if (btn) btn.textContent = isJoin ? "Unirme al duelo →" : "Crear duelo →";
+    }
+
+    function syncDuelStep3UI() {
+      const on = Boolean(state.duelIntent);
+      document.getElementById("duel-panel")?.classList.toggle("hidden", !on);
+      if (on) {
+        const summary = document.getElementById("step3-summary-label");
+        if (summary) summary.textContent = (state.isOutsider ? "Outsider (" + state.selectedYear + ")" : state.selectedYear) + " · Duelo 1 vs 1";
+        document.getElementById("room-code-step3-wrap")?.classList.add("hidden");
+        setDuelRole(state.duelRole || "create");
+      } else {
+        document.getElementById("topic-col-wrap")?.classList.remove("hidden");
+        const btn = document.getElementById("btn-start-game");
+        if (btn) btn.textContent = "Comenzar partida →";
+      }
+    }
+
+    function generateDuelCode() {
+      let code = "";
+      for (let i = 0; i < 5; i += 1) code += DUEL_CODE_ALPHABET[Math.floor(Math.random() * DUEL_CODE_ALPHABET.length)];
+      return code;
+    }
+
+    function getDuelOpponent() {
+      const duel = state.duel;
+      if (!duel || !duel.data) return null;
+      return duel.role === "host" ? duel.data.guest : duel.data.host;
+    }
+
+    function duelOpponentStale() {
+      const duel = state.duel;
+      if (!duel) return false;
+      return Date.now() - duel.oppSeenAt > DUEL_STALE_MS;
+    }
+
+    function duelOpponentGone() {
+      const opp = getDuelOpponent();
+      return Boolean(opp && !opp.finished && (opp.abandoned || duelOpponentStale()));
+    }
+
+    // ¿Ya respondió (o terminó / se fue) el rival la consigna actual? Permite avanzar juntos.
+    function duelOpponentReady() {
+      const opp = getDuelOpponent();
+      if (!opp) return true;
+      return Boolean(opp.finished || opp.abandoned || Number(opp.answered) >= state.currentIndex + 1 || duelOpponentStale());
+    }
+
+    async function startDuelFlow(errEl) {
+      const fail = message => {
+        if (errEl) {
+          errEl.textContent = message;
+          errEl.classList.remove("hidden");
+        }
+        playSound("wrong");
+      };
+      const cloud = window.__cloudBridge;
+      if (!cloud || !cloud.isReady() || typeof cloud.duelCreate !== "function") {
+        fail("El duelo necesita conexión con el servidor. Intentá de nuevo en unos segundos.");
+        return;
+      }
+      if (String(state.playerLabel || "").startsWith("Equipo (")) {
+        fail("El duelo es 1 vs 1: desactivá “Jugar en equipo” y elegí tu nombre.");
+        return;
+      }
+      const btn = document.getElementById("btn-start-game");
+      if (btn) btn.disabled = true;
+      try {
+        const info = { name: state.playerLabel, division: state.divisionLabel };
+        if (state.duelRole === "join") {
+          const code = (document.getElementById("duel-code-input")?.value || "").trim().toUpperCase();
+          if (code.length !== 5) {
+            fail("Ingresá el código de 5 caracteres que te pasó tu rival.");
+            return;
+          }
+          const res = await cloud.duelJoin(code, info);
+          if (!res.ok) {
+            const reasons = {
+              notfound: "No existe un duelo con ese código. Revisalo con tu rival.",
+              full: "Ese duelo ya tiene dos jugadores.",
+              started: "Ese duelo ya empezó.",
+              self: "Ese duelo lo creaste vos: pasale el código a tu rival.",
+              offline: "El duelo necesita conexión con el servidor.",
+              error: "No se pudo entrar al duelo. Revisá tu conexión e intentá de nuevo."
+            };
+            fail(reasons[res.reason] || reasons.error);
+            return;
+          }
+          state.selectedYear = res.data.year || state.selectedYear;
+          state.topicLabel = res.data.topic || "Todos los ejes";
+          openDuelSession(code, "guest", res.data);
+        } else {
+          const chosenTopic = document.getElementById("topic-filter-select")?.value || "ALL";
+          const enabledTopics = getEnabledTopics(state.selectedYear);
+          let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
+          if (chosenTopic !== "ALL") pool = pool.filter(q => q.topic === chosenTopic);
+          if (pool.length < 4) {
+            fail("Hay muy pocas consignas para ese eje. Elegí “Todos los ejes” u otro eje.");
+            return;
+          }
+          const specs = shuffleArray(pool).slice(0, DUEL_QUESTION_COUNT).map(q => ({ id: q.id, type: q.type }));
+          const topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
+          let code = "";
+          let created = false;
+          for (let attempt = 0; attempt < 5 && !created; attempt += 1) {
+            code = generateDuelCode();
+            const res = await cloud.duelCreate(code, info, { year: state.selectedYear, topic: topicLabel }, specs);
+            if (res.ok) created = true;
+            else if (res.reason !== "exists") break;
+          }
+          if (!created) {
+            fail("No se pudo crear el duelo. Revisá tu conexión e intentá de nuevo.");
+            return;
+          }
+          state.topicLabel = topicLabel;
+          openDuelSession(code, "host", {
+            code,
+            status: "waiting",
+            year: state.selectedYear,
+            topic: topicLabel,
+            specs,
+            host: { name: info.name, division: info.division, score: 0, answered: 0, finished: false },
+            guest: null
+          });
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openDuelSession(code, role, data) {
+      stopDuel(true);
+      const cloud = window.__cloudBridge;
+      state.duel = {
+        code,
+        role: role === "guest" ? "guest" : "host",
+        data,
+        unsub: null,
+        tick: null,
+        heartbeat: null,
+        oppBeat: 0,
+        oppSeenAt: Date.now(),
+        starting: false,
+        started: false,
+        finishedMine: false,
+        waitingNext: false
+      };
+      const myKey = state.duel.role;
+      state.duel.unsub = cloud.duelWatch(code, onDuelSnapshot);
+      state.duel.heartbeat = setInterval(() => {
+        if (state.duel && !state.duel.finishedMine) cloud.duelUpdateMine(code, myKey, { beat: Date.now() });
+      }, 5000);
+      state.duel.tick = setInterval(() => {
+        duelTryAdvance();
+        updateDuelHud();
+        updateDuelResultUI();
+      }, 1000);
+      showDuelLobby();
+      onDuelSnapshot(data);
+    }
+
+    function showDuelLobby() {
+      const duel = state.duel;
+      if (!duel) return;
+      document.getElementById("duel-lobby-code").textContent = duel.code;
+      document.getElementById("duel-lobby-me").textContent = state.playerLabel;
+      document.getElementById("duel-lobby-code-box").classList.toggle("hidden", duel.role !== "host");
+      showOnlyView("view-duel-lobby");
+      updateDuelLobbyUI();
+    }
+
+    function updateDuelLobbyUI() {
+      const duel = state.duel;
+      if (!duel) return;
+      const opp = getDuelOpponent();
+      document.getElementById("duel-lobby-opp").textContent = opp && opp.name ? opp.name + (opp.division ? " · " + opp.division : "") : "Esperando…";
+      const title = document.getElementById("duel-lobby-title");
+      const msg = document.getElementById("duel-lobby-message");
+      if (duel.starting) {
+        title.textContent = "¡Rival encontrado!";
+        msg.textContent = "Preparando las consignas. El duelo empieza en unos segundos…";
+      } else {
+        title.textContent = "Esperando rival";
+        msg.textContent = "Cuando tu rival ingrese el código, el duelo empieza solo.";
+      }
+    }
+
+    function onDuelSnapshot(data) {
+      const duel = state.duel;
+      if (!duel) return;
+      if (!data) {
+        if (!duel.started && !duel.finishedMine) {
+          stopDuel(true);
+          showOnlyView("view-step3");
+          const err = document.getElementById("step3-error");
+          if (err) {
+            err.textContent = "El duelo fue cancelado.";
+            err.classList.remove("hidden");
+          }
+        }
+        return;
+      }
+      duel.data = data;
+      const opp = getDuelOpponent();
+      if (opp && Number(opp.beat) !== duel.oppBeat) {
+        duel.oppBeat = Number(opp.beat) || 0;
+        duel.oppSeenAt = Date.now();
+      }
+      if (!duel.started) updateDuelLobbyUI();
+      if (data.status === "starting" && data.guest && !duel.starting) beginDuelStart();
+      duelTryAdvance();
+      updateDuelHud();
+      updateDuelResultUI();
+    }
+
+    async function beginDuelStart() {
+      const duel = state.duel;
+      if (!duel || duel.starting) return;
+      duel.starting = true;
+      updateDuelLobbyUI();
+      const cloud = window.__cloudBridge;
+      try {
+        const [secureGame] = await Promise.all([
+          cloud.prepareSecureQuiz(duel.data.specs.map(spec => ({ id: spec.id, type: spec.type }))),
+          new Promise(resolve => setTimeout(resolve, 3000))
+        ]);
+        if (!state.duel || state.duel !== duel) return;
+        state.questions = secureGame.questions;
+        state.secureQuizToken = secureGame.sessionToken;
+        state.questionResponses = [];
+        state.topicLabel = duel.data.topic || state.topicLabel || "Todos los ejes";
+        state.currentIndex = 0;
+        state.score = 0;
+        state.correctCount = 0;
+        state.lives = 3;
+        state.used5050 = false;
+        state.usedHint = false;
+        state.isMistakePractice = false;
+        state.lastSessionMistakesCount = 0;
+        duel.started = true;
+        beginPreparedGame();
+      } catch (error) {
+        console.error("No se pudo preparar el duelo:", error);
+        if (state.duel !== duel) return;
+        stopDuel(false);
+        showOnlyView("view-step3");
+        const err = document.getElementById("step3-error");
+        if (err) {
+          err.textContent = "No se pudo preparar el duelo. Revisá tu conexión e intentá de nuevo.";
+          err.classList.remove("hidden");
+        }
+      }
+    }
+
+    function duelPushProgress(finished) {
+      const duel = state.duel;
+      if (!duel) return;
+      const patch = {
+        score: state.score,
+        correct: state.correctCount,
+        answered: finished ? state.questions.length : state.currentIndex + 1,
+        lives: state.lives,
+        beat: Date.now()
+      };
+      if (finished) {
+        patch.finished = true;
+        duel.finishedMine = true;
+      }
+      window.__cloudBridge.duelUpdateMine(duel.code, duel.role, patch);
+    }
+
+    function duelTryAdvance() {
+      const duel = state.duel;
+      if (!duel || !duel.waitingNext) return;
+      if (!duelOpponentReady()) return;
+      duel.waitingNext = false;
+      const btnNext = document.getElementById("btn-next");
+      if (btnNext) btnNext.disabled = false;
+      state.currentIndex += 1;
+      renderCurrentQuestion();
+    }
+
+    function updateDuelHud() {
+      const hud = document.getElementById("duel-hud");
+      if (!hud) return;
+      const duel = state.duel;
+      const opp = getDuelOpponent();
+      if (!duel || !duel.started || !opp) {
+        hud.classList.add("hidden");
+        return;
+      }
+      hud.classList.remove("hidden");
+      document.getElementById("duel-hud-name").textContent = opp.name || "Rival";
+      document.getElementById("duel-hud-score").textContent = (Number(opp.score) || 0) + " pts";
+      const total = state.questions.length || DUEL_QUESTION_COUNT;
+      let progress = "Consigna " + Math.min(Number(opp.answered) + 1, total) + "/" + total;
+      if (opp.finished) progress = "Terminó";
+      else if (duelOpponentGone()) progress = "Desconectado";
+      else if (Number(opp.answered) >= state.currentIndex + 1) progress = "Ya respondió ✓";
+      document.getElementById("duel-hud-progress").textContent = progress;
+      if (duel.waitingNext) {
+        const btnNext = document.getElementById("btn-next");
+        if (btnNext) btnNext.textContent = "Esperando al rival… ⏳";
+      }
+    }
+
+    function updateDuelResultUI() {
+      const box = document.getElementById("duel-result-box");
+      if (!box) return;
+      const duel = state.duel;
+      const resultsVisible = !document.getElementById("view-results")?.classList.contains("hidden");
+      if (!duel || !duel.finishedMine || !resultsVisible) {
+        if (!duel) box.classList.add("hidden");
+        return;
+      }
+      const opp = getDuelOpponent();
+      if (!opp) return;
+      box.classList.remove("hidden");
+      const title = document.getElementById("duel-result-title");
+      const detail = document.getElementById("duel-result-detail");
+      const mine = state.score;
+      const theirs = Number(opp.score) || 0;
+      const oppName = opp.name || "tu rival";
+      if (opp.finished) {
+        title.textContent = mine > theirs ? "🏆 ¡Ganaste el duelo!" : mine < theirs ? "Perdiste el duelo" : "🤝 ¡Empate!";
+        detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts";
+      } else if (duelOpponentGone()) {
+        title.textContent = "🏆 Ganaste: tu rival abandonó";
+        detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts (se desconectó)";
+      } else {
+        title.textContent = "⏳ Esperando que termine " + oppName + "…";
+        detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts (en juego)";
+      }
+    }
+
+    function cancelDuelLobby() {
+      playSound("click");
+      stopDuel(false);
+      showOnlyView("view-step3");
+    }
+
+    // Cierra el duelo: corta listeners, y avisa al rival si te vas antes de terminar.
+    function stopDuel(silent) {
+      const duel = state.duel;
+      if (!duel) return;
+      state.duel = null;
+      if (duel.unsub) duel.unsub();
+      if (duel.tick) clearInterval(duel.tick);
+      if (duel.heartbeat) clearInterval(duel.heartbeat);
+      const cloud = window.__cloudBridge;
+      if (cloud && !silent) {
+        if (!duel.started && duel.role === "host") cloud.duelDelete(duel.code);
+        else if (duel.started && !duel.finishedMine) cloud.duelUpdateMine(duel.code, duel.role, { abandoned: true });
+      }
+      document.getElementById("duel-hud")?.classList.add("hidden");
+      document.getElementById("duel-result-box")?.classList.add("hidden");
     }
 
     function goStep3() {
@@ -2104,6 +2664,7 @@
       populateTopicFilter();
       updateReviewSettingsVisibility();
       syncRoomCodeStep3UI();
+      syncDuelStep3UI();
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
       showOnlyView("view-step3");
@@ -2654,7 +3215,7 @@
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
 
-      if (activeRoomCode && isLiveEligibleMode()) {
+      if (activeRoomCode && isLiveEligibleMode() && !state.duelIntent) {
         const enteredCode = (document.getElementById("room-code-input")?.value || "").trim().toUpperCase();
         if (!enteredCode) {
           if (errEl) {
@@ -2728,6 +3289,11 @@
         return;
       }
 
+      if (state.duelIntent) {
+        await startDuelFlow(errEl);
+        return;
+      }
+
       const chosenTopic = document.getElementById("topic-filter-select")?.value || "ALL";
       const enabledTopics = getEnabledTopics(state.selectedYear);
       let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
@@ -2798,6 +3364,8 @@
       state.fillAssignments = [];
       state.selectedFillWordIndex = null;
       state.vfChosenAnswer = null;
+      if (state.duel) state.duel.waitingNext = false;
+      updateDuelHud();
 
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
 
@@ -2835,6 +3403,7 @@
       const btnNext = document.getElementById("btn-next");
       const orderStatus = document.getElementById("order-status-msg");
       feedbackBox.classList.add("hidden");
+      btnNext.disabled = false;
       btnNext.classList.add("hidden");
       if (orderStatus) orderStatus.classList.add("hidden");
 
@@ -3387,6 +3956,7 @@
       const isLast = state.currentIndex >= state.questions.length - 1;
       btnNext.textContent = (outOfLives || isLast) ? "Ver resultado final →" : "Siguiente consigna →";
       btnNext.classList.remove("hidden");
+      if (state.duel && !(outOfLives || isLast)) duelPushProgress(false);
     }
 
     function nextQuestion() {
@@ -3394,6 +3964,15 @@
       const outOfLives = meta.hasLives && state.lives <= 0;
       if (outOfLives || state.currentIndex >= state.questions.length - 1) {
         finishGame();
+        return;
+      }
+      if (state.duel && !duelOpponentReady()) {
+        state.duel.waitingNext = true;
+        const btnNext = document.getElementById("btn-next");
+        if (btnNext) {
+          btnNext.disabled = true;
+          btnNext.textContent = "Esperando al rival… ⏳";
+        }
         return;
       }
       state.currentIndex += 1;
@@ -3419,6 +3998,10 @@
       }
 
       showOnlyView("view-results");
+      if (state.duel) {
+        duelPushProgress(true);
+        updateDuelResultUI();
+      }
 
       if (state.isMistakePractice) {
         document.getElementById("res-cloud").textContent = "Sesión de repaso completada";
@@ -3441,6 +4024,10 @@
         responseTrackingVersion: 2,
         createdAt: new Date().toISOString()
       };
+      if (state.duel) {
+        record.duelCode = state.duel.code;
+        record.duelOpponent = (getDuelOpponent() || {}).name || "";
+      }
 
       saveLocalAttemptAndLeaderboard(record);
 
