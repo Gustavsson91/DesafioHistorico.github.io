@@ -821,6 +821,9 @@
             <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               ⚙️ Modos y ejes
             </button>
+            <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              🤺 Duelos
+            </button>
             <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               🏅 Medallas
             </button>
@@ -863,6 +866,29 @@
           </div>
 
           <div id="teacher-live-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: HISTORIAL DE DUELOS -->
+        <div id="teacher-pane-duels" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">Historial de duelos</h4>
+              <p id="teacher-duels-summary" class="text-xs text-stone-600"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="teacher-duels-division" onchange="renderTeacherDuels()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
+              <button id="btn-clear-duels" type="button" onclick="requestClearDuels()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-900 cursor-pointer">🗑️ Borrar historial</button>
+            </div>
+          </div>
+          <div id="duels-clear-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2">
+            <span id="duels-clear-confirm-text" class="text-xs font-semibold text-red-950"></span>
+            <span class="flex items-center gap-2">
+              <button type="button" onclick="confirmClearDuels()" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-bold cursor-pointer">Sí, borrar</button>
+              <button type="button" onclick="cancelClearDuels()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer">Cancelar</button>
+            </span>
+          </div>
+          <p id="duels-clear-msg" class="hidden text-xs font-semibold text-emerald-800"></p>
+          <div id="teacher-duels-list" class="space-y-2"></div>
         </div>
 
         <!-- SUBPESTAÑA: MEDALLAS DE LOS ALUMNOS -->
@@ -1053,6 +1079,8 @@
     let remoteLiveSessions = [];
     let remoteMedals = [];
     let unsubMedals = null;
+    let remoteDuels = [];
+    let unsubDuels = null;
     let unsubLeaderboard = null;
     let unsubAttempts = null;
     let unsubLive = null;
@@ -1147,7 +1175,6 @@
       if (unsubAttempts) unsubAttempts();
       if (unsubLive) unsubLive();
       if (unsubSettings) unsubSettings();
-      if (unsubMedals) unsubMedals();
       if (!firebaseDb || !uid) return;
 
       // 1. Ranking general público
@@ -1201,24 +1228,6 @@
         },
         (err) => {
           console.error("Error leyendo sesiones en vivo:", err);
-        }
-      );
-
-      // 3b. Medallas de los alumnos (para el panel docente)
-      unsubMedals = onSnapshot(
-        getPublicCollectionRef("medals"),
-        (snapshot) => {
-          const rows = [];
-          snapshot.forEach((snapDoc) => {
-            rows.push({ id: snapDoc.id, ...snapDoc.data() });
-          });
-          remoteMedals = rows;
-          if (typeof window.onCloudMedalsUpdated === "function") {
-            window.onCloudMedalsUpdated(rows);
-          }
-        },
-        (err) => {
-          console.error("Error leyendo medallas:", err);
         }
       );
 
@@ -1522,6 +1531,33 @@
       }
     }
 
+    // Listas para el panel docente: solo se descargan mientras la pestaña está abierta.
+    function startMedalsWatch() {
+      if (unsubMedals || !cloudReady || !firebaseDb) return;
+      unsubMedals = onSnapshot(getPublicCollectionRef("medals"), snapshot => {
+        remoteMedals = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (typeof window.onCloudMedalsUpdated === "function") window.onCloudMedalsUpdated(remoteMedals);
+      }, err => console.error("Error leyendo medallas:", err));
+    }
+
+    function stopMedalsWatch() {
+      if (unsubMedals) unsubMedals();
+      unsubMedals = null;
+    }
+
+    function startDuelsWatch() {
+      if (unsubDuels || !cloudReady || !firebaseDb) return;
+      unsubDuels = onSnapshot(getPublicCollectionRef("duels"), snapshot => {
+        remoteDuels = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (typeof window.onCloudDuelsUpdated === "function") window.onCloudDuelsUpdated(remoteDuels);
+      }, err => console.error("Error leyendo duelos:", err));
+    }
+
+    function stopDuelsWatch() {
+      if (unsubDuels) unsubDuels();
+      unsubDuels = null;
+    }
+
     // ===== Medallas por alumno: artifacts/{appId}/public/data/medals/{nombre normalizado} =====
     function medalDocKey(name) {
       return String(name || "")
@@ -1563,6 +1599,8 @@
 
     window.__cloudBridge = {
       getRemoteMedals: () => remoteMedals.slice(),
+      getRemoteDuels: () => remoteDuels.slice(),
+      startMedalsWatch, stopMedalsWatch, startDuelsWatch, stopDuelsWatch,
       fetchMedalProfile,
       saveMedalProfile,
       duelCreate,
@@ -4819,6 +4857,7 @@
     }
 
     function closeTeacherModal() {
+      stopTeacherWatches();
       const modal = document.getElementById("modal-teacher");
       if (modal) {
         modal.classList.add("hidden");
@@ -4979,6 +5018,7 @@
 
     function lockTeacherPanel() {
       state.teacherUnlocked = false;
+      stopTeacherWatches();
       clearPasswordChangeFields();
       document.getElementById("pwd-change-msg")?.classList.add("hidden");
       const input = document.getElementById("teacher-pin-input");
@@ -4995,6 +5035,19 @@
       const isFormat = tabName === "format";
       const isAvailability = tabName === "availability";
       const isMedals = tabName === "medals";
+      const isDuels = tabName === "duels";
+      document.getElementById("teacher-pane-duels")?.classList.toggle("hidden", !isDuels);
+      const btnDuels = document.getElementById("tab-teacher-duels");
+      if (btnDuels) {
+        btnDuels.className = isDuels
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
+      const watcher = window.__cloudBridge;
+      if (watcher && typeof watcher.startMedalsWatch === "function") {
+        if (isMedals) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (isDuels) watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
+      }
       document.getElementById("teacher-pane-medals")?.classList.toggle("hidden", !isMedals);
       const btnMedals = document.getElementById("tab-teacher-medals");
       if (btnMedals) {
@@ -5052,6 +5105,144 @@
         renderAvailabilityEditor();
       } else if (isMedals) {
         renderTeacherMedals();
+      } else if (isDuels) {
+        renderTeacherDuels();
+      }
+    }
+
+    // Resultado de un duelo a partir de los datos guardados.
+    function describeDuelResult(d) {
+      const host = d.host || {};
+      const guest = d.guest || {};
+      const hs = Number(host.score) || 0;
+      const gs = Number(guest.score) || 0;
+      const hostLeft = Boolean(host.abandoned && !host.finished);
+      const guestLeft = Boolean(guest.abandoned && !guest.finished);
+      if (hostLeft && !guestLeft) return { text: "Ganó " + (guest.name || "el invitado") + " (el rival abandonó)", state: "done", winner: "guest" };
+      if (guestLeft && !hostLeft) return { text: "Ganó " + (host.name || "el creador") + " (el rival abandonó)", state: "done", winner: "host" };
+      if (hostLeft && guestLeft) return { text: "Ambos abandonaron", state: "stopped", winner: "" };
+      if (host.finished && guest.finished) {
+        if (hs === gs) return { text: "Empate", state: "done", winner: "" };
+        return { text: "Ganó " + (hs > gs ? (host.name || "el creador") : (guest.name || "el invitado")), state: "done", winner: hs > gs ? "host" : "guest" };
+      }
+      const lastBeat = Math.max(Number(host.beat) || 0, Number(guest.beat) || 0, Number(d.createdAt) || 0);
+      if (Date.now() - lastBeat > 120000) return { text: "Sin terminar", state: "stopped", winner: "" };
+      return { text: "En juego", state: "live", winner: "" };
+    }
+
+    function renderTeacherDuels() {
+      const list = document.getElementById("teacher-duels-list");
+      const select = document.getElementById("teacher-duels-division");
+      const summary = document.getElementById("teacher-duels-summary");
+      if (!list || !select || !summary) return;
+      const cloud = window.__cloudBridge;
+      const all = (cloud && typeof cloud.getRemoteDuels === "function" ? cloud.getRemoteDuels() : []).filter(d => d && d.host && d.guest);
+      const divisionsOf = d => [d.host.division, d.guest.division].filter(Boolean);
+      const divisions = Array.from(new Set(all.flatMap(divisionsOf))).sort((a, b) => a.localeCompare(b, "es"));
+      const previous = select.value || "ALL";
+      select.innerHTML = '<option value="ALL">Todas las divisiones</option>' +
+        divisions.map(dv => `<option value="${escapeHtml(dv)}" ${dv === previous ? "selected" : ""}>${escapeHtml(dv)}</option>`).join("");
+      const chosen = divisions.includes(previous) ? previous : "ALL";
+      select.value = chosen;
+      const rows = all
+        .filter(d => chosen === "ALL" || divisionsOf(d).includes(chosen))
+        .map(d => ({ d, result: describeDuelResult(d) }))
+        .sort((x, y) => (Number(y.d.createdAt) || 0) - (Number(x.d.createdAt) || 0));
+
+      const wins = {};
+      rows.forEach(({ d, result }) => {
+        if (!result.winner) return;
+        const name = (result.winner === "host" ? d.host.name : d.guest.name) || "";
+        if (name) wins[name] = (wins[name] || 0) + 1;
+      });
+      const best = Object.entries(wins).sort((x, y) => y[1] - x[1])[0];
+      summary.textContent = rows.length === 0
+        ? "Todavía no se jugó ningún duelo."
+        : rows.length + (rows.length === 1 ? " duelo" : " duelos") + (best ? " · Más victorias: " + best[0] + " (" + best[1] + ")" : "");
+
+      list.innerHTML = rows.map(({ d, result }) => {
+        const date = d.createdAt ? new Date(Number(d.createdAt)).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+        const tone = result.state === "live" ? "bg-emerald-100 border-emerald-300 text-emerald-950"
+          : result.state === "stopped" ? "bg-stone-100 border-stone-300 text-stone-700"
+          : "bg-amber-100 border-amber-300 text-amber-950";
+        const side = (player, isWinner) => `<div class="min-w-0 ${isWinner ? "font-extrabold" : ""}">
+          <div class="text-sm truncate">${isWinner ? "🏆 " : ""}${escapeHtml(player.name || "Jugador")}</div>
+          <div class="text-[11px] text-stone-500 font-normal truncate">${escapeHtml(player.division || "")} · ${Number(player.score) || 0} pts</div>
+        </div>`;
+        return `<div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-stone-500">
+            <span>${escapeHtml(date)} · ${escapeHtml(d.year || "")} · ${escapeHtml(d.topic || "")}</span>
+            <span class="font-mono">${escapeHtml(d.code || d.id)}</span>
+          </div>
+          <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-stone-900">
+            ${side(d.host, result.winner === "host")}
+            <span class="text-xs font-bold text-stone-400">vs</span>
+            <div class="text-right">${side(d.guest, result.winner === "guest")}</div>
+          </div>
+          <div class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${tone}">${escapeHtml(result.text)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    // Duelos que se pueden borrar: los de la división elegida que no estén en juego,
+    // y (viendo todas las divisiones) las salas creadas hace más de una hora a las que nunca entró nadie.
+    function getClearableDuels() {
+      const cloud = window.__cloudBridge;
+      const all = cloud && typeof cloud.getRemoteDuels === "function" ? cloud.getRemoteDuels() : [];
+      const chosen = document.getElementById("teacher-duels-division")?.value || "ALL";
+      return all.filter(d => {
+        if (!d || !d.host) return false;
+        if (!d.guest) return chosen === "ALL" && Date.now() - (Number(d.createdAt) || 0) > 3600000;
+        if (chosen !== "ALL" && ![d.host.division, d.guest.division].includes(chosen)) return false;
+        return describeDuelResult(d).state !== "live";
+      });
+    }
+
+    function requestClearDuels() {
+      const box = document.getElementById("duels-clear-confirm-box");
+      const text = document.getElementById("duels-clear-confirm-text");
+      document.getElementById("duels-clear-msg")?.classList.add("hidden");
+      const count = getClearableDuels().length;
+      if (!box || !text) return;
+      if (count === 0) {
+        text.textContent = "No hay duelos para borrar (los que están en juego no se borran).";
+        box.classList.remove("hidden");
+        return;
+      }
+      const chosen = document.getElementById("teacher-duels-division")?.value || "ALL";
+      text.textContent = "¿Borrar " + count + (count === 1 ? " duelo" : " duelos") + (chosen === "ALL" ? "" : " de " + chosen) + "? No se puede deshacer. Los duelos en juego no se borran.";
+      box.classList.remove("hidden");
+    }
+
+    function cancelClearDuels() {
+      document.getElementById("duels-clear-confirm-box")?.classList.add("hidden");
+    }
+
+    async function confirmClearDuels() {
+      const cloud = window.__cloudBridge;
+      const targets = getClearableDuels();
+      cancelClearDuels();
+      const msg = document.getElementById("duels-clear-msg");
+      if (!cloud || !cloud.isReady() || targets.length === 0) return;
+      const results = await Promise.all(targets.map(d => cloud.duelDelete(d.code || d.id)));
+      const ok = results.filter(Boolean).length;
+      if (msg) {
+        msg.textContent = ok === targets.length
+          ? "Se borraron " + ok + (ok === 1 ? " duelo." : " duelos.")
+          : "Se borraron " + ok + " de " + targets.length + ". Los demás no se pudieron borrar (revisá las reglas de Firestore).";
+        msg.className = "text-xs font-semibold " + (ok === targets.length ? "text-emerald-800" : "text-red-700");
+      }
+    }
+
+    window.onCloudDuelsUpdated = function() {
+      if (state.teacherUnlocked && state.teacherActiveTab === "duels") renderTeacherDuels();
+    };
+
+    function stopTeacherWatches() {
+      const watcher = window.__cloudBridge;
+      if (watcher && typeof watcher.stopDuelsWatch === "function") {
+        watcher.stopDuelsWatch();
+        watcher.stopMedalsWatch();
       }
     }
 
