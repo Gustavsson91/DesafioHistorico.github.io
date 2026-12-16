@@ -1,0 +1,58 @@
+// Service worker de Desafío Histórico.
+// Guarda la app (y sus librerías) para que abra rápido y también sin conexión.
+// NUNCA guarda las llamadas a Firebase: las respuestas, el ranking y los duelos siempre vienen del servidor.
+const CACHE = "desafio-historico-v1";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./iconos/icon-192.png", "./iconos/icon-512.png", "./iconos/apple-touch-icon.png"];
+// Librerías y tipografías que se guardan la primera vez que se usan.
+const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
+
+self.addEventListener("install", event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+
+  // La página: primero la red (para tomar siempre la versión nueva) y, si no hay internet, la guardada.
+  if (request.mode === "navigate") {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          const copy = response.clone();
+          caches.open(CACHE).then(cache => cache.put("./index.html", copy));
+          return response;
+        })
+        .catch(() => caches.match("./index.html").then(cached => cached || caches.match("./")))
+    );
+    return;
+  }
+
+  const sameOrigin = url.origin === self.location.origin;
+  const cacheableCdn = CACHEABLE_HOSTS.includes(url.hostname);
+  if (!sameOrigin && !cacheableCdn) return; // Firebase y todo lo demás: directo a la red.
+
+  // Archivos estáticos: lo guardado al instante y se actualiza en segundo plano.
+  event.respondWith(
+    caches.open(CACHE).then(cache =>
+      cache.match(request).then(cached => {
+        const network = fetch(request)
+          .then(response => {
+            if (response && (response.ok || response.type === "opaque")) cache.put(request, response.clone());
+            return response;
+          })
+          .catch(() => cached);
+        return cached || network;
+      })
+    )
+  );
+});

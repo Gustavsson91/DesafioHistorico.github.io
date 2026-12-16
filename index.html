@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Desafío Histórico - Prof. Gustavo Quiroga</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#5c3d22" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Desafío Histórico" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%235c3d22'%3E%3Cpath d='M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-4v7H7v-7H5z'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -602,6 +609,13 @@
         <h2 id="question-text" class="text-base sm:text-xl font-bold text-stone-900 leading-snug"></h2>
       </div>
 
+      <figure id="question-image-wrap" class="hidden space-y-1.5">
+        <button type="button" onclick="openImageLightbox()" class="block w-full rounded-xl overflow-hidden border border-[#c8b288] bg-[#f6efe1] cursor-zoom-in" aria-label="Ampliar imagen">
+          <img id="question-image" alt="" class="w-full max-h-64 sm:max-h-80 object-contain mx-auto" onerror="document.getElementById('question-image-wrap').classList.add('hidden')" />
+        </button>
+        <figcaption id="question-image-caption" class="text-[11px] text-stone-600 leading-snug"></figcaption>
+      </figure>
+
       <p id="order-status-msg" class="text-xs text-red-700 font-semibold hidden"></p>
       <div id="options-container" class="grid grid-cols-1 gap-2.5 sm:gap-3"></div>
       <div id="order-container" class="hidden space-y-3"></div>
@@ -697,6 +711,11 @@
         <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[10px] font-bold">0</span>
       </button>
 
+      <button id="btn-install-app" type="button" onclick="installApp()" class="hidden nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
+        <span>📲</span>
+        <span>Instalar app</span>
+      </button>
+
       <button type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 sm:flex-initial">
         <span>🏅</span>
         <span>Medallas</span>
@@ -713,6 +732,27 @@
       </button>
     </div>
   </footer>
+
+  <!-- AVISO SIN CONEXIÓN -->
+  <div id="offline-banner" class="hidden fixed top-0 inset-x-0 z-[70] bg-amber-900 text-amber-50 text-center text-xs font-semibold px-3 py-2 shadow">
+    📡 Sin conexión: para jugar necesitás internet.
+  </div>
+
+  <!-- AYUDA PARA INSTALAR LA APP -->
+  <div id="modal-install" onclick="handleBackdropClose(event, closeInstallHelp)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold">📲 Instalar la app</h3>
+        <button type="button" onclick="closeInstallHelp()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+      </div>
+      <p id="install-help-text" class="text-sm text-stone-800 leading-relaxed"></p>
+    </div>
+  </div>
+
+  <!-- VISOR DE IMAGEN AMPLIADA -->
+  <div id="image-lightbox" onclick="closeImageLightbox()" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-3 z-[60] cursor-zoom-out">
+    <img id="image-lightbox-img" alt="" class="max-w-full max-h-full object-contain rounded-lg" />
+  </div>
 
   <!-- MODAL: MEDALLAS -->
   <div id="modal-medals" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
@@ -3521,6 +3561,7 @@
       if (state.duel) state.duel.waitingNext = false;
       if (state.currentIndex === 0) state.fastCorrectCount = 0;
       updateDuelHud();
+      renderQuestionImage(q);
 
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
 
@@ -4243,6 +4284,121 @@
       } else if (cloudLabel) {
         cloudLabel.textContent = "✓ Guardado en este navegador";
       }
+    }
+
+    // ==================== APP INSTALABLE (PWA) ====================
+    let deferredInstallPrompt = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function isIosDevice() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function updateInstallButton() {
+      const btn = document.getElementById("btn-install-app");
+      if (!btn) return;
+      const canInstall = !isStandaloneApp() && (deferredInstallPrompt || isIosDevice());
+      btn.classList.toggle("hidden", !canInstall);
+    }
+
+    async function installApp() {
+      playSound("click");
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } catch (e) {}
+        deferredInstallPrompt = null;
+        updateInstallButton();
+        return;
+      }
+      const text = document.getElementById("install-help-text");
+      if (text) {
+        text.textContent = isIosDevice()
+          ? "En iPhone o iPad: abrí esta página en Safari, tocá el botón Compartir (el cuadrado con la flecha hacia arriba) y elegí “Añadir a pantalla de inicio”."
+          : "Abrí el menú del navegador (⋮) y elegí “Instalar app” o “Añadir a pantalla de inicio”.";
+      }
+      const modal = document.getElementById("modal-install");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeInstallHelp() {
+      const modal = document.getElementById("modal-install");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function updateOfflineBanner() {
+      document.getElementById("offline-banner")?.classList.toggle("hidden", navigator.onLine !== false);
+    }
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      updateInstallButton();
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButton();
+    });
+    window.addEventListener("online", updateOfflineBanner);
+    window.addEventListener("offline", updateOfflineBanner);
+    window.addEventListener("DOMContentLoaded", () => {
+      updateInstallButton();
+      updateOfflineBanner();
+    });
+    if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch(error => console.warn("No se pudo registrar el service worker:", error));
+      });
+    }
+
+    // ==================== IMÁGENES EN LAS CONSIGNAS ====================
+    // Cada consigna puede llevar una imagen (opcional). Las imágenes van en la carpeta "imagenes/"
+    // junto a este archivo. Formato: "ID_DE_LA_CONSIGNA": { src, caption, credit }
+    // El epígrafe NO debe revelar la respuesta.
+    const QUESTION_IMAGES = {
+      // "3-260": { src: "imagenes/muro-de-berlin.jpg", caption: "Berlín, 1961.", credit: "Wikimedia Commons" },
+    };
+
+    function renderQuestionImage(q) {
+      const wrap = document.getElementById("question-image-wrap");
+      const img = document.getElementById("question-image");
+      const caption = document.getElementById("question-image-caption");
+      if (!wrap || !img || !caption) return;
+      const info = q ? QUESTION_IMAGES[q.sourceQuestionId || q.id] : null;
+      if (!info || !info.src) {
+        wrap.classList.add("hidden");
+        img.removeAttribute("src");
+        return;
+      }
+      img.alt = info.caption || "Imagen de la consigna";
+      img.src = info.src;
+      caption.textContent = [info.caption, info.credit ? "Fuente: " + info.credit : ""].filter(Boolean).join(" · ");
+      wrap.classList.remove("hidden");
+    }
+
+    function openImageLightbox() {
+      const src = document.getElementById("question-image")?.getAttribute("src");
+      const box = document.getElementById("image-lightbox");
+      const big = document.getElementById("image-lightbox-img");
+      if (!src || !box || !big) return;
+      big.src = src;
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+    }
+
+    function closeImageLightbox() {
+      const box = document.getElementById("image-lightbox");
+      if (!box) return;
+      box.classList.add("hidden");
+      box.classList.remove("flex");
     }
 
     // ==================== MEDALLAS ====================
