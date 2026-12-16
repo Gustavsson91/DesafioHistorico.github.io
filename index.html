@@ -3783,10 +3783,27 @@
       state.questionResponses.push({ questionId: q.id, prompt: q.prompt, year: q.year, topic: q.topic, type: q.type, selectedOption, isCorrect: Boolean(isCorrect), ...extra });
     }
 
-    function chooseVFAnswer(btn) {
-      if (state.answered || state.vfChosenAnswer !== null) return;
+    function showVFJustificationOptions(q) {
+      const container = document.getElementById("options-container");
+      const block = document.createElement("div");
+      block.id = "vf-justification-block";
+      block.className = "space-y-2.5 pt-3";
+      block.innerHTML =
+        '<p class="text-sm font-semibold text-stone-800">¡Bien! Marcaste <strong>' + escapeHtml(state.vfChosenAnswer) + '</strong>. Ahora elegí la justificación correcta:</p>' +
+        (q.justificationOptions || []).map((option, index) =>
+          '<button type="button" data-justification="' + escapeHtml(option) + '" onclick="submitVFJustification(this)" class="vf-justification-btn w-full text-left p-3.5 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition text-xs sm:text-sm text-stone-900 cursor-pointer flex gap-2.5 items-start">' +
+          '<span class="w-6 h-6 rounded-full bg-[#efe3c8] border border-[#c2a87e] text-xs font-bold flex items-center justify-center shrink-0">' + String.fromCharCode(65 + index) + '</span><span>' + escapeHtml(option) + '</span></button>'
+        ).join("");
+      container.appendChild(block);
+      block.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function chooseVFAnswer(btn) {
+      if (state.answered || state.validationPending || state.vfChosenAnswer !== null) return;
       const q = state.questions[state.currentIndex];
-      state.vfChosenAnswer = btn.dataset.option;
+      const chosen = btn.dataset.option;
+      state.vfChosenAnswer = chosen;
+      state.validationPending = true;
       const container = document.getElementById("options-container");
       // Los botones Verdadero/Falso quedan a la vista; se marca el elegido y se bloquean.
       container.querySelectorAll(".option-btn").forEach(button => {
@@ -3794,17 +3811,42 @@
         if (button === btn) button.classList.add("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600");
         else button.classList.add("opacity-50");
       });
-      const block = document.createElement("div");
-      block.id = "vf-justification-block";
-      block.className = "space-y-2.5 pt-3";
-      block.innerHTML =
-        '<p class="text-sm font-semibold text-stone-800">Marcaste <strong>' + escapeHtml(state.vfChosenAnswer) + '</strong>. Ahora elegí la justificación correcta:</p>' +
-        (q.justificationOptions || []).map((option, index) =>
-          '<button type="button" data-justification="' + escapeHtml(option) + '" onclick="submitVFJustification(this)" class="vf-justification-btn w-full text-left p-3.5 rounded-xl border border-[#c3ab84] bg-white hover:bg-amber-50 transition text-xs sm:text-sm text-stone-900 cursor-pointer flex gap-2.5 items-start">' +
-          '<span class="w-6 h-6 rounded-full bg-[#efe3c8] border border-[#c2a87e] text-xs font-bold flex items-center justify-center shrink-0">' + String.fromCharCode(65 + index) + '</span><span>' + escapeHtml(option) + '</span></button>'
-        ).join("");
-      container.appendChild(block);
-      block.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      let result;
+      try {
+        // Primero se valida solo el Verdadero/Falso.
+        result = await validateSecureCurrentAnswer({ answer: chosen, step: "answer" });
+      } catch (error) {
+        state.validationPending = false;
+        state.vfChosenAnswer = null;
+        renderCurrentQuestion();
+        showSecureValidationError(error);
+        return;
+      }
+      state.validationPending = false;
+
+      if (!result.pending) {
+        // Verdadero/Falso incorrecto: la consigna termina acá, sin pedir justificación.
+        state.answered = true;
+        clearInterval(state.timerId);
+        recordQuestionResponse(q, "Sin justificación", false, { selectedAnswer: chosen, selectedJustification: "", answerCorrect: false, justificationCorrect: false, scoreRatio: result.scoreRatio });
+        container.querySelectorAll(".option-btn").forEach(button => {
+          button.classList.remove("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600", "opacity-50");
+          if (button.dataset.option === result.correctAnswer) button.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
+          else if (button === btn) button.classList.add("bg-red-100", "border-red-600", "text-red-950");
+        });
+        resolveAnswerOutcome(q, false, false, result);
+        return;
+      }
+
+      // Verdadero/Falso correcto: se confirma en verde y aparece la justificación debajo.
+      btn.classList.remove("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600");
+      btn.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
+      if (state.questionDuration > 0 && state.timeLeft <= 0) {
+        handleTimeout(q);
+        return;
+      }
+      showVFJustificationOptions(q);
     }
 
     async function submitVFJustification(btn) {
