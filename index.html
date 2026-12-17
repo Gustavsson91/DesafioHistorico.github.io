@@ -3307,7 +3307,7 @@
             ${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
             <span class="min-w-0 flex-1">
               <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
-              <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
+              <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
               <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
             </span>
           </button>
@@ -3354,7 +3354,7 @@
       const fresh = `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
         <span class="min-w-0 flex-1">
           <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
-          <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
+          <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
           <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
         </span>`;
       bar.querySelector("button").innerHTML = fresh;
@@ -5152,16 +5152,26 @@
     // ----- Perfil: avatar, nivel y XP (el XP se calcula con las estadísticas que ya existen) -----
     const AVATARS = ["🏛️", "🗿", "⚔️", "🛡️", "🏺", "📜", "🧭", "🗺️", "👑", "🦅", "🐺", "🦁", "🐉", "⛵", "🏰", "🔱", "🎭", "🏹", "⚓", "🕯️", "🌋", "🦉", "🐎", "⭐"];
     const LEVELS = [
-      { xp: 0, title: "Aprendiz", ring: "#a8a29e" },
-      { xp: 100, title: "Escriba", ring: "#b45309" },
-      { xp: 250, title: "Cronista", ring: "#b45309" },
-      { xp: 450, title: "Archivista", ring: "#94a3b8" },
-      { xp: 750, title: "Viajero del tiempo", ring: "#94a3b8" },
-      { xp: 1150, title: "Estratega", ring: "#d4a017" },
-      { xp: 1700, title: "Cónsul", ring: "#d4a017" },
-      { xp: 2400, title: "Oráculo", ring: "#0ea5e9" },
-      { xp: 3300, title: "Leyenda", ring: "#8b5cf6" },
-      { xp: 4500, title: "Inmortal", ring: "#e11d48" }
+      { xp: 0, title: "Aprendiz", sym: "🌱", ring: "#a8a29e" },
+      { xp: 40, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
+      { xp: 100, title: "Escriba", sym: "✒️", ring: "#b45309" },
+      { xp: 170, title: "Lector", sym: "📖", ring: "#b45309" },
+      { xp: 250, title: "Narrador", sym: "📜", ring: "#b45309" },
+      { xp: 350, title: "Copista", sym: "🖋️", ring: "#94a3b8" },
+      { xp: 450, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
+      { xp: 600, title: "Investigador", sym: "🔬", ring: "#94a3b8" },
+      { xp: 750, title: "Viajero del tiempo", sym: "⏳", ring: "#d4a017" },
+      { xp: 950, title: "Explorador", sym: "🧭", ring: "#d4a017" },
+      { xp: 1150, title: "Estratega", sym: "♟️", ring: "#d4a017" },
+      { xp: 1400, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
+      { xp: 1700, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
+      { xp: 2050, title: "Tribuno", sym: "📯", ring: "#0d9488" },
+      { xp: 2450, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
+      { xp: 2950, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
+      { xp: 3550, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
+      { xp: 4300, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
+      { xp: 5500, title: "Titán", sym: "⚡", ring: "#e11d48" },
+      { xp: 7000, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
     const DAILY_LIMITS = { challenge: 3, blitz: 3, review: 8 };
@@ -5191,7 +5201,7 @@
       const cur = LEVELS[idx];
       const next = LEVELS[idx + 1] || null;
       const pct = next ? Math.max(0, Math.min(100, Math.round(((xp - cur.xp) / (next.xp - cur.xp)) * 100))) : 100;
-      return { level: idx + 1, title: cur.title, ring: cur.ring, xp, next, nextTitle: next ? next.title : "", pct, toNext: next ? next.xp - xp : 0 };
+      return { level: idx + 1, title: cur.title, sym: cur.sym, ring: cur.ring, xp, next, nextTitle: next ? next.title : "", pct, toNext: next ? next.xp - xp : 0 };
     }
 
     function profileMetaFor(name) {
@@ -5208,11 +5218,11 @@
       const lv = Number(level) || 0;
       if (lv < 1) return "";
       const ring = (LEVELS[Math.min(lv, LEVELS.length) - 1] || LEVELS[0]).ring;
-      return `<span class="inline-flex items-center gap-1 shrink-0"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-base leading-none" style="border:2.5px solid ${ring}">${escapeHtml(avatar || "🙂")}</span><span class="text-[10px] font-extrabold" style="color:${ring}">Nv ${lv}</span></span>`;
+      return `<span class="inline-flex items-center gap-1 shrink-0"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-base leading-none" style="border:2.5px solid ${ring}">${escapeHtml(avatar || "🙂")}</span><span class="text-[10px] font-extrabold" style="color:${ring}">${(LEVELS[Math.min(lv, LEVELS.length) - 1] || LEVELS[0]).sym} Nv ${lv}</span></span>`;
     }
 
     function avatarBadgeHtml(avatar, info, sizeClass) {
-      return `<span class="inline-flex items-center justify-center rounded-full bg-white ${sizeClass}" style="border:4px solid ${info.ring}; box-shadow: 0 0 0 2px #fff, 0 0 10px ${info.ring}66;">${escapeHtml(avatar || "🙂")}</span>`;
+      return `<span class="relative inline-flex shrink-0"><span class="inline-flex items-center justify-center rounded-full bg-white ${sizeClass}" style="border:4px solid ${info.ring}; box-shadow: 0 0 0 2px #fff, 0 0 10px ${info.ring}66;">${escapeHtml(avatar || "🙂")}</span><span class="absolute -bottom-1 -right-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none text-white shadow" style="background:${info.ring}; border:2px solid #fff">${info.sym}${info.level}</span></span>`;
     }
 
     function loadMedalStore() {
@@ -5575,7 +5585,7 @@
           ${avatarBadgeHtml(profile.avatar, info, "w-16 h-16 text-4xl shrink-0")}
           <div class="min-w-0 flex-1">
             <div class="font-display text-base font-extrabold text-stone-900 break-words">${escapeHtml(name)}</div>
-            <div class="text-xs font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)}</div>
+            <div class="text-xs font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</div>
             ${editable ? '<button type="button" onclick="toggleAvatarPicker()" class="mt-1 text-[11px] font-bold text-[#8b261d] underline cursor-pointer">Cambiar avatar</button>' : ""}
           </div>
         </div>
@@ -5589,6 +5599,12 @@
         <div id="avatar-picker" class="hidden grid grid-cols-6 sm:grid-cols-8 gap-2 p-2 rounded-xl bg-white border border-stone-200">
           ${AVATARS.map(a => `<button type="button" onclick="chooseAvatar('${a}')" class="text-2xl p-1.5 rounded-lg hover:bg-amber-100 cursor-pointer ${a === profile.avatar ? "bg-amber-200" : ""}">${a}</button>`).join("")}
         </div>
+        <details class="rounded-xl bg-white border border-stone-200 p-2.5">
+          <summary class="text-xs font-bold text-stone-800 cursor-pointer">Niveles y XP necesario</summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-2 text-[11px] text-stone-800">
+            ${LEVELS.map((lv, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-stone-100 ${i + 1 === info.level ? "font-extrabold bg-amber-50 rounded px-1" : ""}"><span class="min-w-0 truncate"><span class="inline-block w-5 text-center">${lv.sym}</span> <b>${i + 1}</b> · ${escapeHtml(lv.title)}${i + 1 === info.level ? " ← vos" : ""}</span><span class="shrink-0 font-bold" style="color:${lv.ring}">${lv.xp} XP</span></div>`).join("")}
+          </div>
+        </details>
         <div>
           <div class="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
           <div class="flex flex-wrap gap-1.5">${showcase}</div>
@@ -5643,7 +5659,7 @@
       const info = levelInfo(profileXpRounded(profile));
       el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-11 h-11 text-2xl");
       const lv = document.getElementById("student-session-level");
-      if (lv) lv.textContent = `Nivel ${info.level} · ${info.title} · ${info.xp} XP`;
+      if (lv) lv.textContent = `Nivel ${info.level} ${info.sym} · ${info.title} · ${info.xp} XP`;
     }
 
     function renderMedalsModal(selectedName) {
