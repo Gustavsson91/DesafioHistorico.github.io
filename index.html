@@ -471,7 +471,7 @@
             <input id="student-secret-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Clave" onkeydown="if(event.key==='Enter'){doStudentLogin()}" class="flex-1 min-w-0 px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <button type="button" id="btn-student-login" onclick="doStudentLogin()" class="btn-primary shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Ingresar</button>
           </div>
-          <p class="text-[11px] text-stone-600">Primera vez: escribí los <b>últimos 4 números de tu DNI</b>. Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
+          <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
           <p id="student-login-msg" class="hidden text-xs font-semibold text-red-700"></p>
         </div>
 
@@ -917,12 +917,12 @@
         <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
         <div id="teacher-pane-students" class="hidden space-y-4">
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h3 class="font-display text-base font-bold text-stone-900">1 · Cargar los DNI</h3>
-            <p class="text-xs text-stone-700">Pegá una línea por alumno: <b>división;nombre;DNI</b> (podés copiar y pegar desde una planilla). Del DNI solo se guardan los <b>últimos 4 números</b>, cifrados; el DNI completo no sale de tu dispositivo ni queda en ningún lado.</p>
+            <h3 class="font-display text-base font-bold text-stone-900">1 · Cargar las fechas de nacimiento</h3>
+            <p class="text-xs text-stone-700">Pegá una línea por alumno: <b>división;nombre;nacimiento</b> (podés copiar y pegar desde una planilla). La fecha puede ir como <b>05/03/2010</b> o como <b>0503</b>. Solo se usa el <b>día y mes</b> (4 números), cifrados; la fecha completa no sale de tu dispositivo ni queda en ningún lado.</p>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="downloadStudentTemplate()" class="px-3 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">⬇️ Descargar planilla con la nómina</button>
             </div>
-            <textarea id="students-import-text" rows="5" placeholder="3°A;Pérez Juan;45123456" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-mono"></textarea>
+            <textarea id="students-import-text" rows="5" placeholder="3°A;Pérez Juan;05/03/2010" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-mono"></textarea>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="btn-students-import" onclick="importStudentsFromText()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Cargar alumnos</button>
               <span id="students-import-msg" class="text-xs font-semibold text-stone-700"></span>
@@ -5869,12 +5869,12 @@
 
     function downloadStudentTemplate() {
       const rosters = getRosters();
-      const lines = ["division;nombre;dni"];
+      const lines = ["division;nombre;nacimiento"];
       Object.keys(rosters).forEach(div => (rosters[div] || []).forEach(n => lines.push(`${div};${n};`)));
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "planilla_alumnos_dni.csv";
+      a.download = "planilla_alumnos_nacimiento.csv";
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -5903,11 +5903,18 @@
         const parts = line.split(/[;\t]/).map(x => x.trim());
         if (parts.length < 3) { problems.push(`Línea ${i + 1}: faltan datos (${line.slice(0, 40)})`); return; }
         if (/^division$/i.test(parts[0]) && /^nombre$/i.test(parts[1])) return;
-        const digits = parts[2].replace(/\D/g, "");
-        if (digits.length < 4) { if (digits.length === 0 && parts[2] === "") return; problems.push(`Línea ${i + 1}: DNI incompleto (${parts[1]})`); return; }
+        let secret = "";
+        const raw3 = parts[2];
+        if (raw3 === "") return;
+        const dm = raw3.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.]\d{2,4})?$/);
+        if (dm) secret = dm[1].padStart(2, "0") + dm[2].padStart(2, "0");
+        else if (/^\d{4}$/.test(raw3)) secret = raw3;
+        else if (/^\d{8}$/.test(raw3)) secret = raw3.slice(0, 4);
+        const dd = Number(secret.slice(0, 2)), mm = Number(secret.slice(2));
+        if (!secret || dd < 1 || dd > 31 || mm < 1 || mm > 12) { problems.push(`Línea ${i + 1}: fecha no válida (${parts[1]} · ${raw3})`); return; }
         const hit = (index[idDivision(parts[0])] || {})[idTokens(parts[1])];
         if (!hit) { problems.push(`Línea ${i + 1}: no está en la nómina (${parts[0]} · ${parts[1]})`); return; }
-        entries.push({ name: hit.name, division: hit.division, dni: digits.slice(-4) });
+        entries.push({ name: hit.name, division: hit.division, dni: secret });
       });
       report.classList.add("hidden");
       if (entries.length === 0) {
@@ -6006,7 +6013,7 @@
 
     async function resetStudentAccount(uid) {
       const s = studentsCache.find(x => x.uid === uid);
-      if (!s || !confirm(`¿Reiniciar la cuenta de ${s.name}? Va a perder la clave actual y tendrá que volver a ingresar con los últimos 4 del DNI.`)) return;
+      if (!s || !confirm(`¿Reiniciar la cuenta de ${s.name}? Va a perder la clave actual y tendrá que volver a ingresar con día y mes de nacimiento.`)) return;
       try {
         const res = await window.__cloudBridge.teacherResetStudent(uid);
         if (res && res.ok) { delete studentKeyShown[uid]; loadStudentsList(); }
