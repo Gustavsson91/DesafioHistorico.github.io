@@ -5366,7 +5366,8 @@
     function openMedalsModal() {
       playSound("click");
       renderMedalsModal();
-      const who = medalPlayerName() || loadMedalStore().last;
+      const loggedNow = getStudentSession();
+      const who = loggedNow ? loggedNow.name : (studentLoginRequired() ? "" : (medalPlayerName() || loadMedalStore().last));
       if (who) pullMedalProfile(who).then(() => {
         const modal = document.getElementById("modal-medals");
         if (modal && !modal.classList.contains("hidden")) renderMedalsModal(who);
@@ -5467,7 +5468,12 @@
 
     function renderMedalsModal(selectedName) {
       const store = loadMedalStore();
-      const names = Object.keys(store.players).sort((a, b) => a.localeCompare(b, "es"));
+      // Con login activo cada uno ve solo lo suyo (el dispositivo puede tener datos de otros alumnos).
+      const loggedStudent = getStudentSession();
+      const mustLogin = !loggedStudent && studentLoginRequired();
+      const names = loggedStudent
+        ? [loggedStudent.name]
+        : (mustLogin ? [] : Object.keys(store.players).sort((a, b) => a.localeCompare(b, "es")));
       const select = document.getElementById("medals-player-select");
       const grid = document.getElementById("medals-grid");
       const summary = document.getElementById("medals-summary");
@@ -5481,8 +5487,11 @@
       const earnedCount = MEDALS.filter(m => profile.earned[m.id]).length;
       summary.textContent = current
         ? (names.length === 1 ? current + " · " : "") + earnedCount + " de " + MEDALS.length + " medallas"
-        : "Todavía no hay medallas en este dispositivo. Elegí tu nombre al empezar una partida y se cargan tus medallas.";
+        : (mustLogin
+          ? "Ingresá con tu clave para ver tu perfil y tus medallas."
+          : "Todavía no hay medallas en este dispositivo. Elegí tu nombre al empezar una partida y se cargan tus medallas.");
       renderProfileCard(current, profile);
+      grid.classList.toggle("hidden", mustLogin);
       grid.innerHTML = MEDALS.map(m => {
         const when = profile.earned[m.id];
         if (when) {
