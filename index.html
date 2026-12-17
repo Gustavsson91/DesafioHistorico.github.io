@@ -443,9 +443,11 @@
           </div>
         </div>
         <div id="student-session-box" class="hidden flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-300 bg-emerald-50">
+          <span id="student-session-profile" class="shrink-0"></span>
           <div class="flex-1 min-w-0 text-sm text-stone-800">
             <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
             <span id="student-session-label" class="block font-display text-base font-bold text-stone-900 break-words"></span>
+            <span id="student-session-level" class="block text-[11px] font-semibold text-emerald-900"></span>
           </div>
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">Cerrar sesión</button>
         </div>
@@ -794,7 +796,7 @@
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="font-display text-xl font-bold">🏅 Mis medallas</h3>
+          <h3 class="font-display text-xl font-bold">🏅 Mi perfil y medallas</h3>
           <p class="text-xs text-stone-600">Se ganan jugando. Quedan guardadas en tu nombre y las ve tu docente.</p>
         </div>
         <button type="button" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
@@ -803,6 +805,7 @@
         <select id="medals-player-select" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
         <span id="medals-summary" class="text-xs font-semibold text-stone-700"></span>
       </div>
+      <div id="profile-card" class="hidden"></div>
       <div id="medals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </div>
   </div>
@@ -3017,6 +3020,8 @@
         loginBox.classList.add("hidden");
         sessionBox.classList.remove("hidden");
         document.getElementById("student-session-label").textContent = `${student.name} · ${student.division}`;
+        renderSessionProfile();
+        pullMedalProfile(student.name).then(renderSessionProfile);
         grid.classList.add("hidden");
         const divSelect = document.getElementById("division-filter-select");
         const studentSelect = document.getElementById("student-select");
@@ -4836,6 +4841,44 @@
       { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] }
     ];
 
+    // ----- Perfil: avatar, nivel y XP (el XP se calcula con las estadísticas que ya existen) -----
+    const AVATARS = ["🏛️", "🗿", "⚔️", "🛡️", "🏺", "📜", "🧭", "🗺️", "👑", "🦅", "🐺", "🦁", "🐉", "⛵", "🏰", "🔱", "🎭", "🏹", "⚓", "🕯️", "🌋", "🦉", "🐎", "⭐"];
+    const LEVELS = [
+      { xp: 0, title: "Aprendiz", ring: "#a8a29e" },
+      { xp: 100, title: "Escriba", ring: "#b45309" },
+      { xp: 250, title: "Cronista", ring: "#b45309" },
+      { xp: 450, title: "Archivista", ring: "#94a3b8" },
+      { xp: 750, title: "Viajero del tiempo", ring: "#94a3b8" },
+      { xp: 1150, title: "Estratega", ring: "#d4a017" },
+      { xp: 1700, title: "Cónsul", ring: "#d4a017" },
+      { xp: 2400, title: "Oráculo", ring: "#0ea5e9" },
+      { xp: 3300, title: "Leyenda", ring: "#8b5cf6" },
+      { xp: 4500, title: "Inmortal", ring: "#e11d48" }
+    ];
+
+    function profileXp(profile) {
+      const st = (profile && profile.stats) || {};
+      const medals = profile && profile.earned ? Object.keys(profile.earned).length : 0;
+      return (Number(st.correctTotal) || 0) * 4
+        + (Number(st.games) || 0) * 10
+        + (Array.isArray(st.days) ? st.days.length : 0) * 25
+        + (Array.isArray(st.duelWins) ? st.duelWins.length : 0) * 40
+        + medals * 60;
+    }
+
+    function levelInfo(xp) {
+      let idx = 0;
+      LEVELS.forEach((lv, i) => { if (xp >= lv.xp) idx = i; });
+      const cur = LEVELS[idx];
+      const next = LEVELS[idx + 1] || null;
+      const pct = next ? Math.max(0, Math.min(100, Math.round(((xp - cur.xp) / (next.xp - cur.xp)) * 100))) : 100;
+      return { level: idx + 1, title: cur.title, ring: cur.ring, xp, next, nextTitle: next ? next.title : "", pct, toNext: next ? next.xp - xp : 0 };
+    }
+
+    function avatarBadgeHtml(avatar, info, sizeClass) {
+      return `<span class="inline-flex items-center justify-center rounded-full bg-white ${sizeClass}" style="border:4px solid ${info.ring}; box-shadow: 0 0 0 2px #fff, 0 0 10px ${info.ring}66;">${escapeHtml(avatar || "🙂")}</span>`;
+    }
+
     function loadMedalStore() {
       try {
         const raw = JSON.parse(localStorage.getItem(MEDALS_STORAGE_KEY) || "null");
@@ -4861,6 +4904,8 @@
       if (!Array.isArray(st.duelWins)) st.duelWins = [];
       if (!profile.earned || typeof profile.earned !== "object") profile.earned = {};
       if (typeof profile.resetAt !== "string") profile.resetAt = "";
+      if (typeof profile.avatar !== "string") profile.avatar = "";
+      if (typeof profile.avatarAt !== "string") profile.avatarAt = "";
       if (!profile.revoked || typeof profile.revoked !== "object") profile.revoked = {};
       return profile;
     }
@@ -4882,7 +4927,13 @@
 
     // Une dos perfiles del mismo alumno (por ejemplo, el de este dispositivo y el de la nube).
     function mergeMedalProfiles(a, b) {
-      const out = { earned: {}, stats: {}, resetAt: "", revoked: {} };
+      const out = { earned: {}, stats: {}, resetAt: "", revoked: {}, avatar: "", avatarAt: "" };
+      [a, b].forEach(profile => {
+        if (profile && profile.avatar && String(profile.avatarAt || "") >= out.avatarAt) {
+          out.avatar = String(profile.avatar);
+          out.avatarAt = String(profile.avatarAt || "");
+        }
+      });
       const ra = String((a && a.resetAt) || "");
       const rb = String((b && b.resetAt) || "");
       const reset = ra > rb ? ra : rb;
@@ -4950,8 +5001,10 @@
         stats: profile.stats,
         resetAt: profile.resetAt || "",
         revoked: profile.revoked || {},
+        avatar: profile.avatar || "",
+        avatarAt: profile.avatarAt || "",
         count: Object.keys(profile.earned).length,
-        division: String(state.divisionLabel || ""),
+        division: String(state.divisionLabel || (getStudentSession() || {}).division || ""),
         year: String(state.selectedYear || "")
       });
     }
@@ -5103,6 +5156,85 @@
       }
     }
 
+
+    function canEditProfile(name) {
+      if (!name) return false;
+      const student = getStudentSession();
+      if (student) return student.name === name;
+      return !studentLoginRequired() && !state.isOutsider;
+    }
+
+    function renderProfileCard(name, profile) {
+      const card = document.getElementById("profile-card");
+      if (!card) return;
+      if (!name) { card.classList.add("hidden"); return; }
+      const info = levelInfo(profileXp(profile));
+      const earned = MEDALS.filter(m => profile.earned[m.id]);
+      const showcase = earned.length
+        ? earned.map(m => `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`).join("")
+        : '<span class="text-xs text-stone-500">Tu vitrina está vacía: jugá para ganar medallas.</span>';
+      const editable = canEditProfile(name);
+      card.innerHTML = `<div class="p-4 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] space-y-3">
+        <div class="flex items-center gap-3.5">
+          ${avatarBadgeHtml(profile.avatar, info, "w-16 h-16 text-4xl shrink-0")}
+          <div class="min-w-0 flex-1">
+            <div class="font-display text-base font-extrabold text-stone-900 break-words">${escapeHtml(name)}</div>
+            <div class="text-xs font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)}</div>
+            ${editable ? '<button type="button" onclick="toggleAvatarPicker()" class="mt-1 text-[11px] font-bold text-[#8b261d] underline cursor-pointer">Cambiar avatar</button>' : ""}
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-[11px] font-semibold text-stone-700 mb-1">
+            <span>${info.xp} XP</span>
+            <span>${info.next ? "Faltan " + info.toNext + " XP para «" + escapeHtml(info.nextTitle) + "»" : "¡Nivel máximo!"}</span>
+          </div>
+          <div class="h-2.5 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></div></div>
+        </div>
+        <div id="avatar-picker" class="hidden grid grid-cols-6 sm:grid-cols-8 gap-2 p-2 rounded-xl bg-white border border-stone-200">
+          ${AVATARS.map(a => `<button type="button" onclick="chooseAvatar('${a}')" class="text-2xl p-1.5 rounded-lg hover:bg-amber-100 cursor-pointer ${a === profile.avatar ? "bg-amber-200" : ""}">${a}</button>`).join("")}
+        </div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
+          <div class="flex flex-wrap gap-1.5">${showcase}</div>
+        </div>
+        <p class="text-[10px] text-stone-500">El XP suma con tus respuestas correctas, partidas, días de juego, medallas y duelos ganados.</p>
+      </div>`;
+      card.classList.remove("hidden");
+    }
+
+    function toggleAvatarPicker() {
+      playSound("click");
+      document.getElementById("avatar-picker")?.classList.toggle("hidden");
+    }
+
+    function chooseAvatar(avatar) {
+      const select = document.getElementById("medals-player-select");
+      const store = loadMedalStore();
+      const name = (select && !select.classList.contains("hidden") && select.value) || medalPlayerName() || (getStudentSession() || {}).name || store.last;
+      if (!name || !canEditProfile(name) || !AVATARS.includes(avatar)) return;
+      playSound("correct");
+      const profile = getMedalProfile(store, name);
+      profile.avatar = avatar;
+      profile.avatarAt = new Date().toISOString();
+      saveMedalStore(store);
+      pushMedalProfile(name);
+      renderMedalsModal(name);
+      renderSessionProfile();
+    }
+
+    // Avatar y nivel junto al nombre en el paso 3.
+    function renderSessionProfile() {
+      const el = document.getElementById("student-session-profile");
+      const student = getStudentSession();
+      if (!el) return;
+      if (!student) { el.innerHTML = ""; return; }
+      const profile = getMedalProfile(loadMedalStore(), student.name);
+      const info = levelInfo(profileXp(profile));
+      el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-11 h-11 text-2xl");
+      const lv = document.getElementById("student-session-level");
+      if (lv) lv.textContent = `Nivel ${info.level} · ${info.title} · ${info.xp} XP`;
+    }
+
     function renderMedalsModal(selectedName) {
       const store = loadMedalStore();
       const names = Object.keys(store.players).sort((a, b) => a.localeCompare(b, "es"));
@@ -5120,6 +5252,7 @@
       summary.textContent = current
         ? (names.length === 1 ? current + " · " : "") + earnedCount + " de " + MEDALS.length + " medallas"
         : "Todavía no hay medallas en este dispositivo. Elegí tu nombre al empezar una partida y se cargan tus medallas.";
+      renderProfileCard(current, profile);
       grid.innerHTML = MEDALS.map(m => {
         const when = profile.earned[m.id];
         if (when) {
@@ -6094,6 +6227,8 @@
           count: Object.keys(earned).length
         };
       }
+      payload.avatar = String(row.avatar || "");
+      payload.avatarAt = String(row.avatarAt || "");
       payload.division = String(row.division || "");
       payload.year = String(row.year || "");
       const ok = typeof cloud.saveMedalProfile === "function" ? await cloud.saveMedalProfile(row.playerName, payload) : false;
