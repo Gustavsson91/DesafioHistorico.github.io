@@ -181,7 +181,7 @@
       <!-- Ilustración / imagen de portada en el inicio -->
       <div class="max-w-3xl mx-auto">
         <div class="card-archival rounded-2xl p-2 sm:p-3 overflow-hidden">
-          <div class="relative rounded-xl overflow-hidden border border-[#b69c77] bg-[#e6d6b8] aspect-[16/7] sm:aspect-[21/7] flex items-center justify-center">
+          <div class="relative rounded-xl overflow-hidden border border-[#b69c77] bg-[#e6d6b8] aspect-[16/6] sm:aspect-[21/7] flex items-center justify-center">
             <img
               id="home-hero-img"
               alt="Archivo Histórico - Colegio Don Bosco"
@@ -264,52 +264,55 @@
         </h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-5">
-        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer flex flex-col justify-between min-h-[104px]">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-10 h-10 rounded-xl bg-[#ede0c4] border border-[#c8b288] flex items-center justify-center text-sky-600 shadow-inner">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-5">
+        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
+          <div class="flex items-center gap-3 w-full sm:block sm:space-y-3">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#ede0c4] border border-[#c8b288] flex items-center justify-center text-sky-600 shadow-inner">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="12" cy="12" r="9"/>
                   <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
                 </svg>
               </div>
-              <span class="px-3 py-1 rounded-full bg-[#efe3c8] border border-[#c9b389] text-[10px] font-bold text-[#3d2e1e] uppercase tracking-wider">2 ORIENTACIONES</span>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#efe3c8] border border-[#c9b389] text-[10px] font-bold text-[#3d2e1e] uppercase tracking-wider">2 ORIENTACIONES</span>
             </div>
-            <div>
-              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">3° AÑO</h3>
-              <p class="text-xs font-bold text-[#8c4a19] mt-1">3° Humanidades · 3° Informática</p>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-lg sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-tight">3° AÑO</h3>
+              <p class="text-[11px] sm:text-xs font-bold text-[#8c4a19] mt-0.5 sm:mt-1"><span class="sm:hidden">Humanidades · Informática</span><span class="hidden sm:inline">3° Humanidades · 3° Informática</span></p>
             </div>
+            <span class="sm:hidden text-2xl leading-none text-stone-400" aria-hidden="true">›</span>
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer flex flex-col justify-between min-h-[104px]">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-10 h-10 rounded-xl bg-[#d9e2d5] border border-[#a9b9a4] flex items-center justify-center font-display text-sm font-extrabold text-[#1e3a29] shadow-inner">
+        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
+          <div class="flex items-center gap-3 w-full sm:block sm:space-y-3">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#d9e2d5] border border-[#a9b9a4] flex items-center justify-center font-display text-sm font-extrabold text-[#1e3a29] shadow-inner">
                 AR
               </div>
-              <span class="px-3 py-1 rounded-full bg-[#e2e9df] border border-[#aebea9] text-[10px] font-bold text-[#1e3a29] uppercase tracking-wider">3 ORIENTACIONES</span>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#e2e9df] border border-[#aebea9] text-[10px] font-bold text-[#1e3a29] uppercase tracking-wider">3 ORIENTACIONES</span>
             </div>
-            <div>
-              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">4° AÑO</h3>
-              <p class="text-xs font-bold text-[#1b5e43] mt-1">4° Humanidades · 4° Informática · 4° Economía</p>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-lg sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-tight">4° AÑO</h3>
+              <p class="text-[11px] sm:text-xs font-bold text-[#1b5e43] mt-0.5 sm:mt-1"><span class="sm:hidden">Humanidades · Informática · Economía</span><span class="hidden sm:inline">4° Humanidades · 4° Informática · 4° Economía</span></p>
             </div>
+            <span class="sm:hidden text-2xl leading-none text-stone-400" aria-hidden="true">›</span>
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer flex flex-col justify-between min-h-[104px]">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="w-10 h-10 rounded-xl bg-[#f1deda] border border-[#cfaea7] flex items-center justify-center text-base shadow-inner">
+        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
+          <div class="flex items-center gap-3 w-full sm:block sm:space-y-3">
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#f1deda] border border-[#cfaea7] flex items-center justify-center text-base shadow-inner">
                 🧭
               </div>
-              <span class="px-3 py-1 rounded-full bg-[#f4e4e0] border border-[#d4b3ac] text-[10px] font-bold text-[#6e241b] uppercase tracking-wider">ACCESO EXTERNO</span>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#f4e4e0] border border-[#d4b3ac] text-[10px] font-bold text-[#6e241b] uppercase tracking-wider">ACCESO EXTERNO</span>
             </div>
-            <div>
-              <h3 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-snug">SOY OUTSIDER / INVITADO</h3>
-              <p class="text-xs font-bold text-[#8b261d] mt-1">Docentes · Directivos · Otros cursos</p>
+            <div class="min-w-0 flex-1">
+              <h3 class="font-display text-base sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-tight">SOY OUTSIDER / INVITADO</h3>
+              <p class="text-[11px] sm:text-xs font-bold text-[#8b261d] mt-0.5 sm:mt-1">Docentes · Directivos · Otros cursos</p>
             </div>
+            <span class="sm:hidden text-2xl leading-none text-stone-400" aria-hidden="true">›</span>
           </div>
         </button>
       </div>
