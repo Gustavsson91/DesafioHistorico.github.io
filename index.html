@@ -264,8 +264,10 @@
         </h2>
       </div>
 
+      <div id="home-student-bar" class="max-w-2xl mx-auto"></div>
+
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-5">
-        <button type="button" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
+        <button type="button" id="card-year-3" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
           <div class="flex items-center gap-3 w-full sm:block sm:space-y-3">
             <div class="flex items-center justify-between gap-2 shrink-0">
               <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#ede0c4] border border-[#c8b288] flex items-center justify-center text-sky-600 shadow-inner">
@@ -284,7 +286,7 @@
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
+        <button type="button" id="card-year-4" onclick="playSound('click'); chooseYear('4° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
           <div class="flex items-center gap-3 w-full sm:block sm:space-y-3">
             <div class="flex items-center justify-between gap-2 shrink-0">
               <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#d9e2d5] border border-[#a9b9a4] flex items-center justify-center font-display text-sm font-extrabold text-[#1e3a29] shadow-inner">
@@ -300,7 +302,7 @@
           </div>
         </button>
 
-        <button type="button" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
+        <button type="button" id="card-guest" onclick="playSound('click'); toggleOutsiderForm()" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
           <div class="flex items-center gap-3 w-full sm:block sm:space-y-3">
             <div class="flex items-center justify-between gap-2 shrink-0">
               <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#f1deda] border border-[#cfaea7] flex items-center justify-center text-base shadow-inner">
@@ -789,6 +791,31 @@
 
   <div id="image-lightbox" onclick="closeImageLightbox()" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-3 z-[60] cursor-zoom-out">
     <img id="image-lightbox-img" alt="" class="max-w-full max-h-full object-contain rounded-lg" />
+  </div>
+
+  <!-- MODAL: INGRESO DE ALUMNO -->
+  <div id="modal-student-login" onclick="handleBackdropClose(event, closeStudentLoginModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+    <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-3 m-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-lg font-bold text-stone-900">👤 Ingresar</h3>
+        <button type="button" onclick="closeStudentLoginModal()" class="text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">✕ Cerrar</button>
+      </div>
+      <div>
+        <label for="lm-division" class="block text-xs font-semibold text-stone-700 mb-1">División</label>
+        <select id="lm-division" onchange="fillLoginNames()" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
+      </div>
+      <div>
+        <label for="lm-name" class="block text-xs font-semibold text-stone-700 mb-1">Nombre</label>
+        <select id="lm-name" disabled class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"><option value="">-- Primero elegí tu división --</option></select>
+      </div>
+      <div>
+        <label for="lm-secret" class="block text-xs font-semibold text-stone-700 mb-1">Tu clave</label>
+        <input id="lm-secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Clave" onkeydown="if(event.key==='Enter'){doStudentLoginModal()}" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm" />
+      </div>
+      <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
+      <p id="lm-msg" class="hidden text-xs font-semibold text-red-700"></p>
+      <button type="button" id="lm-btn" onclick="doStudentLoginModal()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
+    </div>
   </div>
 
   <!-- MODAL: MEDALLAS -->
@@ -1440,9 +1467,8 @@
           }
         } catch (e) { console.error("No se pudo leer la sesión de alumno:", e); }
       }
-      const changed = JSON.stringify(next) !== JSON.stringify(currentStudent);
       currentStudent = next;
-      if (changed && typeof window.onCloudStudentChanged === "function") window.onCloudStudentChanged(next);
+      if (typeof window.onCloudStudentChanged === "function") window.onCloudStudentChanged(next);
     }
 
     // Devuelve { ok:true } o { ok:false, reason } (unknown | claimed | locked | invalid | format | offline)
@@ -1917,7 +1943,9 @@
         if (token) {
           await signInWithCustomToken(firebaseAuth, token);
         } else {
-          await signInAnonymously(firebaseAuth);
+          // Si ya hay una sesión guardada (por ejemplo, la de un alumno), se conserva.
+          if (typeof firebaseAuth.authStateReady === "function") await firebaseAuth.authStateReady();
+          if (!firebaseAuth.currentUser) await signInAnonymously(firebaseAuth);
         }
       } catch (err) {
         console.error("Error iniciando sincronización:", err);
@@ -2488,9 +2516,13 @@
       clearInterval(state.timerId);
       stopLivePresence();
       showOnlyView("view-step1");
+      renderHomeStudent();
     }
 
     function chooseYear(year) {
+      const student = getStudentSession();
+      if (student && studentYearOf(student.division) !== year) return;
+      if (!student && studentLoginRequired()) { openStudentLoginModal(); return; }
       state.selectedYear = year;
       state.isOutsider = false;
       state.outsiderData = null;
@@ -2500,6 +2532,7 @@
     function toggleOutsiderForm() {
       const panel = document.getElementById("outsider-panel");
       if (!panel) return;
+      if (getStudentSession() && panel.classList.contains("hidden")) return;
       panel.classList.toggle("hidden");
       panel.classList.toggle("flex", !panel.classList.contains("hidden"));
       if (!panel.classList.contains("hidden")) {
@@ -3120,9 +3153,149 @@
       renderStudentLogin();
       renderLastPlayerBox();
       renderStudentLogin();
+      renderHomeStudent();
+    }
+
+
+    // ===== Ingreso desde la pantalla de inicio =====
+    function studentYearOf(division) {
+      return Object.keys(DIVISIONS_BY_YEAR).find(y => (DIVISIONS_BY_YEAR[y] || []).includes(division)) || "";
+    }
+
+    function loginFailureText(res) {
+      const reason = res && res.reason;
+      if (reason === "unknown") return "Tu nombre todavía no está habilitado. Avisale a tu docente.";
+      if (reason === "locked") return "Demasiados intentos. Probá de nuevo en " + formatWait((res && res.retryAfterSeconds) || 900) + ".";
+      if (reason === "offline") return "No hay conexión con el servidor. Revisá internet e intentá de nuevo.";
+      if (reason === "format") return "Revisá los datos e intentá de nuevo.";
+      return "Clave incorrecta. Si ya ingresaste antes, pedile tu clave al docente." + (res && res.remainingAttempts > 0 ? " Quedan " + res.remainingAttempts + " intentos." : "");
+    }
+
+    function openStudentLoginModal() {
+      const sel = document.getElementById("lm-division");
+      if (sel && sel.options.length === 0) {
+        const all = Object.values(DIVISIONS_BY_YEAR).flat();
+        sel.innerHTML = '<option value="">-- Elegí tu división --</option>' + all.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      }
+      document.getElementById("lm-msg")?.classList.add("hidden");
+      const modal = document.getElementById("modal-student-login");
+      if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
+    }
+
+    function closeStudentLoginModal() {
+      const modal = document.getElementById("modal-student-login");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    }
+
+    function fillLoginNames() {
+      const div = document.getElementById("lm-division")?.value || "";
+      const sel = document.getElementById("lm-name");
+      if (!sel) return;
+      const names = (getRosters()[div] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
+      sel.innerHTML = div
+        ? `<option value="">-- Elegí tu nombre (${names.length}) --</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")
+        : '<option value="">-- Primero elegí tu división --</option>';
+      sel.disabled = !div;
+    }
+
+    async function doStudentLoginModal() {
+      const cloud = window.__cloudBridge;
+      const division = document.getElementById("lm-division")?.value || "";
+      const name = document.getElementById("lm-name")?.value || "";
+      const input = document.getElementById("lm-secret");
+      const secret = (input?.value || "").trim().toLowerCase();
+      const msg = document.getElementById("lm-msg");
+      const btn = document.getElementById("lm-btn");
+      const say = (text, ok) => { if (!msg) return; msg.textContent = text; msg.className = "text-xs font-semibold " + (ok ? "text-emerald-800" : "text-red-700"); };
+      if (!division || !name) { say("Primero elegí tu división y tu nombre."); playSound("wrong"); return; }
+      if (!secret) { say("Escribí tu clave."); playSound("wrong"); return; }
+      if (!cloud || typeof cloud.studentLogin !== "function") { say("Sin conexión. Probá de nuevo en unos segundos."); return; }
+      if (btn) btn.disabled = true;
+      say("Verificando…", true);
+      try {
+        const res = await cloud.studentLogin(name, division, secret);
+        if (res && res.ok) {
+          if (input) input.value = "";
+          msg?.classList.add("hidden");
+          playSound("correct");
+          closeStudentLoginModal();
+          renderHomeStudent();
+        } else {
+          say(loginFailureText(res));
+          playSound("wrong");
+        }
+      } catch (e) {
+        console.error(e);
+        say("No se pudo ingresar. Intentá de nuevo.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // Barra de inicio (botón de ingreso o ficha del alumno) y habilitación de cursos según la sesión.
+    function renderHomeStudent() {
+      const bar = document.getElementById("home-student-bar");
+      if (!bar) return;
+      const student = getStudentSession();
+      const required = studentLoginRequired();
+      if (student) {
+        const profile = getMedalProfile(loadMedalStore(), student.name);
+        const info = levelInfo(profileXp(profile));
+        bar.innerHTML = `<div class="flex items-center gap-2">
+          <button type="button" onclick="openMedalsModal()" class="flex-1 min-w-0 flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
+            ${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
+            <span class="min-w-0 flex-1">
+              <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
+              <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
+              <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
+            </span>
+          </button>
+          <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
+        </div>`;
+        pullMedalProfile(student.name).then(() => {
+          const again = getStudentSession();
+          if (again && again.name === student.name) renderHomeStudentProfileOnly();
+        });
+      } else if (required) {
+        bar.innerHTML = `<button type="button" onclick="playSound('click'); openStudentLoginModal()" class="btn-primary w-full px-4 py-3 rounded-2xl text-sm font-bold cursor-pointer">👤 Ingresar con mi clave</button>
+          <p class="text-center text-[11px] text-stone-600 mt-1.5">Ingresá primero para elegir tu curso.</p>`;
+      } else {
+        bar.innerHTML = "";
+      }
+      // Cursos: con sesión de alumno solo queda habilitado el suyo y se deshabilita el modo invitado.
+      const myYear = student ? studentYearOf(student.division) : "";
+      const set = (id, enabled, why) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle("opacity-40", !enabled);
+        el.classList.toggle("grayscale", !enabled);
+        el.classList.toggle("pointer-events-none", !enabled);
+        el.setAttribute("aria-disabled", enabled ? "false" : "true");
+        el.title = enabled ? "" : why;
+      };
+      set("card-year-3", !student || myYear === "3° Año", "Tu curso es " + myYear);
+      set("card-year-4", !student || myYear === "4° Año", "Tu curso es " + myYear);
+      set("card-guest", !student, "Cerrá sesión para entrar como invitado");
+    }
+
+    function renderHomeStudentProfileOnly() {
+      // Refresca nivel y XP sin volver a pedir datos a la nube.
+      const student = getStudentSession();
+      if (!student) return;
+      const profile = getMedalProfile(loadMedalStore(), student.name);
+      const info = levelInfo(profileXp(profile));
+      const bar = document.getElementById("home-student-bar");
+      if (!bar || !bar.querySelector("button")) return;
+      bar.querySelector("button").innerHTML = `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
+        <span class="min-w-0 flex-1">
+          <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
+          <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
+          <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
+        </span>`;
     }
 
     window.onCloudStudentChanged = function() {
+      renderHomeStudent();
       if (document.getElementById("roster-selection-box")) renderStudentLogin();
     };
 
@@ -4811,6 +4984,7 @@
     window.addEventListener("online", updateOfflineBanner);
     window.addEventListener("offline", updateOfflineBanner);
     window.addEventListener("DOMContentLoaded", () => {
+      renderHomeStudent();
       updateInstallButton();
       updateOfflineBanner();
     });
