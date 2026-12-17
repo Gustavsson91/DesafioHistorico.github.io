@@ -2246,6 +2246,39 @@
       return Array.isArray(enabledTopics) ? allTopics.filter(topic => enabledTopics.includes(topic)) : allTopics.slice();
     }
 
+
+    // ----- Límite diario de partidas (solo con sesión de alumno) -----
+    function dailyUsed(mode) {
+      const student = getStudentSession();
+      if (!student) return 0;
+      const d = getMedalProfile(loadMedalStore(), student.name).stats.daily || {};
+      return d.date === localDateKey() ? (Number(d[mode]) || 0) : 0;
+    }
+
+    function dailyLimitReached(mode) {
+      return Boolean(getStudentSession() && DAILY_LIMITS[mode] && dailyUsed(mode) >= DAILY_LIMITS[mode]);
+    }
+
+    function applyDailyQuotaToUI() {
+      if (!getStudentSession()) return;
+      Object.keys(DAILY_LIMITS).forEach(mode => {
+        const card = document.getElementById("mode-card-" + mode);
+        const action = document.getElementById("mode-action-" + mode);
+        if (!card || !action || card.disabled) return;
+        const used = dailyUsed(mode), limit = DAILY_LIMITS[mode];
+        if (used >= limit) {
+          card.disabled = true;
+          card.classList.add("opacity-60", "cursor-not-allowed");
+          card.classList.remove("cursor-pointer");
+          card.setAttribute("aria-disabled", "true");
+          action.textContent = "🔒 Límite diario alcanzado (" + used + "/" + limit + "). ¡Volvé mañana!";
+          action.className = "text-xs font-bold text-stone-500 pt-1";
+        } else {
+          action.textContent += " · Hoy: " + used + "/" + limit;
+        }
+      });
+    }
+
     function applyGameAvailabilityToUI() {
       AVAILABILITY_MODE_KEYS.forEach(key => {
         const available = isModeAvailable(key);
@@ -2267,6 +2300,7 @@
             : "text-xs font-bold text-stone-500 pt-1";
         }
       });
+      applyDailyQuotaToUI();
       const challengeDesc = document.getElementById("mode-desc-challenge");
       if (challengeDesc) {
         challengeDesc.textContent = (livesEnabled() ? "3 vidas, " : "") + "40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.";
@@ -2651,6 +2685,11 @@
           msg.textContent = "Esa modalidad fue inhabilitada por el docente.";
           msg.classList.remove("hidden");
         }
+        return;
+      }
+      if (dailyLimitReached(modeKey)) {
+        const m = document.getElementById("availability-mode-msg");
+        if (m) { m.textContent = "Llegaste al límite diario de este modo. ¡Volvé mañana!"; m.classList.remove("hidden"); }
         return;
       }
       const msg = document.getElementById("availability-mode-msg");
@@ -3262,7 +3301,7 @@
       const required = studentLoginRequired();
       if (student) {
         const profile = getMedalProfile(loadMedalStore(), student.name);
-        const info = levelInfo(profileXp(profile));
+        const info = levelInfo(profileXpRounded(profile));
         bar.innerHTML = `<div class="flex items-center gap-2">
           <button type="button" onclick="openMedalsModal()" class="flex-1 min-w-0 flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
             ${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
@@ -3309,7 +3348,7 @@
       const student = getStudentSession();
       if (!student) return;
       const profile = getMedalProfile(loadMedalStore(), student.name);
-      const info = levelInfo(profileXp(profile));
+      const info = levelInfo(profileXpRounded(profile));
       const bar = document.getElementById("home-student-bar");
       if (!bar || !bar.querySelector("button")) return;
       const fresh = `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
@@ -3321,6 +3360,7 @@
       bar.querySelector("button").innerHTML = fresh;
       const step2Btn = document.querySelector("#step2-student-bar button");
       if (step2Btn) step2Btn.innerHTML = fresh;
+      applyGameAvailabilityToUI();
     }
 
     window.onCloudStudentChanged = function() {
@@ -4897,7 +4937,21 @@
         duelPushProgress(true);
         updateDuelResultUI();
       }
-      const medalsDone = processMedalsAfterGame().then(medals => renderNewMedals(medals, false)).catch(e => console.error("Error con las medallas:", e));
+      const medalsDone = processMedalsAfterGame().then(medals => {
+        renderNewMedals(medals, false);
+        const cloudEl = document.getElementById("res-cloud");
+        let noteEl = document.getElementById("res-xp-note");
+        if (!noteEl && cloudEl) {
+          noteEl = document.createElement("div");
+          noteEl.id = "res-xp-note";
+          noteEl.className = "text-[11px] sm:text-xs font-bold mt-1.5";
+          cloudEl.insertAdjacentElement("beforebegin", noteEl);
+        }
+        if (noteEl) {
+          noteEl.textContent = state.xpNote || "";
+          noteEl.style.color = /^−/.test(state.xpNote || "") ? "#b91c1c" : "#92400e";
+        }
+      }).catch(e => console.error("Error con las medallas:", e));
 
       if (state.isMistakePractice) {
         document.getElementById("res-cloud").textContent = "Sesión de repaso completada";
@@ -5090,6 +5144,8 @@
       { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
       { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá una partida de 20 consignas o más." },
       { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los tres modos: Repaso, Desafío y Contrarreloj.", prog: st => [st.modesPlayed.length, 3] },
+      { id: "fixer50", icon: "🩹", name: "Corrector", desc: "Corregí 50 errores en la práctica de errores (respuestas correctas).", prog: st => [st.mistakesFixed, 50] },
+      { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
       { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] }
     ];
 
@@ -5108,15 +5164,26 @@
       { xp: 4500, title: "Inmortal", ring: "#e11d48" }
     ];
 
+    const DAILY_LIMITS = { challenge: 3, blitz: 3, review: 8 };
+    const XP_RULES = { lowPenalty: 20, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85 };
+
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
       const medals = profile && profile.earned ? Object.keys(profile.earned).length : 0;
-      return (Number(st.correctTotal) || 0) * 4
-        + (Number(st.games) || 0) * 10
-        + (Array.isArray(st.days) ? st.days.length : 0) * 25
-        + (Array.isArray(st.duelWins) ? st.duelWins.length : 0) * 40
-        + medals * 60;
+      const reviewCorrect = Math.min(Number(st.reviewCorrect) || 0, Number(st.correctTotal) || 0);
+      const reviewGames = Math.min(Number(st.reviewGames) || 0, Number(st.games) || 0);
+      return Math.max(0, ((Number(st.correctTotal) || 0) - reviewCorrect) * XP_RULES.correct
+        + reviewCorrect * XP_RULES.correct * XP_RULES.reviewFactor
+        + ((Number(st.games) || 0) - reviewGames) * XP_RULES.game
+        + reviewGames * XP_RULES.game * XP_RULES.reviewFactor
+        + (Array.isArray(st.days) ? st.days.length : 0) * XP_RULES.day
+        + (Array.isArray(st.duelWins) ? st.duelWins.length : 0) * XP_RULES.duelWin
+        + (Array.isArray(st.bonusDays) ? st.bonusDays.length : 0) * XP_RULES.bonus
+        + medals * XP_RULES.medal
+        - (Number(st.lowGames) || 0) * XP_RULES.lowPenalty);
     }
+
+    function profileXpRounded(profile) { return Math.round(profileXp(profile)); }
 
     function levelInfo(xp) {
       let idx = 0;
@@ -5132,7 +5199,7 @@
       if (!name || state.isOutsider || name.startsWith("Equipo (")) return { avatar: "", level: 0 };
       try {
         const p = getMedalProfile(loadMedalStore(), name);
-        return { avatar: p.avatar || "", level: levelInfo(profileXp(p)).level };
+        return { avatar: p.avatar || "", level: levelInfo(profileXpRounded(p)).level };
       } catch (e) { return { avatar: "", level: 0 }; }
     }
 
@@ -5171,6 +5238,12 @@
       if (!st.topicGood || typeof st.topicGood !== "object") st.topicGood = {};
       if (!Array.isArray(st.duelsPlayed)) st.duelsPlayed = [];
       if (!Array.isArray(st.duelWins)) st.duelWins = [];
+      st.lowGames = Number(st.lowGames) || 0;
+      st.mistakesFixed = Number(st.mistakesFixed) || 0;
+      if (!st.daily || typeof st.daily !== "object") st.daily = { date: "", challenge: 0, blitz: 0, review: 0 };
+      st.reviewCorrect = Number(st.reviewCorrect) || 0;
+      st.reviewGames = Number(st.reviewGames) || 0;
+      if (!Array.isArray(st.bonusDays)) st.bonusDays = [];
       if (!Array.isArray(st.modesPlayed)) st.modesPlayed = [];
       if (!Array.isArray(st.topicsPlayed)) st.topicsPlayed = [];
       if (!profile.earned || typeof profile.earned !== "object") profile.earned = {};
@@ -5192,7 +5265,7 @@
 
     function medalPlayerName() {
       const name = String(state.playerLabel || "");
-      if (state.isOutsider || !name || name.startsWith("Equipo (")) return "";
+      if (state.isOutsider || !name || name === "Repaso Personal" || name.startsWith("Equipo (")) return "";
       return name;
     }
 
@@ -5231,10 +5304,16 @@
         Object.assign(st, JSON.parse(JSON.stringify(ra > rb ? sa : sb)));
         return out;
       }
-      ["games", "correctTotal", "orderCorrect"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
-      ["days", "duelsPlayed", "duelWins", "modesPlayed", "topicsPlayed"].forEach(key => {
+      ["games", "correctTotal", "orderCorrect", "reviewCorrect", "reviewGames", "lowGames", "mistakesFixed"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
+      ["days", "duelsPlayed", "duelWins", "modesPlayed", "topicsPlayed", "bonusDays"].forEach(key => {
         st[key] = Array.from(new Set([...(Array.isArray(sa[key]) ? sa[key] : []), ...(Array.isArray(sb[key]) ? sb[key] : [])]));
       });
+      {
+        const da = sa.daily || {}, db = sb.daily || {};
+        const dateA = String(da.date || ""), dateB = String(db.date || "");
+        const pick = k => Math.max(dateA === dateB || dateA > dateB ? Number(da[k]) || 0 : 0, dateA === dateB || dateB > dateA ? Number(db[k]) || 0 : 0);
+        st.daily = { date: dateA > dateB ? dateA : dateB, challenge: pick("challenge"), blitz: pick("blitz"), review: pick("review") };
+      }
       st.topicGood = {};
       [sa.topicGood, sb.topicGood].forEach(map => {
         if (!map || typeof map !== "object") return;
@@ -5283,7 +5362,23 @@
     // Actualiza estadísticas y entrega las medallas que correspondan al terminar una partida.
     async function processMedalsAfterGame() {
       const name = medalPlayerName();
-      if (!name || state.isMistakePractice) return [];
+      if (!name) return [];
+      if (state.isMistakePractice) {
+        // Práctica de errores: solo suma errores corregidos (no cuenta como partida, ni XP de partida ni límite diario).
+        await pullMedalProfile(name);
+        const mStore = loadMedalStore();
+        const mProfile = getMedalProfile(mStore, name);
+        mProfile.stats.mistakesFixed += state.correctCount || 0;
+        const mGained = [];
+        [["fixer50", 50], ["fixer100", 100]].forEach(([id, goal]) => {
+          if (mProfile.stats.mistakesFixed >= goal && !mProfile.earned[id]) { mProfile.earned[id] = new Date().toISOString(); mGained.push(id); }
+        });
+        mStore.last = name;
+        saveMedalStore(mStore);
+        pushMedalProfile(name);
+        state.xpNote = "";
+        return mGained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
+      }
       await pullMedalProfile(name);
       const store = loadMedalStore();
       const profile = getMedalProfile(store, name);
@@ -5294,6 +5389,25 @@
 
       st.games += 1;
       st.correctTotal += state.correctCount;
+      if (!competitive) { st.reviewGames += 1; st.reviewCorrect += state.correctCount; }
+      state.xpNote = "";
+      if (!st.daily || st.daily.date !== localDateKey()) st.daily = { date: localDateKey(), challenge: 0, blitz: 0, review: 0 };
+      if (DAILY_LIMITS[state.selectedMode]) st.daily[state.selectedMode] = (Number(st.daily[state.selectedMode]) || 0) + 1;
+      {
+        const perQ = 100 + ((MODE_META[state.selectedMode] || {}).maxBonus || 0);
+        if (competitive && total >= 5 && state.score < XP_RULES.lowRatio * total * perQ) {
+          st.lowGames += 1;
+          state.xpNote = "−" + XP_RULES.lowPenalty + " XP: el puntaje fue menor al " + Math.round(XP_RULES.lowRatio * 100) + "% del máximo posible.";
+        }
+      }
+      // Bonus de XP: 85% o más del puntaje máximo posible de la partida (una vez por día).
+      {
+        const perQuestionMax = 100 + ((MODE_META[state.selectedMode] || {}).maxBonus || 0);
+        if (competitive && total >= 5 && state.score >= XP_RULES.bonusRatio * total * perQuestionMax && !st.bonusDays.includes(localDateKey())) {
+          st.bonusDays.push(localDateKey());
+          state.xpNote = "⭐ Bonus de puntaje alto: +" + XP_RULES.bonus + " XP";
+        }
+      }
       st.orderCorrect += responses.filter(r => r.type === "order" && r.isCorrect).length;
       const today = localDateKey();
       if (!st.days.includes(today)) st.days.push(today);
@@ -5450,7 +5564,7 @@
       const card = document.getElementById("profile-card");
       if (!card) return;
       if (!name) { card.classList.add("hidden"); return; }
-      const info = levelInfo(profileXp(profile));
+      const info = levelInfo(profileXpRounded(profile));
       const earned = MEDALS.filter(m => profile.earned[m.id]);
       const showcase = earned.length
         ? earned.map(m => `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`).join("")
@@ -5479,7 +5593,22 @@
           <div class="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
           <div class="flex flex-wrap gap-1.5">${showcase}</div>
         </div>
-        <p class="text-[10px] text-stone-500">El XP suma con tus respuestas correctas, partidas, días de juego, medallas y duelos ganados.</p>
+        <details class="rounded-xl bg-white border border-stone-200 p-2.5">
+          <summary class="text-xs font-bold text-stone-800 cursor-pointer">¿Cómo se gana XP?</summary>
+          <table class="w-full mt-2 text-[11px] text-stone-800">
+            <thead><tr class="text-left text-stone-500"><th class="py-1">Qué hacés</th><th class="py-1 text-right">Desafío / Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
+            <tbody class="divide-y divide-stone-100">
+              <tr><td class="py-1">Respuesta correcta</td><td class="text-right font-bold">${XP_RULES.correct} XP</td><td class="text-right font-bold">${XP_RULES.correct * XP_RULES.reviewFactor} XP</td></tr>
+              <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
+              <tr><td class="py-1">Cada día distinto que jugás</td><td class="text-right font-bold" colspan="2">${XP_RULES.day} XP</td></tr>
+              <tr><td class="py-1">Cada medalla ganada</td><td class="text-right font-bold" colspan="2">${XP_RULES.medal} XP</td></tr>
+              <tr><td class="py-1">Cada duelo ganado</td><td class="text-right font-bold" colspan="2">${XP_RULES.duelWin} XP</td></tr>
+              <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del puntaje máximo (no vale Repaso)</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.lowPenalty} XP</td></tr>
+              <tr><td class="py-1">Límite por día: ${DAILY_LIMITS.challenge} Desafíos, ${DAILY_LIMITS.blitz} Contrarreloj y ${DAILY_LIMITS.review} Repasos</td><td class="text-right text-stone-500" colspan="2">—</td></tr>
+              <tr><td class="py-1">⭐ Bonus: sacar el ${Math.round(XP_RULES.bonusRatio * 100)}% o más del puntaje máximo de una partida (1 vez por día, no vale Repaso)</td><td class="text-right font-bold" colspan="2">+${XP_RULES.bonus} XP</td></tr>
+            </tbody>
+          </table>
+        </details>
       </div>`;
       card.classList.remove("hidden");
     }
@@ -5511,7 +5640,7 @@
       if (!el) return;
       if (!student) { el.innerHTML = ""; return; }
       const profile = getMedalProfile(loadMedalStore(), student.name);
-      const info = levelInfo(profileXp(profile));
+      const info = levelInfo(profileXpRounded(profile));
       el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-11 h-11 text-2xl");
       const lv = document.getElementById("student-session-level");
       if (lv) lv.textContent = `Nivel ${info.level} · ${info.title} · ${info.xp} XP`;
@@ -5769,7 +5898,7 @@
       closeMistakesModal();
       stopLivePresence();
       state.selectedMode = "review";
-      state.playerLabel = state.playerLabel || "Repaso Personal";
+      state.playerLabel = (getStudentSession() || {}).name || state.playerLabel || "Repaso Personal";
       state.divisionLabel = state.divisionLabel || "Práctica de Errores";
       state.questions = secureGame.questions;
       state.secureQuizToken = secureGame.sessionToken;
