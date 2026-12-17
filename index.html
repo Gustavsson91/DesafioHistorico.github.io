@@ -2271,7 +2271,7 @@
           card.classList.add("opacity-60", "cursor-not-allowed");
           card.classList.remove("cursor-pointer");
           card.setAttribute("aria-disabled", "true");
-          action.textContent = "🔒 Límite diario alcanzado (" + used + "/" + limit + "). ¡Volvé mañana!";
+          action.textContent = "🔒 Límite diario alcanzado (" + limit + "/" + limit + "). ¡Volvé mañana!";
           action.className = "text-xs font-bold text-stone-500 pt-1";
         } else {
           action.textContent += " · Hoy: " + used + "/" + limit;
@@ -2543,7 +2543,9 @@
         if (el) el.classList.toggle("hidden", id !== viewId);
       });
       const footer = document.getElementById("main-footer");
-      if (footer) footer.classList.toggle("hidden", ["view-step2", "view-step3", "view-lobby", "view-duel-lobby", "view-game"].includes(viewId));
+      // Con sesión de alumno, la pantalla de modos es su inicio: conserva Ranking, Repaso de errores, Medallas y Sonido.
+      const studentHome = viewId === "view-step2" && Boolean(getStudentSession());
+      if (footer) footer.classList.toggle("hidden", !studentHome && ["view-step2", "view-step3", "view-lobby", "view-duel-lobby", "view-game"].includes(viewId));
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -3365,6 +3367,11 @@
 
     window.onCloudStudentChanged = function() {
       renderHomeStudent();
+      {
+        const step2 = document.getElementById("view-step2");
+        const footer = document.getElementById("main-footer");
+        if (step2 && footer && !step2.classList.contains("hidden")) footer.classList.toggle("hidden", !getStudentSession());
+      }
       const home = document.getElementById("view-step1");
       if (getStudentSession() && home && !home.classList.contains("hidden")) enterStudentCourse();
       if (document.getElementById("roster-selection-box")) renderStudentLogin();
@@ -4201,7 +4208,8 @@
         lifelinesBar.classList.remove("hidden");
         btn5050.disabled = state.used5050 || q.type !== "mc";
         btn5050.classList.toggle("opacity-40", btn5050.disabled);
-        btnHint.disabled = state.usedHint;
+        btnHint.disabled = state.usedHint || q.type === "order";
+        btnHint.title = q.type === "order" ? "No hay pista en las consignas de ordenar" : "";
         btnHint.classList.toggle("opacity-40", btnHint.disabled);
       } else {
         lifelinesBar.classList.add("hidden");
@@ -4442,18 +4450,15 @@
       const container = document.getElementById("order-container");
       let shuffled = q.items.slice();
       container.innerHTML = `
-        <p class="text-xs text-stone-600">Usá las flechas ↑ y ↓ (o tocá las tarjetas para intercambiar) desde el hecho más antiguo (1) al más reciente:</p>
+        <p class="text-xs text-stone-600">Arrastrá las tarjetas desde el agarre <b>⠿</b> hasta dejarlas en orden: arriba el hecho más antiguo (1) y abajo el más reciente.</p>
         <div id="order-items-list" class="space-y-2.5">
           ${shuffled.map((item, idx) => `
-            <div data-item="${escapeHtml(item)}" onclick="handleOrderRowTap(this, event)" class="order-row flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl border border-[#c3ab84] bg-white text-xs sm:text-sm transition cursor-pointer select-none">
+            <div data-item="${escapeHtml(item)}" class="order-row flex items-center justify-between gap-2.5 p-3 sm:p-3.5 rounded-xl border border-[#c3ab84] bg-white text-xs sm:text-sm select-none">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="order-pos w-6 h-6 rounded-full bg-stone-800 text-amber-100 text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
                 <span class="font-medium text-stone-900 leading-snug">${escapeHtml(item)}</span>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="event.stopPropagation(); moveOrderItem(this, -1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-stone-300 bg-stone-100 active:bg-amber-200 hover:bg-stone-200 text-sm font-bold cursor-pointer flex items-center justify-center" title="Subir" aria-label="Subir elemento">↑</button>
-                <button type="button" onclick="event.stopPropagation(); moveOrderItem(this, 1)" class="w-9 h-9 sm:w-8 sm:h-8 rounded-lg border border-stone-300 bg-stone-100 active:bg-amber-200 hover:bg-stone-200 text-sm font-bold cursor-pointer flex items-center justify-center" title="Bajar" aria-label="Bajar elemento">↓</button>
-              </div>
+              <span class="order-handle shrink-0 w-11 h-11 sm:w-9 sm:h-9 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xl text-stone-600 flex items-center justify-center cursor-grab" style="touch-action:none" title="Arrastrar" aria-label="Arrastrar para ordenar" onpointerdown="startOrderDrag(event)">⠿</span>
             </div>
           `).join("")}
         </div>
@@ -4461,6 +4466,82 @@
           Confirmar orden cronológico ✓
         </button>
       `;
+    }
+
+    // Arrastrar y soltar (mouse y dedo) con el agarre ⠿.
+    function renumberOrderRows() {
+      const list = document.getElementById("order-items-list");
+      if (!list) return;
+      Array.from(list.children).forEach((r, i) => {
+        const badge = r.querySelector(".order-pos");
+        if (badge) badge.textContent = String(i + 1);
+      });
+    }
+
+    function startOrderDrag(event) {
+      if (state.answered || state.validationPending) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      const handle = event.currentTarget;
+      const row = handle.closest(".order-row");
+      const list = document.getElementById("order-items-list");
+      if (!row || !list) return;
+      event.preventDefault();
+      const grab = event.clientY - row.getBoundingClientRect().top;
+      row.classList.add("shadow-lg", "ring-2", "ring-amber-600", "bg-amber-50");
+      row.style.position = "relative";
+      row.style.zIndex = "20";
+      row.style.transition = "none";
+      try { handle.setPointerCapture(event.pointerId); } catch (e) {}
+      playSound("click");
+
+      const place = clientY => {
+        row.style.transform = "";
+        const others = Array.from(list.children).filter(r => r !== row);
+        let before = null;
+        for (const other of others) {
+          const rect = other.getBoundingClientRect();
+          if (clientY < rect.top + rect.height / 2) { before = other; break; }
+        }
+        if (before) { if (row.nextElementSibling !== before) list.insertBefore(row, before); }
+        else if (list.lastElementChild !== row) list.appendChild(row);
+        const natural = row.getBoundingClientRect();
+        row.style.transform = `translateY(${clientY - grab - natural.top}px)`;
+      };
+
+      let lastY = event.clientY;
+      let rafScroll = 0;
+      const autoScroll = () => {
+        const margin = 70;
+        if (lastY < margin) window.scrollBy(0, -12);
+        else if (lastY > window.innerHeight - margin) window.scrollBy(0, 12);
+        place(lastY);
+        rafScroll = requestAnimationFrame(autoScroll);
+      };
+      rafScroll = requestAnimationFrame(autoScroll);
+
+      const onMove = e => {
+        if (e.pointerId !== event.pointerId) return;
+        lastY = e.clientY;
+        place(lastY);
+        renumberOrderRows();
+      };
+      const onEnd = e => {
+        if (e.pointerId !== event.pointerId) return;
+        cancelAnimationFrame(rafScroll);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onEnd);
+        window.removeEventListener("pointercancel", onEnd);
+        row.style.transform = "";
+        row.style.position = "";
+        row.style.zIndex = "";
+        row.style.transition = "";
+        row.classList.remove("shadow-lg", "ring-2", "ring-amber-600", "bg-amber-50");
+        renumberOrderRows();
+        playSound("click");
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onEnd);
+      window.addEventListener("pointercancel", onEnd);
     }
 
     let selectedOrderRow = null;
@@ -4558,6 +4639,7 @@
 
     async function useHint() {
       if (state.answered || state.validationPending || state.usedHint) return;
+      if ((state.questions[state.currentIndex] || {}).type === "order") return;
       const btnHint = document.getElementById("btn-hint");
       if (btnHint) btnHint.disabled = true;
       try {
@@ -5174,7 +5256,7 @@
       { xp: 7000, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
-    const DAILY_LIMITS = { challenge: 3, blitz: 3, review: 8 };
+    const DAILY_LIMITS = { challenge: 2, blitz: 2, review: 5 };
     const XP_RULES = { lowPenalty: 20, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85 };
 
     function profileXp(profile) {
