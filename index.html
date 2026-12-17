@@ -1629,6 +1629,11 @@
             .toLowerCase()
             .replace(/[^a-z0-9_]/g, "_");
           const existingBest = remoteLeaderboard.find(r => r.id === safeKey);
+          if (existingBest && (attemptRecord.score || 0) < (existingBest.score || 0)) {
+            // No es récord, pero se actualizan el nivel y el avatar que se ven en el ranking.
+            const lbMeta = doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", safeKey);
+            await setDoc(lbMeta, { avatar: attemptRecord.avatar || "", level: Number(attemptRecord.level) || 0, uid, score: existingBest.score, playerName: existingBest.playerName }, { merge: true });
+          }
           if (!existingBest || (attemptRecord.score || 0) >= (existingBest.score || 0)) {
             const lbRef = doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", safeKey);
             await setDoc(lbRef, {
@@ -3335,6 +3340,8 @@
           progress: presenceStatus === "waiting" ? "En espera" : `${Math.min(state.currentIndex + 1, Math.max(1, state.questions.length))}/${Math.max(1, state.questions.length)}`,
           score: state.score || 0,
           isOutsider: Boolean(state.isOutsider),
+          avatar: profileMetaFor(state.playerLabel).avatar,
+          level: profileMetaFor(state.playerLabel).level,
           nameCorrectionRequested: false,
           lastSeen: Date.now()
         };
@@ -3591,6 +3598,7 @@
             <div class="space-y-0.5 min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full ${presenceDotClass} shrink-0"></span>
+                ${miniBadgeHtml(s.avatar, s.level)}
                 <span class="font-bold text-stone-900 truncate">${escapeHtml(s.playerName)}</span>
                 ${presenceTag}
                 ${dupTag}
@@ -3684,7 +3692,11 @@
     function enterWaitingRoom() {
       state.isWaitingInLobby = true;
       state.waitingRoomCode = activeRoomCode;
-      document.getElementById("lobby-player").textContent = state.playerLabel;
+      {
+        const meta = profileMetaFor(state.playerLabel);
+        const lobbyEl = document.getElementById("lobby-player");
+        lobbyEl.innerHTML = miniBadgeHtml(meta.avatar, meta.level) + " " + escapeHtml(state.playerLabel);
+      }
       document.getElementById("lobby-mode").textContent = MODE_META[state.selectedMode]?.label || "Partida";
       document.getElementById("lobby-room-code").textContent = activeRoomCode;
       startLivePresence("waiting");
@@ -4658,7 +4670,7 @@
         duelPushProgress(true);
         updateDuelResultUI();
       }
-      processMedalsAfterGame().then(medals => renderNewMedals(medals, false)).catch(e => console.error("Error con las medallas:", e));
+      const medalsDone = processMedalsAfterGame().then(medals => renderNewMedals(medals, false)).catch(e => console.error("Error con las medallas:", e));
 
       if (state.isMistakePractice) {
         document.getElementById("res-cloud").textContent = "Sesión de repaso completada";
@@ -4671,7 +4683,11 @@
         return;
       }
 
+      await medalsDone;
+      const profileMeta = profileMetaFor(state.playerLabel);
       const record = {
+        avatar: profileMeta.avatar,
+        level: profileMeta.level,
         id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
         playerName: state.playerLabel,
         year: state.selectedYear,
@@ -4873,6 +4889,23 @@
       const next = LEVELS[idx + 1] || null;
       const pct = next ? Math.max(0, Math.min(100, Math.round(((xp - cur.xp) / (next.xp - cur.xp)) * 100))) : 100;
       return { level: idx + 1, title: cur.title, ring: cur.ring, xp, next, nextTitle: next ? next.title : "", pct, toNext: next ? next.xp - xp : 0 };
+    }
+
+    function profileMetaFor(name) {
+      name = String(name || "");
+      if (!name || state.isOutsider || name.startsWith("Equipo (")) return { avatar: "", level: 0 };
+      try {
+        const p = getMedalProfile(loadMedalStore(), name);
+        return { avatar: p.avatar || "", level: levelInfo(profileXp(p)).level };
+      } catch (e) { return { avatar: "", level: 0 }; }
+    }
+
+    // Insignia chica (avatar con marco de nivel + "Nv N") para ranking y sala en vivo.
+    function miniBadgeHtml(avatar, level) {
+      const lv = Number(level) || 0;
+      if (lv < 1) return "";
+      const ring = (LEVELS[Math.min(lv, LEVELS.length) - 1] || LEVELS[0]).ring;
+      return `<span class="inline-flex items-center gap-1 shrink-0"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-base leading-none" style="border:2.5px solid ${ring}">${escapeHtml(avatar || "🙂")}</span><span class="text-[10px] font-extrabold" style="color:${ring}">Nv ${lv}</span></span>`;
     }
 
     function avatarBadgeHtml(avatar, info, sizeClass) {
@@ -5567,6 +5600,7 @@
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[#d6c2a3]">
             <div class="flex items-center gap-3 min-w-0">
               <span class="font-display font-extrabold text-sm w-7 text-center shrink-0">${medal}</span>
+              ${miniBadgeHtml(r.avatar, r.level)}
               <div class="truncate">
                 <div class="font-bold text-stone-900 truncate">${escapeHtml(r.playerName)}</div>
                 <div class="text-[11px] text-stone-600">${escapeHtml(r.division || r.year)} · ${escapeHtml(r.topic || "General")}</div>
