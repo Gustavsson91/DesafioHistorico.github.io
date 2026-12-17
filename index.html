@@ -1028,7 +1028,7 @@
           <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
             <div>
               <div class="text-xs font-bold text-stone-800">🔑 Clave docente</div>
-              <p class="text-[11px] text-stone-500">Cambiá la clave de acceso a este panel. Se guarda solo en este dispositivo y navegador. Conviene usar 8 o más caracteres.</p>
+              <p class="text-[11px] text-stone-500">Cambiá la clave de acceso a este panel. Se guarda en el servidor y vale en todos tus dispositivos. Mínimo 6 caracteres; conviene usar 8 o más.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input id="pwd-current" type="password" autocomplete="off" placeholder="Clave actual" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
@@ -1037,7 +1037,6 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="changeTeacherPassword()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Cambiar clave</button>
-              <button type="button" onclick="restoreOriginalTeacherPassword()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">Restaurar clave original</button>
             </div>
             <p id="pwd-change-msg" class="text-xs font-semibold hidden"></p>
           </div>
@@ -1234,7 +1233,6 @@
 
     function attachFirestoreListeners(uid) {
       if (unsubLeaderboard) unsubLeaderboard();
-      if (unsubAttempts) unsubAttempts();
       if (unsubLive) unsubLive();
       if (unsubSettings) unsubSettings();
       if (!firebaseDb || !uid) return;
@@ -1254,24 +1252,6 @@
         },
         (err) => {
           console.error("Error leyendo ranking:", err);
-        }
-      );
-
-      // 2. Registro de intentos para el Historial Docente
-      unsubAttempts = onSnapshot(
-        getPublicCollectionRef("attempts"),
-        (snapshot) => {
-          const rows = [];
-          snapshot.forEach((snapDoc) => {
-            rows.push({ id: snapDoc.id, ...snapDoc.data() });
-          });
-          remoteAttempts = rows;
-          if (typeof window.onCloudAttemptsUpdated === "function") {
-            window.onCloudAttemptsUpdated(rows);
-          }
-        },
-        (err) => {
-          console.error("Error leyendo historial docente:", err);
         }
       );
 
@@ -1318,6 +1298,65 @@
           console.error("Error leyendo configuración compartida:", err);
         }
       );
+    }
+
+    // Historial de partidas: solo lo puede leer un docente con sesión iniciada (lo exigen las reglas de Firestore).
+    function startAttemptsWatch() {
+      if (unsubAttempts || !firebaseDb || !currentUser) return;
+      unsubAttempts = onSnapshot(
+        getPublicCollectionRef("attempts"),
+        (snapshot) => {
+          const rows = [];
+          snapshot.forEach((snapDoc) => {
+            rows.push({ id: snapDoc.id, ...snapDoc.data() });
+          });
+          remoteAttempts = rows;
+          if (typeof window.onCloudAttemptsUpdated === "function") {
+            window.onCloudAttemptsUpdated(rows);
+          }
+        },
+        (err) => {
+          console.error("Error leyendo historial docente:", err);
+        }
+      );
+    }
+
+    function stopAttemptsWatch() {
+      if (unsubAttempts) unsubAttempts();
+      unsubAttempts = null;
+      remoteAttempts = [];
+    }
+
+    // ===== Acceso docente validado en el servidor (funciones teacherLogin / teacherChangePassword / teacherLogout) =====
+    async function callTeacherFunction(name, payload) {
+      return (await httpsCallable(getFunctions(firebaseApp, "us-central1"), name)(payload)).data;
+    }
+
+    async function teacherLoginCloud(password) {
+      if (!cloudReady || !currentUser) throw new Error("sin-conexion");
+      const data = await callTeacherFunction("teacherLogin", { password });
+      if (data && data.ok) {
+        await currentUser.getIdToken(true); // trae el nuevo permiso de docente
+        startAttemptsWatch();
+      }
+      return data;
+    }
+
+    async function teacherChangePasswordCloud(currentPassword, newPassword) {
+      if (!cloudReady || !currentUser) throw new Error("sin-conexion");
+      return callTeacherFunction("teacherChangePassword", { currentPassword, newPassword });
+    }
+
+    async function teacherLogoutCloud() {
+      stopAttemptsWatch();
+      stopMedalsWatch();
+      stopDuelsWatch();
+      try {
+        await callTeacherFunction("teacherLogout", {});
+        if (currentUser) await currentUser.getIdToken(true);
+      } catch (e) {
+        console.error("No se pudo cerrar la sesión docente en el servidor:", e);
+      }
     }
 
     async function syncRoomSettingsToCloud(roomPayload) {
@@ -1674,6 +1713,9 @@
       getUid: () => (currentUser ? currentUser.uid : null),
       getRemoteLeaderboard: () => remoteLeaderboard.slice(),
       getRemoteAttempts: () => remoteAttempts.slice(),
+      teacherLogin: teacherLoginCloud,
+      teacherChangePassword: teacherChangePasswordCloud,
+      teacherLogout: teacherLogoutCloud,
       getRemoteLiveSessions: () => remoteLiveSessions.slice(),
       syncLiveSession: syncLiveSessionToCloud,
       requestNameCorrection: requestNameCorrectionFromCloud,
@@ -1740,92 +1782,9 @@
 
   <!-- Lógica completa de la aplicación -->
   <script>
-    // Verificación criptográfica de clave docente mediante SHA-256 con sal (sin clave en texto plano)
-    const TEACHER_AUTH_SALT = "CDB_HISTORIA_GNQ_2026::";
-    const TEACHER_AUTH_HASH = "213211646592066a2a4aa53ea5b04f1fd6bafedc1f56921274f0b5beb05e4c4c";
-    const TEACHER_CUSTOM_HASH_STORAGE_KEY = "desafio_historico_gnq_teacher_custom_hash_v1";
-    const MIN_TEACHER_PASSWORD_LENGTH = 4;
-
-    // Si el docente cambió la clave desde el panel, se usa ese hash (guardado en este dispositivo).
-    function getActiveTeacherHash() {
-      try {
-        const saved = localStorage.getItem(TEACHER_CUSTOM_HASH_STORAGE_KEY);
-        if (saved && /^[0-9a-f]{64}$/.test(saved)) return saved;
-      } catch (e) {}
-      return TEACHER_AUTH_HASH;
-    }
-    const TEACHER_LOCK_STORAGE_KEY = "desafio_historico_gnq_teacher_perm_lock_v2";
-    const TEACHER_ATTEMPTS_STORAGE_KEY = "desafio_historico_gnq_teacher_attempts_v2";
-    const MAX_TEACHER_ATTEMPTS = 4;
-
-    function isTeacherPermanentlyLocked() {
-      try {
-        return localStorage.getItem(TEACHER_LOCK_STORAGE_KEY) === "1";
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function getFailedPinAttempts() {
-      try {
-        const val = parseInt(localStorage.getItem(TEACHER_ATTEMPTS_STORAGE_KEY) || "0", 10);
-        return Number.isFinite(val) && val > 0 ? val : 0;
-      } catch (e) {
-        return 0;
-      }
-    }
-
-    function setFailedPinAttempts(count) {
-      try {
-        localStorage.setItem(TEACHER_ATTEMPTS_STORAGE_KEY, String(count));
-      } catch (e) {}
-    }
-
-    function engagePermanentTeacherLock() {
-      try {
-        localStorage.setItem(TEACHER_LOCK_STORAGE_KEY, "1");
-      } catch (e) {}
-      applyTeacherLockUI();
-    }
-
-    function applyTeacherLockUI() {
-      const locked = isTeacherPermanentlyLocked();
-      const input = document.getElementById("teacher-pin-input");
-      const btnUnlock = document.getElementById("btn-teacher-unlock");
-      const err = document.getElementById("teacher-pin-error");
-      if (locked) {
-        if (input) {
-          input.value = "";
-          input.disabled = true;
-          input.placeholder = "Acceso bloqueado";
-          input.classList.add("opacity-50", "cursor-not-allowed");
-        }
-        if (btnUnlock) {
-          btnUnlock.disabled = true;
-        }
-        if (err) {
-          err.textContent = "Acceso docente bloqueado permanentemente tras superar el límite de 4 intentos fallidos.";
-          err.classList.remove("hidden");
-        }
-      }
-    }
-
-    async function computeSaltedSha256(secretText) {
-      const payload = new TextEncoder().encode(TEACHER_AUTH_SALT + secretText);
-      const digest = await crypto.subtle.digest("SHA-256", payload);
-      return Array.from(new Uint8Array(digest))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    function timingSafeEqualHex(a, b) {
-      if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-      let diff = 0;
-      for (let i = 0; i < a.length; i++) {
-        diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-      }
-      return diff === 0;
-    }
+    // Acceso docente: la clave se valida en el servidor (funciones en la nube); la página no guarda ninguna clave.
+    const MIN_TEACHER_PASSWORD_LENGTH = 6;
+    let teacherExpiryTimer = null;
 
     const STORAGE_ATTEMPTS_KEY = "desafio_historico_gnq_attempts_v3";
     const STORAGE_LEADERBOARD_KEY = "desafio_historico_gnq_leaderboard_v3";
@@ -5217,7 +5176,7 @@
       }).join("");
     }
 
-    // ==================== ACCESO DOCENTE (VERIFICACIÓN POR HASH SHA-256) ====================
+    // ==================== ACCESO DOCENTE (VALIDADO EN EL SERVIDOR) ====================
     function openTeacherModal(defaultTab = "live") {
       playSound("click");
       state.teacherActiveTab = defaultTab;
@@ -5225,13 +5184,6 @@
       if (modal) {
         modal.classList.remove("hidden");
         modal.classList.add("flex");
-      }
-      if (isTeacherPermanentlyLocked()) {
-        state.teacherUnlocked = false;
-        document.getElementById("teacher-pin-box")?.classList.remove("hidden");
-        document.getElementById("teacher-content-box")?.classList.add("hidden");
-        applyTeacherLockUI();
-        return;
       }
       if (state.teacherUnlocked) {
         document.getElementById("teacher-pin-box")?.classList.add("hidden");
@@ -5263,34 +5215,41 @@
       }
     }
 
+    function showTeacherPinError(text) {
+      const err = document.getElementById("teacher-pin-error");
+      if (!err) return;
+      err.textContent = text;
+      err.classList.remove("hidden");
+    }
+
+    function formatWait(seconds) {
+      const s = Math.max(1, Math.ceil(Number(seconds) || 0));
+      return s >= 90 ? Math.ceil(s / 60) + " minutos" : s + " segundos";
+    }
+
     async function unlockTeacherPanel() {
       const input = document.getElementById("teacher-pin-input");
       const err = document.getElementById("teacher-pin-error");
       const btnUnlock = document.getElementById("btn-teacher-unlock");
 
-      if (isTeacherPermanentlyLocked()) {
-        applyTeacherLockUI();
-        return;
-      }
-
       const entered = (input?.value || "").trim();
       if (!entered) {
-        if (err) {
-          err.textContent = "Ingresá la clave docente.";
-          err.classList.remove("hidden");
-        }
+        showTeacherPinError("Ingresá la clave docente.");
+        return;
+      }
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.isReady !== "function" || !cloud.isReady() || typeof cloud.teacherLogin !== "function") {
+        showTeacherPinError("Hace falta conexión a internet para ingresar como docente. Esperá unos segundos y probá de nuevo.");
         return;
       }
 
       if (btnUnlock) btnUnlock.disabled = true;
-
+      showTeacherPinError("Verificando…");
       try {
-        const computedHash = await computeSaltedSha256(entered);
-        const isExpectedDefault = timingSafeEqualHex(computedHash, getActiveTeacherHash());
-
-        if (isExpectedDefault) {
-          setFailedPinAttempts(0);
+        const res = await cloud.teacherLogin(entered);
+        if (res && res.ok) {
           state.teacherUnlocked = true;
+          scheduleTeacherExpiry(res.expiresAt);
           if (err) err.classList.add("hidden");
           if (input) input.value = "";
           document.getElementById("teacher-pin-box")?.classList.add("hidden");
@@ -5299,31 +5258,33 @@
           switchTeacherTab(state.teacherActiveTab);
           playSound("correct");
         } else {
-          const attempts = getFailedPinAttempts() + 1;
-          setFailedPinAttempts(attempts);
           if (input) input.value = "";
-          if (attempts >= MAX_TEACHER_ATTEMPTS) {
-            engagePermanentTeacherLock();
-            playSound("wrong");
-            return;
-          }
-          const remaining = MAX_TEACHER_ATTEMPTS - attempts;
-          if (err) {
-            err.textContent = `Clave docente incorrecta. Te ${remaining === 1 ? "queda 1 intento" : `quedan ${remaining} intentos`} antes del bloqueo definitivo.`;
-            err.classList.remove("hidden");
+          if (res && res.reason === "locked") {
+            showTeacherPinError("Demasiados intentos fallidos. Probá de nuevo en " + formatWait(res.retryAfterSeconds) + ".");
+          } else {
+            const remaining = Number(res && res.remainingAttempts);
+            showTeacherPinError("Clave docente incorrecta." + (Number.isFinite(remaining) && remaining > 0 ? " Quedan " + remaining + " intentos antes de un bloqueo temporal." : ""));
           }
           playSound("wrong");
         }
       } catch (e) {
-        if (err) {
-          err.textContent = "No se pudo verificar la clave en este navegador.";
-          err.classList.remove("hidden");
-        }
+        console.error("Error verificando la clave docente:", e);
+        showTeacherPinError("No se pudo verificar la clave con el servidor. Revisá la conexión e intentá de nuevo.");
       } finally {
-        if (btnUnlock && !isTeacherPermanentlyLocked()) {
-          btnUnlock.disabled = false;
-        }
+        if (btnUnlock) btnUnlock.disabled = false;
       }
+    }
+
+    // La sesión docente del servidor dura 8 horas; al vencer, el panel se cierra solo.
+    function scheduleTeacherExpiry(expiresAt) {
+      if (teacherExpiryTimer) clearTimeout(teacherExpiryTimer);
+      const wait = Number(expiresAt) - Date.now();
+      if (!Number.isFinite(wait)) return;
+      teacherExpiryTimer = setTimeout(() => {
+        if (!state.teacherUnlocked) return;
+        lockTeacherPanel();
+        showTeacherPinError("La sesión docente venció. Ingresá de nuevo con tu clave.");
+      }, Math.max(0, wait));
     }
 
     function setPasswordChangeMessage(text, isError) {
@@ -5340,43 +5301,15 @@
       });
     }
 
-    // Verifica la clave actual; suma intentos fallidos al mismo contador del bloqueo.
-    async function verifyCurrentTeacherPassword() {
-      if (isTeacherPermanentlyLocked()) {
-        lockTeacherPanel();
-        applyTeacherLockUI();
-        return false;
-      }
-      const current = (document.getElementById("pwd-current")?.value || "").trim();
-      if (!current) {
-        setPasswordChangeMessage("Ingresá la clave actual.", true);
-        return false;
-      }
-      const hash = await computeSaltedSha256(current);
-      if (timingSafeEqualHex(hash, getActiveTeacherHash())) {
-        setFailedPinAttempts(0);
-        return true;
-      }
-      const attempts = getFailedPinAttempts() + 1;
-      setFailedPinAttempts(attempts);
-      clearPasswordChangeFields();
-      if (attempts >= MAX_TEACHER_ATTEMPTS) {
-        engagePermanentTeacherLock();
-        lockTeacherPanel();
-        applyTeacherLockUI();
-        playSound("wrong");
-        return false;
-      }
-      const remaining = MAX_TEACHER_ATTEMPTS - attempts;
-      setPasswordChangeMessage("La clave actual es incorrecta. " + (remaining === 1 ? "Te queda 1 intento" : "Te quedan " + remaining + " intentos") + " antes del bloqueo definitivo.", true);
-      playSound("wrong");
-      return false;
-    }
-
     async function changeTeacherPassword() {
       try {
+        const current = (document.getElementById("pwd-current")?.value || "").trim();
         const next = (document.getElementById("pwd-new")?.value || "").trim();
         const confirmation = (document.getElementById("pwd-confirm")?.value || "").trim();
+        if (!current) {
+          setPasswordChangeMessage("Ingresá la clave actual.", true);
+          return;
+        }
         if (next.length < MIN_TEACHER_PASSWORD_LENGTH) {
           setPasswordChangeMessage("La nueva clave debe tener al menos " + MIN_TEACHER_PASSWORD_LENGTH + " caracteres.", true);
           return;
@@ -5385,32 +5318,38 @@
           setPasswordChangeMessage("La nueva clave y su repetición no coinciden.", true);
           return;
         }
-        if (!(await verifyCurrentTeacherPassword())) return;
-        const newHash = await computeSaltedSha256(next);
-        localStorage.setItem(TEACHER_CUSTOM_HASH_STORAGE_KEY, newHash);
-        clearPasswordChangeFields();
-        setPasswordChangeMessage("Clave actualizada en este dispositivo. Usá la nueva la próxima vez que ingreses.", false);
-        playSound("correct");
+        const cloud = window.__cloudBridge;
+        if (!cloud || !cloud.isReady() || typeof cloud.teacherChangePassword !== "function") {
+          setPasswordChangeMessage("Hace falta conexión para cambiar la clave.", true);
+          return;
+        }
+        setPasswordChangeMessage("Guardando…", false);
+        const res = await cloud.teacherChangePassword(current, next);
+        if (res && res.ok) {
+          clearPasswordChangeFields();
+          setPasswordChangeMessage("Clave actualizada. Vale en todos tus dispositivos desde ahora.", false);
+          playSound("correct");
+        } else if (res && res.reason === "locked") {
+          setPasswordChangeMessage("Demasiados intentos fallidos. Probá de nuevo en " + formatWait(res.retryAfterSeconds) + ".", true);
+          playSound("wrong");
+        } else {
+          const remaining = Number(res && res.remainingAttempts);
+          setPasswordChangeMessage("La clave actual es incorrecta." + (Number.isFinite(remaining) && remaining > 0 ? " Quedan " + remaining + " intentos antes de un bloqueo temporal." : ""), true);
+          playSound("wrong");
+        }
       } catch (e) {
-        setPasswordChangeMessage("No se pudo cambiar la clave en este navegador.", true);
-      }
-    }
-
-    async function restoreOriginalTeacherPassword() {
-      try {
-        if (!(await verifyCurrentTeacherPassword())) return;
-        localStorage.removeItem(TEACHER_CUSTOM_HASH_STORAGE_KEY);
-        clearPasswordChangeFields();
-        setPasswordChangeMessage("Se restauró la clave original del proyecto.", false);
-        playSound("click");
-      } catch (e) {
-        setPasswordChangeMessage("No se pudo restaurar la clave.", true);
+        console.error("Error cambiando la clave docente:", e);
+        const text = e && e.code === "functions/invalid-argument" && e.message ? e.message : "No se pudo cambiar la clave. Revisá la conexión e intentá de nuevo.";
+        setPasswordChangeMessage(text, true);
       }
     }
 
     function lockTeacherPanel() {
       state.teacherUnlocked = false;
+      if (teacherExpiryTimer) { clearTimeout(teacherExpiryTimer); teacherExpiryTimer = null; }
       stopTeacherWatches();
+      const cloud = window.__cloudBridge;
+      if (cloud && typeof cloud.teacherLogout === "function") cloud.teacherLogout();
       clearPasswordChangeFields();
       document.getElementById("pwd-change-msg")?.classList.add("hidden");
       const input = document.getElementById("teacher-pin-input");
@@ -6139,7 +6078,6 @@
       loadSavedRoomSettings();
       updateMistakesBadge();
       syncSoundButtonsUI();
-      applyTeacherLockUI();
       applyGameAvailabilityToUI();
       refreshLiveIndicators();
       setInterval(refreshLiveIndicators, 4000);
