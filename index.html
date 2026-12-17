@@ -1822,7 +1822,9 @@
 
       const now = ctx.currentTime;
 
+      const MASTER_GAIN = 1.5; // volumen general de los efectos
       const playTone = (freq, startOffset, duration, type = "sine", volume = 0.08, endFreq = null) => {
+        volume = Math.min(0.3, volume * MASTER_GAIN);
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
@@ -1841,8 +1843,8 @@
 
       // Tic-tac suave del reloj (Desafío): dos tonos graves y breves que se alternan.
       if (kind === "tic" || kind === "tac") {
-        if (kind === "tic") playTone(1180, 0, 0.022, "triangle", 0.022, 760);
-        else playTone(880, 0, 0.026, "triangle", 0.02, 560);
+        if (kind === "tic") playTone(1180, 0, 0.024, "triangle", 0.03, 760);
+        else playTone(880, 0, 0.028, "triangle", 0.028, 560);
         return;
       }
 
