@@ -1,7 +1,7 @@
 // Service worker de Desafío Histórico.
 // Guarda la app (y sus librerías) para que abra rápido y también sin conexión.
 // NUNCA guarda las llamadas a Firebase: las respuestas, el ranking y los duelos siempre vienen del servidor.
-const CACHE = "desafio-historico-v21";
+const CACHE = "desafio-historico-v22";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./logo.png", "./favicon-32.png"];
 // Librerías y tipografías que se guardan la primera vez que se usan.
 const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];

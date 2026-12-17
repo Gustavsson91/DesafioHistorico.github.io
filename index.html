@@ -364,6 +364,7 @@
         </p>
         <p id="availability-mode-msg" class="hidden text-xs font-semibold text-red-700"></p>
       </div>
+      <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
@@ -416,7 +417,7 @@
       </div>
 
       <div class="flex justify-start">
-        <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-xs font-semibold cursor-pointer text-center">
+        <button type="button" id="btn-step2-back" onclick="playSound('click'); goStep1()" class="nav-chip w-full sm:w-auto px-4 py-3 sm:py-2 rounded-xl text-xs font-semibold cursor-pointer text-center">
           ← Volver al Paso 1
         </button>
       </div>
@@ -797,7 +798,7 @@
   <div id="modal-student-login" onclick="handleBackdropClose(event, closeStudentLoginModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
     <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-3 m-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-display text-lg font-bold text-stone-900">👤 Ingresar</h3>
+        <h3 id="lm-title" class="font-display text-lg font-bold text-stone-900">👤 Ingresar</h3>
         <button type="button" onclick="closeStudentLoginModal()" class="text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">✕ Cerrar</button>
       </div>
       <div>
@@ -2512,9 +2513,23 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    // Con sesión de alumno no hay nada que elegir en el inicio: se va directo a los modos de su curso.
+    function enterStudentCourse() {
+      const student = getStudentSession();
+      const year = student ? studentYearOf(student.division) : "";
+      if (!year) return false;
+      state.selectedYear = year;
+      state.isOutsider = false;
+      state.outsiderData = null;
+      goStep2();
+      renderHomeStudent();
+      return true;
+    }
+
     function goStep1() {
       clearInterval(state.timerId);
       stopLivePresence();
+      if (enterStudentCourse()) return;
       showOnlyView("view-step1");
       renderHomeStudent();
     }
@@ -2522,7 +2537,7 @@
     function chooseYear(year) {
       const student = getStudentSession();
       if (student && studentYearOf(student.division) !== year) return;
-      if (!student && studentLoginRequired()) { openStudentLoginModal(); return; }
+      if (!student && studentLoginRequired()) { openStudentLoginModal(year); return; }
       state.selectedYear = year;
       state.isOutsider = false;
       state.outsiderData = null;
@@ -3154,6 +3169,7 @@
       renderLastPlayerBox();
       renderStudentLogin();
       renderHomeStudent();
+      goStep1();
     }
 
 
@@ -3171,12 +3187,17 @@
       return "Clave incorrecta. Si ya ingresaste antes, pedile tu clave al docente." + (res && res.remainingAttempts > 0 ? " Quedan " + res.remainingAttempts + " intentos." : "");
     }
 
-    function openStudentLoginModal() {
+    function openStudentLoginModal(year) {
       const sel = document.getElementById("lm-division");
-      if (sel && sel.options.length === 0) {
-        const all = Object.values(DIVISIONS_BY_YEAR).flat();
-        sel.innerHTML = '<option value="">-- Elegí tu división --</option>' + all.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      if (sel) {
+        const opt = d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`;
+        sel.innerHTML = '<option value="">-- Elegí tu división --</option>' + (year && DIVISIONS_BY_YEAR[year]
+          ? DIVISIONS_BY_YEAR[year].map(opt).join("")
+          : Object.keys(DIVISIONS_BY_YEAR).map(y => `<optgroup label="${escapeHtml(y)}">${DIVISIONS_BY_YEAR[y].map(opt).join("")}</optgroup>`).join(""));
+        fillLoginNames();
       }
+      const title = document.getElementById("lm-title");
+      if (title) title.textContent = year ? "👤 Ingresar · " + year : "👤 Ingresar";
       document.getElementById("lm-msg")?.classList.add("hidden");
       const modal = document.getElementById("modal-student-login");
       if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
@@ -3220,6 +3241,7 @@
           playSound("correct");
           closeStudentLoginModal();
           renderHomeStudent();
+          enterStudentCourse();
         } else {
           say(loginFailureText(res));
           playSound("wrong");
@@ -3252,6 +3274,8 @@
           </button>
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>`;
+        const step2Bar = document.getElementById("step2-student-bar");
+        if (step2Bar) step2Bar.innerHTML = bar.innerHTML;
         pullMedalProfile(student.name).then(() => {
           const again = getStudentSession();
           if (again && again.name === student.name) renderHomeStudentProfileOnly();
@@ -3262,6 +3286,8 @@
       } else {
         bar.innerHTML = "";
       }
+      if (!student) { const sb = document.getElementById("step2-student-bar"); if (sb) sb.innerHTML = ""; }
+      document.getElementById("btn-step2-back")?.parentElement?.classList.toggle("hidden", Boolean(student));
       // Cursos: con sesión de alumno solo queda habilitado el suyo y se deshabilita el modo invitado.
       const myYear = student ? studentYearOf(student.division) : "";
       const set = (id, enabled, why) => {
@@ -3286,16 +3312,21 @@
       const info = levelInfo(profileXp(profile));
       const bar = document.getElementById("home-student-bar");
       if (!bar || !bar.querySelector("button")) return;
-      bar.querySelector("button").innerHTML = `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
+      const fresh = `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
         <span class="min-w-0 flex-1">
           <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
           <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
           <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
         </span>`;
+      bar.querySelector("button").innerHTML = fresh;
+      const step2Btn = document.querySelector("#step2-student-bar button");
+      if (step2Btn) step2Btn.innerHTML = fresh;
     }
 
     window.onCloudStudentChanged = function() {
       renderHomeStudent();
+      const home = document.getElementById("view-step1");
+      if (getStudentSession() && home && !home.classList.contains("hidden")) enterStudentCourse();
       if (document.getElementById("roster-selection-box")) renderStudentLogin();
     };
 
@@ -5051,7 +5082,15 @@
       { id: "expert", icon: "🧭", name: "Experto en un eje", desc: "Lográ 80% o más en 3 partidas del mismo eje temático.", prog: st => [Math.max(0, ...Object.values(st.topicGood)), 3] },
       { id: "duelist", icon: "🤺", name: "Duelista", desc: "Jugá tu primer duelo 1 vs 1." },
       { id: "duelwin", icon: "🏆", name: "Campeón del duelo", desc: "Ganá un duelo." },
-      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] }
+      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] },
+      { id: "games10", icon: "🎮", name: "Habitual", desc: "Completá 10 partidas.", prog: st => [st.games, 10] },
+      { id: "games25", icon: "🎖️", name: "Veterano", desc: "Completá 25 partidas.", prog: st => [st.games, 25] },
+      { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
+      { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
+      { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
+      { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá una partida de 20 consignas o más." },
+      { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los tres modos: Repaso, Desafío y Contrarreloj.", prog: st => [st.modesPlayed.length, 3] },
+      { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] }
     ];
 
     // ----- Perfil: avatar, nivel y XP (el XP se calcula con las estadísticas que ya existen) -----
@@ -5132,6 +5171,8 @@
       if (!st.topicGood || typeof st.topicGood !== "object") st.topicGood = {};
       if (!Array.isArray(st.duelsPlayed)) st.duelsPlayed = [];
       if (!Array.isArray(st.duelWins)) st.duelWins = [];
+      if (!Array.isArray(st.modesPlayed)) st.modesPlayed = [];
+      if (!Array.isArray(st.topicsPlayed)) st.topicsPlayed = [];
       if (!profile.earned || typeof profile.earned !== "object") profile.earned = {};
       if (typeof profile.resetAt !== "string") profile.resetAt = "";
       if (typeof profile.avatar !== "string") profile.avatar = "";
@@ -5191,7 +5232,7 @@
         return out;
       }
       ["games", "correctTotal", "orderCorrect"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
-      ["days", "duelsPlayed", "duelWins"].forEach(key => {
+      ["days", "duelsPlayed", "duelWins", "modesPlayed", "topicsPlayed"].forEach(key => {
         st[key] = Array.from(new Set([...(Array.isArray(sa[key]) ? sa[key] : []), ...(Array.isArray(sb[key]) ? sb[key] : [])]));
       });
       st.topicGood = {};
@@ -5261,6 +5302,8 @@
         st.topicGood[topic] = (st.topicGood[topic] || 0) + 1;
       }
       if (state.duel && !st.duelsPlayed.includes(state.duel.code)) st.duelsPlayed.push(state.duel.code);
+      if (state.selectedMode && !st.modesPlayed.includes(state.selectedMode)) st.modesPlayed.push(state.selectedMode);
+      if (topic && topic !== "Todos los ejes" && !st.topicsPlayed.includes(topic)) st.topicsPlayed.push(topic);
 
       let maxStreak = 0;
       let streak = 0;
@@ -5286,6 +5329,14 @@
       if (st.days.length >= 7) grant("constant7");
       if (Object.values(st.topicGood).some(count => count >= 3)) grant("expert");
       if (st.duelsPlayed.length >= 1) grant("duelist");
+      if (st.games >= 10) grant("games10");
+      if (st.games >= 25) grant("games25");
+      if (st.correctTotal >= 500) grant("scholar");
+      if (st.days.length >= 14) grant("constant14");
+      if (state.selectedMode === "blitz" && total >= 5 && state.correctCount / total >= 0.8) grant("blitzer");
+      if (total >= 20) grant("marathon");
+      if (["review", "challenge", "blitz"].every(m => st.modesPlayed.includes(m))) grant("allround");
+      if (st.topicsPlayed.length >= 5) grant("explorer");
 
       store.last = name;
       saveMedalStore(store);
