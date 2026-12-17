@@ -445,7 +445,14 @@
             <button type="button" onclick="playSound('click'); forgetLastPlayer()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">No soy yo</button>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+        <div id="student-session-box" class="hidden flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-300 bg-emerald-50">
+          <div class="flex-1 min-w-0 text-sm text-stone-800">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
+            <span id="student-session-label" class="block font-display text-base font-bold text-stone-900 break-words"></span>
+          </div>
+          <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">Cerrar sesión</button>
+        </div>
+        <div id="roster-pick-grid" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-5">
             <label for="division-filter-select" class="block text-xs font-semibold text-stone-700 mb-1">División</label>
             <select id="division-filter-select" onchange="onDivisionFilterChange()" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
@@ -456,6 +463,16 @@
               <option value="">-- Primero elegí tu división --</option>
             </select>
           </div>
+        </div>
+
+        <div id="student-login-box" class="hidden p-3.5 rounded-xl border-2 border-[#c8b288] bg-[#fffdf8] space-y-2">
+          <label for="student-secret-input" class="block text-xs font-semibold text-stone-800">Tu clave</label>
+          <div class="flex gap-2">
+            <input id="student-secret-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Clave" onkeydown="if(event.key==='Enter'){doStudentLogin()}" class="flex-1 min-w-0 px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <button type="button" id="btn-student-login" onclick="doStudentLogin()" class="btn-primary shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Ingresar</button>
+          </div>
+          <p class="text-[11px] text-stone-600">Primera vez: escribí los <b>últimos 4 números de tu DNI</b>. Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
+          <p id="student-login-msg" class="hidden text-xs font-semibold text-red-700"></p>
         </div>
 
         <label class="inline-flex items-center gap-2.5 py-1 text-xs font-semibold text-stone-800 cursor-pointer select-none">
@@ -885,6 +902,9 @@
             <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               🤺 Duelos
             </button>
+            <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
+              🔑 Alumnos
+            </button>
             <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
               🏅 Medallas
             </button>
@@ -892,6 +912,34 @@
           <button type="button" onclick="lockTeacherPanel()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">
             🔒 Bloquear
           </button>
+        </div>
+
+        <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
+        <div id="teacher-pane-students" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <h3 class="font-display text-base font-bold text-stone-900">1 · Cargar los DNI</h3>
+            <p class="text-xs text-stone-700">Pegá una línea por alumno: <b>división;nombre;DNI</b> (podés copiar y pegar desde una planilla). Del DNI solo se guardan los <b>últimos 4 números</b>, cifrados; el DNI completo no sale de tu dispositivo ni queda en ningún lado.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadStudentTemplate()" class="px-3 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">⬇️ Descargar planilla con la nómina</button>
+            </div>
+            <textarea id="students-import-text" rows="5" placeholder="3°A;Pérez Juan;45123456" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-mono"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-students-import" onclick="importStudentsFromText()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Cargar alumnos</button>
+              <span id="students-import-msg" class="text-xs font-semibold text-stone-700"></span>
+            </div>
+            <div id="students-import-report" class="hidden text-[11px] text-stone-700 p-2 rounded-lg bg-stone-100 whitespace-pre-wrap"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-base font-bold text-stone-900">2 · Estado de las cuentas</h3>
+              <div class="flex items-center gap-2">
+                <select id="students-division-filter" onchange="renderStudentsList()" class="px-2.5 py-1.5 rounded-lg border border-[#b69c77] bg-white text-xs"></select>
+                <button type="button" onclick="loadStudentsList()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">↻ Actualizar</button>
+              </div>
+            </div>
+            <p id="students-summary" class="text-xs text-stone-700"></p>
+            <div id="students-list" class="space-y-1.5"></div>
+          </div>
         </div>
 
         <!-- SUBPESTAÑA: SALA EN VIVO / CONTROL PRESENCIAL EN CLASE -->
@@ -1129,7 +1177,7 @@
   <!-- Módulo de sincronización en tiempo real en la nube -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
 
@@ -1337,6 +1385,7 @@
 
     async function teacherLoginCloud(password) {
       if (!cloudReady || !currentUser) throw new Error("sin-conexion");
+      if (currentStudent) throw new Error("alumno-logueado");
       const data = await callTeacherFunction("teacherLogin", { password });
       if (data && data.ok) {
         await currentUser.getIdToken(true); // trae el nuevo permiso de docente
@@ -1360,6 +1409,89 @@
       } catch (e) {
         console.error("No se pudo cerrar la sesión docente en el servidor:", e);
       }
+    }
+
+
+    // ===== Cuentas de alumnos (funciones studentClaim / teacher*Student*) =====
+    const STUDENT_EMAIL_DOMAIN = "alumnos.desafio.local";
+    let currentStudent = null; // { uid, name, division } cuando hay un alumno con sesión iniciada
+
+    function normalizeIdText(text) {
+      return String(text || "")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    }
+
+    // IMPORTANTE: mismo cálculo que studentUid() en las funciones del servidor.
+    async function studentUidFor(name, division) {
+      const data = new TextEncoder().encode(normalizeIdText(division) + "|" + normalizeIdText(name));
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      return "s_" + hex.slice(0, 24);
+    }
+
+    async function refreshStudentFromUser(user) {
+      let next = null;
+      if (user && !user.isAnonymous) {
+        try {
+          const res = await user.getIdTokenResult();
+          if (res.claims && res.claims.student) {
+            next = { uid: user.uid, name: String(res.claims.studentName || ""), division: String(res.claims.division || "") };
+          }
+        } catch (e) { console.error("No se pudo leer la sesión de alumno:", e); }
+      }
+      const changed = JSON.stringify(next) !== JSON.stringify(currentStudent);
+      currentStudent = next;
+      if (changed && typeof window.onCloudStudentChanged === "function") window.onCloudStudentChanged(next);
+    }
+
+    // Devuelve { ok:true } o { ok:false, reason } (unknown | claimed | locked | invalid | format | offline)
+    async function studentLoginCloud(name, division, secret) {
+      if (!cloudReady || !firebaseAuth) return { ok: false, reason: "offline" };
+      const uid = await studentUidFor(name, division);
+      const email = uid + "@" + STUDENT_EMAIL_DOMAIN;
+      const code = e => String((e && e.code) || "");
+      try {
+        await signInWithEmailAndPassword(firebaseAuth, email, secret);
+        return { ok: true };
+      } catch (e) {
+        if (code(e) === "auth/network-request-failed") return { ok: false, reason: "offline" };
+        if (code(e) === "auth/too-many-requests") return { ok: false, reason: "locked" };
+        // otras causas (cuenta sin activar o clave distinta): se intenta la primera activación
+      }
+      if (!/^\d{4}$/.test(String(secret))) return { ok: false, reason: "invalid" };
+      let res;
+      try {
+        res = await callTeacherFunction("studentClaim", { name, division, secret: String(secret) });
+      } catch (e) {
+        return { ok: false, reason: "offline" };
+      }
+      if (!res || !res.ok) {
+        // si la cuenta ya está activada, la clave tipeada simplemente era incorrecta
+        return { ok: false, reason: res && res.reason === "claimed" ? "invalid" : (res && res.reason) || "invalid", retryAfterSeconds: res && res.retryAfterSeconds, remainingAttempts: res && res.remainingAttempts };
+      }
+      try {
+        await signInWithEmailAndPassword(firebaseAuth, res.email || email, res.key);
+        return { ok: true, first: true };
+      } catch (e) {
+        console.error("No se pudo iniciar sesión tras activar la cuenta:", e);
+        return { ok: false, reason: "offline" };
+      }
+    }
+
+    async function studentLogoutCloud() {
+      if (!firebaseAuth) return;
+      try {
+        await signOut(firebaseAuth);
+        await signInAnonymously(firebaseAuth);
+      } catch (e) {
+        console.error("No se pudo cerrar la sesión de alumno:", e);
+      }
+    }
+
+    async function teacherStudentsCall(name, payload) {
+      if (!cloudReady || !currentUser) throw new Error("sin-conexion");
+      return callTeacherFunction(name, payload || {});
     }
 
     async function syncRoomSettingsToCloud(roomPayload) {
@@ -1719,6 +1851,14 @@
       teacherLogin: teacherLoginCloud,
       teacherChangePassword: teacherChangePasswordCloud,
       teacherLogout: teacherLogoutCloud,
+      getStudent: () => currentStudent,
+      studentLogin: studentLoginCloud,
+      studentLogout: studentLogoutCloud,
+      teacherImportStudents: students => teacherStudentsCall("teacherImportStudents", { students }),
+      teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
+      teacherGetStudentKey: uid => teacherStudentsCall("teacherGetStudentKey", { uid }),
+      teacherResetStudent: uid => teacherStudentsCall("teacherResetStudent", { uid }),
+      studentUidFor,
       getRemoteLiveSessions: () => remoteLiveSessions.slice(),
       syncLiveSession: syncLiveSessionToCloud,
       requestNameCorrection: requestNameCorrectionFromCloud,
@@ -1757,6 +1897,7 @@
 
         onAuthStateChanged(firebaseAuth, (user) => {
           currentUser = user || null;
+          refreshStudentFromUser(user);
           if (user) {
             cloudReady = true;
             updateSyncStatusBadge("connected", "En línea · sincronizado", "Sincronización compartida activa.");
@@ -2849,6 +2990,114 @@
       document.getElementById("duel-result-box")?.classList.add("hidden");
     }
 
+
+    // ===== Ingreso de alumno =====
+    function getStudentSession() {
+      const cloud = window.__cloudBridge;
+      return cloud && typeof cloud.getStudent === "function" ? cloud.getStudent() : null;
+    }
+
+    function studentLoginRequired() {
+      if (state.isOutsider) return false;
+      const cloud = window.__cloudBridge;
+      return Boolean(cloud && typeof cloud.studentLogin === "function" && cloud.isReady());
+    }
+
+    function showStudentLoginMsg(text, tone) {
+      const el = document.getElementById("student-login-msg");
+      if (!el) return;
+      if (!text) { el.classList.add("hidden"); return; }
+      el.textContent = text;
+      el.className = "text-xs font-semibold " + (tone === "ok" ? "text-emerald-800" : "text-red-700");
+    }
+
+    function renderStudentLogin() {
+      const sessionBox = document.getElementById("student-session-box");
+      const loginBox = document.getElementById("student-login-box");
+      const grid = document.getElementById("roster-pick-grid");
+      if (!sessionBox || !loginBox || !grid) return;
+      const student = state.isOutsider ? null : getStudentSession();
+      if (student) {
+        document.getElementById("last-player-box")?.classList.add("hidden");
+        loginBox.classList.add("hidden");
+        sessionBox.classList.remove("hidden");
+        document.getElementById("student-session-label").textContent = `${student.name} · ${student.division}`;
+        grid.classList.add("hidden");
+        const divSelect = document.getElementById("division-filter-select");
+        const studentSelect = document.getElementById("student-select");
+        if (divSelect && studentSelect) {
+          if (!Array.from(divSelect.options).some(o => o.value === student.division)) {
+            divSelect.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(student.division)}">${escapeHtml(student.division)}</option>`);
+          }
+          divSelect.value = student.division;
+          onDivisionFilterChange();
+          if (!Array.from(studentSelect.options).some(o => o.value === student.name)) {
+            studentSelect.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(student.name)}">${escapeHtml(student.name)}</option>`);
+          }
+          studentSelect.value = student.name;
+        }
+        return;
+      }
+      sessionBox.classList.add("hidden");
+      grid.classList.remove("hidden");
+      const required = studentLoginRequired();
+      loginBox.classList.toggle("hidden", !required);
+      if (required) document.getElementById("last-player-box")?.classList.add("hidden");
+    }
+
+    async function doStudentLogin() {
+      const cloud = window.__cloudBridge;
+      const division = document.getElementById("division-filter-select")?.value || "";
+      const name = document.getElementById("student-select")?.value || "";
+      const secretInput = document.getElementById("student-secret-input");
+      const secret = (secretInput?.value || "").trim().toLowerCase();
+      const btn = document.getElementById("btn-student-login");
+      if (!division || !name) { showStudentLoginMsg("Primero elegí tu división y tu nombre."); playSound("wrong"); return; }
+      if (!secret) { showStudentLoginMsg("Escribí tu clave."); playSound("wrong"); return; }
+      if (!cloud || typeof cloud.studentLogin !== "function") { showStudentLoginMsg("Sin conexión. Probá de nuevo en unos segundos."); return; }
+      if (btn) btn.disabled = true;
+      showStudentLoginMsg("Verificando…", "ok");
+      try {
+        const res = await cloud.studentLogin(name, division, secret);
+        if (res && res.ok) {
+          if (secretInput) secretInput.value = "";
+          showStudentLoginMsg("");
+          playSound("correct");
+          renderStudentLogin();
+        } else {
+          const reason = res && res.reason;
+          let text = "Clave incorrecta.";
+          if (reason === "unknown") text = "Tu nombre todavía no está habilitado. Avisale a tu docente.";
+          else if (reason === "locked") text = "Demasiados intentos. Probá de nuevo en " + formatWait(res.retryAfterSeconds || 900) + ".";
+          else if (reason === "offline") text = "No hay conexión con el servidor. Revisá internet e intentá de nuevo.";
+          else if (reason === "format") text = "Revisá los datos e intentá de nuevo.";
+          else if (reason === "invalid") text = "Clave incorrecta. Si ya ingresaste antes, pedile tu clave al docente." + (res.remainingAttempts > 0 ? " Quedan " + res.remainingAttempts + " intentos." : "");
+          showStudentLoginMsg(text);
+          playSound("wrong");
+        }
+      } catch (e) {
+        console.error(e);
+        showStudentLoginMsg("No se pudo ingresar. Intentá de nuevo.");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function studentLogoutUI() {
+      const cloud = window.__cloudBridge;
+      if (cloud && typeof cloud.studentLogout === "function") await cloud.studentLogout();
+      const divSelect = document.getElementById("division-filter-select");
+      if (divSelect) divSelect.value = "";
+      onDivisionFilterChange();
+      renderStudentLogin();
+      renderLastPlayerBox();
+      renderStudentLogin();
+    }
+
+    window.onCloudStudentChanged = function() {
+      if (document.getElementById("roster-selection-box")) renderStudentLogin();
+    };
+
     function goStep3() {
       clearInterval(state.timerId);
       stopLivePresence();
@@ -2868,6 +3117,7 @@
       warmUpSecureFunctions();
       populateDivisionFilter();
       renderLastPlayerBox();
+      renderStudentLogin();
       populateTopicFilter();
       updateReviewSettingsVisibility();
       syncRoomCodeStep3UI();
@@ -3498,7 +3748,16 @@
         state.playerLabel = `${state.outsiderData.name} (Outsider)`;
         state.divisionLabel = `Outsider · ${state.selectedYear}`;
       } else {
-        const chosenDiv = document.getElementById("division-filter-select")?.value || "";
+        const loggedStudent = getStudentSession();
+        if (!loggedStudent && studentLoginRequired()) {
+          if (errEl) {
+            errEl.textContent = "Para jugar tenés que ingresar con tu clave (elegí tu nombre y tocá Ingresar).";
+            errEl.classList.remove("hidden");
+          }
+          playSound("wrong");
+          return;
+        }
+        const chosenDiv = loggedStudent ? loggedStudent.division : (document.getElementById("division-filter-select")?.value || "");
         if (!chosenDiv) {
           if (errEl) {
             errEl.textContent = "Por favor elegí primero tu división.";
@@ -3518,10 +3777,17 @@
             }
             return;
           }
+          if (loggedStudent && !members.includes(loggedStudent.name)) {
+            if (errEl) {
+              errEl.textContent = "Tu nombre tiene que estar entre los integrantes del equipo.";
+              errEl.classList.remove("hidden");
+            }
+            return;
+          }
           state.playerLabel = `Equipo (${members.join(" · ")})`;
           state.divisionLabel = chosenDiv;
         } else {
-          const student = document.getElementById("student-select")?.value || "";
+          const student = loggedStudent ? loggedStudent.name : (document.getElementById("student-select")?.value || "");
           if (!student) {
             if (errEl) {
               errEl.textContent = "Seleccioná tu nombre en la nómina de la división.";
@@ -3531,7 +3797,7 @@
           }
           state.playerLabel = student;
           state.divisionLabel = chosenDiv;
-          saveLastPlayer(student, chosenDiv);
+          if (!loggedStudent) saveLastPlayer(student, chosenDiv);
         }
       }
       pullMedalProfile(medalPlayerName());
@@ -5274,6 +5540,10 @@
         }
       } catch (e) {
         console.error("Error verificando la clave docente:", e);
+        if (e && e.message === "alumno-logueado") {
+          showTeacherPinError("Este dispositivo tiene una sesión de alumno iniciada. Cerrala (Paso 3 → Cerrar sesión) y volvé a probar.");
+          return;
+        }
         showTeacherPinError("No se pudo verificar la clave con el servidor. Revisá la conexión e intentá de nuevo.");
       } finally {
         if (btnUnlock) btnUnlock.disabled = false;
@@ -5372,6 +5642,14 @@
       const isAvailability = tabName === "availability";
       const isMedals = tabName === "medals";
       const isDuels = tabName === "duels";
+      const isStudents = tabName === "students";
+      document.getElementById("teacher-pane-students")?.classList.toggle("hidden", !isStudents);
+      const btnStudents = document.getElementById("tab-teacher-students");
+      if (btnStudents) {
+        btnStudents.className = isStudents
+          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
+          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
+      }
       document.getElementById("teacher-pane-duels")?.classList.toggle("hidden", !isDuels);
       const btnDuels = document.getElementById("tab-teacher-duels");
       if (btnDuels) {
@@ -5443,6 +5721,8 @@
         renderTeacherMedals();
       } else if (isDuels) {
         renderTeacherDuels();
+      } else if (isStudents) {
+        loadStudentsList();
       }
     }
 
@@ -5573,6 +5853,165 @@
     window.onCloudDuelsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "duels") renderTeacherDuels();
     };
+
+
+    // ===== Pestaña docente "Alumnos" =====
+    let studentsCache = [];
+    let studentKeyShown = {}; // uid -> clave visible por el docente (solo en pantalla)
+
+    function idTokens(text) {
+      return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).sort().join(" ");
+    }
+    function idDivision(text) {
+      return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    }
+
+    function downloadStudentTemplate() {
+      const rosters = getRosters();
+      const lines = ["division;nombre;dni"];
+      Object.keys(rosters).forEach(div => (rosters[div] || []).forEach(n => lines.push(`${div};${n};`)));
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "planilla_alumnos_dni.csv";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    async function importStudentsFromText() {
+      const cloud = window.__cloudBridge;
+      const msg = document.getElementById("students-import-msg");
+      const report = document.getElementById("students-import-report");
+      const btn = document.getElementById("btn-students-import");
+      const raw = document.getElementById("students-import-text")?.value || "";
+      if (!cloud || typeof cloud.teacherImportStudents !== "function" || !cloud.isReady()) {
+        msg.textContent = "Sin conexión con el servidor."; return;
+      }
+      const rosters = getRosters();
+      const index = {}; // división normalizada -> { tokens -> {division, name} }
+      Object.keys(rosters).forEach(div => {
+        const key = idDivision(div);
+        index[key] = index[key] || {};
+        (rosters[div] || []).forEach(n => { index[key][idTokens(n)] = { division: div, name: n }; });
+      });
+      const entries = [];
+      const problems = [];
+      raw.split(/\r?\n/).forEach((line, i) => {
+        if (!line.trim()) return;
+        const parts = line.split(/[;\t]/).map(x => x.trim());
+        if (parts.length < 3) { problems.push(`Línea ${i + 1}: faltan datos (${line.slice(0, 40)})`); return; }
+        if (/^division$/i.test(parts[0]) && /^nombre$/i.test(parts[1])) return;
+        const digits = parts[2].replace(/\D/g, "");
+        if (digits.length < 4) { if (digits.length === 0 && parts[2] === "") return; problems.push(`Línea ${i + 1}: DNI incompleto (${parts[1]})`); return; }
+        const hit = (index[idDivision(parts[0])] || {})[idTokens(parts[1])];
+        if (!hit) { problems.push(`Línea ${i + 1}: no está en la nómina (${parts[0]} · ${parts[1]})`); return; }
+        entries.push({ name: hit.name, division: hit.division, dni: digits.slice(-4) });
+      });
+      report.classList.add("hidden");
+      if (entries.length === 0) {
+        msg.textContent = "No hay alumnos válidos para cargar.";
+        if (problems.length) { report.textContent = problems.slice(0, 40).join("\n"); report.classList.remove("hidden"); }
+        return;
+      }
+      btn.disabled = true;
+      msg.textContent = "Cargando…";
+      let saved = 0, skipped = 0;
+      try {
+        for (let i = 0; i < entries.length; i += 250) {
+          const res = await cloud.teacherImportStudents(entries.slice(i, i + 250));
+          saved += res.saved || 0; skipped += res.skippedActive || 0;
+          (res.invalid || []).forEach(n => problems.push("Rechazado por el servidor: " + n));
+        }
+        msg.textContent = `Listo: ${saved} cargados` + (skipped ? `, ${skipped} ya activados (no se tocaron)` : "") + ".";
+        msg.className = "text-xs font-semibold text-emerald-800";
+        document.getElementById("students-import-text").value = "";
+        playSound("correct");
+        loadStudentsList();
+      } catch (e) {
+        console.error(e);
+        msg.textContent = "No se pudo cargar. Revisá que las funciones estén desplegadas.";
+        msg.className = "text-xs font-semibold text-red-700";
+      } finally {
+        btn.disabled = false;
+      }
+      if (problems.length) { report.textContent = problems.slice(0, 40).join("\n") + (problems.length > 40 ? "\n…" : ""); report.classList.remove("hidden"); }
+    }
+
+    async function loadStudentsList() {
+      const cloud = window.__cloudBridge;
+      const summary = document.getElementById("students-summary");
+      if (!cloud || typeof cloud.teacherListStudents !== "function" || !cloud.isReady()) {
+        if (summary) summary.textContent = "Sin conexión con el servidor.";
+        return;
+      }
+      if (summary) summary.textContent = "Cargando…";
+      try {
+        const res = await cloud.teacherListStudents();
+        studentsCache = (res && res.students) || [];
+        renderStudentsList();
+      } catch (e) {
+        console.error(e);
+        if (summary) summary.textContent = "No se pudo leer la lista (¿están desplegadas las funciones?).";
+      }
+    }
+
+    function renderStudentsList() {
+      const list = document.getElementById("students-list");
+      const select = document.getElementById("students-division-filter");
+      const summary = document.getElementById("students-summary");
+      if (!list || !select) return;
+      const divisions = Array.from(new Set(studentsCache.map(s => s.division))).sort((a, b) => a.localeCompare(b, "es"));
+      const prev = select.value || "ALL";
+      select.innerHTML = '<option value="ALL">Todas las divisiones</option>' +
+        divisions.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+      select.value = divisions.includes(prev) ? prev : "ALL";
+      const rows = studentsCache.filter(s => select.value === "ALL" || s.division === select.value)
+        .sort((a, b) => a.division.localeCompare(b.division, "es") || a.name.localeCompare(b.name, "es"));
+      const active = rows.filter(r => r.claimed).length;
+      summary.textContent = rows.length === 0
+        ? "Todavía no cargaste ningún alumno."
+        : `${rows.length} alumnos · ${active} activados · ${rows.length - active} sin activar`;
+      list.innerHTML = rows.map(r => {
+        const shown = studentKeyShown[r.uid];
+        const status = r.claimed
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold">Activado</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 text-[10px] font-bold">Sin activar</span>';
+        const actions = r.claimed
+          ? `<button type="button" onclick="showStudentKey('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">${shown ? "🙈 Ocultar" : "👁️ Ver clave"}</button>
+             <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar</button>`
+          : "";
+        return `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
+          <div class="flex-1 min-w-[10rem] text-xs text-stone-900"><b>${escapeHtml(r.name)}</b> <span class="text-stone-500">· ${escapeHtml(r.division)}</span></div>
+          ${status}
+          ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
+          ${actions}
+        </div>`;
+      }).join("");
+    }
+
+    async function showStudentKey(uid) {
+      if (studentKeyShown[uid]) { delete studentKeyShown[uid]; renderStudentsList(); return; }
+      const cloud = window.__cloudBridge;
+      try {
+        const res = await cloud.teacherGetStudentKey(uid);
+        if (res && res.ok) {
+          studentKeyShown[uid] = res.key;
+          renderStudentsList();
+          setTimeout(() => { delete studentKeyShown[uid]; renderStudentsList(); }, 30000); // se oculta sola
+        }
+      } catch (e) { console.error(e); }
+    }
+
+    async function resetStudentAccount(uid) {
+      const s = studentsCache.find(x => x.uid === uid);
+      if (!s || !confirm(`¿Reiniciar la cuenta de ${s.name}? Va a perder la clave actual y tendrá que volver a ingresar con los últimos 4 del DNI.`)) return;
+      try {
+        const res = await window.__cloudBridge.teacherResetStudent(uid);
+        if (res && res.ok) { delete studentKeyShown[uid]; loadStudentsList(); }
+      } catch (e) { console.error(e); }
+    }
 
     function stopTeacherWatches() {
       const watcher = window.__cloudBridge;
