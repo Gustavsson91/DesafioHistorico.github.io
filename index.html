@@ -945,6 +945,7 @@
           <button type="button" id="tab-lb-all" onclick="setLeaderboardTab('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer">Todos</button>
           <button type="button" id="tab-lb-3" onclick="setLeaderboardTab('3° Año')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">3° Año</button>
           <button type="button" id="tab-lb-4" onclick="setLeaderboardTab('4° Año')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">4° Año</button>
+          <button type="button" id="tab-lb-guest" onclick="setLeaderboardTab('Invitado')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">Invitado</button>
         </div>
       </div>
 
@@ -975,26 +976,35 @@
       <div id="teacher-content-box" class="hidden space-y-4">
         <div class="border-b border-stone-200 pb-3 space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <div class="space-y-1.5">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 w-24 shrink-0">Seguimiento</span>
-                <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span></button>
-                <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
-                <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
-                <button type="button" id="tab-teacher-push" onclick="switchTeacherTab('push')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔔 Avisos</button>
-                <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
-                <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">📡 En vivo</button>
+                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">📊 Datos</button>
+                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">👥 Alumnos</button>
+                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">⚙️ Ajustes</button>
               </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 w-24 shrink-0">Gestión</span>
-                <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Alumnos</button>
-                <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📋 Nóminas</button>
-                <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚙️ Modos y ejes</button>
-                <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎨 Formato</button>
-                <button type="button" id="tab-teacher-cleanup" onclick="switchTeacherTab('cleanup')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧹 Borrar datos</button>
+              <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span></button>
+                <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
+                <button type="button" id="tab-teacher-push" onclick="switchTeacherTab('push')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔔 Avisos</button>
+              </div>
+              <div id="tsub-data" class="hidden flex-wrap items-center gap-1.5">
+                <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
+                <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
+                <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
+                <button type="button" id="tab-teacher-export" onclick="switchTeacherTab('export')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📥 Exportar</button>
+              </div>
+              <div id="tsub-people" class="hidden flex-wrap items-center gap-1.5">
+                <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Alumnos</button>
+                <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📋 Nóminas</button>
+              </div>
+              <div id="tsub-settings" class="hidden flex-wrap items-center gap-1.5">
+                <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚙️ Modos y ejes</button>
+                <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎨 Formato</button>
+                <button type="button" id="tab-teacher-cleanup" onclick="switchTeacherTab('cleanup')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧹 Borrar datos</button>
               </div>
             </div>
-            <button type="button" onclick="lockTeacherPanel()" class="shrink-0 px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">🔒 Bloquear</button>
+            <button type="button" onclick="lockTeacherPanel()" title="Bloquear panel" aria-label="Bloquear panel" class="shrink-0 w-9 h-9 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-sm cursor-pointer">🔒</button>
           </div>
         </div>
 
@@ -1266,6 +1276,20 @@
         </div>
 
         <!-- SUBPESTAÑA: BORRAR DATOS -->
+        <div id="teacher-pane-export" class="hidden space-y-3">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">📥 Exportar y copia de seguridad</h4>
+              <p class="text-[11px] text-stone-600">Se descarga en tu dispositivo con los datos que ve el panel en este momento.</p>
+            </div>
+            <div id="export-status" class="text-[11px] text-stone-600">Cargando datos…</div>
+            <button type="button" onclick="exportExcel()" class="w-full px-4 py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold cursor-pointer">📊 Descargar Excel (.xlsx)</button>
+            <p class="text-[11px] text-stone-500">Hojas: Ranking · Historial de partidas · Niveles y medallas · Beneficios.</p>
+            <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-3 rounded-xl bg-stone-900 text-white text-sm font-bold cursor-pointer">💾 Copia de seguridad (.json)</button>
+            <p class="text-[11px] text-stone-500">Guarda todo (ranking, historial, medallas, niveles, beneficios y nóminas) en un único archivo. Guardalo en Drive o en tu compu.</p>
+            <div id="export-msg" class="text-xs font-bold text-stone-700"></div>
+          </div>
+        </div>
         <div id="teacher-pane-cleanup" class="hidden space-y-4">
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
             <div>
@@ -5082,7 +5106,7 @@
       }
       try {
         const specs = state.questions.map(question => ({ id: question.sourceQuestionId || question.id, type: question.type }));
-        const secureGame = await cloud.quizStart({ questions: specs, mode: state.selectedMode, room: state.roomGame, topic: chosenTopic === "ALL" ? (roomTopics ? roomTopics.length + " ejes elegidos" : "Todos los ejes") : chosenTopic });
+        const secureGame = await cloud.quizStart({ questions: specs, mode: state.selectedMode, room: state.roomGame, ...(state.isOutsider && state.outsiderData ? { guestName: state.outsiderData.name, guestTrack: state.selectedYear } : {}), topic: chosenTopic === "ALL" ? (roomTopics ? roomTopics.length + " ejes elegidos" : "Todos los ejes") : chosenTopic });
         state.questions = secureGame.questions;
         state.secureQuizToken = secureGame.sessionToken;
         state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
@@ -5957,12 +5981,6 @@
         return;
       }
 
-      if (state.isOutsider) {
-        const guestLabel = document.getElementById("res-cloud");
-        if (guestLabel) guestLabel.textContent = "Modo invitado: esta partida no suma al ranking ni se guarda";
-        return;
-      }
-
       const profileMeta = profileMetaFor(state.playerLabel);
       const cloudLabel = document.getElementById("res-cloud");
       const cloud = window.__cloudBridge;
@@ -6010,7 +6028,8 @@
       saveLocalAttemptAndLeaderboard(record);
 
       if (cloudLabel) {
-        if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Guardado en la nube y en este navegador";
+        if (serverResult && serverResult.savedCloud && state.isOutsider) cloudLabel.textContent = "Modo invitado: entra al ranking «Invitado» (sin XP ni medallas)";
+        else if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Guardado en la nube y en este navegador";
         else if (serverResult && serverResult.limited) cloudLabel.textContent = "Llegaste al límite diario: esta partida no suma al ranking";
         else if (serverResult) cloudLabel.textContent = "✓ Guardado en este navegador";
         else cloudLabel.textContent = "No se pudo guardar en la nube (sin conexión): quedó solo en este navegador";
@@ -6849,7 +6868,7 @@
     function setLeaderboardTab(yearTab) {
       playSound("click");
       state.leaderboardTab = yearTab;
-      const mapIds = { "all": "tab-lb-all", "3° Año": "tab-lb-3", "4° Año": "tab-lb-4" };
+      const mapIds = { "all": "tab-lb-all", "3° Año": "tab-lb-3", "4° Año": "tab-lb-4", "Invitado": "tab-lb-guest" };
       Object.entries(mapIds).forEach(([key, id]) => {
         const btn = document.getElementById(id);
         if (!btn) return;
@@ -7150,23 +7169,36 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
-    const TEACHER_TABS = ["live", "history", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "cleanup"];
+    const TEACHER_TABS = ["live", "history", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup"];
 
+    const TEACHER_GROUPS = { live: ["live", "duels", "push"], data: ["history", "medals", "benefits", "export"], people: ["students", "roster"], settings: ["availability", "format", "cleanup"] };
+    function switchTeacherGroup(group) {
+      playSound("click");
+      const tabs = TEACHER_GROUPS[group] || TEACHER_GROUPS.live;
+      switchTeacherTab(tabs.includes(state.teacherActiveTab) ? state.teacherActiveTab : tabs[0]);
+    }
     function switchTeacherTab(tabName) {
       if (!TEACHER_TABS.includes(tabName)) tabName = "live";
       state.teacherActiveTab = tabName;
+      const activeGroup = Object.keys(TEACHER_GROUPS).find(g => TEACHER_GROUPS[g].includes(tabName)) || "live";
+      Object.keys(TEACHER_GROUPS).forEach(g => {
+        const sub = document.getElementById("tsub-" + g);
+        if (sub) { sub.classList.toggle("hidden", g !== activeGroup); sub.classList.toggle("flex", g === activeGroup); }
+        const chip = document.getElementById("tgrp-" + g);
+        if (chip) chip.className = "px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap " + (g === activeGroup ? "bg-red-800 text-white" : "bg-stone-200 text-stone-800");
+      });
       TEACHER_TABS.forEach(name => {
         document.getElementById("teacher-pane-" + name)?.classList.toggle("hidden", name !== tabName);
         const btn = document.getElementById("tab-teacher-" + name);
         if (btn) {
-          const base = "px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" + (name === "live" ? " inline-flex items-center gap-1.5" : "");
+          const base = "px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" + (name === "live" ? " inline-flex items-center gap-1.5" : "");
           btn.className = base + (name === tabName ? " bg-stone-900 text-white" : " bg-stone-200 text-stone-800");
         }
       });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (tabName === "medals" || tabName === "cleanup" || tabName === "benefits") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
-        if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "benefits") watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
+        if (tabName === "medals" || tabName === "cleanup" || tabName === "benefits" || tabName === "export") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "benefits" || tabName === "export") watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "cleanup") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
       if (tabName === "live") syncRoomCodeUI();
@@ -7179,6 +7211,7 @@
       else if (tabName === "duels") renderTeacherDuels();
       else if (tabName === "students") loadStudentsList();
       else if (tabName === "cleanup") initCleanupTab();
+      else if (tabName === "export") { renderExportStatus(); setTimeout(renderExportStatus, 1500); }
     }
 
     // Resultado de un duelo a partir de los datos guardados.
@@ -7550,6 +7583,104 @@
         rows.set(m.id, { id: m.id, name: m.playerName || "Alumno", division: m.division || "Sin división", level, xp: profileXpRounded({ earned: m.earned || {}, stats: m.stats || {} }), games: Number(m.stats && m.stats.games) || 0, verified: verified.get(m.playerName) || 0, used: b.used || {}, companion: b.companion || {} });
       });
       return Array.from(rows.values());
+    }
+
+
+    // ===== Exportar a Excel y copia de seguridad (docente) =====
+    function exportData() {
+      const cloud = window.__cloudBridge || {};
+      const get = (n) => (typeof cloud[n] === "function" ? cloud[n]() : []);
+      return {
+        ranking: get("getRemoteLeaderboard"),
+        attempts: getConsolidatedAttempts(),
+        medals: get("getRemoteMedals"),
+        benefits: get("getRemoteBenefits")
+      };
+    }
+    function renderExportStatus() {
+      const el = document.getElementById("export-status");
+      if (!el) return;
+      const d = exportData();
+      el.textContent = d.ranking.length + " filas de ranking · " + d.attempts.length + " partidas · " + d.medals.length + " alumnos con medallas/nivel · " + d.benefits.length + " con beneficios";
+    }
+    function exportMsg(t, bad) {
+      const el = document.getElementById("export-msg");
+      if (el) { el.textContent = t; el.className = "text-xs font-bold " + (bad ? "text-red-700" : "text-emerald-700"); }
+    }
+    function exportDownload(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    function exportStamp() {
+      const n = new Date(), p = (x) => String(x).padStart(2, "0");
+      return n.getFullYear() + "-" + p(n.getMonth() + 1) + "-" + p(n.getDate());
+    }
+    function exportBackupJson() {
+      const d = exportData();
+      const payload = { app: "desafio-historico", exportedAt: new Date().toISOString(), version: 1, rosters: getRosters(), ranking: d.ranking, attempts: d.attempts, medals: d.medals, benefits: d.benefits };
+      exportDownload(new Blob([JSON.stringify(payload, null, 1)], { type: "application/json" }), "Copia-Desafio-Historico-" + exportStamp() + ".json");
+      exportMsg("✅ Copia de seguridad descargada.");
+    }
+    function loadSheetJs() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+        s.onload = () => (window.XLSX ? resolve(window.XLSX) : reject(new Error("xlsx")));
+        s.onerror = () => reject(new Error("xlsx"));
+        document.head.appendChild(s);
+      });
+    }
+    function exportSheets() {
+      const d = exportData();
+      const fdate = (v) => (v ? new Date(v).toLocaleString("es-AR") : "");
+      const modeLabel = (m) => (MODE_META[m] && MODE_META[m].label) || m || "";
+      const ranking = d.ranking.map(r => ({ Alumno: r.playerName || "", "División": r.division || r.year || "", Modo: modeLabel(r.mode), "Puntaje": Number(r.score) || 0, Aciertos: r.correct != null ? Number(r.correct) : "", Total: r.total != null ? Number(r.total) : "", Fecha: fdate(r.createdAt || r.updatedAt) }))
+        .sort((a, b) => String(a["División"]).localeCompare(String(b["División"]), "es") || b["Puntaje"] - a["Puntaje"]);
+      const hist = d.attempts.map(r => ({ Fecha: fdate(r.createdAt), Alumno: r.playerName || "", "División": r.division || r.year || "", Modo: modeLabel(r.mode), Eje: r.topic || "", "Puntaje": Number(r.score) || 0, Aciertos: Number(r.correct) || 0, Total: Number(r.total) || 0, "Sala en vivo": r.room || r.roomCode ? "Sí" : "", Grupo: r.isGroup ? "Sí" : "", "Verificada por el servidor": r.serverScored ? "Sí" : "" }));
+      const medalName = (id) => { const m = MEDALS.find(x => x.id === id); return m ? m.name : id; };
+      const levels = d.medals.map(m => {
+        const xp = profileXpRounded({ earned: m.earned || {}, stats: m.stats || {} });
+        const info = levelInfo(xp);
+        const ids = Object.keys(m.earned || {}).filter(k => m.earned[k]);
+        return { Alumno: m.playerName || "", "División": m.division || "", Nivel: info.level, "Título": info.title, XP: xp, Partidas: Number(m.stats && m.stats.games) || 0, "Medallas (cant.)": ids.length, Medallas: ids.map(medalName).join(", ") };
+      }).sort((a, b) => String(a["División"]).localeCompare(String(b["División"]), "es") || b.XP - a.XP);
+      const bById = new Map(d.benefits.map(b => [b.id, b]));
+      const ben = [];
+      teacherBenefitRows().forEach(r => {
+        const b = bById.get(r.id) || {};
+        BENEFITS.forEach(bf => {
+          const u = (r.used || {})[bf.level];
+          if (r.level < bf.level && !u) return;
+          ben.push({ Alumno: r.name, "División": r.division, "Nivel del beneficio": bf.level, Beneficio: bf.name + " · " + bf.text, Estado: u ? "Usado" : "Disponible", "Fecha de uso": u && u.at ? fdate(u.at) : "", "Examen": u && u.exam ? u.exam : "", "Compañero": (u && u.companion) || (r.companion || {})[bf.level] || "" });
+        });
+      });
+      return { ranking, hist, levels, ben };
+    }
+    async function exportExcel() {
+      exportMsg("Preparando Excel…");
+      let X;
+      try { X = await loadSheetJs(); } catch (e) { exportMsg("No pude cargar el generador de Excel (¿sin internet?). Probá de nuevo o usá la copia JSON.", true); return; }
+      try {
+        const sh = exportSheets();
+        const wb = X.utils.book_new();
+        const add = (rows, name, empty) => {
+          const ws = X.utils.json_to_sheet(rows.length ? rows : [empty]);
+          const keys = Object.keys(rows[0] || empty);
+          ws["!cols"] = keys.map(k => ({ wch: Math.min(40, Math.max(k.length + 2, ...rows.slice(0, 200).map(r => String(r[k] == null ? "" : r[k]).length + 2))) }));
+          X.utils.book_append_sheet(wb, ws, name);
+        };
+        add(sh.ranking, "Ranking", { Alumno: "Sin datos" });
+        add(sh.hist, "Historial", { Alumno: "Sin datos" });
+        add(sh.levels, "Niveles y medallas", { Alumno: "Sin datos" });
+        add(sh.ben, "Beneficios", { Alumno: "Sin datos" });
+        const out = X.write(wb, { bookType: "xlsx", type: "array" });
+        exportDownload(new Blob([out], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "Desafio-Historico-" + exportStamp() + ".xlsx");
+        exportMsg("✅ Excel descargado.");
+      } catch (e) { exportMsg("Error al armar el Excel: " + (e && e.message || e), true); }
     }
 
     function renderTeacherBenefits() {
