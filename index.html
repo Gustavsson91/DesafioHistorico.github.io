@@ -2139,7 +2139,8 @@
       quizAnswer: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizAnswer")(payload)).data,
       quizHint: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizHint")(payload)).data,
       quizFifty: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizFifty")(payload)).data,
-      quizFinish: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizFinish")(payload)).data
+      quizFinish: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizFinish")(payload)).data,
+      profileSetAvatar: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "profileSetAvatar")({ ...payload, appId: getResolvedAppId() })).data
     };
 
     async function initCloudConnection(attempt = 1) {
@@ -3835,7 +3836,7 @@
             // Una vez por sesión se publica la ficha del alumno para el ranking de niveles.
             if (window.__profileSeededFor !== student.name) {
               window.__profileSeededFor = student.name;
-              if (profileXpRounded(getMedalProfile(loadMedalStore(), student.name)) > 0) pushMedalProfile(student.name);
+              // (la ficha pública del ranking la mantiene el servidor)
             }
           }
         });
@@ -5921,8 +5922,9 @@
         duelPushProgress(true);
         updateDuelResultUI();
       }
-      const medalsDone = processMedalsAfterGame().then(medals => {
-        renderNewMedals(medals, false);
+      // Muestra medallas nuevas y la nota de XP con lo que calculó el servidor.
+      const presentProgress = result => {
+        renderNewMedals(applyServerProgress(result), false);
         const cloudEl = document.getElementById("res-cloud");
         let noteEl = document.getElementById("res-xp-note");
         if (!noteEl && cloudEl) {
@@ -5935,10 +5937,23 @@
           noteEl.textContent = state.xpNote || "";
           noteEl.style.color = /^−/.test(state.xpNote || "") ? "#b91c1c" : "#92400e";
         }
-      }).catch(e => console.error("Error con las medallas:", e));
+      };
+      const closeSecureQuiz = async payload => {
+        const bridge = window.__cloudBridge;
+        if (!bridge || typeof bridge.quizFinish !== "function" || !state.secureQuizToken) return null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try { return await bridge.quizFinish(payload); }
+          catch (error) {
+            console.error("No se pudo cerrar la partida en el servidor:", error);
+            if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+        }
+        return null;
+      };
 
       if (state.isMistakePractice) {
         document.getElementById("res-cloud").textContent = "Sesión de repaso completada";
+        presentProgress(await closeSecureQuiz({ sessionToken: state.secureQuizToken, topic: state.topicLabel }));
         return;
       }
 
@@ -5948,7 +5963,6 @@
         return;
       }
 
-      await medalsDone;
       const profileMeta = profileMetaFor(state.playerLabel);
       const cloudLabel = document.getElementById("res-cloud");
       const cloud = window.__cloudBridge;
@@ -5964,16 +5978,8 @@
       if (state.duel) finishPayload.duelOpponent = (getDuelOpponent() || {}).name || "";
 
       // El servidor calcula el puntaje final y es el único que guarda historial y ranking.
-      let serverResult = null;
-      if (cloud && typeof cloud.quizFinish === "function" && state.secureQuizToken) {
-        for (let attempt = 0; attempt < 2 && !serverResult; attempt++) {
-          try { serverResult = await cloud.quizFinish(finishPayload); }
-          catch (error) {
-            console.error("No se pudo cerrar la partida en el servidor:", error);
-            if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1500));
-          }
-        }
-      }
+      const serverResult = await closeSecureQuiz(finishPayload);
+      presentProgress(serverResult);
       if (serverResult && typeof serverResult.score === "number") {
         state.score = serverResult.score;
         document.getElementById("res-score").textContent = state.score + " pts";
@@ -6294,58 +6300,6 @@
       return name;
     }
 
-    // Une dos perfiles del mismo alumno (por ejemplo, el de este dispositivo y el de la nube).
-    function mergeMedalProfiles(a, b) {
-      const out = { earned: {}, stats: {}, resetAt: "", revoked: {}, avatar: "", avatarAt: "" };
-      [a, b].forEach(profile => {
-        if (profile && profile.avatar && String(profile.avatarAt || "") >= out.avatarAt) {
-          out.avatar = String(profile.avatar);
-          out.avatarAt = String(profile.avatarAt || "");
-        }
-      });
-      const ra = String((a && a.resetAt) || "");
-      const rb = String((b && b.resetAt) || "");
-      const reset = ra > rb ? ra : rb;
-      out.resetAt = reset;
-      [a, b].forEach(profile => {
-        if (!profile) return;
-        Object.entries(profile.revoked || {}).forEach(([id, when]) => {
-          if (!out.revoked[id] || String(when) > String(out.revoked[id])) out.revoked[id] = when;
-        });
-        Object.entries(profile.earned || {}).forEach(([id, when]) => {
-          if (!out.earned[id] || String(when) < String(out.earned[id])) out.earned[id] = when;
-        });
-      });
-      // Lo que el docente quitó no vuelve desde un dispositivo con datos anteriores a la baja.
-      Object.keys(out.earned).forEach(id => {
-        const when = String(out.earned[id]);
-        if ((reset && when <= reset) || (out.revoked[id] && when <= String(out.revoked[id]))) delete out.earned[id];
-      });
-      const st = out.stats;
-      const sa = (a && a.stats) || {};
-      const sb = (b && b.stats) || {};
-      if (ra !== rb) {
-        // Si hubo un reinicio, valen solo las estadísticas del lado reiniciado.
-        Object.assign(st, JSON.parse(JSON.stringify(ra > rb ? sa : sb)));
-        return out;
-      }
-      ["games", "correctTotal", "orderCorrect", "reviewCorrect", "reviewGames", "lowGames", "mistakesFixed"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
-      ["days", "duelsPlayed", "duelWins", "modesPlayed", "topicsPlayed", "bonusDays", "duelLosses"].forEach(key => {
-        st[key] = Array.from(new Set([...(Array.isArray(sa[key]) ? sa[key] : []), ...(Array.isArray(sb[key]) ? sb[key] : [])]));
-      });
-      {
-        const da = sa.daily || {}, db = sb.daily || {};
-        const dateA = String(da.date || ""), dateB = String(db.date || "");
-        const pick = k => Math.max(dateA === dateB || dateA > dateB ? Number(da[k]) || 0 : 0, dateA === dateB || dateB > dateA ? Number(db[k]) || 0 : 0);
-        st.daily = { date: dateA > dateB ? dateA : dateB, challenge: pick("challenge"), blitz: pick("blitz"), review: pick("review"), duel: pick("duel") };
-      }
-      st.topicGood = {};
-      [sa.topicGood, sb.topicGood].forEach(map => {
-        if (!map || typeof map !== "object") return;
-        Object.entries(map).forEach(([topic, count]) => { st.topicGood[topic] = Math.max(st.topicGood[topic] || 0, Number(count) || 0); });
-      });
-      return out;
-    }
 
     // Trae el perfil de la nube y lo une con el local. Si la nube no responde, sigue con el local.
     async function pullMedalProfile(name) {
@@ -6357,9 +6311,9 @@
           new Promise(resolve => setTimeout(() => resolve(null), 2000))
         ]);
         if (!remote) return;
+        // El servidor es la fuente de verdad: se adopta su perfil tal cual (el del dispositivo solo sirve sin conexión).
         const store = loadMedalStore();
-        const merged = mergeMedalProfiles(getMedalProfile(store, name), remote);
-        store.players[name] = merged;
+        store.players[name] = JSON.parse(JSON.stringify(remote));
         getMedalProfile(store, name);
         saveMedalStore(store);
       } catch (e) {
@@ -6367,172 +6321,50 @@
       }
     }
 
+    // Lo único que el alumno escribe de su perfil es el avatar (por el servidor). XP, medallas y nivel los calcula el servidor.
     function pushMedalProfile(name) {
       const cloud = window.__cloudBridge;
-      if (!name || !cloud || !cloud.isReady() || typeof cloud.saveMedalProfile !== "function") return;
+      if (!name || !cloud || !cloud.isReady() || typeof cloud.profileSetAvatar !== "function") return;
       const profile = getMedalProfile(loadMedalStore(), name);
-      cloud.saveMedalProfile(name, {
-        earned: profile.earned,
-        stats: profile.stats,
-        resetAt: profile.resetAt || "",
-        revoked: profile.revoked || {},
-        avatar: profile.avatar || "",
-        avatarAt: profile.avatarAt || "",
-        count: Object.keys(profile.earned).length,
-        xp: profileXpRounded(profile),
-        level: levelInfo(profileXpRounded(profile)).level,
-        division: String((getStudentSession() || {}).division || state.divisionLabel || ""),
-        year: String(studentYearOf((getStudentSession() || {}).division || state.divisionLabel || "") || state.selectedYear || "")
-      });
+      if (!profile.avatar) return;
+      Promise.resolve(cloud.profileSetAvatar({ avatar: profile.avatar })).catch(e => console.error("No se pudo guardar el avatar:", e));
     }
 
-    // Actualiza estadísticas y entrega las medallas que correspondan al terminar una partida.
-    async function processMedalsAfterGame() {
+    // Medallas ya mostradas en esta sesión (para no repetir el cartel).
+    const announcedMedals = new Set();
+
+    function medalsFromIds(ids) {
+      return (ids || []).filter(id => !announcedMedals.has(id)).map(id => { announcedMedals.add(id); return MEDALS.find(m => m.id === id); }).filter(Boolean);
+    }
+
+    // XP, medallas y nivel los calcula el servidor al cerrar la partida: acá solo se adopta su perfil y se muestran las medallas nuevas.
+    function applyServerProgress(result) {
       const name = medalPlayerName();
-      if (!name) return [];
-      if (state.isMistakePractice) {
-        // Práctica de errores: solo suma errores corregidos (no cuenta como partida, ni XP de partida ni límite diario).
-        await pullMedalProfile(name);
-        const mStore = loadMedalStore();
-        const mProfile = getMedalProfile(mStore, name);
-        mProfile.stats.mistakesFixed += state.correctCount || 0;
-        const mGained = [];
-        [["fixer50", 50], ["fixer100", 100]].forEach(([id, goal]) => {
-          if (mProfile.stats.mistakesFixed >= goal && !mProfile.earned[id]) { mProfile.earned[id] = new Date().toISOString(); mGained.push(id); }
-        });
-        mGained.push(...grantGrandMaster(mProfile));
-        mStore.last = name;
-        saveMedalStore(mStore);
-        pushMedalProfile(name);
-        state.xpNote = "";
-        return mGained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
-      }
-      await pullMedalProfile(name);
-      const store = loadMedalStore();
-      const profile = getMedalProfile(store, name);
-      const st = profile.stats;
-      const responses = state.questionResponses || [];
-      const total = state.questions.length;
-      const competitive = state.selectedMode !== "review";
-
-      st.games += 1;
-      st.correctTotal += state.correctCount;
-      if (!competitive) { st.reviewGames += 1; st.reviewCorrect += state.correctCount; }
+      const prog = result && result.progress;
       state.xpNote = "";
-      if (!st.daily || st.daily.date !== localDateKey()) st.daily = { date: localDateKey(), challenge: 0, blitz: 0, review: 0, duel: 0 };
-      {
-        const dailyKey = state.duel ? "duel" : state.selectedMode;
-        if (DAILY_LIMITS[dailyKey] && !state.roomGame) st.daily[dailyKey] = (Number(st.daily[dailyKey]) || 0) + 1;
-      }
-      {
-        const perQ = 100 + ((MODE_META[state.selectedMode] || {}).maxBonus || 0);
-        if (competitive && total >= 5 && state.score < XP_RULES.lowRatio * total * perQ) {
-          st.lowGames += 1;
-          state.xpNote = "−" + XP_RULES.lowPenalty + " XP: el puntaje fue menor al " + Math.round(XP_RULES.lowRatio * 100) + "% del máximo posible.";
-        }
-      }
-      // Bonus de XP: 85% o más del puntaje máximo posible de la partida (una vez por día).
-      {
-        const perQuestionMax = 100 + ((MODE_META[state.selectedMode] || {}).maxBonus || 0);
-        if (competitive && total >= 5 && state.score >= XP_RULES.bonusRatio * total * perQuestionMax && !st.bonusDays.includes(localDateKey())) {
-          st.bonusDays.push(localDateKey());
-          state.xpNote = "⭐ Bonus de puntaje alto: +" + XP_RULES.bonus + " XP";
-        }
-      }
-      st.orderCorrect += responses.filter(r => r.type === "order" && r.isCorrect).length;
-      const today = localDateKey();
-      if (!st.days.includes(today)) st.days.push(today);
-      const topic = String(state.topicLabel || "");
-      if (competitive && total > 0 && state.correctCount / total >= 0.8 && topic && topic !== "Todos los ejes") {
-        st.topicGood[topic] = (st.topicGood[topic] || 0) + 1;
-      }
-      if (state.duel && !st.duelsPlayed.includes(state.duel.code)) st.duelsPlayed.push(state.duel.code);
-      if (state.selectedMode && !st.modesPlayed.includes(state.selectedMode)) st.modesPlayed.push(state.selectedMode);
-      if (topic && topic !== "Todos los ejes" && !st.topicsPlayed.includes(topic)) st.topicsPlayed.push(topic);
-
-      let maxStreak = 0;
-      let streak = 0;
-      responses.forEach(r => {
-        streak = r.isCorrect ? streak + 1 : 0;
-        maxStreak = Math.max(maxStreak, streak);
-      });
-
-      const gained = [];
-      const grant = id => {
-        if (profile.earned[id]) return;
-        profile.earned[id] = new Date().toISOString();
-        gained.push(id);
-      };
-      grant("first");
-      if (competitive && total >= 5 && state.correctCount === total) grant("perfect");
-      if (competitive && maxStreak >= 5) grant("streak5");
-      if (competitive && (state.fastCorrectCount || 0) >= 3) grant("lightning");
-      if (state.selectedMode === "challenge" && livesEnabled() && state.lives === 3 && total >= 5 && responses.length === total) grant("survivor");
-      if (st.orderCorrect >= 10) grant("chronicler");
-      if (st.correctTotal >= 100) grant("historian");
-      if (st.days.length >= 3) grant("constant3");
-      if (st.days.length >= 7) grant("constant7");
-      if (Object.values(st.topicGood).some(count => count >= 3)) grant("expert");
-      if (st.duelsPlayed.length >= 1) grant("duelist");
-      if (st.games >= 10) grant("games10");
-      if (st.games >= 25) grant("games25");
-      if (st.correctTotal >= 500) grant("scholar");
-      if (st.days.length >= 14) grant("constant14");
-      if (state.selectedMode === "blitz" && total >= 5 && state.correctCount / total >= 0.8) grant("blitzer");
-      if (total >= 20) grant("marathon");
-      if (["review", "challenge", "blitz"].every(m => st.modesPlayed.includes(m))) grant("allround");
-      if (st.topicsPlayed.length >= 5) grant("explorer");
-      gained.push(...grantGrandMaster(profile));
-
+      if (!name || !prog || !prog.profile) return [];
+      const store = loadMedalStore();
+      store.players[name] = JSON.parse(JSON.stringify(prog.profile));
+      getMedalProfile(store, name);
       store.last = name;
       saveMedalStore(store);
-      pushMedalProfile(name);
-      return gained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
+      state.xpNote = prog.xpNote || "";
+      return medalsFromIds(prog.gained);
     }
 
-    // La medalla final se gana al tener todas las demás.
-    function grantGrandMaster(profile) {
-      if (profile.earned.grandmaster) return [];
-      const all = MEDALS.filter(m => m.id !== "grandmaster").every(m => profile.earned[m.id]);
-      if (!all) return [];
-      profile.earned.grandmaster = new Date().toISOString();
-      return ["grandmaster"];
-    }
-
-    // Se llama una sola vez por duelo, cuando ya se conoce el resultado.
+    // El resultado de un duelo lo aplica el servidor cuando termina el segundo jugador: se espera un instante y se trae el perfil.
     async function registerDuelOutcomeForMedals(code, outcome) {
       const name = medalPlayerName();
       if (!name || outcome === "tie") return [];
-      await pullMedalProfile(name);
-      const store = loadMedalStore();
-      const profile = getMedalProfile(store, name);
-      const st = profile.stats;
-      if (outcome === "loss") {
-        // Derrota: resta XP (una sola vez por duelo).
-        if (!st.duelLosses.includes(code)) {
-          st.duelLosses.push(code);
-          store.last = name;
-          saveMedalStore(store);
-          pushMedalProfile(name);
-        }
-        return [];
+      const before = new Set(Object.keys(getMedalProfile(loadMedalStore(), name).earned));
+      for (let attempt = 0; attempt < 4; attempt++) {
+        await pullMedalProfile(name);
+        const st = getMedalProfile(loadMedalStore(), name).stats;
+        if (st.duelWins.includes(code) || st.duelLosses.includes(code)) break;
+        await new Promise(resolve => setTimeout(resolve, 2000));
       }
-      if (outcome !== "win") return [];
-      if (st.duelWins.includes(code)) return [];
-      st.duelWins.push(code);
-      const gained = [];
-      const grant = id => {
-        if (profile.earned[id]) return;
-        profile.earned[id] = new Date().toISOString();
-        gained.push(id);
-      };
-      grant("duelwin");
-      if (st.duelWins.length >= 3) grant("duelwin3");
-      gained.push(...grantGrandMaster(profile));
-      store.last = name;
-      saveMedalStore(store);
-      pushMedalProfile(name);
-      return gained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
+      const after = getMedalProfile(loadMedalStore(), name);
+      return medalsFromIds(Object.keys(after.earned).filter(id => !before.has(id)));
     }
 
     function renderNewMedals(medals, append) {
