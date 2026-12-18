@@ -3041,7 +3041,7 @@
       state.roomIntent = false;
       if (dailyLimitReached("duel")) {
         const m = document.getElementById("availability-mode-msg");
-        if (m) { m.textContent = "Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"; m.classList.remove("hidden"); }
+        if (m) { m.textContent = "Llegaste al límite de " + DAILY_LIMITS.duel + " duelos por día. ¡Volvé mañana!"; m.classList.remove("hidden"); }
         return;
       }
       if (!isModeAvailable("duel")) {
@@ -3139,7 +3139,7 @@
         fail("El duelo necesita conexión con el servidor. Intentá de nuevo en unos segundos.");
         return;
       }
-      if (dailyLimitReached("duel")) { fail("Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"); return; }
+      if (dailyLimitReached("duel")) { fail("Llegaste al límite de " + DAILY_LIMITS.duel + " duelos por día. ¡Volvé mañana!"); return; }
       const picked = document.getElementById("duel-opponent")?.value || "";
       if (!picked) { fail("Elegí a quién querés retar."); return; }
       const sep = picked.indexOf("|");
@@ -3300,7 +3300,7 @@
         if (m) { m.textContent = text; m.classList.remove("hidden"); }
         else window.alert(text);
       };
-      if (dailyLimitReached("duel")) { flash("Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"); return; }
+      if (dailyLimitReached("duel")) { flash("Llegaste al límite de " + DAILY_LIMITS.duel + " duelos por día. ¡Volvé mañana!"); return; }
       if (!isModeAvailable("duel")) { flash("El Duelo fue inhabilitado por el docente."); return; }
       if (!window.confirm("Una vez que empieces tenés que terminar el duelo: si salís antes, lo perdés. ¿Empezamos?")) return;
       playSound("click");
@@ -6268,7 +6268,7 @@
       { xp: 9720, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
-    const DAILY_LIMITS = { challenge: 2, blitz: 2, review: 5, duel: 3 };
+    const DAILY_LIMITS = { challenge: 2, blitz: 1, review: 5, duel: 2 };
     const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
     function profileXp(profile) {
