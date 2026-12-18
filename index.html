@@ -1021,7 +1021,10 @@
             <p class="text-[11px] text-stone-600">Los alumnos no eligen nada: entran al lobby y juegan con lo que definas acá. Es una partida <b>extra</b>: no cuenta para el límite diario.</p>
             <label class="block text-xs font-semibold text-stone-800">¿Para qué año es la sala?
               <select id="room-cfg-year" onchange="updateRoomConfigYear()" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option value="3° Año">3° Año</option><option value="4° Año">4° Año</option></select>
-              <span class="block mt-1 text-[11px] font-normal text-stone-600">Solo los alumnos de ese año ven el aviso y entran. Las preguntas son únicamente de ese año.</span>
+            </label>
+            <label class="block text-xs font-semibold text-stone-800">¿Para qué curso?
+              <select id="room-cfg-div" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"></select>
+              <span class="block mt-1 text-[11px] font-normal text-stone-600">Solo los alumnos de ese curso ven el aviso y entran. Las preguntas son únicamente de ese año.</span>
             </label>
             <div class="grid grid-cols-2 gap-3">
               <label class="text-xs font-semibold text-stone-800">Modo
@@ -3983,6 +3986,7 @@
       if (!year) return true;
       const student = getStudentSession();
       if (!student) return true;
+      if (activeRoomConfig.division) return student.division === activeRoomConfig.division;
       return studentYearOf(student.division) === year;
     }
 
@@ -4216,7 +4220,7 @@
       const modeLabel = (MODE_META[cfg.mode] || {}).label || "Partida";
       const year = cfg.year || "";
       const list = (cfg.topics || {})[year];
-      return (year ? year + " · " : "") + modeLabel + " · " + cfg.count + " preguntas · " + (Array.isArray(list) && list.length ? list.length + " eje(s)" : "todos los ejes");
+      return (cfg.division || year ? (cfg.division || year + " (todos los cursos)") + " · " : "") + modeLabel + " · " + cfg.count + " preguntas · " + (Array.isArray(list) && list.length ? list.length + " eje(s)" : "todos los ejes");
     }
 
     function renderRoomConfigUI() {
@@ -4226,6 +4230,7 @@
       if (activeRoomCode || box.dataset.built === "1") return;
       box.dataset.built = "1";
       const topicsFor = year => (year === "3° Año" ? TOPICS_3_ANIO : TOPICS_4_ANIO);
+      updateRoomConfigYear();
       document.getElementById("room-config-topics").innerHTML = Object.keys(DIVISIONS_BY_YEAR).map((year, i) => `<details open data-year-group="${escapeHtml(year)}" class="${i === 0 ? "" : "hidden "}rounded-xl border border-stone-200 bg-white p-2.5">
         <summary class="text-xs font-bold text-stone-800 cursor-pointer">${escapeHtml(year)} · <span id="room-cfg-count-${i}">todos los ejes</span></summary>
         <div class="mt-2 space-y-1">${topicsFor(year).map(topic => `<label class="flex items-start gap-2 text-[11px] text-stone-800"><input type="checkbox" class="room-cfg-topic mt-0.5" data-year="${escapeHtml(year)}" value="${escapeHtml(topic)}" checked onchange="updateRoomConfigCounts()" /><span>${escapeHtml(topic)}</span></label>`).join("")}</div>
@@ -4234,6 +4239,8 @@
 
     function updateRoomConfigYear() {
       const year = document.getElementById("room-cfg-year")?.value || "3° Año";
+      const divSel = document.getElementById("room-cfg-div");
+      if (divSel) divSel.innerHTML = '<option value="">Todos los cursos de ' + escapeHtml(year) + '</option>' + (DIVISIONS_BY_YEAR[year] || []).map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       document.querySelectorAll("#room-config-topics [data-year-group]").forEach(el => el.classList.toggle("hidden", el.dataset.yearGroup !== year));
     }
 
@@ -4256,7 +4263,8 @@
       const topics = { [year]: all.length && picked.length < all.length ? picked : null };
       const available = QUESTION_BANK.filter(q => q.year === year && (!topics[year] || topics[year].includes(q.topic))).length;
       if (available < count) return { error: "Con esos ejes de " + year + " hay solo " + available + " preguntas. Elegí más ejes o menos preguntas." };
-      return { mode, count, year, topics };
+      const division = document.getElementById("room-cfg-div")?.value || "";
+      return { mode, count, year, division: (DIVISIONS_BY_YEAR[year] || []).includes(division) ? division : "", topics };
     }
 
     async function generateNewRoomCode() {
@@ -4281,7 +4289,7 @@
       }));
       let pushNote = "";
       if (synced && document.getElementById("room-cfg-push")?.checked && cloud && typeof cloud.pushNotifyRoom === "function") {
-        try { const r = await cloud.pushNotifyRoom({ year: config.year }); pushNote = " Notificación enviada a " + r.sent + " dispositivo(s)."; }
+        try { const r = await cloud.pushNotifyRoom({ year: config.year, division: config.division || "" }); pushNote = " Notificación enviada a " + r.sent + " dispositivo(s)."; }
         catch (e) { pushNote = " (No se pudo enviar la notificación.)"; }
       }
       setTeacherRoomMessage(synced ? "Sala abierta. A los alumnos les aparece el aviso en el inicio." + pushNote : "La sala quedó abierta en este dispositivo, pero no se pudo publicar para los alumnos (revisá la conexión).", !synced);
