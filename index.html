@@ -13,17 +13,36 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("dh-theme");
+        var dark = t ? t === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.classList.add("dark");
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m && dark) m.setAttribute("content", "#0e1226");
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="tailwind.css" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
   <style>
 
+    @keyframes res-pop { 0% { transform: scale(.92); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
+    .res-pop { animation: res-pop .45s ease-out; }
     /* Accesibilidad: foco visible con teclado y respeto por "reducir movimiento" */
     :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
+    /* ===== Modo oscuro (azul noche + violeta). Las reglas por clase se generan y se agregan a tailwind.css ===== */
+    html.dark { color-scheme: dark; --parchment:#0e1226; --parchment-light:#141a33; --card-bg:#171d3b; --ink:#e9e8f7; --ink-muted:#b4b2d4; --border-sepia:#3a4275; --accent:#c0392b; --accent-soft:#d4503f; --gold-badge:#2a2f55; }
+    html.dark body { background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(130,140,230,0.07) 32px), radial-gradient(circle at 50% 0%, rgba(110,90,200,0.22), transparent 70%); }
+    html.dark .card-archival, html.dark .course-card { box-shadow: 0 10px 26px -14px rgba(0,0,0,0.6); }
+    html.dark #home-hero-svg, html.dark img.hero-img { filter: brightness(0.78) saturate(0.9); }
+    html.dark :focus-visible { outline-color: #93c5fd; }
     /* Paleta de archivo histórico en pergamino rayado con acentos sepia y carmesí */
     :root {
       --parchment: #ede2ce;
@@ -181,7 +200,10 @@
           </div>
         </div>
       </div>
-      <button id="btn-top-sound" type="button" onclick="toggleSound()" aria-label="Activar o silenciar el sonido" title="Sonido" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🔊</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme" type="button" onclick="toggleTheme()" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🌙</button>
+        <button id="btn-top-sound" type="button" onclick="toggleSound()" aria-label="Activar o silenciar el sonido" title="Sonido" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🔊</button>
+      </div>
     </div>
   </header>
 
@@ -706,6 +728,13 @@
         <div id="duel-result-detail" class="text-sm text-indigo-950"></div>
       </div>
 
+      <div id="res-hero" class="res-pop p-5 rounded-2xl text-center border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8]">
+        <div id="res-hero-emoji" class="text-4xl leading-none" aria-hidden="true">🎯</div>
+        <div id="res-hero-title" class="mt-1.5 font-display text-2xl font-extrabold text-stone-900"></div>
+        <div id="res-hero-pct" class="mt-1 text-5xl font-extrabold leading-none"></div>
+        <div id="res-hero-sub" class="mt-1.5 text-xs font-semibold text-stone-700"></div>
+      </div>
+
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
           <div class="text-[11px] sm:text-xs text-stone-600">Puntaje final</div>
@@ -884,9 +913,9 @@
         </div>
         <button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-200/70">
-        <button type="button" id="ptab-medals" onclick="switchProfileTab('medals')" class="py-2 rounded-lg text-xs font-bold cursor-pointer bg-white text-stone-900 shadow-sm">🏅 Medallas y XP</button>
-        <button type="button" id="ptab-stats" onclick="switchProfileTab('stats')" class="py-2 rounded-lg text-xs font-bold cursor-pointer text-stone-600">📊 Mis estadísticas</button>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="ptab-medals" onclick="switchProfileTab('medals')" class="py-2.5 rounded-xl text-xs font-bold cursor-pointer bg-stone-900 text-white">🏅 Medallas y XP</button>
+        <button type="button" id="ptab-stats" onclick="switchProfileTab('stats')" class="py-2.5 rounded-xl text-xs font-bold cursor-pointer bg-stone-200 text-stone-800">📊 Mis estadísticas</button>
       </div>
       <div id="profile-bar" class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <select id="medals-player-select" aria-label="Elegir alumno" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
@@ -5995,6 +6024,18 @@
       document.getElementById("res-score").textContent = `${state.score} pts`;
       document.getElementById("res-correct").textContent = `${state.correctCount}/${state.questions.length}`;
       document.getElementById("res-mode").textContent = meta.label;
+      (function () {
+        const tot = state.questions.length || 0, ok = state.correctCount || 0;
+        const pct = tot ? Math.round(ok / tot * 100) : 0;
+        const tier = pct >= 90 ? ["🏆", "¡Excelente!", "#15803d"] : pct >= 70 ? ["🎉", "¡Muy bien!", "#15803d"] : pct >= 50 ? ["👍", "Buen intento", "#b45309"] : ["📚", "Seguí practicando", "#b91c1c"];
+        const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set("res-hero-emoji", tier[0]); set("res-hero-title", tier[1]);
+        set("res-hero-sub", ok + " de " + tot + " correctas · " + state.score + " pts");
+        const pe = document.getElementById("res-hero-pct");
+        if (pe) { pe.textContent = pct + "%"; pe.style.color = tier[2]; }
+        const h = document.getElementById("res-hero");
+        if (h) { h.classList.remove("res-pop"); void h.offsetWidth; h.classList.add("res-pop"); }
+      })();
 
       const resMistakesBtn = document.getElementById("btn-results-mistakes");
       const resMistakesCount = document.getElementById("res-mistakes-count");
@@ -6552,13 +6593,15 @@
       const timed = sum(["challenge", "blitz"]), rev = sum(["review"]), all = sum(["challenge", "blitz", "review"]);
       const streak = schoolStreakClient(st.days);
       const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[11px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
-      let html = `<div class="grid grid-cols-3 gap-2">
-        ${tile(all.t ? Math.round(all.c / all.t * 100) + "%" : "—", "aciertos en total")}
+      const pctAll = all.t ? Math.round(all.c / all.t * 100) : null;
+      const heroCol = pctAll === null ? "#57534e" : pctAll >= 80 ? "#15803d" : pctAll >= 60 ? "#b45309" : "#b91c1c";
+      let html = `<div class="p-4 rounded-2xl text-center border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8]"><div class="text-5xl font-extrabold leading-none" style="color:${heroCol}">${pctAll === null ? "—" : pctAll + "%"}</div><div class="mt-1.5 text-xs font-bold text-stone-700">de aciertos en total</div></div>
+      <div class="grid grid-cols-3 gap-2">
         ${tile(st.games, "partidas jugadas")}
         ${tile(st.correctTotal, "respuestas correctas")}
         ${tile((streak.current || 0) + " 🔥", "días de clase seguidos")}
         ${tile(streak.best, "mejor racha")}
-        ${tile((st.duelWins || []).length + " – " + (st.duelLosses || []).length, "duelos ganados – perdidos")}
+        <div class="col-span-2">${tile((st.duelWins || []).length + " – " + (st.duelLosses || []).length, "duelos ganados – perdidos")}</div>
       </div>`;
       if (!all.t) html += '<p class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Estas estadísticas se arman con tus próximas partidas. Jugá una y volvé a mirar.</p>';
       html += msSection("🎯 Por modo",
@@ -6592,8 +6635,8 @@
       const st = tab === "stats";
       const set = (id, on) => { const e = document.getElementById(id); if (e) e.classList.toggle("hidden", !on); };
       set("profile-pane-medals", !st); set("profile-bar", !st); set("profile-pane-stats", st);
-      const on = "py-2 rounded-lg text-xs font-bold cursor-pointer bg-white text-stone-900 shadow-sm";
-      const off = "py-2 rounded-lg text-xs font-bold cursor-pointer text-stone-600";
+      const on = "py-2.5 rounded-xl text-xs font-bold cursor-pointer bg-stone-900 text-white";
+      const off = "py-2.5 rounded-xl text-xs font-bold cursor-pointer bg-stone-200 text-stone-800";
       const tm = document.getElementById("ptab-medals"), ts = document.getElementById("ptab-stats");
       if (tm) tm.className = st ? off : on;
       if (ts) ts.className = st ? on : off;
@@ -8612,6 +8655,23 @@
       const map = [["image-lightbox", () => closeImageLightbox()], ["modal-medals", () => closeMedalsModal()], ["modal-mistakes", () => closeMistakesModal()], ["modal-leaderboard", () => closeLeaderboardModal()], ["modal-install", () => closeInstallHelp()]];
       for (const [id, fn] of map) { if (open(id)) { e.preventDefault(); fn(); return; } }
     });
+
+    // ==================== MODO CLARO / OSCURO ====================
+    function isDarkTheme() { return document.documentElement.classList.contains("dark"); }
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", !!dark);
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute("content", dark ? "#0e1226" : "#1b2637");
+      const b = document.getElementById("btn-theme");
+      if (b) { b.textContent = dark ? "☀️" : "🌙"; b.setAttribute("aria-pressed", dark ? "true" : "false"); }
+    }
+    function toggleTheme() {
+      const next = !isDarkTheme();
+      applyTheme(next);
+      try { localStorage.setItem("dh-theme", next ? "dark" : "light"); } catch (e) {}
+      if (typeof playSound === "function") playSound("click");
+    }
+    applyTheme(isDarkTheme());
 
     function handleBackdropClose(event, closeFn) {
       if (event.target === event.currentTarget) {
