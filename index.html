@@ -906,13 +906,7 @@
   <!-- MODAL: MEDALLAS -->
   <div id="modal-medals" role="dialog" aria-modal="true" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-xl font-bold">🏅 Mi perfil</h3>
-          <p class="text-xs text-stone-600">Tus medallas, XP y estadísticas. Se ganan jugando y las ve tu docente.</p>
-        </div>
-        <button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
-      </div>
+      <div id="profile-hero" class="relative"></div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" id="ptab-medals" onclick="switchProfileTab('medals')" class="py-2.5 rounded-xl text-xs font-bold cursor-pointer bg-stone-900 text-white">🏅 Medallas y XP</button>
         <button type="button" id="ptab-stats" onclick="switchProfileTab('stats')" class="py-2.5 rounded-xl text-xs font-bold cursor-pointer bg-stone-200 text-stone-800">📊 Mis estadísticas</button>
@@ -6024,16 +6018,20 @@
 
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
       document.getElementById("res-score").textContent = `${state.score} pts`;
-      document.getElementById("res-correct").textContent = `${state.correctCount}/${state.questions.length}`;
+      // Si se perdieron las 3 vidas, solo cuentan las consignas que se llegaron a responder.
+      const answeredN = Math.max(1, Math.min(state.questions.length, state.currentIndex + 1));
+      const lostLives = modeHasLives(meta) && state.lives <= 0 && answeredN < state.questions.length;
+      const totShown = lostLives ? answeredN : state.questions.length;
+      document.getElementById("res-correct").textContent = `${state.correctCount}/${totShown}`;
       document.getElementById("res-mode").textContent = meta.label;
       (function () {
-        const tot = state.questions.length || 0, ok = state.correctCount || 0;
+        const tot = totShown || 0, ok = state.correctCount || 0;
         const pct = tot ? Math.round(ok / tot * 100) : 0;
         const dkT = isDarkTheme();
         const tier = pct >= 90 ? ["🏆", "¡Excelente!", dkT ? "#4ade80" : "#15803d"] : pct >= 70 ? ["🎉", "¡Muy bien!", dkT ? "#4ade80" : "#15803d"] : pct >= 50 ? ["👍", "Buen intento", dkT ? "#fbbf24" : "#b45309"] : ["📚", "Seguí practicando", dkT ? "#f87171" : "#b91c1c"];
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
         set("res-hero-emoji", tier[0]); set("res-hero-title", tier[1]);
-        set("res-hero-sub", ok + " de " + tot + " correctas · " + state.score + " pts");
+        set("res-hero-sub", lostLives ? (ok + " correctas de " + tot + " respondidas · sin vidas 💔 · " + state.score + " pts") : (ok + " de " + tot + " correctas · " + state.score + " pts"));
         const pe = document.getElementById("res-hero-pct");
         if (pe) { pe.textContent = pct + "%"; pe.style.color = tier[2]; }
         const h = document.getElementById("res-hero");
@@ -6695,32 +6693,41 @@
     function renderProfileCard(name, profile) {
       const card = document.getElementById("profile-card");
       if (!card) return;
-      if (!name) { card.classList.add("hidden"); return; }
+      const hero = document.getElementById("profile-hero");
+      const closeBtn = '<button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="absolute top-0 right-0 w-9 h-9 flex items-center justify-center rounded-full text-stone-700 hover:bg-black/10 font-bold cursor-pointer z-10">✕</button>';
+      if (!name) {
+        card.classList.add("hidden");
+        if (hero) hero.innerHTML = closeBtn + '<h3 class="font-display text-xl font-bold pr-10">🏅 Mi perfil</h3><p class="text-xs text-stone-600">Tus medallas, XP y estadísticas. Se ganan jugando y las ve tu docente.</p>';
+        return;
+      }
       const info = levelInfo(profileXpRounded(profile));
       const earned = MEDALS.filter(m => profile.earned[m.id]);
       const showcase = earned.length
         ? earned.map(m => `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`).join("")
         : '<span class="text-xs text-stone-600">Tu vitrina está vacía: jugá para ganar medallas.</span>';
       const editable = canEditProfile(name);
-      card.innerHTML = `<div class="p-4 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] space-y-3">
-        <div class="flex items-center gap-3.5">
-          ${avatarBadgeHtml(profile.avatar, info, "w-16 h-16 text-4xl shrink-0")}
+      if (hero) hero.innerHTML = `<div class="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] shadow-md space-y-3.5">
+        <button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="absolute top-2 right-2 w-9 h-9 flex items-center justify-center rounded-full text-stone-700 hover:bg-black/10 font-bold cursor-pointer z-10">✕</button>
+        <div class="flex items-center gap-4 pr-8">
+          ${avatarBadgeHtml(profile.avatar, info, "w-20 h-20 text-5xl shrink-0")}
           <div class="min-w-0 flex-1">
-            <div class="font-display text-base font-extrabold text-stone-900 break-words">${escapeHtml(name)}</div>
-            <div class="text-xs font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</div>
-            ${editable ? '<button type="button" onclick="toggleAvatarPicker()" class="mt-1 text-[11px] font-bold text-[#8b261d] underline cursor-pointer">Cambiar avatar</button>' : ""}
+            <div class="font-display text-xl sm:text-2xl font-extrabold text-stone-900 break-words leading-tight">${escapeHtml(name)}</div>
+            <div class="mt-0.5 text-sm font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</div>
+            ${editable ? '<button type="button" onclick="toggleAvatarPicker()" class="mt-1 text-xs font-bold text-[#8b261d] underline cursor-pointer">Cambiar avatar</button>' : ""}
           </div>
         </div>
         <div>
-          <div class="flex justify-between text-[11px] font-semibold text-stone-700 mb-1">
-            <span>${info.xp} XP</span>
-            <span>${info.next ? "Faltan " + info.toNext + " XP para «" + escapeHtml(info.nextTitle) + "»" : "¡Nivel máximo!"}</span>
+          <div class="flex justify-between gap-2 text-xs font-semibold text-stone-700 mb-1">
+            <span class="shrink-0">${info.xp} XP</span>
+            <span class="text-right">${info.next ? "Faltan " + info.toNext + " XP para «" + escapeHtml(info.nextTitle) + "»" : "¡Nivel máximo!"}</span>
           </div>
-          <div class="h-2.5 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></div></div>
+          <div class="h-3 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></div></div>
         </div>
         <div id="avatar-picker" class="hidden grid grid-cols-6 sm:grid-cols-8 gap-2 p-2 rounded-xl bg-white border border-stone-200 max-h-64 overflow-y-auto">
           ${AVATARS.map(a => `<button type="button" onclick="chooseAvatar('${a}')" class="text-2xl p-1.5 rounded-lg hover:bg-amber-100 cursor-pointer ${a === profile.avatar ? "bg-amber-200" : ""}">${a}</button>`).join("")}
         </div>
+      </div>`;
+      card.innerHTML = `<div class="p-4 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] space-y-3">
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">Niveles y XP necesario</summary>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-2 text-[11px] text-stone-800">
@@ -6808,7 +6815,7 @@
       const profile = current ? getMedalProfile(store, current) : { earned: {}, stats: getMedalProfile({ players: {} }, "x").stats };
       const earnedCount = MEDALS.filter(m => profile.earned[m.id]).length;
       summary.textContent = current
-        ? (names.length === 1 ? current + " · " : "") + earnedCount + " de " + MEDALS.length + " medallas"
+        ? (names.length === 1 ? "" : current + " · ") + earnedCount + " de " + MEDALS.length + " medallas"
         : (mustLogin
           ? "Ingresá con tu clave para ver tu perfil y tus medallas."
           : "Todavía no hay medallas en este dispositivo. Elegí tu nombre al empezar una partida y se cargan tus medallas.");
