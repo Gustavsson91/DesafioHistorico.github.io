@@ -1578,6 +1578,7 @@
         return true;
       } catch (err) {
         console.error("Error guardando código de sala en nube:", err);
+        window.__roomSyncError = String((err && err.code) || (err && err.message) || "error");
         return false;
       }
     }
@@ -4082,18 +4083,33 @@
     }
 
     async function clearRoomCode() {
+      playSound("click");
+      const cloud = window.__cloudBridge;
+      // Primero se cierra en la nube: si falla, la sala sigue abierta y se avisa por qué (si no, "revive" al próximo cambio).
+      if (cloud && typeof cloud.syncRoomSettings === "function") {
+        window.__roomSyncError = "";
+        let ok = false;
+        try {
+          ok = Boolean(cloud.isReady && cloud.isReady() && await cloud.syncRoomSettings({
+            activeRoomCode: "",
+            liveRoomStatus: "closed",
+            roomConfig: null,
+            roomUpdatedAt: new Date().toISOString()
+          }));
+        } catch (e) { ok = false; }
+        if (!ok) {
+          const why = String(window.__roomSyncError || "");
+          setTeacherRoomMessage(/permission/i.test(why)
+            ? "No se pudo cerrar la sala: tu sesión de docente venció. Cerrá el panel y volvé a ingresar con tu clave."
+            : "No se pudo cerrar la sala en la nube" + (why ? " (" + why + ")" : " (sin conexión)") + ". Probá de nuevo.", true);
+          playSound("wrong");
+          return;
+        }
+      }
       saveRoomSettingsLocal("", "closed");
       const input = document.getElementById("room-code-input");
       if (input) input.value = "";
-      playSound("click");
-      if (window.__cloudBridge && typeof window.__cloudBridge.syncRoomSettings === "function") {
-        await window.__cloudBridge.syncRoomSettings({
-          activeRoomCode: "",
-          liveRoomStatus: "closed",
-          roomConfig: null,
-          roomUpdatedAt: new Date().toISOString()
-        });
-      }
+      setTeacherRoomMessage("Sala cerrada.");
     }
 
     window.onCloudRoomSettingsUpdated = function(data) {
@@ -4683,7 +4699,7 @@
       } catch (error) {
         console.error("No se pudo preparar la partida segura:", error);
         const code = String((error && error.code) || "");
-        let text = "No se pudo preparar la partida segura. Revisá tu conexión o avisale al docente.";
+        let text = "No se pudo preparar la partida segura. Revisá tu conexión o avisale al docente." + (code ? " (código: " + code.replace("functions/", "") + ")" : "");
         if (/resource-exhausted|failed-precondition|invalid-argument/.test(code) && error.message) text = error.message;
         else if (/not-found|unimplemented/.test(code)) text = "El servidor todavía no tiene las funciones nuevas de partidas. Avisale al docente (hay que actualizar las funciones).";
         if (state.roomGame) {
