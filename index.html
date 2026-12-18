@@ -553,11 +553,11 @@
             </label>
             <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
               <input name="review-question-type" type="checkbox" value="order" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span><span class="block text-sm font-semibold text-stone-800">Ordenar cronológicamente</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Hasta 3 consignas. Si elegís solo esta opción, serán 3 preguntas.</span></span>
+              <span><span class="block text-sm font-semibold text-stone-800">Ordenar cronológicamente</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Hasta 2 consignas por partida. Si elegís solo esta opción, serán 2 preguntas.</span></span>
             </label>
             <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
               <input name="review-question-type" type="checkbox" value="fill" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span><span class="block text-sm font-semibold text-stone-800">Completar Texto</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Completá los espacios con palabras del banco.</span></span>
+              <span><span class="block text-sm font-semibold text-stone-800">Completar Texto</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Hasta 2 consignas por partida. Completá los espacios con palabras del banco.</span></span>
             </label>
           </div>
         </div>
@@ -2832,36 +2832,36 @@
       return copy;
     }
 
+    // Reparto de consignas: proporcional a lo que hay en el banco (≈ 50% elegir, 30% V/F, 10% ordenar, 10% completar),
+    // con un máximo de 2 de "ordenar" y 2 de "completar" por partida.
+    const MAX_PER_TYPE = { order: 2, fill: 2 };
     function buildReviewQuestionSet(pool, requestedCount, selectedTypes) {
+      const types = selectedTypes && selectedTypes.length ? selectedTypes : ["vf", "mc", "order", "fill"];
       const buckets = {};
-      if (selectedTypes.includes("vf")) buckets.vf = shuffleArray(pool.filter(q => q.type === "vf"));
-      if (selectedTypes.includes("mc")) buckets.mc = shuffleArray(pool.filter(q => q.type === "mc"));
-      if (selectedTypes.includes("order")) buckets.order = shuffleArray(pool.filter(q => q.type === "order"));
-      if (selectedTypes.includes("fill")) buckets.fill = shuffleArray(pool.filter(q => q.type === "fill"));
-      const types = shuffleArray(selectedTypes);
+      types.forEach(t => { buckets[t] = shuffleArray(pool.filter(q => q.type === t)); });
+      const taken = {};
       const chosen = [];
       const usedIds = new Set();
-      let orderCount = 0;
       while (chosen.length < requestedCount) {
-        let added = false;
-        for (const type of types) {
-          if (chosen.length >= requestedCount) break;
-          if (type === "order" && orderCount >= 3) continue;
-          const bucket = buckets[type] || [];
-          let question = null;
-          while (bucket.length && !question) {
-            const candidate = bucket.pop();
-            if (!usedIds.has(candidate.id)) question = candidate;
-          }
-          if (!question) continue;
-          chosen.push(question);
-          usedIds.add(question.id);
-          if (type === "order") orderCount += 1;
-          added = true;
-        }
-        if (!added) break;
+        const eligible = types.filter(t => (buckets[t] || []).length > 0 && (taken[t] || 0) < (MAX_PER_TYPE[t] || Infinity));
+        if (!eligible.length) break;
+        let roll = Math.random() * eligible.reduce((a, t) => a + buckets[t].length, 0);
+        let type = eligible[eligible.length - 1];
+        for (const t of eligible) { roll -= buckets[t].length; if (roll < 0) { type = t; break; } }
+        const q = buckets[type].pop();
+        if (usedIds.has(q.id)) continue;
+        usedIds.add(q.id); taken[type] = (taken[type] || 0) + 1; chosen.push(q);
       }
       return chosen;
+    }
+    // Para partidas normales, salas y duelos: mismo reparto; si el banco filtrado es chico, se completa con lo que haya.
+    function pickMixedQuestions(pool, count) {
+      const out = buildReviewQuestionSet(pool, count, null);
+      if (out.length < count) {
+        const ids = new Set(out.map(q => q.id));
+        out.push(...shuffleArray(pool.filter(q => !ids.has(q.id))).slice(0, count - out.length));
+      }
+      return shuffleArray(out);
     }
 
     // ==================== NAVEGACIÓN ENTRE PASOS ====================
@@ -2991,15 +2991,14 @@
       const orderOnly = selected.length === 1 && selected.includes("order");
       const fillOnly = selected.length === 1 && selected.includes("fill");
       const orderAndFillOnly = selected.length === 2 && selected.includes("order") && selected.includes("fill");
-      const fixedCount = orderOnly ? 3 : (fillOnly || orderAndFillOnly ? 5 : null);
-      let threeOption = select.querySelector('option[value="3"]');
-      if (fixedCount === 3 && !threeOption) {
-        threeOption = document.createElement("option");
-        threeOption.value = "3";
-        threeOption.textContent = "3 preguntas";
-        select.insertBefore(threeOption, select.firstChild);
-      } else if (fixedCount !== 3 && threeOption) {
-        threeOption.remove();
+      const fixedCount = orderOnly || fillOnly ? 2 : (orderAndFillOnly ? 4 : null);
+      select.querySelectorAll("option[data-dyn]").forEach(o => { if (String(fixedCount) !== o.value) o.remove(); });
+      if (fixedCount !== null && !select.querySelector('option[value="' + fixedCount + '"]')) {
+        const extra = document.createElement("option");
+        extra.value = String(fixedCount);
+        extra.dataset.dyn = "1";
+        extra.textContent = fixedCount + " preguntas";
+        select.insertBefore(extra, select.firstChild);
       }
       select.disabled = fixedCount !== null;
       if (fixedCount !== null) {
@@ -3159,7 +3158,7 @@
           fail("Hay muy pocas consignas para ese eje. Elegí “Todos los ejes” u otro eje.");
           return;
         }
-        const specs = shuffleArray(pool).slice(0, DUEL_QUESTION_COUNT).map(q => ({ id: q.id, type: q.type }));
+        const specs = pickMixedQuestions(pool, DUEL_QUESTION_COUNT).map(q => ({ id: q.id, type: q.type }));
         const topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
         const res = await cloud.duelCreateChallenge({ name: me.name, division: me.division }, opponent, { year: state.selectedYear, topic: topicLabel }, specs);
         if (!res.ok) {
@@ -5106,7 +5105,7 @@
 
       if (roomCfg) {
         state.selectedMode = MODE_META[roomCfg.mode] ? roomCfg.mode : "challenge";
-        state.questions = shuffleArray(pool).slice(0, Number(roomCfg.count) || 10);
+        state.questions = pickMixedQuestions(pool, Number(roomCfg.count) || 10);
       } else if (state.selectedMode === "review") {
         const requestedCount = Number(document.getElementById("review-question-count")?.value || 10);
         const selectedTypes = Array.from(document.querySelectorAll('[name="review-question-type"]:checked')).map(input => input.value);
@@ -5121,7 +5120,7 @@
         }
         state.questions = shuffleArray(selectedReviewQuestions);
       } else {
-        state.questions = shuffleArray(pool).slice(0, 10);
+        state.questions = pickMixedQuestions(pool, 10);
       }
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady()) {
@@ -6230,10 +6229,17 @@
       { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
       { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
       { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
-      { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá una partida de 20 consignas o más." },
+      { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
       { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los tres modos: Repaso, Desafío y Contrarreloj.", prog: st => [st.modesPlayed.length, 3] },
       { id: "fixer50", icon: "🩹", name: "Corrector", desc: "Corregí 50 errores en la práctica de errores (respuestas correctas).", prog: st => [st.mistakesFixed, 50] },
       { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
+      { id: "review5", icon: "📖", name: "Estudioso", desc: "Completá 5 partidas de Repaso.", prog: st => [st.reviewGames || 0, 5] },
+      { id: "review100", icon: "🧠", name: "Memoria de hierro", desc: "Sumá 100 respuestas correctas en Repaso.", prog: st => [st.reviewCorrect || 0, 100] },
+      { id: "reviewdays5", icon: "🔁", name: "Repasador constante", desc: "Practicá en Repaso en 5 días distintos.", prog: st => [(st.reviewDays || []).length, 5] },
+      { id: "reviewperfect", icon: "✨", name: "Repaso impecable", desc: "Respondé bien todas las consignas de un Repaso de 10 o más." },
+      { id: "reviewstreak5", icon: "🔂", name: "Racha de repaso", desc: "Encadená 5 aciertos seguidos en una partida de Repaso." },
+      { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
+      { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
       { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && profile.earned[m.id]).length : 0, MEDALS.length - 1] },
       { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] }
     ];
