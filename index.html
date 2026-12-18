@@ -267,6 +267,7 @@
       </div>
 
       <div id="home-student-bar" class="max-w-2xl mx-auto"></div>
+      <div id="push-cta" class="max-w-2xl mx-auto hidden"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-5">
         <button type="button" id="card-year-3" onclick="playSound('click'); chooseYear('3° Año')" class="course-card rounded-2xl p-3 sm:p-6 text-left cursor-pointer flex flex-col justify-between min-h-[68px] sm:min-h-[104px]">
@@ -368,6 +369,7 @@
         <p id="availability-mode-msg" class="hidden text-xs font-semibold text-red-700"></p>
       </div>
       <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
+      <div id="push-cta-2" class="max-w-xl mx-auto hidden"></div>
       <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
       <div id="duel-banner-2" class="hidden max-w-xl mx-auto space-y-2"></div>
 
@@ -4064,10 +4066,11 @@
 
     async function renderPushBar() {
       const bars = ["push-bar", "push-bar-2"].map(id => document.getElementById(id)).filter(Boolean);
+      const ctas = ["push-cta", "push-cta-2"].map(id => document.getElementById(id)).filter(Boolean);
       if (!bars.length) return;
       const student = getStudentSession();
-      if (!student) { bars.forEach(bar => bar.classList.add("hidden")); return; }
-      let html = "";
+      if (!student) { bars.concat(ctas).forEach(el => el.classList.add("hidden")); return; }
+      let html = "", cta = "";
       if (!pushSupported()) {
         html = (isIosDevice() && !isStandaloneApp())
           ? '<div class="text-center text-[10px] text-stone-500">🔔 Para recibir avisos en iPhone o iPad, instalá la app: Compartir → «Añadir a pantalla de inicio» y abrila desde ahí.</div>'
@@ -4076,21 +4079,21 @@
         html = '<div class="text-center text-[10px] text-stone-500">🔕 Los avisos están bloqueados en este navegador. Podés habilitarlos desde la configuración del sitio.</div>';
       } else {
         const sub = await pushCurrentSubscription();
-        html = sub
-          ? '<div class="flex items-center justify-center gap-2 text-[10px] text-stone-500"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>'
-          : '<div class="text-center text-[10px] text-stone-500"><button type="button" onclick="enablePush()" class="underline cursor-pointer">🔔 Activar avisos de sala en vivo y duelos</button></div>';
+        if (sub) html = '<div class="flex items-center justify-center gap-2 text-[10px] text-stone-500"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>';
+        else cta = '<button type="button" onclick="enablePush()" class="w-full px-4 py-3 rounded-xl bg-[#8b261d] text-white text-sm font-extrabold shadow-lg cursor-pointer animate-pulse">🔔 Activar avisos: enterate cuando abren una sala en vivo o te retan a un duelo</button>';
       }
       bars.forEach(bar => { bar.innerHTML = html; bar.classList.toggle("hidden", !html); });
+      ctas.forEach(el => { el.innerHTML = cta ? '<div class="mb-3">' + cta + '</div>' : ""; el.classList.toggle("hidden", !cta); });
       if (!state.pushAskScheduled) { state.pushAskScheduled = true; setTimeout(() => { state.pushAskScheduled = false; maybeAskPush(); }, 1500); }
     }
 
-    // Al ingresar, se ofrece activar los avisos una sola vez (si dice "Ahora no", se vuelve a ofrecer a los 7 días).
+    // Al ingresar, se ofrece activar los avisos una sola vez (si dice "Ahora no", se vuelve a ofrecer la próxima vez que abra la app).
     const PUSH_ASK_KEY = "desafio_historico_gnq_pushask_v1";
 
     async function maybeAskPush() {
       if (!pushSupported() || !getStudentSession()) return;
       if (typeof Notification === "undefined" || Notification.permission !== "default") return;
-      try { const last = Number(localStorage.getItem(PUSH_ASK_KEY)) || 0; if (Date.now() - last < 7 * 86400000) return; } catch (e) {}
+      try { if (sessionStorage.getItem(PUSH_ASK_KEY)) return; } catch (e) {}
       if (await pushCurrentSubscription()) return;
       const calm = !document.getElementById("view-game") || document.getElementById("view-game").classList.contains("hidden");
       if (!calm) return;
@@ -4105,13 +4108,13 @@
 
     function dismissPushAsk() {
       playSound("click");
-      try { localStorage.setItem(PUSH_ASK_KEY, String(Date.now())); } catch (e) {}
+      try { sessionStorage.setItem(PUSH_ASK_KEY, "1"); } catch (e) {}
       closePushAsk();
     }
 
     async function acceptPushAsk() {
       closePushAsk();
-      try { localStorage.setItem(PUSH_ASK_KEY, String(Date.now())); } catch (e) {}
+      try { sessionStorage.setItem(PUSH_ASK_KEY, "1"); } catch (e) {}
       await enablePush();
     }
 
