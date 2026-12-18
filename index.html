@@ -936,6 +936,7 @@
                 <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span></button>
                 <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
                 <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
+                <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
                 <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
               </div>
               <div class="flex flex-wrap items-center gap-1.5">
@@ -1026,6 +1027,19 @@
             </div>
           </div>
           <div id="teacher-duels-list" class="space-y-2"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: BENEFICIOS POR NIVEL -->
+        <div id="teacher-pane-benefits" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">Beneficios por nivel (desde el nivel 11)</h4>
+              <p id="teacher-benefits-summary" class="text-xs text-stone-600"></p>
+            </div>
+            <select id="teacher-benefits-division" onchange="renderTeacherBenefits()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
+          </div>
+          <p class="text-[11px] text-stone-600">Cada beneficio se usa una sola vez y solo uno por examen. Marcalo como usado indicando el examen. «Verificadas» son las partidas que registró el servidor desde la v38 (las anteriores no cuentan). Si un alumno suma muchas «declaradas» sin que suban las «verificadas», sospechá.</p>
+          <div id="teacher-benefits-list" class="space-y-2"></div>
         </div>
 
         <!-- SUBPESTAÑA: MEDALLAS DE LOS ALUMNOS -->
@@ -1927,7 +1941,58 @@
       }
     }
 
+    // ===== Beneficios por nivel: artifacts/{appId}/public/data/benefits/{clave del alumno} =====
+    // Los marca el docente (usados); el alumno solo puede elegir a su compañero para los niveles 18 a 20.
+    let remoteBenefits = [];
+    let unsubBenefits = null;
+    let unsubMyBenefit = null;
+    function benefitRef(key) {
+      return doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "benefits", key);
+    }
+    function startBenefitsWatch() {
+      if (unsubBenefits || !cloudReady || !firebaseDb) return;
+      unsubBenefits = onSnapshot(getPublicCollectionRef("benefits"), snapshot => {
+        remoteBenefits = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (typeof window.onCloudBenefitsUpdated === "function") window.onCloudBenefitsUpdated(remoteBenefits);
+      }, err => console.error("Error leyendo beneficios:", err));
+    }
+    function stopBenefitsWatch() {
+      if (unsubBenefits) unsubBenefits();
+      unsubBenefits = null;
+    }
+    function watchMyBenefits(name, callback) {
+      if (unsubMyBenefit) { unsubMyBenefit(); unsubMyBenefit = null; }
+      if (!name || typeof callback !== "function" || !cloudReady || !firebaseDb) return;
+      const key = medalDocKey(name);
+      if (!key) return;
+      unsubMyBenefit = onSnapshot(benefitRef(key), snap => callback(snap.exists() ? snap.data() : null), () => callback(null));
+    }
+    async function saveCompanion(name, division, level, companion) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      const key = medalDocKey(name);
+      if (!key) return false;
+      try {
+        await setDoc(benefitRef(key), { playerName: String(name), division: String(division || ""), companion: { [String(level)]: String(companion || "") } }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando el compañero:", err);
+        return false;
+      }
+    }
+    async function teacherSaveBenefits(key, data) {
+      if (!cloudReady || !currentUser || !firebaseDb || !key) return false;
+      try {
+        await setDoc(benefitRef(key), { ...data, updatedAt: new Date().toISOString() });
+        return true;
+      } catch (err) {
+        console.error("Error guardando beneficios:", err);
+        return false;
+      }
+    }
+
     window.__cloudBridge = {
+      getRemoteBenefits: () => remoteBenefits.slice(),
+      startBenefitsWatch, stopBenefitsWatch, watchMyBenefits, saveCompanion, teacherSaveBenefits,
       getRemoteMedals: () => remoteMedals.slice(),
       getRemoteDuels: () => remoteDuels.slice(),
       startMedalsWatch, stopMedalsWatch, startDuelsWatch, stopDuelsWatch,
@@ -6099,6 +6164,7 @@
             ${LEVELS.map((lv, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-stone-100 ${i + 1 === info.level ? "font-extrabold bg-amber-50 rounded px-1" : ""}"><span class="min-w-0 truncate"><span class="inline-block w-5 text-center">${lv.sym}</span> <b>${i + 1}</b> · ${escapeHtml(lv.title)}${i + 1 === info.level ? " ← vos" : ""}</span><span class="shrink-0 font-bold" style="color:${lv.ring}">${lv.xp} XP</span></div>`).join("")}
           </div>
         </details>
+        <div id="profile-benefits">${editable ? profileBenefitsHtml(name, info, true) : ""}</div>
         <div>
           <div class="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
           <div class="flex flex-wrap gap-1.5">${showcase}</div>
@@ -6122,6 +6188,7 @@
         </details>
       </div>`;
       card.classList.remove("hidden");
+      if (editable && getStudentSession()) ensureMyBenefitsWatch(name);
     }
 
     function toggleAvatarPicker() {
@@ -6766,7 +6833,7 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
-    const TEACHER_TABS = ["live", "history", "medals", "duels", "students", "roster", "availability", "format", "cleanup"];
+    const TEACHER_TABS = ["live", "history", "medals", "benefits", "duels", "students", "roster", "availability", "format", "cleanup"];
 
     function switchTeacherTab(tabName) {
       if (!TEACHER_TABS.includes(tabName)) tabName = "live";
@@ -6781,7 +6848,8 @@
       });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (tabName === "medals" || tabName === "cleanup") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (tabName === "medals" || tabName === "cleanup" || tabName === "benefits") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "benefits") watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "cleanup") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
       if (tabName === "live") syncRoomCodeUI();
@@ -6789,6 +6857,7 @@
       else if (tabName === "roster") renderRosterEditor();
       else if (tabName === "availability") renderAvailabilityEditor();
       else if (tabName === "medals") renderTeacherMedals();
+      else if (tabName === "benefits") renderTeacherBenefits();
       else if (tabName === "duels") renderTeacherDuels();
       else if (tabName === "students") loadStudentsList();
       else if (tabName === "cleanup") initCleanupTab();
@@ -7045,8 +7114,178 @@
       if (watcher && typeof watcher.stopDuelsWatch === "function") {
         watcher.stopDuelsWatch();
         watcher.stopMedalsWatch();
+        if (typeof watcher.stopBenefitsWatch === "function") watcher.stopBenefitsWatch();
       }
     }
+
+    // ==================== BENEFICIOS POR NIVEL ====================
+    const BENEFITS = [
+      { level: 11, icon: "♟️", name: "Estratega", text: "Prioridad para elegir grupo o tema en trabajos grupales", friend: "" },
+      { level: 12, icon: "🕊️", name: "Embajador", text: "Prórroga de entrega de la guía manuscrita (1 vez, sin descuento)", friend: "" },
+      { level: 13, icon: "🏛️", name: "Cónsul", text: "Revisión previa de la guía antes de la fecha límite", friend: "" },
+      { level: 14, icon: "📯", name: "Tribuno", text: "Descarte de 1 opción incorrecta o pista conceptual en el examen", friend: "" },
+      { level: 15, icon: "🔮", name: "Oráculo", text: "Escudo de 1 fecha/nombre clave visado + 10 min extra en el examen", friend: "" },
+      { level: 16, icon: "🎓", name: "Catedrático", text: "+0,50 puntos en el examen escrito", friend: "" },
+      { level: 17, icon: "🦉", name: "Sabio", text: "+1,00 punto en el examen escrito", friend: "" },
+      { level: 18, icon: "🌟", name: "Leyenda", text: "+1,00 punto en el examen escrito", friend: "+0,50 puntos" },
+      { level: 19, icon: "⚡", name: "Titán", text: "+1,50 puntos en el examen escrito", friend: "+1,00 punto" },
+      { level: 20, icon: "👑", name: "Inmortal", text: "+2,00 puntos en el examen escrito + Cuadro de Honor", friend: "+1,50 puntos" }
+    ];
+    const BENEFIT_MIN_LEVEL = 11;
+
+    function benefitFormatDate(iso) {
+      const d = new Date(iso);
+      return isNaN(d) ? "" : d.toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    // ----- Vista del alumno (dentro de su perfil) -----
+    function ensureMyBenefitsWatch(name) {
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.watchMyBenefits !== "function" || !cloud.isReady || !cloud.isReady()) return;
+      if (state.benefitsWatchName === name) return;
+      state.benefitsWatchName = name;
+      cloud.watchMyBenefits(name, data => {
+        state.myBenefits = data || null;
+        const modal = document.getElementById("modal-medals");
+        if (modal && !modal.classList.contains("hidden")) renderBenefitsInProfile(name);
+      });
+    }
+
+    function profileBenefitsHtml(name, info, editable) {
+      const data = state.myBenefits || {};
+      const used = data.used || {};
+      const companion = data.companion || {};
+      const student = getStudentSession();
+      const year = student ? studentYearOf(student.division) : "";
+      const rosters = getRosters();
+      const mates = [];
+      (DIVISIONS_BY_YEAR[year] || []).forEach(div => (rosters[div] || []).forEach(n => { if (idTokens(n) !== idTokens(name)) mates.push(n); }));
+      mates.sort((a, b) => a.localeCompare(b, "es"));
+      const rows = BENEFITS.map(b => {
+        const u = used[b.level];
+        const unlocked = info.level >= b.level;
+        let status;
+        if (u) status = `<span class="font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span>`;
+        else if (unlocked) status = '<span class="font-bold text-emerald-700">🟢 Disponible: avisale a tu docente antes del examen</span>';
+        else status = `<span class="font-bold text-stone-500">🔒 Nivel ${b.level}</span>`;
+        let friend = "";
+        if (b.friend && (unlocked || u)) {
+          const chosen = (u && u.companion) || companion[b.level] || "";
+          if (u) friend = `<div class="mt-1 text-[11px] text-stone-700">Bono para tu compañero (${b.friend}): <b>${escapeHtml(chosen || "sin elegir")}</b></div>`;
+          else if (editable) friend = `<div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-700"><span>Bono para un compañero (${b.friend}):</span><select onchange="chooseBenefitCompanion(${b.level}, this.value)" class="max-w-full px-2 py-1 rounded-lg border border-stone-300 bg-white text-[11px]"><option value="">-- Elegí a tu compañero --</option>${mates.map(n => `<option value="${escapeHtml(n)}" ${n === chosen ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}</select></div>`;
+        }
+        return `<div class="py-1.5 border-b border-stone-100 ${unlocked || u ? "" : "opacity-60"}"><div class="flex items-start gap-2"><span class="text-xl leading-none">${b.icon}</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-stone-900">Nivel ${b.level} · ${escapeHtml(b.name)}</div><div class="text-[11px] text-stone-700 leading-snug">${escapeHtml(b.text)}</div><div class="text-[11px] mt-0.5">${status}</div>${friend}</div></div></div>`;
+      }).join("");
+      return `<details class="rounded-xl bg-white border border-stone-200 p-2.5" ${info.level >= BENEFIT_MIN_LEVEL ? "open" : ""}>
+        <summary class="text-xs font-bold text-stone-800 cursor-pointer">🎁 Beneficios por nivel (desde el nivel ${BENEFIT_MIN_LEVEL})</summary>
+        <p class="text-[11px] text-stone-600 mt-1.5">Cada beneficio se usa <b>una sola vez</b> y <b>solo uno por examen</b>. Lo registra tu docente.</p>
+        <div class="mt-1">${rows}</div>
+      </details>`;
+    }
+
+    function renderBenefitsInProfile(name) {
+      const host = document.getElementById("profile-benefits");
+      if (!host) return;
+      const profile = getMedalProfile(loadMedalStore(), name);
+      host.innerHTML = profileBenefitsHtml(name, levelInfo(profileXpRounded(profile)), canEditProfile(name));
+    }
+
+    async function chooseBenefitCompanion(level, companion) {
+      const student = getStudentSession();
+      const cloud = window.__cloudBridge;
+      if (!student || !cloud || typeof cloud.saveCompanion !== "function") return;
+      const ok = await cloud.saveCompanion(student.name, student.division, level, companion);
+      if (!ok) window.alert("No se pudo guardar. Revisá la conexión e intentá de nuevo.");
+      else playSound("click");
+    }
+
+    // ----- Vista del docente -----
+    function teacherBenefitRows() {
+      const cloud = window.__cloudBridge;
+      const medals = cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [];
+      const benefits = cloud && typeof cloud.getRemoteBenefits === "function" ? cloud.getRemoteBenefits() : [];
+      const attempts = cloud && typeof cloud.getRemoteAttempts === "function" ? cloud.getRemoteAttempts() : [];
+      const bById = new Map(benefits.map(b => [b.id, b]));
+      const verified = new Map();
+      attempts.forEach(a => {
+        if (!a || !a.serverScored || a.isGroup || a.isOutsider) return;
+        verified.set(a.playerName, (verified.get(a.playerName) || 0) + 1);
+      });
+      const rows = new Map();
+      medals.forEach(m => {
+        if (!m || !m.id) return;
+        const level = levelInfo(profileXpRounded({ earned: m.earned || {}, stats: m.stats || {} })).level;
+        const b = bById.get(m.id) || {};
+        const hasUsed = Object.keys(b.used || {}).length > 0;
+        if (level < BENEFIT_MIN_LEVEL && !hasUsed) return;
+        rows.set(m.id, { id: m.id, name: m.playerName || "Alumno", division: m.division || "Sin división", level, xp: profileXpRounded({ earned: m.earned || {}, stats: m.stats || {} }), games: Number(m.stats && m.stats.games) || 0, verified: verified.get(m.playerName) || 0, used: b.used || {}, companion: b.companion || {} });
+      });
+      return Array.from(rows.values());
+    }
+
+    function renderTeacherBenefits() {
+      const list = document.getElementById("teacher-benefits-list");
+      const select = document.getElementById("teacher-benefits-division");
+      const summary = document.getElementById("teacher-benefits-summary");
+      if (!list || !select || !summary) return;
+      const all = teacherBenefitRows();
+      const divisions = Array.from(new Set(all.map(r => r.division))).sort((a, b) => a.localeCompare(b, "es"));
+      const previous = select.value || "ALL";
+      select.innerHTML = '<option value="ALL">Todas las divisiones</option>' + divisions.map(d => `<option value="${escapeHtml(d)}" ${d === previous ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
+      const chosen = divisions.includes(previous) ? previous : "ALL";
+      select.value = chosen;
+      const rows = all.filter(r => chosen === "ALL" || r.division === chosen).sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, "es"));
+      summary.textContent = rows.length === 0 ? "Todavía ningún alumno llegó al nivel " + BENEFIT_MIN_LEVEL + "." : rows.length + (rows.length === 1 ? " alumno" : " alumnos") + " con beneficios disponibles";
+      list.innerHTML = rows.map(r => {
+        const info = levelInfo(r.xp);
+        const items = BENEFITS.filter(b => r.level >= b.level || r.used[b.level]).map(b => {
+          const u = r.used[b.level];
+          const chosenMate = (u && u.companion) || r.companion[b.level] || "";
+          const friend = b.friend ? `<div class="text-[11px] text-stone-700">Compañero (${b.friend}): <b>${escapeHtml(chosenMate || "sin elegir")}</b></div>` : "";
+          const action = u
+            ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[10px] font-bold cursor-pointer">Deshacer</button>`
+            : `<button type="button" onclick="teacherMarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">Marcar como usado</button>`;
+          return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
+        }).join("");
+        const suspicious = false;
+        return `<div class="p-3 rounded-xl bg-white border border-stone-200"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(r.name)}</div><div class="text-[11px] text-stone-500">${escapeHtml(r.division)}</div></div><div class="text-right text-[11px]"><div class="font-extrabold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${r.xp} XP</div><div class="${suspicious ? "text-red-700 font-bold" : "text-stone-600"}">Partidas declaradas: ${r.games} · verificadas: ${r.verified}${suspicious ? " ⚠️" : ""}</div></div></div>${items}</div>`;
+      }).join("");
+    }
+
+    function benefitExamKey(text) {
+      return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    async function teacherMarkBenefit(rowId, level) {
+      const cloud = window.__cloudBridge;
+      const row = teacherBenefitRows().find(r => r.id === rowId);
+      if (!cloud || !row) return;
+      const b = BENEFITS.find(x => x.level === level);
+      const exam = (window.prompt("¿En qué examen o instancia lo usa " + row.name + "?\n(" + b.name + ": " + b.text + ")\nEjemplo: Examen 3.er trimestre") || "").trim();
+      if (!exam) return;
+      const examKey = benefitExamKey(exam);
+      const clash = Object.entries(row.used).find(([lv, u]) => benefitExamKey(u.exam) === examKey);
+      if (clash) { window.alert("Ese alumno ya usó otro beneficio (nivel " + clash[0] + ") en «" + exam + "». Solo se permite uno por examen."); return; }
+      const used = { ...row.used, [level]: { at: new Date().toISOString(), exam, companion: String(row.companion[level] || "") } };
+      const ok = await cloud.teacherSaveBenefits(rowId, { playerName: row.name, division: row.division, companion: row.companion, used });
+      if (!ok) window.alert("No se pudo guardar. Revisá la conexión e intentá de nuevo.");
+      else playSound("click");
+    }
+
+    async function teacherUnmarkBenefit(rowId, level) {
+      const cloud = window.__cloudBridge;
+      const row = teacherBenefitRows().find(r => r.id === rowId);
+      if (!cloud || !row || !row.used[level]) return;
+      if (!window.confirm("¿Deshacer el uso del beneficio de nivel " + level + " de " + row.name + "?")) return;
+      const used = { ...row.used };
+      delete used[level];
+      const ok = await cloud.teacherSaveBenefits(rowId, { playerName: row.name, division: row.division, companion: row.companion, used });
+      if (!ok) window.alert("No se pudo guardar. Revisá la conexión e intentá de nuevo.");
+    }
+
+    window.onCloudBenefitsUpdated = function() {
+      if (state.teacherUnlocked && state.teacherActiveTab === "benefits") renderTeacherBenefits();
+    };
 
     function renderTeacherMedals() {
       const list = document.getElementById("teacher-medals-list");
@@ -7125,6 +7364,7 @@
 
     window.onCloudMedalsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "medals") renderTeacherMedals();
+      if (state.teacherUnlocked && state.teacherActiveTab === "benefits") renderTeacherBenefits();
       if (state.teacherUnlocked && state.teacherActiveTab === "cleanup") renderCleanup();
     };
 
