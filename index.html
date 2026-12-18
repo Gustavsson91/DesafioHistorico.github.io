@@ -141,14 +141,18 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+    /* Si ya hay una portada guardada, no se muestra ni un instante la ilustración por defecto. */
+    html.hero-custom #home-hero-svg { display: none !important; }
   </style>
   <script>
+    try { if (localStorage.getItem("desafio_historico_gnq_hero_img_v1")) document.documentElement.classList.add("hero-custom"); } catch (e) {}
     // Definición temprana para evitar ReferenceError si el navegador evalúa onerror antes de cargar el script inferior
     function handleHeroImageError() {
       const img = document.getElementById("home-hero-img");
       const svgBox = document.getElementById("home-hero-svg");
       if (img) img.classList.add("hidden");
       if (svgBox) svgBox.classList.remove("hidden");
+      document.documentElement.classList.remove("hero-custom");
     }
   </script>
 </head>
@@ -171,6 +175,7 @@
           </div>
         </div>
       </div>
+      <button id="btn-top-sound" type="button" onclick="toggleSound()" aria-label="Activar o silenciar el sonido" title="Sonido" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🔊</button>
     </div>
   </header>
 
@@ -190,6 +195,10 @@
               class="hidden w-full h-full object-cover sepia-[.18] contrast-[1.03]"
               onerror="handleHeroImageError()"
             />
+            <script>
+              // Carga inmediata de la portada guardada (antes de que termine de cargar la página).
+              try { const u = localStorage.getItem("desafio_historico_gnq_hero_img_v1"); const i = document.getElementById("home-hero-img"); if (u && i) { i.src = u; i.classList.remove("hidden"); } } catch (e) {}
+            </script>
             <!-- Ilustración SVG de archivo histórico por defecto (nítida y adaptable) -->
             <div id="home-hero-svg" class="w-full h-full flex items-center justify-center">
               <svg viewBox="0 0 900 280" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración histórica de archivo">
@@ -2106,6 +2115,7 @@
       teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
       teacherGetStudentKey: uid => teacherStudentsCall("teacherGetStudentKey", { uid }),
       teacherResetStudent: uid => teacherStudentsCall("teacherResetStudent", { uid }),
+      teacherLogoutStudent: uid => teacherStudentsCall("teacherLogoutStudent", { uid }),
       studentUidFor,
       getRemoteLiveSessions: () => remoteLiveSessions.slice(),
       syncLiveSession: syncLiveSessionToCloud,
@@ -2204,7 +2214,9 @@
     let activeRoomStartAt = 0;
     let activeRoomResults = null;  // resultados publicados por el docente: { code, shownAt, rows: [{n, d, s, c, t}] }
     let activeRoomConfig = null;   // { mode, count, topics: { "3° Año": [..]|null, "4° Año": [..]|null } }
+    const SOUND_MUTED_KEY = "desafio_historico_gnq_sound_muted_v1";
     let soundEnabled = true;
+    try { if (localStorage.getItem(SOUND_MUTED_KEY) === "1") soundEnabled = false; } catch (e) {}
     let soundProfile = "archive"; // "archive" | "classic" | "soft"
     let audioCtx = null;
 
@@ -2359,6 +2371,7 @@
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
+      try { if (soundEnabled) localStorage.removeItem(SOUND_MUTED_KEY); else localStorage.setItem(SOUND_MUTED_KEY, "1"); } catch (e) {}
       syncSoundButtonsUI();
       if (soundEnabled) {
         playSound("click");
@@ -2373,6 +2386,12 @@
       const profileSel = document.getElementById("sound-profile-select");
       if (profileSel && profileSel.value !== soundProfile) {
         profileSel.value = soundProfile;
+      }
+      const topBtn = document.getElementById("btn-top-sound");
+      if (topBtn) {
+        topBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        topBtn.title = soundEnabled ? "Silenciar el sonido" : "Activar el sonido";
+        topBtn.classList.toggle("opacity-60", !soundEnabled);
       }
       const footerIcon = document.getElementById("footer-sound-icon");
       const footerLabel = document.getElementById("footer-sound-label");
@@ -3619,6 +3638,14 @@
 
     async function studentLogoutUI() {
       const cloud = window.__cloudBridge;
+      // Antes de cerrar sesión se desactivan los avisos de este dispositivo (si no, seguirían llegando a nombre de este alumno).
+      try {
+        const sub = await pushCurrentSubscription();
+        if (sub) {
+          if (cloud && typeof cloud.pushUnregister === "function") { try { await cloud.pushUnregister({ endpoint: sub.endpoint }); } catch (e) {} }
+          await sub.unsubscribe();
+        }
+      } catch (e) {}
       if (cloud && typeof cloud.studentLogout === "function") await cloud.studentLogout();
       // Al cerrar sesión se olvidan las claves de año: la próxima persona que use el dispositivo tiene que ingresarla.
       try { sessionStorage.removeItem(YEAR_KEYS_STORAGE); localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}
@@ -7605,6 +7632,7 @@
           : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 text-[10px] font-bold">Sin activar</span>';
         const actions = r.claimed
           ? `<button type="button" onclick="showStudentKey('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">${shown ? "🙈 Ocultar" : "👁️ Ver clave"}</button>
+             <button type="button" onclick="logoutStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">⏏ Cerrar sesión</button>
              <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar</button>`
           : "";
         return `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
@@ -7627,6 +7655,15 @@
           setTimeout(() => { delete studentKeyShown[uid]; renderStudentsList(); }, 30000); // se oculta sola
         }
       } catch (e) { console.error(e); }
+    }
+
+    async function logoutStudentAccount(uid) {
+      const s = studentsCache.find(x => x.uid === uid);
+      if (!s || !confirm(`¿Cerrar la sesión de ${s.name} en todos sus dispositivos? Conserva su clave y tendrá que volver a ingresar. También deja de recibir avisos.`)) return;
+      try {
+        const res = await window.__cloudBridge.teacherLogoutStudent(uid);
+        alert(res && res.ok ? "Listo. La sesión de " + s.name + " se cierra en sus dispositivos (puede demorar hasta una hora o hasta que abra la app)." : "No se pudo cerrar la sesión.");
+      } catch (e) { console.error(e); alert("No se pudo cerrar la sesión."); }
     }
 
     async function resetStudentAccount(uid) {
@@ -8386,13 +8423,15 @@
       if (!img || !svgBox) return;
 
       if (cleanUrl) {
-        img.src = cleanUrl;
+        if (img.getAttribute("src") !== cleanUrl) img.src = cleanUrl;
         img.classList.remove("hidden");
         svgBox.classList.add("hidden");
+        document.documentElement.classList.add("hero-custom");
       } else {
         img.removeAttribute("src");
         img.classList.add("hidden");
         svgBox.classList.remove("hidden");
+        document.documentElement.classList.remove("hero-custom");
       }
     }
 
