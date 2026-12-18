@@ -6330,9 +6330,13 @@
     const DAILY_LIMITS = { challenge: 2, blitz: 1, review: 5, duel: 2 };
     const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
+    // XP por medalla según dificultad (igual que en el servidor): fáciles 20, medias 40, el resto 60.
+    const MEDAL_XP_EASY = ["first", "allround", "duelist", "reviewstreak5", "review5"];
+    const MEDAL_XP_MID = ["perfect", "streak5", "lightning", "blitzer", "survivor", "expert", "explorer", "duelwin", "reviewperfect", "constant3", "games10", "reviewdays5", "chronicler", "fixer50"];
+    function medalXp(id) { return MEDAL_XP_EASY.includes(id) ? 20 : MEDAL_XP_MID.includes(id) ? 40 : XP_RULES.medal; }
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
-      const medals = profile && profile.earned ? Object.keys(profile.earned).length : 0;
+      const medalsPts = profile && profile.earned ? Object.keys(profile.earned).reduce((a, id) => a + medalXp(id), 0) : 0;
       const reviewCorrect = Math.min(Number(st.reviewCorrect) || 0, Number(st.correctTotal) || 0);
       const reviewGames = Math.min(Number(st.reviewGames) || 0, Number(st.games) || 0);
       const reviewXp = typeof st.reviewXp === "number" ? st.reviewXp
@@ -6343,7 +6347,7 @@
         + (Array.isArray(st.days) ? st.days.length : 0) * XP_RULES.day
         + (Array.isArray(st.duelWins) ? st.duelWins.length : 0) * XP_RULES.duelWin
         + (Array.isArray(st.bonusDays) ? st.bonusDays.length : 0) * XP_RULES.bonus
-        + medals * XP_RULES.medal
+        + medalsPts
         - (Number(st.lowGames) || 0) * XP_RULES.lowPenalty
         - (Array.isArray(st.duelLosses) ? st.duelLosses.length : 0) * XP_RULES.duelLoss);
     }
@@ -6604,7 +6608,7 @@
         ${tile(st.games, "partidas jugadas")}
         ${tile(st.correctTotal, "respuestas correctas")}
         ${tile((streak.current || 0) + " 🔥", "días de clase seguidos")}
-        ${tile(streak.best, "mejor racha")}
+        ${tile(streak.best, "mejor racha de días")}
         <div class="col-span-2">${tile((st.duelWins || []).length + " – " + (st.duelLosses || []).length, "duelos ganados – perdidos")}</div>
       </div>`;
       if (!all.t) html += '<p class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">' + (st.games > 0 ? "Tus partidas anteriores no guardaron el detalle de cada respuesta, por eso todavía no se puede calcular el %. Se arma desde tu próxima partida: jugá una y volvé a mirar." : "Estas estadísticas se arman con tus próximas partidas. Jugá una y volvé a mirar.") + '</p>';
@@ -6737,7 +6741,7 @@
               <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
               <tr><td class="py-1">Tope diario de XP en Repaso</td><td class="text-right font-bold">—</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP por día</td></tr>
               <tr><td class="py-1">Cada día distinto que jugás</td><td class="text-right font-bold" colspan="2">${XP_RULES.day} XP</td></tr>
-              <tr><td class="py-1">Cada medalla ganada</td><td class="text-right font-bold" colspan="2">${XP_RULES.medal} XP</td></tr>
+              <tr><td class="py-1">Medalla fácil · media · difícil</td><td class="text-right font-bold" colspan="2">20 · 40 · ${XP_RULES.medal} XP</td></tr>
               <tr><td class="py-1">Cada duelo ganado</td><td class="text-right font-bold" colspan="2">${XP_RULES.duelWin} XP</td></tr>
               <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del puntaje máximo (no vale Repaso)</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.lowPenalty} XP</td></tr>
               <tr><td class="py-1">Duelo perdido</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.duelLoss} XP</td></tr>
