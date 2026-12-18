@@ -1,7 +1,7 @@
 // Service worker de Desafío Histórico.
 // Guarda la app (y sus librerías) para que abra rápido y también sin conexión.
 // NUNCA guarda las llamadas a Firebase: las respuestas, el ranking y los duelos siempre vienen del servidor.
-const CACHE = "desafio-historico-v47";
+const CACHE = "desafio-historico-v48";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./logo.png", "./favicon-32.png"];
 // Librerías y tipografías que se guardan la primera vez que se usan.
 const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -58,5 +58,30 @@ self.addEventListener("fetch", event => {
         return cached || network;
       })
     )
+  );
+});
+
+// ----- Avisos (notificaciones push) -----
+self.addEventListener("push", event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
+  const title = data.title || "Desafío Histórico";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || "",
+    icon: "./icon-192.png",
+    badge: "./favicon-32.png",
+    tag: data.tag || "desafio",
+    data: { url: data.url || "./" }
+  }));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "./";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
+      for (const client of list) { if ("focus" in client) return client.focus(); }
+      return self.clients.openWindow(target);
+    })
   );
 });
