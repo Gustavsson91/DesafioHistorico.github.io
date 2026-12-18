@@ -179,6 +179,7 @@
     <!-- PASO 1: Selección de curso o acceso Outsider -->
     <section id="view-step1" class="space-y-5 sm:space-y-8">
       <div id="room-banner-1" class="hidden max-w-3xl mx-auto"></div>
+      <div id="duel-banner-1" class="hidden max-w-3xl mx-auto space-y-2"></div>
       <!-- Ilustración / imagen de portada en el inicio -->
       <div class="max-w-3xl mx-auto">
         <div class="card-archival rounded-2xl p-2 sm:p-3 overflow-hidden">
@@ -367,6 +368,7 @@
       </div>
       <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
       <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
+      <div id="duel-banner-2" class="hidden max-w-xl mx-auto space-y-2"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
@@ -548,16 +550,13 @@
         </div>
       </div>
       <div id="duel-panel" class="hidden p-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50/60 space-y-3">
-        <div class="text-xs font-bold text-indigo-950 uppercase tracking-wide">🤺 Duelo 1 vs 1</div>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="duel-role-create" type="button" onclick="setDuelRole('create')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Quiero retar a alguien</button>
-          <button id="duel-role-join" type="button" onclick="setDuelRole('join')" class="px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer">Tengo un código</button>
+        <div class="text-xs font-bold text-indigo-950 uppercase tracking-wide">⚔️ Retar a un compañero</div>
+        <p class="text-xs text-stone-700">Elegí a quién retar (de tu año, de cualquier curso) y el eje. Jugás vos ahora; a tu rival le aparece que fue retado y juega cuando quiera, no hace falta que sea al mismo tiempo. Gana quien sume más puntos.</p>
+        <div>
+          <label for="duel-opponent" class="block text-xs font-semibold text-indigo-950 mb-1">🤺 Rival</label>
+          <select id="duel-opponent" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-indigo-300 bg-white text-sm"></select>
         </div>
-        <p id="duel-role-help" class="text-xs text-stone-700"></p>
-        <div id="duel-join-wrap" class="hidden">
-          <label for="duel-code-input" class="block text-xs font-semibold text-indigo-950 mb-1">🔑 Código del duelo</label>
-          <input id="duel-code-input" type="text" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="Ej. K7M2P" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-sm font-typewriter font-bold tracking-widest uppercase" />
-        </div>
+        <div id="duel-my-list" class="space-y-2"></div>
       </div>
       <p id="step3-error" class="text-xs text-red-700 font-medium hidden"></p>
       <p id="identity-correction-msg" class="text-xs text-amber-900 font-semibold hidden"></p>
@@ -803,6 +802,14 @@
         <h3 id="lm-title" class="font-display text-lg font-bold text-stone-900">👤 Ingresar</h3>
         <button type="button" onclick="closeStudentLoginModal()" class="text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">✕ Cerrar</button>
       </div>
+      <div id="lm-keystep" class="hidden space-y-2">
+        <label for="lm-yearkey" class="block text-xs font-semibold text-stone-700">🔑 Clave de tu año</label>
+        <p class="text-[11px] text-stone-600">Tu docente te dio una clave para tu año (3° o 4°). Escribila para ver la lista de tu curso.</p>
+        <input id="lm-yearkey" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Clave del año" onkeydown="if(event.key==='Enter'){submitYearKey()}" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm uppercase tracking-widest" />
+        <p id="lm-keymsg" class="hidden text-xs font-semibold text-red-700"></p>
+        <button type="button" onclick="submitYearKey()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Continuar</button>
+      </div>
+      <div id="lm-main" class="space-y-3">
       <div>
         <label for="lm-division" class="block text-xs font-semibold text-stone-700 mb-1">División</label>
         <select id="lm-division" onchange="fillLoginNames()" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm"></select>
@@ -818,6 +825,8 @@
       <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
       <p id="lm-msg" class="hidden text-xs font-semibold text-red-700"></p>
       <button type="button" id="lm-btn" onclick="doStudentLoginModal()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
+      <button type="button" onclick="showYearKeyStep()" class="w-full text-[11px] font-semibold text-stone-500 hover:text-stone-800 cursor-pointer underline">Usar la clave de otro año</button>
+      </div>
     </div>
   </div>
 
@@ -1204,7 +1213,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
 
     let firebaseApp = null;
@@ -1800,6 +1809,43 @@
       }
     }
 
+    // Reto asincrónico: el retador crea el duelo con el rival ya asignado (sin código) y el rival juega cuando quiera.
+    async function duelCreateChallenge(info, opponent, meta, specs) {
+      if (!cloudReady || !currentUser || !firebaseDb) return { ok: false, reason: "offline" };
+      try {
+        const opponentUid = await studentUidFor(opponent.name, opponent.division);
+        const code = "R" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+        const guest = {
+          uid: opponentUid, name: String(opponent.name), division: String(opponent.division || ""),
+          score: 0, correct: 0, answered: 0, lives: 3, finished: false, abandoned: false, started: false, seen: false, beat: 0
+        };
+        const host = { ...duelPlayerFrom(info), seen: false };
+        const data = {
+          code, async: true, status: "challenged",
+          year: meta.year, topic: meta.topic, specs,
+          createdAt: Date.now(),
+          players: [currentUser.uid, opponentUid],
+          host, guest
+        };
+        await setDoc(duelDocRef(code), data);
+        return { ok: true, code, data };
+      } catch (err) {
+        console.error("Error creando el reto:", err);
+        return { ok: false, reason: "error" };
+      }
+    }
+
+    let unsubMyDuels = null;
+    function watchMyDuels(callback) {
+      if (unsubMyDuels) { unsubMyDuels(); unsubMyDuels = null; }
+      if (!callback || !cloudReady || !firebaseDb || !currentUser) return;
+      unsubMyDuels = onSnapshot(
+        query(getPublicCollectionRef("duels"), where("players", "array-contains", currentUser.uid)),
+        snapshot => callback(snapshot.docs.map(d => ({ id: d.id, ...d.data() }))),
+        err => console.error("Error leyendo mis duelos:", err)
+      );
+    }
+
     function duelWatch(code, callback) {
       if (!cloudReady || !firebaseDb) return () => {};
       return onSnapshot(duelDocRef(code), snap => callback(snap.exists() ? snap.data() : null), err => {
@@ -1934,6 +1980,8 @@
       saveMedalProfile,
       fetchProfiles,
       duelCreate,
+      duelCreateChallenge,
+      watchMyDuels,
       duelJoin,
       duelWatch,
       duelUpdateMine,
@@ -2826,38 +2874,38 @@
       goStep3();
     }
 
-    function setDuelRole(role) {
-      state.duelRole = role === "join" ? "join" : "create";
-      const isJoin = state.duelRole === "join";
-      const on = "border-indigo-700 bg-indigo-700 text-white";
-      const off = "border-indigo-300 bg-white text-indigo-950 hover:bg-indigo-100";
-      const btnCreate = document.getElementById("duel-role-create");
-      const btnJoin = document.getElementById("duel-role-join");
-      if (btnCreate) btnCreate.className = "px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer " + (isJoin ? off : on);
-      if (btnJoin) btnJoin.className = "px-3 py-2.5 rounded-xl border text-sm font-bold cursor-pointer " + (isJoin ? on : off);
-      document.getElementById("duel-join-wrap")?.classList.toggle("hidden", !isJoin);
-      document.getElementById("topic-col-wrap")?.classList.toggle("hidden", isJoin);
-      const help = document.getElementById("duel-role-help");
-      if (help) help.textContent = isJoin
-        ? "Elegí tu nombre, ingresá el código que te pasó tu rival y tocá el botón de abajo. Vas a jugar el curso y el eje que eligió él."
-        : "Elegí tu nombre y el eje temático, y tocá el botón de abajo: te damos un código para pasarle a tu rival.";
-      const btn = document.getElementById("btn-start-game");
-      if (btn) btn.textContent = isJoin ? "Entrar al duelo →" : "Generar código del duelo →";
-    }
-
     function syncDuelStep3UI() {
       const on = Boolean(state.duelIntent);
       document.getElementById("duel-panel")?.classList.toggle("hidden", !on);
       if (on) {
+        state.duelRole = "create";
         const summary = document.getElementById("step3-summary-label");
-        if (summary) summary.textContent = (state.isOutsider ? "Outsider (" + state.selectedYear + ")" : state.selectedYear) + " · Duelo 1 vs 1";
+        if (summary) summary.textContent = (state.isOutsider ? "Invitado (" + state.selectedYear + ")" : state.selectedYear) + " · Duelo 1 vs 1";
         document.getElementById("room-code-step3-wrap")?.classList.add("hidden");
-        setDuelRole(state.duelRole || "create");
+        document.getElementById("topic-col-wrap")?.classList.remove("hidden");
+        fillDuelOpponents();
+        renderMyDuelsList();
+        const btn = document.getElementById("btn-start-game");
+        if (btn) btn.textContent = "Retar y jugar →";
       } else {
         document.getElementById("topic-col-wrap")?.classList.remove("hidden");
         const btn = document.getElementById("btn-start-game");
         if (btn) btn.textContent = "Comenzar partida →";
       }
+    }
+
+    // Rivales posibles: todos los alumnos del mismo año (cualquier curso), menos uno mismo.
+    function fillDuelOpponents() {
+      const sel = document.getElementById("duel-opponent");
+      if (!sel) return;
+      const me = getStudentSession();
+      const rosters = getRosters();
+      const divisions = DIVISIONS_BY_YEAR[state.selectedYear] || [];
+      const meTokens = me ? idTokens(me.name) : "";
+      sel.innerHTML = '<option value="">-- Elegí a quién retar --</option>' + divisions.map(div => {
+        const names = (rosters[div] || []).filter(n => idTokens(n) !== meTokens).slice().sort((a, b) => a.localeCompare(b, "es"));
+        return `<optgroup label="${escapeHtml(div)}">` + names.map(n => `<option value="${escapeHtml(div + "|" + n)}">${escapeHtml(n)}</option>`).join("") + "</optgroup>";
+      }).join("");
     }
 
     function generateDuelCode() {
@@ -2879,12 +2927,14 @@
     }
 
     function duelOpponentGone() {
+      if (state.duel && state.duel.data && state.duel.data.async) return false;
       const opp = getDuelOpponent();
       return Boolean(opp && !opp.finished && (opp.abandoned || duelOpponentStale()));
     }
 
     // ¿Ya respondió (o terminó / se fue) el rival la consigna actual? Permite avanzar juntos.
     function duelOpponentReady() {
+      if (state.duel && state.duel.data && state.duel.data.async) return true;
       const opp = getDuelOpponent();
       if (!opp) return true;
       return Boolean(opp.finished || opp.abandoned || Number(opp.answered) >= state.currentIndex + 1 || duelOpponentStale());
@@ -2899,77 +2949,187 @@
         playSound("wrong");
       };
       const cloud = window.__cloudBridge;
-      if (!cloud || !cloud.isReady() || typeof cloud.duelCreate !== "function") {
+      const me = getStudentSession();
+      if (!me) { fail("Para retar a alguien tenés que ingresar con tu clave."); return; }
+      if (!cloud || !cloud.isReady() || typeof cloud.duelCreateChallenge !== "function") {
         fail("El duelo necesita conexión con el servidor. Intentá de nuevo en unos segundos.");
         return;
       }
-      if (String(state.playerLabel || "").startsWith("Equipo (")) {
-        fail("El duelo es 1 vs 1: desactivá “Jugar en equipo” y elegí tu nombre.");
-        return;
-      }
+      if (dailyLimitReached("duel")) { fail("Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"); return; }
+      const picked = document.getElementById("duel-opponent")?.value || "";
+      if (!picked) { fail("Elegí a quién querés retar."); return; }
+      const sep = picked.indexOf("|");
+      const opponent = { division: picked.slice(0, sep), name: picked.slice(sep + 1) };
+      const open = sentPendingDuels();
+      if (open.length >= 3) { fail("Ya tenés 3 retos esperando respuesta. Esperá a que te jueguen alguno."); return; }
+      if (open.some(d => idTokens(d.guest.name) === idTokens(opponent.name))) { fail("Ya retaste a " + opponent.name + " y todavía no jugó."); return; }
+
       const btn = document.getElementById("btn-start-game");
       if (btn) btn.disabled = true;
       try {
-        const info = { name: state.playerLabel, division: state.divisionLabel };
-        if (state.duelRole === "join") {
-          const code = (document.getElementById("duel-code-input")?.value || "").trim().toUpperCase();
-          if (code.length !== 5) {
-            fail("Ingresá el código de 5 caracteres que te pasó tu rival.");
-            return;
-          }
-          const res = await cloud.duelJoin(code, info);
-          if (!res.ok) {
-            const reasons = {
-              notfound: "No existe un duelo con ese código. Revisalo con tu rival.",
-              full: "Ese duelo ya tiene dos jugadores.",
-              started: "Ese duelo ya empezó.",
-              self: "Ese duelo lo creaste vos: pasale el código a tu rival.",
-              offline: "El duelo necesita conexión con el servidor.",
-              error: "No se pudo entrar al duelo. Revisá tu conexión e intentá de nuevo."
-            };
-            fail(reasons[res.reason] || reasons.error);
-            return;
-          }
-          state.selectedYear = res.data.year || state.selectedYear;
-          state.topicLabel = res.data.topic || "Todos los ejes";
-          openDuelSession(code, "guest", res.data);
-        } else {
-          const chosenTopic = document.getElementById("topic-filter-select")?.value || "ALL";
-          const enabledTopics = getEnabledTopics(state.selectedYear);
-          let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
-          if (chosenTopic !== "ALL") pool = pool.filter(q => q.topic === chosenTopic);
-          if (pool.length < 4) {
-            fail("Hay muy pocas consignas para ese eje. Elegí “Todos los ejes” u otro eje.");
-            return;
-          }
-          const specs = shuffleArray(pool).slice(0, DUEL_QUESTION_COUNT).map(q => ({ id: q.id, type: q.type }));
-          const topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
-          let code = "";
-          let created = false;
-          for (let attempt = 0; attempt < 5 && !created; attempt += 1) {
-            code = generateDuelCode();
-            const res = await cloud.duelCreate(code, info, { year: state.selectedYear, topic: topicLabel }, specs);
-            if (res.ok) created = true;
-            else if (res.reason !== "exists") break;
-          }
-          if (!created) {
-            fail("No se pudo crear el duelo. Revisá tu conexión e intentá de nuevo.");
-            return;
-          }
-          state.topicLabel = topicLabel;
-          openDuelSession(code, "host", {
-            code,
-            status: "waiting",
-            year: state.selectedYear,
-            topic: topicLabel,
-            specs,
-            host: { name: info.name, division: info.division, score: 0, answered: 0, finished: false },
-            guest: null
-          });
+        const chosenTopic = document.getElementById("topic-filter-select")?.value || "ALL";
+        const enabledTopics = getEnabledTopics(state.selectedYear);
+        let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
+        if (chosenTopic !== "ALL") pool = pool.filter(q => q.topic === chosenTopic);
+        if (pool.length < 4) {
+          fail("Hay muy pocas consignas para ese eje. Elegí “Todos los ejes” u otro eje.");
+          return;
         }
+        const specs = shuffleArray(pool).slice(0, DUEL_QUESTION_COUNT).map(q => ({ id: q.id, type: q.type }));
+        const topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
+        const res = await cloud.duelCreateChallenge({ name: me.name, division: me.division }, opponent, { year: state.selectedYear, topic: topicLabel }, specs);
+        if (!res.ok) {
+          fail("No se pudo enviar el reto. Revisá tu conexión e intentá de nuevo.");
+          return;
+        }
+        state.topicLabel = topicLabel;
+        openDuelSession(res.code, "host", res.data);
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+
+    // ---- Retos asincrónicos: lista propia, avisos y resultados ----
+    function duelMyRole(d) {
+      const me = getStudentSession();
+      if (!me || !d || !d.host || !d.guest) return "";
+      if (d.host.uid === me.uid) return "host";
+      if (d.guest.uid === me.uid) return "guest";
+      return "";
+    }
+
+    function duelOutcomeFor(d) {
+      const role = duelMyRole(d);
+      if (!role) return null;
+      const r = describeDuelResult(d);
+      if (r.state !== "done") return null;
+      return { role, outcome: !r.winner ? "tie" : (r.winner === role ? "win" : "loss"), text: r.text };
+    }
+
+    function receivedPendingDuels() {
+      return (state.myDuels || []).filter(d => d && d.async && duelMyRole(d) === "guest" &&
+        d.host.finished && !d.host.abandoned && !d.guest.started && !d.guest.finished && !d.guest.abandoned &&
+        Date.now() - (Number(d.createdAt) || 0) < 7 * 86400000);
+    }
+
+    function sentPendingDuels() {
+      return (state.myDuels || []).filter(d => d && d.async && duelMyRole(d) === "host" &&
+        d.host.finished && !d.guest.finished && !d.guest.abandoned &&
+        Date.now() - (Number(d.createdAt) || 0) < 7 * 86400000);
+    }
+
+    function unseenDuelResults() {
+      return (state.myDuels || []).filter(d => {
+        if (!d || !d.async) return false;
+        const role = duelMyRole(d);
+        if (!role || d[role].seen) return false;
+        if (state.duel && state.duel.code === d.code) return false;
+        return duelOutcomeFor(d) !== null;
+      });
+    }
+
+    window.onCloudMyDuelsUpdated = function(rows) {
+      state.myDuels = Array.isArray(rows) ? rows : [];
+      const cloud = window.__cloudBridge;
+      // Limpieza de restos: reto propio sin terminar de enviar, o reto recibido empezado y abandonado (cuenta como perdido).
+      state.myDuels.forEach(d => {
+        if (!d || !d.async || !cloud) return;
+        const role = duelMyRole(d);
+        const local = state.duel && state.duel.code === d.code;
+        if (local || !role) return;
+        if (role === "host" && !d.host.finished && Date.now() - (Number(d.createdAt) || 0) > 60000) cloud.duelDelete(d.code);
+        if (role === "guest" && d.guest.started && !d.guest.finished && !d.guest.abandoned) cloud.duelUpdateMine(d.code, "guest", { abandoned: true });
+      });
+      renderDuelBanners();
+      if (state.duelIntent) renderMyDuelsList();
+    };
+
+    function renderDuelBanners() {
+      const b1 = document.getElementById("duel-banner-1");
+      const b2 = document.getElementById("duel-banner-2");
+      const logged = Boolean(getStudentSession());
+      const received = logged ? receivedPendingDuels() : [];
+      const results = logged ? unseenDuelResults() : [];
+      const html = received.map(d => `<div class="p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0"><div class="text-sm font-extrabold text-indigo-950">⚔️ ¡${escapeHtml(d.host.name)} te retó a un duelo!</div>
+          <div class="text-xs text-indigo-900">${escapeHtml(d.host.division)} · ${escapeHtml(d.topic || "Todos los ejes")} · 10 consignas</div></div>
+          <button type="button" onclick="playReceivedChallenge('${escapeHtml(d.code)}')" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-sm font-bold cursor-pointer">Jugar el reto</button>
+        </div>`).join("") + results.map(d => {
+        const o = duelOutcomeFor(d);
+        const rival = o.role === "host" ? d.guest : d.host;
+        const mine = Number(d[o.role].score) || 0, theirs = Number(rival.score) || 0;
+        const head = o.outcome === "win" ? "🏆 ¡Ganaste el duelo contra " : o.outcome === "loss" ? "Perdiste el duelo contra " : "🤝 Empataste el duelo con ";
+        return `<div class="p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-50 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0"><div class="text-sm font-extrabold text-amber-950">${head}${escapeHtml(rival.name)}!</div>
+          <div class="text-xs text-amber-900">Vos: ${mine} pts · ${escapeHtml(rival.name)}: ${theirs} pts${rival.abandoned && !rival.finished ? " (abandonó)" : ""}</div></div>
+          <button type="button" onclick="acknowledgeDuelResult('${escapeHtml(d.code)}')" class="shrink-0 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-bold cursor-pointer">Entendido</button>
+        </div>`;
+      }).join("");
+      [b1, b2].forEach(b => {
+        if (!b) return;
+        b.innerHTML = html;
+        b.classList.toggle("hidden", !html);
+      });
+    }
+
+    async function acknowledgeDuelResult(code) {
+      const d = (state.myDuels || []).find(x => x.code === code);
+      const o = d ? duelOutcomeFor(d) : null;
+      if (!o) return;
+      playSound("click");
+      const cloud = window.__cloudBridge;
+      d[o.role].seen = true; // se oculta ya; la nube lo confirma enseguida
+      renderDuelBanners();
+      if (cloud) cloud.duelUpdateMine(d.code, o.role, { seen: true });
+      try {
+        const medals = await registerDuelOutcomeForMedals(d.code, o.outcome);
+        if (medals && medals.length) renderNewMedals(medals, true);
+      } catch (e) { console.error("Error con las medallas:", e); }
+    }
+
+    function renderMyDuelsList() {
+      const wrap = document.getElementById("duel-my-list");
+      if (!wrap) return;
+      const rows = [];
+      receivedPendingDuels().forEach(d => rows.push(`<div class="p-2.5 rounded-xl bg-white border border-indigo-200 flex items-center justify-between gap-2 text-xs">
+        <span class="min-w-0 truncate"><b>${escapeHtml(d.host.name)}</b> te retó · ${escapeHtml(d.topic || "")}</span>
+        <button type="button" onclick="playReceivedChallenge('${escapeHtml(d.code)}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-700 text-white font-bold cursor-pointer">Jugar</button></div>`));
+      sentPendingDuels().forEach(d => rows.push(`<div class="p-2.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-700">⏳ Esperando que juegue <b>${escapeHtml(d.guest.name)}</b> (vos hiciste ${Number(d.host.score) || 0} pts)</div>`));
+      (state.myDuels || []).filter(d => d && d.async && duelOutcomeFor(d)).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0)).slice(0, 5).forEach(d => {
+        const o = duelOutcomeFor(d);
+        const rival = o.role === "host" ? d.guest : d.host;
+        const icon = o.outcome === "win" ? "🏆" : o.outcome === "loss" ? "❌" : "🤝";
+        rows.push(`<div class="p-2.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-700">${icon} vs <b>${escapeHtml(rival.name)}</b> · ${Number(d[o.role].score) || 0} a ${Number(rival.score) || 0}</div>`);
+      });
+      wrap.innerHTML = rows.length ? '<div class="text-[11px] font-bold uppercase tracking-wide text-indigo-950">Mis retos</div>' + rows.join("") : "";
+    }
+
+    async function playReceivedChallenge(code) {
+      const cloud = window.__cloudBridge;
+      const me = getStudentSession();
+      if (!me) { openStudentLoginModal(""); return; }
+      const d = (state.myDuels || []).find(x => x.code === code);
+      if (!d || !cloud) return;
+      const flash = text => {
+        const m = document.getElementById("availability-mode-msg");
+        if (m) { m.textContent = text; m.classList.remove("hidden"); }
+        else window.alert(text);
+      };
+      if (dailyLimitReached("duel")) { flash("Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"); return; }
+      if (!isModeAvailable("duel")) { flash("El Duelo fue inhabilitado por el docente."); return; }
+      if (!window.confirm("Una vez que empieces tenés que terminar el duelo: si salís antes, lo perdés. ¿Empezamos?")) return;
+      playSound("click");
+      state.selectedYear = d.year || state.selectedYear;
+      state.topicLabel = d.topic || "Todos los ejes";
+      state.selectedMode = "challenge";
+      state.duelIntent = true;
+      state.isOutsider = false;
+      state.outsiderData = null;
+      state.playerLabel = me.name;
+      state.divisionLabel = me.division;
+      pullMedalProfile(medalPlayerName());
+      await cloud.duelUpdateMine(d.code, "guest", { started: true, beat: Date.now() });
+      openDuelSession(d.code, "guest", d);
     }
 
     function openDuelSession(code, role, data) {
@@ -3008,7 +3168,7 @@
       if (!duel) return;
       document.getElementById("duel-lobby-code").textContent = duel.code;
       document.getElementById("duel-lobby-me").textContent = state.playerLabel;
-      document.getElementById("duel-lobby-code-box").classList.toggle("hidden", duel.role !== "host");
+      document.getElementById("duel-lobby-code-box").classList.toggle("hidden", duel.role !== "host" || Boolean(duel.data && duel.data.async));
       showOnlyView("view-duel-lobby");
       updateDuelLobbyUI();
     }
@@ -3020,7 +3180,10 @@
       document.getElementById("duel-lobby-opp").textContent = opp && opp.name ? opp.name + (opp.division ? " · " + opp.division : "") : "Esperando…";
       const title = document.getElementById("duel-lobby-title");
       const msg = document.getElementById("duel-lobby-message");
-      if (duel.starting) {
+      if (duel.data && duel.data.async) {
+        title.textContent = duel.role === "host" ? "Preparando tu reto" : "Preparando el reto";
+        msg.textContent = "Cargando las consignas…";
+      } else if (duel.starting) {
         title.textContent = "¡Rival encontrado!";
         msg.textContent = "Preparando las consignas. El duelo empieza en unos segundos…";
       } else {
@@ -3051,7 +3214,8 @@
         duel.oppSeenAt = Date.now();
       }
       if (!duel.started) updateDuelLobbyUI();
-      if (data.status === "starting" && data.guest && !duel.starting) beginDuelStart();
+      const readyToStart = data.async ? true : (data.status === "starting" && data.guest);
+      if (readyToStart && !duel.starting) beginDuelStart();
       duelTryAdvance();
       updateDuelHud();
       updateDuelResultUI();
@@ -3066,7 +3230,7 @@
       try {
         const [secureGame] = await Promise.all([
           cloud.prepareSecureQuiz(duel.data.specs.map(spec => ({ id: spec.id, type: spec.type }))),
-          new Promise(resolve => setTimeout(resolve, 3000))
+          new Promise(resolve => setTimeout(resolve, duel.data && duel.data.async ? 600 : 3000))
         ]);
         if (!state.duel || state.duel !== duel) return;
         state.questions = secureGame.questions;
@@ -3134,6 +3298,12 @@
         return;
       }
       hud.classList.remove("hidden");
+      if (duel.data && duel.data.async) {
+        document.getElementById("duel-hud-name").textContent = opp.name || "Rival";
+        document.getElementById("duel-hud-score").textContent = "";
+        document.getElementById("duel-hud-progress").textContent = duel.role === "guest" ? "Ya jugó ✓ (no ves su puntaje)" : "Juega después";
+        return;
+      }
       document.getElementById("duel-hud-name").textContent = opp.name || "Rival";
       document.getElementById("duel-hud-score").textContent = (Number(opp.score) || 0) + " pts";
       const total = state.questions.length || DUEL_QUESTION_COUNT;
@@ -3165,6 +3335,23 @@
       const mine = state.score;
       const theirs = Number(opp.score) || 0;
       const oppName = opp.name || "tu rival";
+      if (duel.data && duel.data.async) {
+        if (opp.finished || opp.abandoned) {
+          const win = opp.abandoned && !opp.finished ? true : mine > theirs;
+          const tie = !(opp.abandoned && !opp.finished) && mine === theirs;
+          title.textContent = tie ? "🤝 ¡Empate!" : win ? "🏆 ¡Ganaste el duelo!" : "Perdiste el duelo";
+          detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts" + (opp.abandoned && !opp.finished ? " (abandonó)" : "");
+          if (!duel.outcomeRegistered) {
+            duel.outcomeRegistered = true;
+            window.__cloudBridge.duelUpdateMine(duel.code, duel.role, { seen: true });
+            registerDuelOutcomeForMedals(duel.code, tie ? "tie" : win ? "win" : "loss").then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
+          }
+        } else {
+          title.textContent = "⚔️ ¡Reto enviado a " + oppName + "!";
+          detail.textContent = "Tu puntaje: " + mine + " pts. Cuando " + oppName + " juegue, te avisamos el resultado en el inicio.";
+        }
+        return;
+      }
       if (opp.finished) {
         title.textContent = mine > theirs ? "🏆 ¡Ganaste el duelo!" : mine < theirs ? "Perdiste el duelo" : "🤝 ¡Empate!";
         detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts";
@@ -3201,7 +3388,8 @@
       if (duel.heartbeat) clearInterval(duel.heartbeat);
       const cloud = window.__cloudBridge;
       if (cloud && !silent) {
-        if (!duel.started && duel.role === "host") cloud.duelDelete(duel.code);
+        const isAsync = Boolean(duel.data && duel.data.async);
+        if (duel.role === "host" && !duel.finishedMine && (!duel.started || isAsync)) cloud.duelDelete(duel.code);
         else if (duel.started && !duel.finishedMine) cloud.duelUpdateMine(duel.code, duel.role, { abandoned: true });
       }
       document.getElementById("duel-hud")?.classList.add("hidden");
@@ -3331,18 +3519,80 @@
       return "Clave incorrecta. Si ya ingresaste antes, pedile tu clave al docente." + (res && res.remainingAttempts > 0 ? " Quedan " + res.remainingAttempts + " intentos." : "");
     }
 
-    function openStudentLoginModal(year) {
+    // Clave por año (3° y 4°): oculta la lista de nombres a quien no la tiene. Se guarda en el dispositivo.
+    const YEAR_KEY_HASHES = { "3° Año": "ogcd0d1jdy5ol", "4° Año": "ogg9a21je2mla" };
+    const YEAR_KEYS_STORAGE = "desafio_historico_gnq_yearkeys_v1";
+    let loginModalYear = "";
+
+    function yearKeyHash(text) {
+      let x = 5381, y = 52711;
+      const t = "desafio|" + String(text || "").trim().toUpperCase();
+      for (const c of t) { const k = c.charCodeAt(0); x = ((x * 33) ^ k) >>> 0; y = ((y * 31) + k * 7) >>> 0; }
+      return x.toString(36) + y.toString(36);
+    }
+
+    function unlockedYears() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(YEAR_KEYS_STORAGE) || "[]");
+        return Array.isArray(raw) ? raw.filter(y => YEAR_KEY_HASHES[y]) : [];
+      } catch (e) { return []; }
+    }
+
+    function rememberYear(year) {
+      const list = Array.from(new Set([...unlockedYears(), year]));
+      try { localStorage.setItem(YEAR_KEYS_STORAGE, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function showYearKeyStep() {
+      document.getElementById("lm-keystep")?.classList.remove("hidden");
+      document.getElementById("lm-main")?.classList.add("hidden");
+      const input = document.getElementById("lm-yearkey");
+      if (input) { input.value = ""; setTimeout(() => input.focus(), 50); }
+      document.getElementById("lm-keymsg")?.classList.add("hidden");
+    }
+
+    function submitYearKey() {
+      const input = document.getElementById("lm-yearkey");
+      const msg = document.getElementById("lm-keymsg");
+      const hash = yearKeyHash(input?.value || "");
+      const year = Object.keys(YEAR_KEY_HASHES).find(y => YEAR_KEY_HASHES[y] === hash);
+      if (!year || (loginModalYear && year !== loginModalYear)) {
+        if (msg) {
+          msg.textContent = year && loginModalYear
+            ? "Esa clave es de " + year + ". Escribí la de " + loginModalYear + "."
+            : "Clave incorrecta. Pedísela a tu docente.";
+          msg.classList.remove("hidden");
+        }
+        playSound("wrong");
+        return;
+      }
+      rememberYear(year);
+      playSound("correct");
+      showLoginMain();
+    }
+
+    function showLoginMain() {
+      document.getElementById("lm-keystep")?.classList.add("hidden");
+      document.getElementById("lm-main")?.classList.remove("hidden");
       const sel = document.getElementById("lm-division");
       if (sel) {
         const opt = d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`;
-        sel.innerHTML = '<option value="">-- Elegí tu división --</option>' + (year && DIVISIONS_BY_YEAR[year]
-          ? DIVISIONS_BY_YEAR[year].map(opt).join("")
-          : Object.keys(DIVISIONS_BY_YEAR).map(y => `<optgroup label="${escapeHtml(y)}">${DIVISIONS_BY_YEAR[y].map(opt).join("")}</optgroup>`).join(""));
+        const years = loginModalYear ? [loginModalYear] : unlockedYears();
+        sel.innerHTML = '<option value="">-- Elegí tu división --</option>' + (years.length === 1
+          ? DIVISIONS_BY_YEAR[years[0]].map(opt).join("")
+          : years.map(y => `<optgroup label="${escapeHtml(y)}">${DIVISIONS_BY_YEAR[y].map(opt).join("")}</optgroup>`).join(""));
         fillLoginNames();
       }
+    }
+
+    function openStudentLoginModal(year) {
+      loginModalYear = year && DIVISIONS_BY_YEAR[year] ? year : "";
       const title = document.getElementById("lm-title");
-      if (title) title.textContent = year ? "👤 Ingresar · " + year : "👤 Ingresar";
+      if (title) title.textContent = loginModalYear ? "👤 Ingresar · " + loginModalYear : "👤 Ingresar";
       document.getElementById("lm-msg")?.classList.add("hidden");
+      const unlocked = unlockedYears();
+      if (loginModalYear ? unlocked.includes(loginModalYear) : unlocked.length > 0) showLoginMain();
+      else showYearKeyStep();
       const modal = document.getElementById("modal-student-login");
       if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
     }
@@ -3400,7 +3650,7 @@
 
     // Barra de inicio (botón de ingreso o ficha del alumno) y habilitación de cursos según la sesión.
     function renderHomeStudent() {
-      try { syncRoomBanner(); } catch (e) {}
+      try { syncRoomBanner(); renderDuelBanners(); } catch (e) {}
       const bar = document.getElementById("home-student-bar");
       if (!bar) return;
       const student = getStudentSession();
@@ -3478,6 +3728,13 @@
 
     window.onCloudStudentChanged = function() {
       renderHomeStudent();
+      try {
+        const cloud = window.__cloudBridge;
+        if (cloud && typeof cloud.watchMyDuels === "function") {
+          if (getStudentSession()) cloud.watchMyDuels(window.onCloudMyDuelsUpdated);
+          else { cloud.watchMyDuels(null); state.myDuels = []; renderDuelBanners(); }
+        }
+      } catch (e) { console.error(e); }
       {
         const step2 = document.getElementById("view-step2");
         const footer = document.getElementById("main-footer");
@@ -5366,25 +5623,25 @@
     const AVATARS = ["🏛️", "🗿", "⚔️", "🛡️", "🏺", "📜", "🧭", "🗺️", "👑", "🦅", "🐺", "🦁", "🐉", "⛵", "🏰", "🔱", "🎭", "🏹", "⚓", "🕯️", "🌋", "🦉", "🐎", "⭐"];
     const LEVELS = [
       { xp: 0, title: "Aprendiz", sym: "🌱", ring: "#a8a29e" },
-      { xp: 40, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
-      { xp: 100, title: "Escriba", sym: "✒️", ring: "#b45309" },
-      { xp: 170, title: "Lector", sym: "📖", ring: "#b45309" },
-      { xp: 250, title: "Narrador", sym: "📜", ring: "#b45309" },
-      { xp: 350, title: "Copista", sym: "🖋️", ring: "#94a3b8" },
-      { xp: 450, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
-      { xp: 600, title: "Investigador", sym: "🔬", ring: "#94a3b8" },
-      { xp: 750, title: "Viajero del tiempo", sym: "⏳", ring: "#d4a017" },
-      { xp: 950, title: "Explorador", sym: "🧭", ring: "#d4a017" },
-      { xp: 1150, title: "Estratega", sym: "♟️", ring: "#d4a017" },
-      { xp: 1400, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
-      { xp: 1700, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
-      { xp: 2050, title: "Tribuno", sym: "📯", ring: "#0d9488" },
-      { xp: 2450, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
-      { xp: 2950, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
-      { xp: 3550, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
-      { xp: 4300, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
-      { xp: 5500, title: "Titán", sym: "⚡", ring: "#e11d48" },
-      { xp: 7000, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
+      { xp: 80, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
+      { xp: 200, title: "Escriba", sym: "✒️", ring: "#b45309" },
+      { xp: 350, title: "Lector", sym: "📖", ring: "#b45309" },
+      { xp: 520, title: "Narrador", sym: "📜", ring: "#b45309" },
+      { xp: 720, title: "Copista", sym: "🖋️", ring: "#94a3b8" },
+      { xp: 950, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
+      { xp: 1200, title: "Investigador", sym: "🔬", ring: "#94a3b8" },
+      { xp: 1500, title: "Viajero del tiempo", sym: "⏳", ring: "#d4a017" },
+      { xp: 1850, title: "Explorador", sym: "🧭", ring: "#d4a017" },
+      { xp: 2250, title: "Estratega", sym: "♟️", ring: "#d4a017" },
+      { xp: 2700, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
+      { xp: 3200, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
+      { xp: 3750, title: "Tribuno", sym: "📯", ring: "#0d9488" },
+      { xp: 4350, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
+      { xp: 5000, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
+      { xp: 5700, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
+      { xp: 6450, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
+      { xp: 7250, title: "Titán", sym: "⚡", ring: "#e11d48" },
+      { xp: 8100, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
     const DAILY_LIMITS = { challenge: 2, blitz: 2, review: 5, duel: 3 };
@@ -6557,6 +6814,7 @@
         if (hs === gs) return { text: "Empate", state: "done", winner: "" };
         return { text: "Ganó " + (hs > gs ? (host.name || "el creador") : (guest.name || "el invitado")), state: "done", winner: hs > gs ? "host" : "guest" };
       }
+      if (d.async && host.finished) return { text: "Reto pendiente: falta que juegue " + (guest.name || "el rival"), state: "pending", winner: "" };
       const lastBeat = Math.max(Number(host.beat) || 0, Number(guest.beat) || 0, Number(d.createdAt) || 0);
       if (Date.now() - lastBeat > 120000) return { text: "Sin terminar", state: "stopped", winner: "" };
       return { text: "En juego", state: "live", winner: "" };
