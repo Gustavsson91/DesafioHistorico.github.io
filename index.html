@@ -490,7 +490,7 @@
             <input id="student-secret-input" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Clave" onkeydown="if(event.key==='Enter'){doStudentLogin()}" class="flex-1 min-w-0 px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <button type="button" id="btn-student-login" onclick="doStudentLogin()" class="btn-primary shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">Ingresar</button>
           </div>
-          <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
+          <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes y se cerró tu sesión (o entrás desde otro dispositivo), pedile la clave a tu docente.</p>
           <p id="student-login-msg" class="hidden text-xs font-semibold text-red-700"></p>
         </div>
 
@@ -841,7 +841,7 @@
   </div>
 
   <!-- MODAL: INGRESO DE ALUMNO -->
-  <div id="modal-student-login" onclick="handleBackdropClose(event, closeStudentLoginModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+  <div id="modal-student-login" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
     <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-3 m-auto">
       <div class="flex items-center justify-between">
         <h3 id="lm-title" class="font-display text-lg font-bold text-stone-900">👤 Ingresar</h3>
@@ -867,7 +867,7 @@
         <label for="lm-secret" class="block text-xs font-semibold text-stone-700 mb-1">Tu clave</label>
         <input id="lm-secret" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Clave" onkeydown="if(event.key==='Enter'){doStudentLoginModal()}" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-[#b69c77] bg-white text-sm" />
       </div>
-      <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes en otro dispositivo, pedile la clave a tu docente.</p>
+      <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes y se cerró tu sesión (o entrás desde otro dispositivo), pedile la clave a tu docente.</p>
       <p id="lm-msg" class="hidden text-xs font-semibold text-red-700"></p>
       <button type="button" id="lm-btn" onclick="doStudentLoginModal()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
       <button type="button" onclick="showYearKeyStep()" class="w-full text-[11px] font-semibold text-stone-500 hover:text-stone-800 cursor-pointer underline">Usar la clave de otro año</button>
@@ -3890,8 +3890,7 @@
           }
         });
       } else if (required) {
-        bar.innerHTML = `<button type="button" onclick="playSound('click'); openStudentLoginModal()" class="btn-primary w-full px-4 py-3 rounded-2xl text-sm font-bold cursor-pointer">👤 Ingresar con mi clave</button>
-          <p class="text-center text-[11px] text-stone-600 mt-1.5">Ingresá primero para elegir tu curso.</p>`;
+        bar.innerHTML = `<p class="text-center text-xs font-semibold text-stone-700">👇 Tocá tu curso para ingresar.</p>`;
       } else {
         bar.innerHTML = "";
       }
