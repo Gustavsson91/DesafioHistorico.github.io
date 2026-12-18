@@ -3931,6 +3931,14 @@
       state.duelIntent = false;
       state.roomIntent = true;
       goStep3();
+      // Sin pantalla de configuración: se muestra el lobby mientras se preparan las preguntas.
+      const student = getStudentSession();
+      document.getElementById("lobby-player").textContent = student ? student.name : "";
+      document.getElementById("lobby-mode").textContent = (MODE_META[state.selectedMode] || {}).label || "Partida";
+      document.getElementById("lobby-room-code").textContent = "Sala en vivo";
+      const waitMsg = document.getElementById("lobby-waiting-message");
+      if (waitMsg) waitMsg.textContent = "Preparando tus preguntas…";
+      showOnlyView("view-lobby");
       await startGame();
       return true;
     }
@@ -4498,6 +4506,7 @@
       }
       document.getElementById("lobby-mode").textContent = MODE_META[state.selectedMode]?.label || "Partida";
       document.getElementById("lobby-room-code").textContent = "Sala en vivo";
+      { const m = document.getElementById("lobby-waiting-message"); if (m) m.textContent = "Ya estás en la sala. Las consignas comenzarán cuando el docente habilite la partida."; }
       startLivePresence("waiting");
       showOnlyView("view-lobby");
       if (activeRoomStatus === "starting" && activeRoomStartAt > Date.now()) {
@@ -4659,8 +4668,18 @@
         state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
       } catch (error) {
         console.error("No se pudo preparar la partida segura:", error);
-        const limited = error && /resource-exhausted/.test(String(error.code || ""));
-        if (errEl) { errEl.textContent = limited ? (error.message || "Llegaste al límite diario de este modo.") : "No se pudo preparar la partida segura. Revisá tu conexión o avisale al docente."; errEl.classList.remove("hidden"); }
+        const code = String((error && error.code) || "");
+        let text = "No se pudo preparar la partida segura. Revisá tu conexión o avisale al docente.";
+        if (/resource-exhausted|failed-precondition|invalid-argument/.test(code) && error.message) text = error.message;
+        else if (/not-found|unimplemented/.test(code)) text = "El servidor todavía no tiene las funciones nuevas de partidas. Avisale al docente (hay que actualizar las funciones).";
+        if (state.roomGame) {
+          // Sala en vivo: no se muestra la configuración de partida; se vuelve al inicio con el motivo.
+          goStep2();
+          const msg = document.getElementById("availability-mode-msg");
+          if (msg) { msg.textContent = "No se pudo entrar a la sala: " + text; msg.classList.remove("hidden"); }
+          return;
+        }
+        if (errEl) { errEl.textContent = text; errEl.classList.remove("hidden"); }
         return;
       }
       state.questionResponses = [];
