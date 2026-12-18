@@ -977,11 +977,12 @@
         <div class="border-b border-stone-200 pb-3 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 min-w-0 space-y-2">
-              <div class="grid grid-cols-4 gap-1.5">
-                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">📡 En vivo</button>
-                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">📊 Datos</button>
-                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">👥 Alumnos</button>
-                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap">⚙️ Ajustes</button>
+              <div class="grid grid-cols-5 gap-1">
+                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>En vivo</button>
+                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Datos</button>
+                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
+                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">⚙️</span>Ajustes</button>
+                <button type="button" id="tgrp-security" onclick="switchTeacherGroup('security')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">🛡️</span>Integridad</button>
               </div>
               <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span></button>
@@ -997,6 +998,9 @@
               <div id="tsub-people" class="hidden flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Alumnos</button>
                 <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📋 Nóminas</button>
+              </div>
+              <div id="tsub-security" class="hidden flex-wrap items-center gap-1.5">
+                <button type="button" id="tab-teacher-integrity" onclick="switchTeacherTab('integrity')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🛡️ Alertas y medidas</button>
               </div>
               <div id="tsub-settings" class="hidden flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚙️ Modos y ejes</button>
@@ -1271,11 +1275,30 @@
             </div>
             <div id="wrong-option-insights" class="space-y-2 text-xs"></div>
           </div>
+          <div class="p-3 rounded-xl border border-red-200 bg-red-50/70 space-y-1">
+            <label class="flex items-center gap-2 text-xs font-bold text-red-900 cursor-pointer"><input type="checkbox" id="history-alerts-only" onchange="renderTeacherHistory()" class="w-4 h-4"> ⚠️ Mostrar solo partidas con alertas</label>
+            <p id="history-alerts-count" class="text-[11px] text-stone-700"></p>
+            <p class="text-[10px] text-stone-500">Alertas: <b>Salió de la app</b> (cambió de pantalla mientras respondía; más de 4 s anula los puntos de esa consigna), <b>Muy rápida</b> (90% o más de aciertos con mediana menor a 3,5 s) y <b>Tiempos parejos</b> (aciertos con tiempos casi idénticos). Son señales, no pruebas.</p>
+          </div>
           <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
           <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
         </div>
 
         <!-- SUBPESTAÑA: BORRAR DATOS -->
+        <div id="teacher-pane-integrity" class="hidden space-y-3">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-2">
+            <h4 class="text-sm font-bold text-stone-900">🛡️ Integridad: alertas y medidas</h4>
+            <p class="text-[11px] text-stone-600">Alumnos con partidas que dispararon alertas (📵 salió de la app · ⚡ muy rápida · 🤖 tiempos parejos · ⏱️ responde sobre el final). Son señales, no pruebas: mirá si es un patrón repetido antes de actuar.</p>
+            <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer"><input type="checkbox" id="integrity-all" onchange="renderIntegrity()" class="w-4 h-4"> Mostrar también alumnos sin alertas</label>
+            <p id="integrity-msg" class="text-xs font-bold text-stone-700"></p>
+          </div>
+          <div id="integrity-list" class="space-y-2"></div>
+          <div class="p-3 rounded-xl border border-stone-200 bg-stone-50 text-[11px] text-stone-600 space-y-1">
+            <p><b>🚫 Suspender:</b> el alumno no puede iniciar ni cerrar partidas hasta que lo reactives. Se puede deshacer.</p>
+            <p><b>🗑 Anular partidas con alertas:</b> borra esas partidas del historial y del ranking, y le resta esas partidas y aciertos al XP. Las medallas ya ganadas no se quitan solas (usá 🏅 Medallas).</p>
+            <p><b>🔄 Reiniciar XP y medallas:</b> deja su progreso en cero (conserva el historial).</p>
+          </div>
+        </div>
         <div id="teacher-pane-export" class="hidden space-y-3">
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
             <div>
@@ -2140,6 +2163,8 @@
       teacherGetStudentKey: uid => teacherStudentsCall("teacherGetStudentKey", { uid }),
       teacherResetStudent: uid => teacherStudentsCall("teacherResetStudent", { uid }),
       teacherLogoutStudent: uid => teacherStudentsCall("teacherLogoutStudent", { uid }),
+      teacherSetBlock: (uid, blocked, reason, name) => teacherStudentsCall("teacherSetBlock", { uid, blocked, reason, name }),
+      teacherListBlocks: () => teacherStudentsCall("teacherListBlocks", {}),
       studentUidFor,
       getRemoteLiveSessions: () => remoteLiveSessions.slice(),
       syncLiveSession: syncLiveSessionToCloud,
@@ -5167,6 +5192,7 @@
 
       // El servidor anota cuándo se mostró la consigna: de ahí sale el bonus por tiempo.
       state.beginStamp = null;
+      state.away = { ms: 0, count: 0, since: 0, open: Boolean(state.secureQuizToken) };
       if (state.secureQuizToken && window.__cloudBridge && typeof window.__cloudBridge.quizBeginQuestion === "function") {
         state.beginStamp = Promise.resolve(window.__cloudBridge.quizBeginQuestion({ sessionToken: state.secureQuizToken, index: state.currentIndex })).catch(() => {});
       }
@@ -5593,6 +5619,35 @@
     }
 
     // "Despierta" las funciones del servidor mientras el alumno elige nombre y eje, para que la primera respuesta no demore.
+    // Control de salida de la app: si el alumno sale de la pantalla mientras responde, queda registrado.
+    function awayWarn(text, bad) {
+      let el = document.getElementById("away-warn");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "away-warn";
+        el.className = "fixed left-3 right-3 top-16 z-[90] max-w-md mx-auto p-3 rounded-xl border text-xs font-bold shadow-lg";
+        document.body.appendChild(el);
+      }
+      el.textContent = text;
+      el.style.background = bad ? "#fef2f2" : "#fffbeb";
+      el.style.borderColor = bad ? "#f87171" : "#f59e0b";
+      el.style.color = bad ? "#7f1d1d" : "#78350f";
+      el.style.display = "block";
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = "none"; }, 6000);
+    }
+    document.addEventListener("visibilitychange", () => {
+      const a = state.away;
+      if (!a || !a.open) return;
+      if (document.hidden) { a.since = Date.now(); return; }
+      if (!a.since) return;
+      a.ms += Date.now() - a.since; a.count += 1; a.since = 0;
+      const meta = MODE_META[state.selectedMode] || {};
+      if (state.selectedMode === "review") awayWarn("Saliste de la app durante la pregunta. Queda registrado.", false);
+      else if (a.ms >= 4000) awayWarn("Saliste de la app durante la pregunta: no suma puntos y queda registrado.", true);
+      else awayWarn("Saliste de la app durante la pregunta. Queda registrado; si pasan más de 4 segundos no suma puntos.", false);
+    });
+
     let lastSecureWarmUp = 0;
     function warmUpSecureFunctions() {
       const cloud = window.__cloudBridge;
@@ -5607,7 +5662,9 @@
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady() || !state.secureQuizToken) throw new Error("No hay una sesión segura activa.");
       if (state.beginStamp) { try { await state.beginStamp; } catch (e) {} }
-      return cloud.quizAnswer({ sessionToken: state.secureQuizToken, index: state.currentIndex, answer });
+      const away = state.away || { ms: 0, count: 0 };
+      away.open = false;
+      return cloud.quizAnswer({ sessionToken: state.secureQuizToken, index: state.currentIndex, answer, awayMs: Math.round(away.ms), awayCount: away.count });
     }
 
     function showSecureValidationError(error) {
@@ -6205,25 +6262,26 @@
       { xp: 3200, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
       { xp: 3750, title: "Tribuno", sym: "📯", ring: "#0d9488" },
       { xp: 4350, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
-      { xp: 5000, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
-      { xp: 5700, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
-      { xp: 6450, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
-      { xp: 7250, title: "Titán", sym: "⚡", ring: "#e11d48" },
-      { xp: 8100, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
+      { xp: 6000, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
+      { xp: 6840, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
+      { xp: 7740, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
+      { xp: 8700, title: "Titán", sym: "⚡", ring: "#e11d48" },
+      { xp: 9720, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
     const DAILY_LIMITS = { challenge: 2, blitz: 2, review: 5, duel: 3 };
-    const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85 };
+    const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
       const medals = profile && profile.earned ? Object.keys(profile.earned).length : 0;
       const reviewCorrect = Math.min(Number(st.reviewCorrect) || 0, Number(st.correctTotal) || 0);
       const reviewGames = Math.min(Number(st.reviewGames) || 0, Number(st.games) || 0);
+      const reviewXp = typeof st.reviewXp === "number" ? st.reviewXp
+        : reviewCorrect * XP_RULES.correct * XP_RULES.reviewFactor + reviewGames * XP_RULES.game * XP_RULES.reviewFactor;
       return Math.max(0, ((Number(st.correctTotal) || 0) - reviewCorrect) * XP_RULES.correct
-        + reviewCorrect * XP_RULES.correct * XP_RULES.reviewFactor
         + ((Number(st.games) || 0) - reviewGames) * XP_RULES.game
-        + reviewGames * XP_RULES.game * XP_RULES.reviewFactor
+        + reviewXp
         + (Array.isArray(st.days) ? st.days.length : 0) * XP_RULES.day
         + (Array.isArray(st.duelWins) ? st.duelWins.length : 0) * XP_RULES.duelWin
         + (Array.isArray(st.bonusDays) ? st.bonusDays.length : 0) * XP_RULES.bonus
@@ -6511,6 +6569,7 @@
             <tbody class="divide-y divide-stone-100">
               <tr><td class="py-1">Respuesta correcta</td><td class="text-right font-bold">${XP_RULES.correct} XP</td><td class="text-right font-bold">${XP_RULES.correct * XP_RULES.reviewFactor} XP</td></tr>
               <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
+              <tr><td class="py-1">Tope diario de XP en Repaso</td><td class="text-right font-bold">—</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP por día</td></tr>
               <tr><td class="py-1">Cada día distinto que jugás</td><td class="text-right font-bold" colspan="2">${XP_RULES.day} XP</td></tr>
               <tr><td class="py-1">Cada medalla ganada</td><td class="text-right font-bold" colspan="2">${XP_RULES.medal} XP</td></tr>
               <tr><td class="py-1">Cada duelo ganado</td><td class="text-right font-bold" colspan="2">${XP_RULES.duelWin} XP</td></tr>
@@ -6693,6 +6752,7 @@
       if (state.teacherUnlocked) {
         renderTeacherHistory();
         if (state.teacherActiveTab === "cleanup") renderCleanup();
+        if (state.teacherActiveTab === "integrity") renderIntegrity();
       }
     };
 
@@ -7169,9 +7229,9 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
-    const TEACHER_TABS = ["live", "history", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup"];
+    const TEACHER_TABS = ["live", "history", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup", "integrity"];
 
-    const TEACHER_GROUPS = { live: ["live", "duels", "push"], data: ["history", "medals", "benefits", "export"], people: ["students", "roster"], settings: ["availability", "format", "cleanup"] };
+    const TEACHER_GROUPS = { live: ["live", "duels", "push"], data: ["history", "medals", "benefits", "export"], people: ["students", "roster"], settings: ["availability", "format", "cleanup"], security: ["integrity"] };
     function switchTeacherGroup(group) {
       playSound("click");
       const tabs = TEACHER_GROUPS[group] || TEACHER_GROUPS.live;
@@ -7185,7 +7245,7 @@
         const sub = document.getElementById("tsub-" + g);
         if (sub) { sub.classList.toggle("hidden", g !== activeGroup); sub.classList.toggle("flex", g === activeGroup); }
         const chip = document.getElementById("tgrp-" + g);
-        if (chip) chip.className = "px-1 py-2 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap " + (g === activeGroup ? "bg-red-800 text-white" : "bg-stone-200 text-stone-800");
+        if (chip) chip.className = "px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold cursor-pointer whitespace-nowrap leading-tight " + (g === activeGroup ? "bg-red-800 text-white" : "bg-stone-200 text-stone-800");
       });
       TEACHER_TABS.forEach(name => {
         document.getElementById("teacher-pane-" + name)?.classList.toggle("hidden", name !== tabName);
@@ -7197,7 +7257,7 @@
       });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (tabName === "medals" || tabName === "cleanup" || tabName === "benefits" || tabName === "export") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (tabName === "medals" || tabName === "cleanup" || tabName === "benefits" || tabName === "export" || tabName === "integrity") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
         if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "benefits" || tabName === "export") watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "cleanup") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
@@ -7212,6 +7272,7 @@
       else if (tabName === "students") loadStudentsList();
       else if (tabName === "cleanup") initCleanupTab();
       else if (tabName === "export") { renderExportStatus(); setTimeout(renderExportStatus, 1500); }
+      else if (tabName === "integrity") { loadIntegrityBlocks(); }
     }
 
     // Resultado de un duelo a partir de los datos guardados.
@@ -7640,7 +7701,7 @@
       const modeLabel = (m) => (MODE_META[m] && MODE_META[m].label) || m || "";
       const ranking = d.ranking.map(r => ({ Alumno: r.playerName || "", "División": r.division || r.year || "", Modo: modeLabel(r.mode), "Puntaje": Number(r.score) || 0, Aciertos: r.correct != null ? Number(r.correct) : "", Total: r.total != null ? Number(r.total) : "", Fecha: fdate(r.createdAt || r.updatedAt) }))
         .sort((a, b) => String(a["División"]).localeCompare(String(b["División"]), "es") || b["Puntaje"] - a["Puntaje"]);
-      const hist = d.attempts.map(r => ({ Fecha: fdate(r.createdAt), Alumno: r.playerName || "", "División": r.division || r.year || "", Modo: modeLabel(r.mode), Eje: r.topic || "", "Puntaje": Number(r.score) || 0, Aciertos: Number(r.correct) || 0, Total: Number(r.total) || 0, "Sala en vivo": r.room || r.roomCode ? "Sí" : "", Grupo: r.isGroup ? "Sí" : "", "Verificada por el servidor": r.serverScored ? "Sí" : "" }));
+      const hist = d.attempts.map(r => ({ Fecha: fdate(r.createdAt), Alumno: r.playerName || "", "División": r.division || r.year || "", Modo: modeLabel(r.mode), Eje: r.topic || "", "Puntaje": Number(r.score) || 0, Aciertos: Number(r.correct) || 0, Total: Number(r.total) || 0, Alertas: integrityText(r), "Sala en vivo": r.room || r.roomCode ? "Sí" : "", Grupo: r.isGroup ? "Sí" : "", "Verificada por el servidor": r.serverScored ? "Sí" : "" }));
       const medalName = (id) => { const m = MEDALS.find(x => x.id === id); return m ? m.name : id; };
       const levels = d.medals.map(m => {
         const xp = profileXpRounded({ earned: m.earned || {}, stats: m.stats || {} });
@@ -8009,14 +8070,147 @@
       ).join("");
     }
 
+    const INTEGRITY_LABELS = { salio_app: "📵 Salió de la app", muy_rapida: "⚡ Muy rápida", tiempos_parejos: "🤖 Tiempos parejos", sobre_el_tiempo: "⏱️ Responde sobre el final" };
+    function integrityText(r) {
+      const it = r && r.integrity;
+      if (!it || !it.flags) return "";
+      return it.flags.map(f => {
+        let t = INTEGRITY_LABELS[f] || f;
+        if (f === "salio_app") t += " (" + (it.awayQuestions || 0) + " consigna(s), " + Math.round((it.awayMs || 0) / 1000) + " s" + (it.penalized ? ", " + it.penalized + " sin puntos" : "") + ")";
+        if (f === "muy_rapida") t += " (mediana " + (Math.round((it.medianMs || 0) / 100) / 10) + " s)";
+        return t;
+      }).join(" · ");
+    }
+    function integrityBadges(r) {
+      const t = integrityText(r);
+      return t ? `<div class="mt-1 inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[10px] font-bold text-red-900">${escapeHtml(t)}</div>` : "";
+    }
+
+    // ===== Integridad: fichas por alumno y medidas (docente) =====
+    let integrityBlocks = {};
+    async function loadIntegrityBlocks() {
+      renderIntegrity();
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.teacherListBlocks !== "function" || !cloud.isReady || !cloud.isReady()) return;
+      try {
+        const res = await cloud.teacherListBlocks();
+        integrityBlocks = {};
+        ((res && res.blocks) || []).forEach(b => { integrityBlocks[b.uid] = b; });
+        renderIntegrity();
+      } catch (e) { const m = document.getElementById("integrity-msg"); if (m) m.textContent = "No pude leer las suspensiones (¿están desplegadas las funciones?)."; }
+    }
+    function integrityStudents() {
+      const by = new Map();
+      getConsolidatedAttempts().forEach(r => {
+        if (!r || r.isOutsider || r.isGroup || !r.playerName) return;
+        const key = r.uid || r.playerName;
+        if (!by.has(key)) by.set(key, { key, uid: r.uid || "", name: r.playerName, division: r.division || r.year || "", games: 0, correct: 0, total: 0, flagged: [], flags: {}, awayMs: 0, last: "" });
+        const st = by.get(key);
+        st.games += 1; st.correct += Number(r.correct) || 0; st.total += Number(r.total) || 0;
+        const it = r.integrity;
+        if (it && it.flags && it.flags.length) {
+          st.flagged.push(r);
+          it.flags.forEach(f => { st.flags[f] = (st.flags[f] || 0) + 1; });
+          st.awayMs += Number(it.awayMs) || 0;
+          if (String(r.createdAt || "") > st.last) st.last = String(r.createdAt || "");
+        }
+      });
+      return Array.from(by.values());
+    }
+    function renderIntegrity() {
+      const list = document.getElementById("integrity-list");
+      if (!list) return;
+      const showAll = Boolean(document.getElementById("integrity-all")?.checked);
+      let rows = integrityStudents();
+      if (!showAll) rows = rows.filter(r => r.flagged.length > 0);
+      rows.sort((a, b) => b.flagged.length / b.games - a.flagged.length / a.games || b.flagged.length - a.flagged.length || a.name.localeCompare(b.name, "es"));
+      if (!rows.length) { list.innerHTML = '<p class="text-xs text-stone-600 text-center py-4">' + (showAll ? "Todavía no hay partidas." : "Ningún alumno con alertas. 👍") + "</p>"; return; }
+      list.innerHTML = rows.map(r => {
+        const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
+        const ratio = Math.round(r.flagged.length / r.games * 100);
+        const blocked = r.uid && integrityBlocks[r.uid];
+        const k = escapeHtml(r.key).replace(/'/g, "&#39;");
+        const flagTxt = Object.keys(r.flags).map(f => (INTEGRITY_LABELS[f] || f) + " ×" + r.flags[f]).join(" · ");
+        return `<div class="p-3 rounded-xl bg-white border ${blocked ? "border-red-400" : "border-stone-200"} space-y-2">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-stone-900">${escapeHtml(r.name)} ${blocked ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">SUSPENDIDO</span>' : ""}</div>
+              <div class="text-[11px] text-stone-500">${escapeHtml(r.division)}</div>
+            </div>
+            <div class="text-right text-[11px] text-stone-700"><b>${pct}%</b> de aciertos · ${r.games} partidas<br><b class="${ratio >= 40 ? "text-red-700" : ""}">${r.flagged.length} con alertas (${ratio}%)</b></div>
+          </div>
+          ${flagTxt ? `<div class="inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[10px] font-bold text-red-900">${escapeHtml(flagTxt)}${r.awayMs ? " · " + Math.round(r.awayMs / 1000) + " s fuera de la app" : ""}</div>` : ""}
+          <div class="flex flex-wrap gap-1.5">
+            ${r.uid ? `<button type="button" onclick="integritySetBlock('${k}', ${blocked ? "false" : "true"})" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${blocked ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-red-100 border-red-300 text-red-900"}">${blocked ? "✅ Reactivar" : "🚫 Suspender"}</button>` : ""}
+            ${r.flagged.length ? `<button type="button" onclick="integrityAnnul('${k}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 cursor-pointer">🗑 Anular partidas con alertas</button>` : ""}
+            <button type="button" onclick="integrityResetXp('${k}')" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 text-[11px] font-bold text-stone-800 cursor-pointer">🔄 Reiniciar XP y medallas</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+    function integrityFind(key) { return integrityStudents().find(r => r.key === key); }
+    function integrityNote(t, bad) { const m = document.getElementById("integrity-msg"); if (m) { m.textContent = t; m.className = "text-xs font-bold " + (bad ? "text-red-700" : "text-emerald-700"); } }
+    async function integritySetBlock(key, blocked) {
+      const r = integrityFind(key); const cloud = window.__cloudBridge;
+      if (!r || !r.uid || !cloud || typeof cloud.teacherSetBlock !== "function") return;
+      if (!window.confirm(blocked ? "¿Suspender a " + r.name + "? No va a poder jugar hasta que lo reactives." : "¿Reactivar a " + r.name + "?")) return;
+      try {
+        const res = await cloud.teacherSetBlock(r.uid, blocked, "", r.name);
+        if (res && res.ok) { if (blocked) integrityBlocks[r.uid] = { uid: r.uid }; else delete integrityBlocks[r.uid]; integrityNote(blocked ? r.name + " quedó suspendido." : r.name + " fue reactivado."); renderIntegrity(); }
+        else integrityNote("No se pudo cambiar la suspensión.", true);
+      } catch (e) { integrityNote("No se pudo cambiar la suspensión (¿funciones desplegadas?).", true); }
+    }
+    async function integrityAnnul(key) {
+      const r = integrityFind(key); const cloud = window.__cloudBridge;
+      if (!r || !r.flagged.length || !cloud) return;
+      if (!window.confirm("¿Anular " + r.flagged.length + " partida(s) con alertas de " + r.name + "? Se borran del historial y del ranking, y se le restan al XP.")) return;
+      const ids = r.flagged.map(x => x.id);
+      const okA = await cloud.deleteCloudRows("attempts", ids);
+      // Ranking: se borran las filas de ese alumno en los modos anulados (su próxima partida las vuelve a crear).
+      const modes = new Set(r.flagged.map(x => x.mode));
+      const lbIds = (cloud.getRemoteLeaderboard ? cloud.getRemoteLeaderboard() : []).filter(x => x && x.playerName === r.name && modes.has(x.mode)).map(x => x.id).filter(Boolean);
+      if (lbIds.length) await cloud.deleteCloudRows("leaderboard", lbIds);
+      // XP: se restan las partidas y los aciertos de esas partidas.
+      const row = (cloud.getRemoteMedals ? cloud.getRemoteMedals() : []).find(m => m && m.playerName === r.name);
+      if (row && typeof cloud.saveMedalProfile === "function") {
+        const stats = { ...freshMedalStats(), ...(row.stats || {}) };
+        r.flagged.forEach(x => {
+          const c = Number(x.correct) || 0;
+          stats.games = Math.max(0, (stats.games || 0) - 1);
+          stats.correctTotal = Math.max(0, (stats.correctTotal || 0) - c);
+          if (x.mode === "review") {
+            stats.reviewGames = Math.max(0, (stats.reviewGames || 0) - 1); stats.reviewCorrect = Math.max(0, (stats.reviewCorrect || 0) - c);
+            if (typeof stats.reviewXp === "number") stats.reviewXp = Math.max(0, stats.reviewXp - (c * XP_RULES.correct + XP_RULES.game) * XP_RULES.reviewFactor);
+          }
+        });
+        const earned = row.earned || {};
+        const xp = profileXpRounded({ earned, stats });
+        await cloud.saveMedalProfile(row.playerName, { earned, stats, resetAt: row.resetAt || "", revoked: row.revoked || {}, count: Object.keys(earned).length, avatar: String(row.avatar || ""), avatarAt: String(row.avatarAt || ""), xp, level: levelInfo(xp).level, division: String(row.division || ""), year: String(row.year || "") });
+      }
+      integrityNote(okA ? "Listo: " + okA + " partida(s) anulada(s) y XP ajustado." : "No se pudo anular (revisá la conexión).", !okA);
+    }
+    async function integrityResetXp(key) {
+      const r = integrityFind(key); const cloud = window.__cloudBridge;
+      if (!r || !cloud || !cloud.getRemoteMedals) return;
+      const row = cloud.getRemoteMedals().find(m => m && m.playerName === r.name);
+      if (!row) { integrityNote(r.name + " no tiene XP ni medallas todavía."); return; }
+      await teacherRevokeMedal(row.id, null);
+      integrityNote("Se reinició el progreso de " + r.name + ".");
+    }
+
     function renderTeacherHistory() {
       const wrap = document.getElementById("history-table-wrap");
       if (!wrap) return;
-      const rows = getConsolidatedAttempts();
-      renderCourseSummary(rows);
-      renderWrongOptionInsights(rows);
+      const allRows = getConsolidatedAttempts();
+      renderCourseSummary(allRows);
+      renderWrongOptionInsights(allRows);
+      const alerted = allRows.filter(r => r.integrity && r.integrity.flags && r.integrity.flags.length);
+      const cntEl = document.getElementById("history-alerts-count");
+      if (cntEl) cntEl.textContent = alerted.length ? alerted.length + " de " + allRows.length + " partidas tienen alertas." : "Ninguna partida con alertas.";
+      const onlyAlerts = Boolean(document.getElementById("history-alerts-only")?.checked);
+      const rows = onlyAlerts ? alerted : allRows;
       if (rows.length === 0) {
-        wrap.innerHTML = `<p class="text-stone-600 py-4 text-center">No hay partidas registradas aún.</p>`;
+        wrap.innerHTML = `<p class="text-stone-600 py-4 text-center">${onlyAlerts ? "No hay partidas con alertas." : "No hay partidas registradas aún."}</p>`;
         return;
       }
 
@@ -8029,6 +8223,7 @@
               <div class="font-bold text-stone-900">${escapeHtml(r.playerName)}</div>
               <div class="text-[11px] text-stone-600">${escapeHtml(r.division || r.year)} · ${escapeHtml(modeName)} · ${escapeHtml(r.topic || "-")}</div>
               <div class="text-[10px] text-stone-400">${escapeHtml(dt)}</div>
+              ${integrityBadges(r)}
             </div>
             <div class="text-right">
               <div class="font-extrabold text-red-800">${r.score || 0} pts</div>
@@ -8041,7 +8236,7 @@
 
     function exportHistoryCSV() {
       const rows = getConsolidatedAttempts();
-      const header = ["Fecha", "Participante", "Curso", "Division", "Modalidad", "Eje", "Puntaje", "Aciertos", "Total"];
+      const header = ["Fecha", "Participante", "Curso", "Division", "Modalidad", "Eje", "Puntaje", "Aciertos", "Total", "Alertas"];
       const csvLines = [header.join(";")];
       rows.forEach(r => {
         const line = [
@@ -8053,7 +8248,8 @@
           r.topic || "",
           r.score || 0,
           r.correct || 0,
-          r.total || 10
+          r.total || 10,
+          integrityText(r)
         ].map(v => `"${String(v).replace(/"/g, '""')}"`);
         csvLines.push(line.join(";"));
       });
