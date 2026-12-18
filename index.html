@@ -7563,11 +7563,11 @@
 
     // ==================== BENEFICIOS POR NIVEL ====================
     const BENEFITS = [
-      { level: 11, icon: "♟️", name: "Estratega", text: "Prioridad para elegir grupo o tema en trabajos grupales", friend: "" },
-      { level: 12, icon: "🕊️", name: "Embajador", text: "Prórroga de entrega de la guía manuscrita (1 vez, sin descuento)", friend: "" },
-      { level: 13, icon: "🏛️", name: "Cónsul", text: "Revisión previa de la guía antes de la fecha límite", friend: "" },
-      { level: 14, icon: "📯", name: "Tribuno", text: "Descarte de 1 opción incorrecta o pista conceptual en el examen", friend: "" },
-      { level: 15, icon: "🔮", name: "Oráculo", text: "Escudo de 1 fecha/nombre clave visado + 10 min extra en el examen", friend: "" },
+      { level: 11, icon: "♟️", name: "Estratega", text: "Prioridad para elegir grupo o tema", friend: "" },
+      { level: 12, icon: "🕊️", name: "Embajador", text: "Prórroga de entrega de Guía/Trabajo", friend: "" },
+      { level: 13, icon: "🏛️", name: "Cónsul", text: "+1 punto extra en TP / Guía", friend: "" },
+      { level: 14, icon: "📯", name: "Tribuno", text: "Pista en examen", friend: "" },
+      { level: 15, icon: "🔮", name: "Oráculo", text: "Doble pista en examen", friend: "" },
       { level: 16, icon: "🎓", name: "Catedrático", text: "+0,50 puntos en el examen escrito", friend: "" },
       { level: 17, icon: "🦉", name: "Sabio", text: "+1,00 punto en el examen escrito", friend: "" },
       { level: 18, icon: "🌟", name: "Leyenda", text: "+1,00 punto en el examen escrito", friend: "+0,50 puntos" },
@@ -7615,9 +7615,10 @@
         if (b.friend && (unlocked || u)) {
           const chosen = (u && u.companion) || companion[b.level] || "";
           if (u) friend = `<div class="mt-1 text-[11px] text-stone-700">Bono para tu compañero (${b.friend}): <b>${escapeHtml(chosen || "sin elegir")}</b></div>`;
+          else if (!editable) friend = `<div class="mt-1 text-[11px] text-stone-700">Compañero elegido: <b>${escapeHtml(chosen || "sin elegir")}</b></div>`;
           else if (editable) friend = `<div class="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-stone-700"><span>Bono para un compañero (${b.friend}):</span><select onchange="chooseBenefitCompanion(${b.level}, this.value)" class="max-w-full px-2 py-1 rounded-lg border border-stone-300 bg-white text-[11px]"><option value="">-- Elegí a tu compañero --</option>${mates.map(n => `<option value="${escapeHtml(n)}" ${n === chosen ? "selected" : ""}>${escapeHtml(n)}</option>`).join("")}</select></div>`;
         }
-        return `<div class="py-1.5 border-b border-stone-100 ${unlocked || u ? "" : "opacity-60"}"><div class="flex items-start gap-2"><span class="text-xl leading-none">${b.icon}</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-stone-900">Nivel ${b.level} · ${escapeHtml(b.name)}</div><div class="text-[11px] text-stone-700 leading-snug">${escapeHtml(b.text)}</div><div class="text-[11px] mt-0.5">${status}</div>${friend}</div></div></div>`;
+        return `<div class="py-1.5 border-b border-stone-100 ${unlocked || u ? "" : "opacity-60"}"><div class="flex items-start gap-2"><span class="text-xl leading-none">${b.icon}</span><div class="min-w-0 flex-1"><div class="text-xs font-extrabold text-stone-900">Nivel ${b.level} · ${escapeHtml(b.name)}</div><div class="text-[11px] text-stone-700 leading-snug">${escapeHtml(b.text)}</div>${b.friend ? `<div class="text-[11px] text-stone-700 leading-snug">👥 Para un compañero: <b>${escapeHtml(b.friend)}</b></div>` : ""}<div class="text-[11px] mt-0.5">${status}</div>${friend}</div></div></div>`;
       }).join("");
       return `<details class="rounded-xl bg-white border border-stone-200 p-2.5" ${info.level >= BENEFIT_MIN_LEVEL ? "open" : ""}>
         <summary class="text-xs font-bold text-stone-800 cursor-pointer">🎁 Beneficios por nivel (desde el nivel ${BENEFIT_MIN_LEVEL})</summary>
@@ -7688,7 +7689,7 @@
           const action = u
             ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[10px] font-bold cursor-pointer">Deshacer</button>`
             : `<button type="button" onclick="teacherMarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">Marcar como usado</button>`;
-          return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
+          return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}${b.friend ? ` <span class="text-stone-600">· 👥 Compañero: ${escapeHtml(b.friend)}</span>` : ""}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
         }).join("");
         const suspicious = false;
         return `<div class="p-3 rounded-xl bg-white border border-stone-200"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(r.name)}</div><div class="text-[11px] text-stone-500">${escapeHtml(r.division)}</div></div><div class="text-right text-[11px]"><div class="font-extrabold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${r.xp} XP</div><div class="${suspicious ? "text-red-700 font-bold" : "text-stone-600"}">Partidas declaradas: ${r.games} · verificadas: ${r.verified}${suspicious ? " ⚠️" : ""}</div></div></div>${items}</div>`;
