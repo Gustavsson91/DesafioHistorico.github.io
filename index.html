@@ -3021,9 +3021,10 @@
       document.querySelectorAll('[name="review-question-type"]').forEach(input => {
         const card = input.closest(".review-type-option");
         if (card) {
-          card.style.borderColor = input.checked ? "#ad8250" : "#e7ddca";
-          card.style.backgroundColor = input.checked ? "#f7efdf" : "#fffdfa";
-          card.style.boxShadow = input.checked ? "0 0 0 1px rgba(173,130,80,0.16)" : "none";
+          const dk = isDarkTheme();
+          card.style.borderColor = input.checked ? (dk ? "#8b7bd8" : "#ad8250") : (dk ? "#2d3466" : "#e7ddca");
+          card.style.backgroundColor = input.checked ? (dk ? "#2b3270" : "#f7efdf") : (dk ? "#171d3b" : "#fffdfa");
+          card.style.boxShadow = input.checked ? (dk ? "0 0 0 1px rgba(139,123,216,0.35)" : "0 0 0 1px rgba(173,130,80,0.16)") : "none";
         }
       });
       const orderOnly = selected.length === 1 && selected.includes("order");
@@ -5665,9 +5666,10 @@
         document.body.appendChild(el);
       }
       el.textContent = text;
-      el.style.background = bad ? "#fef2f2" : "#fffbeb";
+      const dk = isDarkTheme();
+      el.style.background = bad ? (dk ? "#3b1620" : "#fef2f2") : (dk ? "#33260d" : "#fffbeb");
       el.style.borderColor = bad ? "#f87171" : "#f59e0b";
-      el.style.color = bad ? "#7f1d1d" : "#78350f";
+      el.style.color = bad ? (dk ? "#fecaca" : "#7f1d1d") : (dk ? "#fde68a" : "#78350f");
       el.style.display = "block";
       clearTimeout(el._t);
       el._t = setTimeout(() => { el.style.display = "none"; }, 6000);
@@ -6027,7 +6029,8 @@
       (function () {
         const tot = state.questions.length || 0, ok = state.correctCount || 0;
         const pct = tot ? Math.round(ok / tot * 100) : 0;
-        const tier = pct >= 90 ? ["🏆", "¡Excelente!", "#15803d"] : pct >= 70 ? ["🎉", "¡Muy bien!", "#15803d"] : pct >= 50 ? ["👍", "Buen intento", "#b45309"] : ["📚", "Seguí practicando", "#b91c1c"];
+        const dkT = isDarkTheme();
+        const tier = pct >= 90 ? ["🏆", "¡Excelente!", dkT ? "#4ade80" : "#15803d"] : pct >= 70 ? ["🎉", "¡Muy bien!", dkT ? "#4ade80" : "#15803d"] : pct >= 50 ? ["👍", "Buen intento", dkT ? "#fbbf24" : "#b45309"] : ["📚", "Seguí practicando", dkT ? "#f87171" : "#b91c1c"];
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
         set("res-hero-emoji", tier[0]); set("res-hero-title", tier[1]);
         set("res-hero-sub", ok + " de " + tot + " correctas · " + state.score + " pts");
@@ -6064,7 +6067,7 @@
         }
         if (noteEl) {
           noteEl.textContent = state.xpNote || "";
-          noteEl.style.color = /^−/.test(state.xpNote || "") ? "#b91c1c" : "#92400e";
+          noteEl.style.color = /^−/.test(state.xpNote || "") ? (isDarkTheme() ? "#f87171" : "#b91c1c") : (isDarkTheme() ? "#fcd34d" : "#92400e");
         }
       };
       const closeSecureQuiz = async payload => {
@@ -6594,7 +6597,8 @@
       const streak = schoolStreakClient(st.days);
       const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[11px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
       const pctAll = all.t ? Math.round(all.c / all.t * 100) : null;
-      const heroCol = pctAll === null ? "#57534e" : pctAll >= 80 ? "#15803d" : pctAll >= 60 ? "#b45309" : "#b91c1c";
+      const dkS = isDarkTheme();
+      const heroCol = pctAll === null ? (dkS ? "#a8a6c8" : "#57534e") : pctAll >= 80 ? (dkS ? "#4ade80" : "#15803d") : pctAll >= 60 ? (dkS ? "#fbbf24" : "#b45309") : (dkS ? "#f87171" : "#b91c1c");
       let html = `<div class="p-4 rounded-2xl text-center border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8]"><div class="text-5xl font-extrabold leading-none" style="color:${heroCol}">${pctAll === null ? "—" : pctAll + "%"}</div><div class="mt-1.5 text-xs font-bold text-stone-700">de aciertos en total</div></div>
       <div class="grid grid-cols-3 gap-2">
         ${tile(st.games, "partidas jugadas")}
@@ -6603,7 +6607,7 @@
         ${tile(streak.best, "mejor racha")}
         <div class="col-span-2">${tile((st.duelWins || []).length + " – " + (st.duelLosses || []).length, "duelos ganados – perdidos")}</div>
       </div>`;
-      if (!all.t) html += '<p class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Estas estadísticas se arman con tus próximas partidas. Jugá una y volvé a mirar.</p>';
+      if (!all.t) html += '<p class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">' + (st.games > 0 ? "Tus partidas anteriores no guardaron el detalle de cada respuesta, por eso todavía no se puede calcular el %. Se arma desde tu próxima partida: jugá una y volvé a mirar." : "Estas estadísticas se arman con tus próximas partidas. Jugá una y volvé a mirar.") + '</p>';
       html += msSection("🎯 Por modo",
         msBar("Desafío", (bm.challenge || {}).c || 0, (bm.challenge || {}).t || 0) +
         msBar("Contrarreloj", (bm.blitz || {}).c || 0, (bm.blitz || {}).t || 0) +
@@ -8664,6 +8668,8 @@
       if (m) m.setAttribute("content", dark ? "#0e1226" : "#1b2637");
       const b = document.getElementById("btn-theme");
       if (b) { b.textContent = dark ? "☀️" : "🌙"; b.setAttribute("aria-pressed", dark ? "true" : "false"); }
+      try { if (typeof updateReviewQuestionCountLock === "function") updateReviewQuestionCountLock(); } catch (e) {}
+      try { const mm = document.getElementById("modal-medals"); if (mm && !mm.classList.contains("hidden") && typeof profileTabIsStats === "function" && profileTabIsStats()) renderMyStats(); } catch (e) {}
     }
     function toggleTheme() {
       const next = !isDarkTheme();
