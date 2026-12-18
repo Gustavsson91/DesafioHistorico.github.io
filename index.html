@@ -874,8 +874,13 @@
         <button type="button" onclick="closeLeaderboardModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
 
+      <div class="flex gap-1.5">
+        <button type="button" id="tab-lb-kind-scores" onclick="setLeaderboardKind('scores')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">🏆 Puntajes</button>
+        <button type="button" id="tab-lb-kind-levels" onclick="setLeaderboardKind('levels')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⭐ Niveles (XP)</button>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-        <div class="flex flex-wrap items-center gap-1.5">
+        <div id="lb-mode-tabs" class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="tab-lb-mode-challenge" onclick="setLeaderboardModeTab('challenge')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer">⚔️ Desafío</button>
           <button type="button" id="tab-lb-mode-review" onclick="setLeaderboardModeTab('review')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📖 Repaso</button>
           <button type="button" id="tab-lb-mode-blitz" onclick="setLeaderboardModeTab('blitz')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚡ Contrarreloj</button>
@@ -887,12 +892,15 @@
         </div>
       </div>
 
+      <div id="lb-division-wrap" class="hidden">
+        <select id="lb-division" onchange="renderLeaderboard()" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs"></select>
+      </div>
       <div id="leaderboard-list" class="space-y-2 text-xs"></div>
     </div>
   </div>
 
   <!-- MODAL: ACCESO DOCENTE (HISTORIAL + NÓMINAS PROTEGIDAS POR HASH) -->
-  <div id="modal-teacher" onclick="handleBackdropClose(event, closeTeacherModal)" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
+  <div id="modal-teacher" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
     <div class="card-archival rounded-2xl max-w-3xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold">🔐 Acceso Docente</h3>
@@ -1181,7 +1189,8 @@
         <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
         <div id="teacher-pane-roster" class="hidden space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (guardado local)</span>
+            <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (se publican a todos los dispositivos)</span>
+            <button type="button" onclick="publishRostersNow()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">☁️ Publicar a todos</button>
             <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
           </div>
           <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-white border border-stone-200">
@@ -1206,7 +1215,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, runTransaction, updateDoc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
 
     let firebaseApp = null;
@@ -1370,6 +1379,9 @@
             }
             if (data && data.gameAvailability && typeof window.onCloudGameAvailabilityUpdated === "function") {
               window.onCloudGameAvailabilityUpdated(data.gameAvailability);
+            }
+            if (data && data.rostersJson && typeof window.onCloudRostersUpdated === "function") {
+              window.onCloudRostersUpdated(data.rostersJson);
             }
           }
         },
@@ -1583,6 +1595,22 @@
         return true;
       } catch (err) {
         console.error("Error guardando disponibilidad de modos y ejes:", err);
+        return false;
+      }
+    }
+
+    async function syncRostersToCloud(rosters) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
+        await setDoc(settingsRef, {
+          rostersJson: JSON.stringify(rosters || {}),
+          rostersUpdatedAt: new Date().toISOString(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando nóminas compartidas:", err);
         return false;
       }
     }
@@ -1858,10 +1886,39 @@
           uid: currentUser.uid,
           updatedAt: new Date().toISOString()
         });
+        // Ficha pública para el ranking de niveles (nombre, curso, XP, nivel y avatar).
+        if (typeof payload.xp === "number") {
+          try {
+            await setDoc(doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "profiles", key), {
+              id: key,
+              playerName: String(name),
+              division: String(payload.division || ""),
+              year: String(payload.year || ""),
+              xp: Math.max(0, Math.round(payload.xp)),
+              level: Number(payload.level) || 1,
+              avatar: String(payload.avatar || ""),
+              uid: currentUser.uid,
+              updatedAt: new Date().toISOString()
+            });
+          } catch (err) {
+            console.error("No se pudo actualizar la ficha del ranking de niveles:", err);
+          }
+        }
         return true;
       } catch (err) {
         console.error("Error guardando medallas del alumno:", err);
         return false;
+      }
+    }
+
+    async function fetchProfiles() {
+      if (!cloudReady || !currentUser || !firebaseDb) return [];
+      try {
+        const snap = await getDocs(getPublicCollectionRef("profiles"));
+        return snap.docs.map(d => d.data());
+      } catch (err) {
+        console.error("Error leyendo el ranking de niveles:", err);
+        return [];
       }
     }
 
@@ -1871,6 +1928,7 @@
       startMedalsWatch, stopMedalsWatch, startDuelsWatch, stopDuelsWatch,
       fetchMedalProfile,
       saveMedalProfile,
+      fetchProfiles,
       duelCreate,
       duelJoin,
       duelWatch,
@@ -1898,6 +1956,7 @@
       syncSoundProfile: syncSoundProfileToCloud,
       syncHeroImage: syncHeroImageToCloud,
       syncGameAvailability: syncGameAvailabilityToCloud,
+      syncRosters: syncRostersToCloud,
       syncRoomSettings: syncRoomSettingsToCloud,
       saveGameResult: persistAttemptAndRankingToCloud,
       resetCloudLeaderboard,
@@ -2434,6 +2493,7 @@
       topicLabel: "",
       leaderboardModeTab: "challenge",
       leaderboardTab: "all",
+      leaderboardKind: "scores",
       teacherUnlocked: false,
       teacherActiveTab: "live",
       isMistakePractice: false,
@@ -2480,11 +2540,44 @@
       return JSON.parse(JSON.stringify(DEFAULT_ROSTERS));
     }
 
-    function saveRosters(rostersObj) {
+    function saveRosters(rostersObj, skipCloud) {
       try {
         localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(rostersObj));
       } catch (e) {}
+      if (!skipCloud) pushRostersToCloud(rostersObj);
     }
+
+    async function pushRostersToCloud(rostersObj) {
+      const msg = document.getElementById("roster-action-msg");
+      const bridge = window.__cloudBridge;
+      let ok = false;
+      try {
+        if (bridge && typeof bridge.syncRosters === "function") ok = await bridge.syncRosters(rostersObj || getRosters());
+      } catch (e) {}
+      if (msg) {
+        msg.textContent = ok
+          ? "✓ Nómina guardada y publicada: se verá en todos los dispositivos."
+          : "Guardado solo en este dispositivo (sin conexión o sin sesión docente). Usá «Publicar a todos» cuando haya conexión.";
+        msg.className = "text-xs font-medium " + (ok ? "text-emerald-800" : "text-amber-800");
+      }
+      return ok;
+    }
+
+    function publishRostersNow() { return pushRostersToCloud(getRosters()); }
+
+    // Nóminas compartidas: lo que publica el docente reemplaza la copia local de cada dispositivo.
+    window.onCloudRostersUpdated = function(json) {
+      try {
+        const parsed = typeof json === "string" ? JSON.parse(json) : json;
+        if (!parsed || typeof parsed !== "object") return;
+        const current = localStorage.getItem(STORAGE_ROSTER_KEY);
+        const next = JSON.stringify(parsed);
+        if (current === next) return;
+        saveRosters(parsed, true);
+        if (typeof renderRosterEditor === "function" && document.getElementById("roster-list-wrap")) renderRosterEditor();
+        if (typeof populateDivisionFilter === "function") populateDivisionFilter();
+      } catch (e) {}
+    };
 
     function escapeHtml(text) {
       return String(text ?? "")
@@ -2707,6 +2800,11 @@
     const DUEL_STALE_MS = 25000;
 
     function chooseDuel() {
+      if (dailyLimitReached("duel")) {
+        const m = document.getElementById("availability-mode-msg");
+        if (m) { m.textContent = "Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"; m.classList.remove("hidden"); }
+        return;
+      }
       if (!isModeAvailable("duel")) {
         const msg = document.getElementById("availability-mode-msg");
         if (msg) {
@@ -3067,14 +3165,14 @@
         detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts";
         if (!duel.outcomeRegistered) {
           duel.outcomeRegistered = true;
-          registerDuelOutcomeForMedals(duel.code, mine > theirs).then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
+          registerDuelOutcomeForMedals(duel.code, mine > theirs ? "win" : mine < theirs ? "loss" : "tie").then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
         }
       } else if (duelOpponentGone()) {
         title.textContent = "🏆 Ganaste: tu rival abandonó";
         detail.textContent = "Vos: " + mine + " pts · " + oppName + ": " + theirs + " pts (se desconectó)";
         if (!duel.outcomeRegistered) {
           duel.outcomeRegistered = true;
-          registerDuelOutcomeForMedals(duel.code, true).then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
+          registerDuelOutcomeForMedals(duel.code, "win").then(medals => renderNewMedals(medals, true)).catch(e => console.error("Error con las medallas:", e));
         }
       } else {
         title.textContent = "⏳ Esperando que termine " + oppName + "…";
@@ -3319,7 +3417,14 @@
         if (step2Bar) step2Bar.innerHTML = bar.innerHTML;
         pullMedalProfile(student.name).then(() => {
           const again = getStudentSession();
-          if (again && again.name === student.name) renderHomeStudentProfileOnly();
+          if (again && again.name === student.name) {
+            renderHomeStudentProfileOnly();
+            // Una vez por sesión se publica la ficha del alumno para el ranking de niveles.
+            if (window.__profileSeededFor !== student.name) {
+              window.__profileSeededFor = student.name;
+              if (profileXpRounded(getMedalProfile(loadMedalStore(), student.name)) > 0) pushMedalProfile(student.name);
+            }
+          }
         });
       } else if (required) {
         bar.innerHTML = `<button type="button" onclick="playSound('click'); openStudentLoginModal()" class="btn-primary w-full px-4 py-3 rounded-2xl text-sm font-bold cursor-pointer">👤 Ingresar con mi clave</button>
@@ -5228,6 +5333,7 @@
       { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los tres modos: Repaso, Desafío y Contrarreloj.", prog: st => [st.modesPlayed.length, 3] },
       { id: "fixer50", icon: "🩹", name: "Corrector", desc: "Corregí 50 errores en la práctica de errores (respuestas correctas).", prog: st => [st.mistakesFixed, 50] },
       { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
+      { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && profile.earned[m.id]).length : 0, MEDALS.length - 1] },
       { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] }
     ];
 
@@ -5256,8 +5362,8 @@
       { xp: 7000, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
-    const DAILY_LIMITS = { challenge: 2, blitz: 2, review: 5 };
-    const XP_RULES = { lowPenalty: 20, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85 };
+    const DAILY_LIMITS = { challenge: 2, blitz: 2, review: 5, duel: 3 };
+    const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85 };
 
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
@@ -5272,7 +5378,8 @@
         + (Array.isArray(st.duelWins) ? st.duelWins.length : 0) * XP_RULES.duelWin
         + (Array.isArray(st.bonusDays) ? st.bonusDays.length : 0) * XP_RULES.bonus
         + medals * XP_RULES.medal
-        - (Number(st.lowGames) || 0) * XP_RULES.lowPenalty);
+        - (Number(st.lowGames) || 0) * XP_RULES.lowPenalty
+        - (Array.isArray(st.duelLosses) ? st.duelLosses.length : 0) * XP_RULES.duelLoss);
     }
 
     function profileXpRounded(profile) { return Math.round(profileXp(profile)); }
@@ -5332,10 +5439,11 @@
       if (!Array.isArray(st.duelWins)) st.duelWins = [];
       st.lowGames = Number(st.lowGames) || 0;
       st.mistakesFixed = Number(st.mistakesFixed) || 0;
-      if (!st.daily || typeof st.daily !== "object") st.daily = { date: "", challenge: 0, blitz: 0, review: 0 };
+      if (!st.daily || typeof st.daily !== "object") st.daily = { date: "", challenge: 0, blitz: 0, review: 0, duel: 0 };
       st.reviewCorrect = Number(st.reviewCorrect) || 0;
       st.reviewGames = Number(st.reviewGames) || 0;
       if (!Array.isArray(st.bonusDays)) st.bonusDays = [];
+      if (!Array.isArray(st.duelLosses)) st.duelLosses = [];
       if (!Array.isArray(st.modesPlayed)) st.modesPlayed = [];
       if (!Array.isArray(st.topicsPlayed)) st.topicsPlayed = [];
       if (!profile.earned || typeof profile.earned !== "object") profile.earned = {};
@@ -5397,14 +5505,14 @@
         return out;
       }
       ["games", "correctTotal", "orderCorrect", "reviewCorrect", "reviewGames", "lowGames", "mistakesFixed"].forEach(key => { st[key] = Math.max(Number(sa[key]) || 0, Number(sb[key]) || 0); });
-      ["days", "duelsPlayed", "duelWins", "modesPlayed", "topicsPlayed", "bonusDays"].forEach(key => {
+      ["days", "duelsPlayed", "duelWins", "modesPlayed", "topicsPlayed", "bonusDays", "duelLosses"].forEach(key => {
         st[key] = Array.from(new Set([...(Array.isArray(sa[key]) ? sa[key] : []), ...(Array.isArray(sb[key]) ? sb[key] : [])]));
       });
       {
         const da = sa.daily || {}, db = sb.daily || {};
         const dateA = String(da.date || ""), dateB = String(db.date || "");
         const pick = k => Math.max(dateA === dateB || dateA > dateB ? Number(da[k]) || 0 : 0, dateA === dateB || dateB > dateA ? Number(db[k]) || 0 : 0);
-        st.daily = { date: dateA > dateB ? dateA : dateB, challenge: pick("challenge"), blitz: pick("blitz"), review: pick("review") };
+        st.daily = { date: dateA > dateB ? dateA : dateB, challenge: pick("challenge"), blitz: pick("blitz"), review: pick("review"), duel: pick("duel") };
       }
       st.topicGood = {};
       [sa.topicGood, sb.topicGood].forEach(map => {
@@ -5446,8 +5554,10 @@
         avatar: profile.avatar || "",
         avatarAt: profile.avatarAt || "",
         count: Object.keys(profile.earned).length,
-        division: String(state.divisionLabel || (getStudentSession() || {}).division || ""),
-        year: String(state.selectedYear || "")
+        xp: profileXpRounded(profile),
+        level: levelInfo(profileXpRounded(profile)).level,
+        division: String((getStudentSession() || {}).division || state.divisionLabel || ""),
+        year: String(studentYearOf((getStudentSession() || {}).division || state.divisionLabel || "") || state.selectedYear || "")
       });
     }
 
@@ -5465,6 +5575,7 @@
         [["fixer50", 50], ["fixer100", 100]].forEach(([id, goal]) => {
           if (mProfile.stats.mistakesFixed >= goal && !mProfile.earned[id]) { mProfile.earned[id] = new Date().toISOString(); mGained.push(id); }
         });
+        mGained.push(...grantGrandMaster(mProfile));
         mStore.last = name;
         saveMedalStore(mStore);
         pushMedalProfile(name);
@@ -5483,8 +5594,11 @@
       st.correctTotal += state.correctCount;
       if (!competitive) { st.reviewGames += 1; st.reviewCorrect += state.correctCount; }
       state.xpNote = "";
-      if (!st.daily || st.daily.date !== localDateKey()) st.daily = { date: localDateKey(), challenge: 0, blitz: 0, review: 0 };
-      if (DAILY_LIMITS[state.selectedMode]) st.daily[state.selectedMode] = (Number(st.daily[state.selectedMode]) || 0) + 1;
+      if (!st.daily || st.daily.date !== localDateKey()) st.daily = { date: localDateKey(), challenge: 0, blitz: 0, review: 0, duel: 0 };
+      {
+        const dailyKey = state.duel ? "duel" : state.selectedMode;
+        if (DAILY_LIMITS[dailyKey]) st.daily[dailyKey] = (Number(st.daily[dailyKey]) || 0) + 1;
+      }
       {
         const perQ = 100 + ((MODE_META[state.selectedMode] || {}).maxBonus || 0);
         if (competitive && total >= 5 && state.score < XP_RULES.lowRatio * total * perQ) {
@@ -5543,6 +5657,7 @@
       if (total >= 20) grant("marathon");
       if (["review", "challenge", "blitz"].every(m => st.modesPlayed.includes(m))) grant("allround");
       if (st.topicsPlayed.length >= 5) grant("explorer");
+      gained.push(...grantGrandMaster(profile));
 
       store.last = name;
       saveMedalStore(store);
@@ -5550,14 +5665,34 @@
       return gained.map(id => MEDALS.find(m => m.id === id)).filter(Boolean);
     }
 
+    // La medalla final se gana al tener todas las demás.
+    function grantGrandMaster(profile) {
+      if (profile.earned.grandmaster) return [];
+      const all = MEDALS.filter(m => m.id !== "grandmaster").every(m => profile.earned[m.id]);
+      if (!all) return [];
+      profile.earned.grandmaster = new Date().toISOString();
+      return ["grandmaster"];
+    }
+
     // Se llama una sola vez por duelo, cuando ya se conoce el resultado.
-    async function registerDuelOutcomeForMedals(code, won) {
+    async function registerDuelOutcomeForMedals(code, outcome) {
       const name = medalPlayerName();
-      if (!name || !won) return [];
+      if (!name || outcome === "tie") return [];
       await pullMedalProfile(name);
       const store = loadMedalStore();
       const profile = getMedalProfile(store, name);
       const st = profile.stats;
+      if (outcome === "loss") {
+        // Derrota: resta XP (una sola vez por duelo).
+        if (!st.duelLosses.includes(code)) {
+          st.duelLosses.push(code);
+          store.last = name;
+          saveMedalStore(store);
+          pushMedalProfile(name);
+        }
+        return [];
+      }
+      if (outcome !== "win") return [];
       if (st.duelWins.includes(code)) return [];
       st.duelWins.push(code);
       const gained = [];
@@ -5568,6 +5703,7 @@
       };
       grant("duelwin");
       if (st.duelWins.length >= 3) grant("duelwin3");
+      gained.push(...grantGrandMaster(profile));
       store.last = name;
       saveMedalStore(store);
       pushMedalProfile(name);
@@ -5702,7 +5838,8 @@
               <tr><td class="py-1">Cada medalla ganada</td><td class="text-right font-bold" colspan="2">${XP_RULES.medal} XP</td></tr>
               <tr><td class="py-1">Cada duelo ganado</td><td class="text-right font-bold" colspan="2">${XP_RULES.duelWin} XP</td></tr>
               <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del puntaje máximo (no vale Repaso)</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.lowPenalty} XP</td></tr>
-              <tr><td class="py-1">Límite por día: ${DAILY_LIMITS.challenge} Desafíos, ${DAILY_LIMITS.blitz} Contrarreloj y ${DAILY_LIMITS.review} Repasos</td><td class="text-right text-stone-500" colspan="2">—</td></tr>
+              <tr><td class="py-1">Duelo perdido</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.duelLoss} XP</td></tr>
+              <tr><td class="py-1">Límite por día: ${DAILY_LIMITS.challenge} Desafíos, ${DAILY_LIMITS.blitz} Contrarreloj, ${DAILY_LIMITS.review} Repasos y ${DAILY_LIMITS.duel} Duelos</td><td class="text-right text-stone-500" colspan="2">—</td></tr>
               <tr><td class="py-1">⭐ Bonus: sacar el ${Math.round(XP_RULES.bonusRatio * 100)}% o más del puntaje máximo de una partida (1 vez por día, no vale Repaso)</td><td class="text-right font-bold" colspan="2">+${XP_RULES.bonus} XP</td></tr>
             </tbody>
           </table>
@@ -5781,7 +5918,7 @@
         }
         let progress = "";
         if (m.prog) {
-          const [cur, max] = m.prog(profile.stats);
+          const [cur, max] = m.prog(profile.stats, profile);
           progress = `<div class="text-[10px] font-semibold text-stone-500 mt-0.5">Progreso: ${Math.min(cur, max)}/${max}</div>`;
         }
         return `<div class="flex items-center gap-3 p-3 rounded-xl bg-stone-100 border border-stone-200 opacity-70">
@@ -6062,9 +6199,75 @@
       renderLeaderboard();
     }
 
+    function setLeaderboardKind(kind) {
+      playSound("click");
+      state.leaderboardKind = kind === "levels" ? "levels" : "scores";
+      renderLeaderboard();
+    }
+
+    let levelsRankingToken = 0;
+    async function renderLevelsRanking(wrap) {
+      const token = ++levelsRankingToken;
+      wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Cargando ranking de niveles…</p>';
+      const cloud = window.__cloudBridge;
+      let rows = [];
+      if (cloud && typeof cloud.fetchProfiles === "function" && cloud.isReady()) rows = await cloud.fetchProfiles();
+      if (token !== levelsRankingToken) return;
+      // Lo del propio alumno se toma del dispositivo, por si la nube va un paso atrás.
+      const me = getStudentSession();
+      if (me) {
+        const own = getMedalProfile(loadMedalStore(), me.name);
+        const ownRow = { playerName: me.name, division: me.division, year: studentYearOf(me.division), xp: profileXpRounded(own), avatar: own.avatar || "" };
+        const i = rows.findIndex(r => r.playerName === me.name);
+        if (i >= 0) rows[i] = { ...rows[i], ...ownRow }; else rows.push(ownRow);
+      }
+      rows = rows.filter(r => (Number(r.xp) || 0) > 0);
+      if (state.leaderboardTab !== "all") rows = rows.filter(r => (r.year || studentYearOf(r.division)) === state.leaderboardTab);
+      const divWrap = document.getElementById("lb-division-wrap");
+      const divSel = document.getElementById("lb-division");
+      if (divWrap && divSel) {
+        divWrap.classList.remove("hidden");
+        const prev = divSel.value || "ALL";
+        const options = (state.leaderboardTab === "all" ? Object.values(DIVISIONS_BY_YEAR).flat() : (DIVISIONS_BY_YEAR[state.leaderboardTab] || []));
+        divSel.innerHTML = '<option value="ALL">Todos los cursos</option>' + options.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+        divSel.value = options.includes(prev) ? prev : "ALL";
+        if (divSel.value !== "ALL") rows = rows.filter(r => r.division === divSel.value);
+      }
+      rows.sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0) || String(a.playerName).localeCompare(String(b.playerName), "es"));
+      if (rows.length === 0) {
+        wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Todavía no hay alumnos con XP en esta categoría.</p>';
+        return;
+      }
+      wrap.innerHTML = rows.slice(0, 10).map((r, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        const info = levelInfo(Number(r.xp) || 0);
+        const mine = me && me.name === r.playerName;
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border ${mine ? "bg-amber-50 border-amber-500" : "bg-white border-[#d6c2a3]"}">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-display font-extrabold text-sm w-7 text-center shrink-0">${medal}</span>
+              ${avatarBadgeHtml(r.avatar, info, "w-10 h-10 text-xl")}
+              <div class="truncate">
+                <div class="font-bold text-stone-900 truncate">${escapeHtml(r.playerName)}${mine ? " (vos)" : ""}</div>
+                <div class="text-[11px] text-stone-600">${escapeHtml(r.division || r.year || "")} · Nivel ${info.level} ${info.sym} ${escapeHtml(info.title)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 font-extrabold text-sm" style="color:${info.ring}">${Math.round(Number(r.xp) || 0)} XP</div>
+          </div>`;
+      }).join("");
+    }
+
     function renderLeaderboard() {
       const wrap = document.getElementById("leaderboard-list");
       if (!wrap) return;
+      const levels = state.leaderboardKind === "levels";
+      document.getElementById("lb-mode-tabs")?.classList.toggle("hidden", levels);
+      document.getElementById("lb-division-wrap")?.classList.toggle("hidden", !levels);
+      [["scores", "tab-lb-kind-scores"], ["levels", "tab-lb-kind-levels"]].forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.className = "flex-1 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer " + ((levels ? "levels" : "scores") === k ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800");
+      });
+      if (levels) { renderLevelsRanking(wrap); return; }
 
       let rows = getConsolidatedLeaderboard().filter(r => r.mode === state.leaderboardModeTab);
       if (state.leaderboardTab !== "all") {
@@ -6747,6 +6950,8 @@
       }
       payload.avatar = String(row.avatar || "");
       payload.avatarAt = String(row.avatarAt || "");
+      payload.xp = profileXpRounded({ earned: payload.earned, stats: payload.stats });
+      payload.level = levelInfo(payload.xp).level;
       payload.division = String(row.division || "");
       payload.year = String(row.year || "");
       const ok = typeof cloud.saveMedalProfile === "function" ? await cloud.saveMedalProfile(row.playerName, payload) : false;
@@ -7095,6 +7300,7 @@
 
     function resetAllRosters() {
       localStorage.removeItem(STORAGE_ROSTER_KEY);
+      pushRostersToCloud(JSON.parse(JSON.stringify(DEFAULT_ROSTERS)));
       renderRosterEditor();
       populateDivisionFilter();
     }
