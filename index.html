@@ -6540,10 +6540,14 @@
     function msSection(title, inner) {
       return `<div class="p-3 rounded-xl bg-white border border-[#e0d4ba] space-y-2.5"><h4 class="text-sm font-extrabold text-stone-900">${title}</h4>${inner}</div>`;
     }
+    function myStatsName() {
+      const student = state.isOutsider ? null : getStudentSession();
+      return student ? student.name : medalPlayerName();
+    }
     function renderMyStats() {
       const body = document.getElementById("mystats-body");
       if (!body) return;
-      const name = medalPlayerName();
+      const name = myStatsName();
       if (!name) { body.innerHTML = '<p class="text-sm text-stone-600">Ingresá con tu usuario para ver tus estadísticas.</p>'; return; }
       const profile = getMedalProfile(loadMedalStore(), name);
       const st = profile.stats;
@@ -6593,7 +6597,7 @@
     function openMyStats() {
       playSound("click");
       renderMyStats();
-      const name = medalPlayerName();
+      const name = myStatsName();
       if (name) pullMedalProfile(name).then(() => { const m = document.getElementById("modal-mystats"); if (m && !m.classList.contains("hidden")) renderMyStats(); });
       const m = document.getElementById("modal-mystats");
       if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
