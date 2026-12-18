@@ -1660,51 +1660,6 @@
       }
     }
 
-    async function persistAttemptAndRankingToCloud(attemptRecord) {
-      if (!cloudReady || !currentUser || !firebaseDb) {
-        return { savedCloud: false, uid: currentUser ? currentUser.uid : null };
-      }
-      const uid = currentUser.uid;
-      try {
-        const appId = getResolvedAppId();
-        // Guardar intento en historial público compartido para vista docente
-        const attemptRef = doc(firebaseDb, "artifacts", appId, "public", "data", "attempts", attemptRecord.id);
-        await setDoc(attemptRef, {
-          ...attemptRecord,
-          uid,
-          createdAt: attemptRecord.createdAt || new Date().toISOString()
-        });
-
-        // Las partidas grupales se guardan en el historial, pero no compiten en el ranking.
-        const isGroupAttempt = Boolean(attemptRecord.isGroup) || String(attemptRecord.playerName || "").startsWith("Equipo (");
-        if (!isGroupAttempt) {
-          const safeKey = [attemptRecord.playerName, attemptRecord.year, attemptRecord.mode].join("_")
-            .toLowerCase()
-            .replace(/[^a-z0-9_]/g, "_");
-          const existingBest = remoteLeaderboard.find(r => r.id === safeKey);
-          if (existingBest && (attemptRecord.score || 0) < (existingBest.score || 0)) {
-            // No es récord, pero se actualizan el nivel y el avatar que se ven en el ranking.
-            const lbMeta = doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", safeKey);
-            await setDoc(lbMeta, { avatar: attemptRecord.avatar || "", level: Number(attemptRecord.level) || 0, uid, score: existingBest.score, playerName: existingBest.playerName }, { merge: true });
-          }
-          if (!existingBest || (attemptRecord.score || 0) >= (existingBest.score || 0)) {
-            const lbRef = doc(firebaseDb, "artifacts", appId, "public", "data", "leaderboard", safeKey);
-            await setDoc(lbRef, {
-              ...attemptRecord,
-              id: safeKey,
-              uid,
-              updatedAt: new Date().toISOString()
-            });
-          }
-        }
-
-        return { savedCloud: true, uid };
-      } catch (err) {
-        console.error("Error guardando resultado en nube:", err);
-        return { savedCloud: false, uid };
-      }
-    }
-
     async function resetCloudCollection(collectionName, rows) {
       if (!cloudReady || !currentUser || !firebaseDb) return false;
       try {
@@ -2010,14 +1965,15 @@
       syncGameAvailability: syncGameAvailabilityToCloud,
       syncRosters: syncRostersToCloud,
       syncRoomSettings: syncRoomSettingsToCloud,
-      saveGameResult: persistAttemptAndRankingToCloud,
       deleteCloudRows,
       resetCloudLeaderboard,
       resetCloudAttempts,
-      prepareSecureQuiz: async questions => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "prepareSecureQuiz")({ questions })).data,
-      validateSecureAnswer: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "validateSecureAnswer")(payload)).data,
-      getSecureHint: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "getSecureHint")(payload)).data,
-      getSecureFiftyFifty: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "getSecureFiftyFifty")(payload)).data
+      quizStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizStart")({ ...payload, appId: getResolvedAppId() })).data,
+      quizBeginQuestion: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizBeginQuestion")(payload)).data,
+      quizAnswer: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizAnswer")(payload)).data,
+      quizHint: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizHint")(payload)).data,
+      quizFifty: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizFifty")(payload)).data,
+      quizFinish: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizFinish")(payload)).data
     };
 
     async function initCloudConnection(attempt = 1) {
@@ -2345,7 +2301,7 @@
     }
 
     function modeHasLives(meta) {
-      return Boolean(meta && meta.hasLives && livesEnabled());
+      return Boolean(meta && meta.hasLives && (typeof state.sessionLivesOn === "boolean" ? state.sessionLivesOn : livesEnabled()));
     }
 
     function isModeAvailable(modeKey) {
@@ -3229,12 +3185,13 @@
       const cloud = window.__cloudBridge;
       try {
         const [secureGame] = await Promise.all([
-          cloud.prepareSecureQuiz(duel.data.specs.map(spec => ({ id: spec.id, type: spec.type }))),
+          cloud.quizStart({ questions: duel.data.specs.map(spec => ({ id: spec.id, type: spec.type })), mode: state.selectedMode || "challenge", duelCode: duel.code, topic: duel.data.topic || "" }),
           new Promise(resolve => setTimeout(resolve, duel.data && duel.data.async ? 600 : 3000))
         ]);
         if (!state.duel || state.duel !== duel) return;
         state.questions = secureGame.questions;
         state.secureQuizToken = secureGame.sessionToken;
+        state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
         state.questionResponses = [];
         state.topicLabel = duel.data.topic || state.topicLabel || "Todos los ejes";
         state.currentIndex = 0;
@@ -4458,8 +4415,10 @@
             return;
           }
           state.playerLabel = `Equipo (${members.join(" · ")})`;
+          state.groupMembers = members.slice();
           state.divisionLabel = chosenDiv;
         } else {
+          state.groupMembers = null;
           const student = loggedStudent ? loggedStudent.name : (document.getElementById("student-select")?.value || "");
           if (!student) {
             if (errEl) {
@@ -4524,12 +4483,14 @@
       }
       try {
         const specs = state.questions.map(question => ({ id: question.sourceQuestionId || question.id, type: question.type }));
-        const secureGame = await cloud.prepareSecureQuiz(specs);
+        const secureGame = await cloud.quizStart({ questions: specs, mode: state.selectedMode, topic: chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic });
         state.questions = secureGame.questions;
         state.secureQuizToken = secureGame.sessionToken;
+        state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
       } catch (error) {
         console.error("No se pudo preparar la partida segura:", error);
-        if (errEl) { errEl.textContent = "No se pudo preparar la partida segura. Revisá tu conexión o avisale al docente."; errEl.classList.remove("hidden"); }
+        const limited = error && /resource-exhausted/.test(String(error.code || ""));
+        if (errEl) { errEl.textContent = limited ? (error.message || "Llegaste al límite diario de este modo.") : "No se pudo preparar la partida segura. Revisá tu conexión o avisale al docente."; errEl.classList.remove("hidden"); }
         return;
       }
       state.questionResponses = [];
@@ -4570,6 +4531,12 @@
       renderQuestionImage(q);
 
       const meta = MODE_META[state.selectedMode] || MODE_META.challenge;
+
+      // El servidor anota cuándo se mostró la consigna: de ahí sale el bonus por tiempo.
+      state.beginStamp = null;
+      if (state.secureQuizToken && window.__cloudBridge && typeof window.__cloudBridge.quizBeginQuestion === "function") {
+        state.beginStamp = Promise.resolve(window.__cloudBridge.quizBeginQuestion({ sessionToken: state.secureQuizToken, index: state.currentIndex })).catch(() => {});
+      }
 
       document.getElementById("hud-player").textContent = state.playerLabel;
       document.getElementById("hud-meta").textContent = `${state.divisionLabel} · ${meta.label}`;
@@ -5007,7 +4974,7 @@
       const btn5050 = document.getElementById("btn-5050");
       if (btn5050) btn5050.disabled = true;
       try {
-        const result = await window.__cloudBridge.getSecureFiftyFifty({ sessionToken: state.secureQuizToken, index: state.currentIndex });
+        const result = await window.__cloudBridge.quizFifty({ sessionToken: state.secureQuizToken, index: state.currentIndex });
         const removed = new Set(result.removedOptions || []);
         document.querySelectorAll(".option-btn").forEach(button => {
           if (removed.has(button.dataset.option)) {
@@ -5030,7 +4997,7 @@
       const btnHint = document.getElementById("btn-hint");
       if (btnHint) btnHint.disabled = true;
       try {
-        const result = await window.__cloudBridge.getSecureHint({ sessionToken: state.secureQuizToken, index: state.currentIndex });
+        const result = await window.__cloudBridge.quizHint({ sessionToken: state.secureQuizToken, index: state.currentIndex });
         state.usedHint = true;
         const hintBox = document.getElementById("hint-box");
         if (hintBox) hintBox.textContent = "Pista: " + result.hint;
@@ -5064,14 +5031,15 @@
       if (!cloud || !cloud.isReady || !cloud.isReady()) return;
       if (Date.now() - lastSecureWarmUp < 4 * 60 * 1000) return;
       lastSecureWarmUp = Date.now();
-      try { cloud.validateSecureAnswer({}).catch(() => {}); } catch (e) {}
-      try { cloud.prepareSecureQuiz([]).catch(() => {}); } catch (e) {}
+      try { cloud.quizAnswer({}).catch(() => {}); } catch (e) {}
+      try { cloud.quizStart({ questions: [] }).catch(() => {}); } catch (e) {}
     }
 
     async function validateSecureCurrentAnswer(answer) {
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady() || !state.secureQuizToken) throw new Error("No hay una sesión segura activa.");
-      return cloud.validateSecureAnswer({ sessionToken: state.secureQuizToken, index: state.currentIndex, answer });
+      if (state.beginStamp) { try { await state.beginStamp; } catch (e) {} }
+      return cloud.quizAnswer({ sessionToken: state.secureQuizToken, index: state.currentIndex, answer });
     }
 
     function showSecureValidationError(error) {
@@ -5327,8 +5295,11 @@
         state.fastCorrectCount = (state.fastCorrectCount || 0) + 1;
       }
       const bonus = meta.maxBonus ? Math.round(timeRatio * meta.maxBonus) : 0;
-      const gained = scoreRatio > 0 ? Math.round((100 + bonus) * scoreRatio) : 0;
-      if (gained) state.score += gained;
+      let gained = scoreRatio > 0 ? Math.round((100 + bonus) * scoreRatio) : 0;
+      // Manda el servidor: él mide el tiempo y calcula los puntos.
+      if (typeof secureResult.gained === "number") gained = secureResult.gained;
+      if (typeof secureResult.score === "number") state.score = secureResult.score;
+      else if (gained) state.score += gained;
       if (isCorrect) {
         playSound("correct");
         state.correctCount += 1;
@@ -5338,7 +5309,7 @@
       } else {
         playSound("wrong");
         if (modeHasLives(meta)) {
-          state.lives -= 1;
+          state.lives = typeof secureResult.lives === "number" ? secureResult.lives : state.lives - 1;
           document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives));
         }
         recordMistake(q, secureResult);
@@ -5435,7 +5406,35 @@
 
       await medalsDone;
       const profileMeta = profileMetaFor(state.playerLabel);
-      const record = {
+      const cloudLabel = document.getElementById("res-cloud");
+      const cloud = window.__cloudBridge;
+      const isGroupGame = String(state.playerLabel || "").startsWith("Equipo (");
+      const finishPayload = {
+        sessionToken: state.secureQuizToken,
+        topic: state.topicLabel,
+        avatar: profileMeta.avatar,
+        level: profileMeta.level,
+        questionResponses: state.questionResponses.slice()
+      };
+      if (isGroupGame && Array.isArray(state.groupMembers)) finishPayload.groupMembers = state.groupMembers.slice();
+      if (state.duel) finishPayload.duelOpponent = (getDuelOpponent() || {}).name || "";
+
+      // El servidor calcula el puntaje final y es el único que guarda historial y ranking.
+      let serverResult = null;
+      if (cloud && typeof cloud.quizFinish === "function" && state.secureQuizToken) {
+        for (let attempt = 0; attempt < 2 && !serverResult; attempt++) {
+          try { serverResult = await cloud.quizFinish(finishPayload); }
+          catch (error) {
+            console.error("No se pudo cerrar la partida en el servidor:", error);
+            if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+        }
+      }
+      if (serverResult && typeof serverResult.score === "number") {
+        state.score = serverResult.score;
+        document.getElementById("res-score").textContent = state.score + " pts";
+      }
+      const record = (serverResult && serverResult.record) || {
         avatar: profileMeta.avatar,
         level: profileMeta.level,
         id: "att_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
@@ -5447,29 +5446,24 @@
         score: state.score,
         correct: state.correctCount,
         total: state.questions.length,
-        isOutsider: Boolean(state.isOutsider),
-        isGroup: String(state.playerLabel || "").startsWith("Equipo ("),
+        isOutsider: false,
+        isGroup: isGroupGame,
         questionResponses: state.questionResponses.slice(),
         responseTrackingVersion: 2,
         createdAt: new Date().toISOString()
       };
-      if (state.duel) {
+      if (!record.duelCode && state.duel) {
         record.duelCode = state.duel.code;
         record.duelOpponent = (getDuelOpponent() || {}).name || "";
       }
 
       saveLocalAttemptAndLeaderboard(record);
 
-      const cloudLabel = document.getElementById("res-cloud");
-      if (window.__cloudBridge && typeof window.__cloudBridge.saveGameResult === "function") {
-        const res = await window.__cloudBridge.saveGameResult(record);
-        if (cloudLabel) {
-          cloudLabel.textContent = res && res.savedCloud
-            ? "✓ Guardado en nube y local"
-            : "✓ Guardado en este navegador";
-        }
-      } else if (cloudLabel) {
-        cloudLabel.textContent = "✓ Guardado en este navegador";
+      if (cloudLabel) {
+        if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Guardado en la nube y en este navegador";
+        else if (serverResult && serverResult.limited) cloudLabel.textContent = "Llegaste al límite diario: esta partida no suma al ranking";
+        else if (serverResult) cloudLabel.textContent = "✓ Guardado en este navegador";
+        else cloudLabel.textContent = "No se pudo guardar en la nube (sin conexión): quedó solo en este navegador";
       }
     }
 
@@ -6406,7 +6400,7 @@
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady()) return;
       let secureGame;
-      try { secureGame = await cloud.prepareSecureQuiz(shuffleArray(matched).map(question => ({ id: question.id, type: question.type }))); }
+      try { secureGame = await cloud.quizStart({ questions: shuffleArray(matched).slice(0, 15).map(question => ({ id: question.id, type: question.type })), mode: "review", practice: true }); }
       catch (error) {
         const summary = document.getElementById("mistakes-summary");
         if (summary) summary.textContent = "No se pudo conectar con el servidor seguro. Intentá de nuevo.";
@@ -6420,6 +6414,7 @@
       state.divisionLabel = state.divisionLabel || "Práctica de Errores";
       state.questions = secureGame.questions;
       state.secureQuizToken = secureGame.sessionToken;
+        state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
       state.questionResponses = [];
       state.currentIndex = 0;
       state.score = 0;
