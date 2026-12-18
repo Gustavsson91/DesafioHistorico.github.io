@@ -370,6 +370,7 @@
       <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
       <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
       <div id="duel-banner-2" class="hidden max-w-xl mx-auto space-y-2"></div>
+      <div id="push-bar-2" class="hidden max-w-xl mx-auto"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
@@ -772,6 +773,16 @@
   </div>
 
   <!-- AYUDA PARA INSTALAR LA APP -->
+  <div id="modal-push-ask" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
+    <div class="card-archival rounded-2xl max-w-sm w-full p-5 space-y-3 text-center">
+      <div class="text-4xl">🔔</div>
+      <h3 class="font-display text-lg font-bold">¿Querés recibir avisos?</h3>
+      <p class="text-sm text-stone-700">Te avisamos cuando tu docente abre una <b>sala en vivo</b> y cuando alguien te <b>reta a un duelo</b>. Podés desactivarlos cuando quieras.</p>
+      <button type="button" onclick="acceptPushAsk()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Sí, activar avisos</button>
+      <button type="button" onclick="dismissPushAsk()" class="w-full px-5 py-2.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">Ahora no</button>
+    </div>
+  </div>
+
   <div id="modal-room-results" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
     <div class="card-archival rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -2868,6 +2879,7 @@
       }
       applyGameAvailabilityToUI();
       showOnlyView("view-step2");
+      try { renderPushBar(); } catch (e) {}
     }
 
     function updateReviewSettingsVisibility() {
@@ -4051,10 +4063,10 @@
     }
 
     async function renderPushBar() {
-      const bar = document.getElementById("push-bar");
-      if (!bar) return;
+      const bars = ["push-bar", "push-bar-2"].map(id => document.getElementById(id)).filter(Boolean);
+      if (!bars.length) return;
       const student = getStudentSession();
-      if (!student) { bar.classList.add("hidden"); return; }
+      if (!student) { bars.forEach(bar => bar.classList.add("hidden")); return; }
       let html = "";
       if (!pushSupported()) {
         html = (isIosDevice() && !isStandaloneApp())
@@ -4068,8 +4080,39 @@
           ? '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-[11px] text-emerald-950"><span>🔔 Avisos activados en este dispositivo</span><button type="button" onclick="disablePush()" class="px-2.5 py-1 rounded-lg bg-white border border-emerald-400 font-bold cursor-pointer">Desactivar</button></div>'
           : '<button type="button" onclick="enablePush()" class="w-full px-4 py-2.5 rounded-xl bg-white border-2 border-[#c8b288] text-xs font-bold text-stone-800 cursor-pointer">🔔 Activar avisos (sala en vivo y duelos)</button>';
       }
-      bar.innerHTML = html;
-      bar.classList.toggle("hidden", !html);
+      bars.forEach(bar => { bar.innerHTML = html; bar.classList.toggle("hidden", !html); });
+      if (!state.pushAskScheduled) { state.pushAskScheduled = true; setTimeout(() => { state.pushAskScheduled = false; maybeAskPush(); }, 1500); }
+    }
+
+    // Al ingresar, se ofrece activar los avisos una sola vez (si dice "Ahora no", se vuelve a ofrecer a los 7 días).
+    const PUSH_ASK_KEY = "desafio_historico_gnq_pushask_v1";
+
+    async function maybeAskPush() {
+      if (!pushSupported() || !getStudentSession()) return;
+      if (typeof Notification === "undefined" || Notification.permission !== "default") return;
+      try { const last = Number(localStorage.getItem(PUSH_ASK_KEY)) || 0; if (Date.now() - last < 7 * 86400000) return; } catch (e) {}
+      if (await pushCurrentSubscription()) return;
+      const calm = !document.getElementById("view-game") || document.getElementById("view-game").classList.contains("hidden");
+      if (!calm) return;
+      const modal = document.getElementById("modal-push-ask");
+      if (modal) { modal.classList.remove("hidden"); modal.classList.add("flex"); }
+    }
+
+    function closePushAsk() {
+      const modal = document.getElementById("modal-push-ask");
+      if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+    }
+
+    function dismissPushAsk() {
+      playSound("click");
+      try { localStorage.setItem(PUSH_ASK_KEY, String(Date.now())); } catch (e) {}
+      closePushAsk();
+    }
+
+    async function acceptPushAsk() {
+      closePushAsk();
+      try { localStorage.setItem(PUSH_ASK_KEY, String(Date.now())); } catch (e) {}
+      await enablePush();
     }
 
     async function enablePush() {
