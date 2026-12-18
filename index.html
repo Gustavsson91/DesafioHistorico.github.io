@@ -18,6 +18,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
   <style>
+
+    /* Accesibilidad: foco visible con teclado y respeto por "reducir movimiento" */
+    :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
     /* Paleta de archivo histórico en pergamino rayado con acentos sepia y carmesí */
     :root {
       --parchment: #ede2ce;
@@ -167,7 +173,7 @@
           <h1 class="font-display text-sm sm:text-xl md:text-2xl font-extrabold text-stone-900 tracking-wide leading-tight whitespace-normal">
             DESAFÍO HISTÓRICO — Prof. Gustavo Quiroga
           </h1>
-          <div class="flex items-center gap-2 mt-0 sm:mt-0.5 text-[9px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-amber-900/80 font-semibold">
+          <div class="flex items-center gap-2 mt-0 sm:mt-0.5 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-amber-900/80 font-semibold">
             <span class="truncate">· Colegio Don Bosco</span>
             <span id="sync-badge" class="inline-flex items-center justify-center p-1 rounded-full bg-amber-100/90 border border-amber-300/80 shrink-0" title="Archivo listo" aria-label="Estado de conexión">
               <span id="sync-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500"></span>
@@ -267,7 +273,7 @@
       </div>
 
       <div class="text-center max-w-2xl mx-auto space-y-2 sm:space-y-3">
-        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
+        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[11px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 1 de 3 · Identificación
         </div>
         <h2 class="font-display text-xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
@@ -288,7 +294,7 @@
                   <path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>
                 </svg>
               </div>
-              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#efe3c8] border border-[#c9b389] text-[10px] font-bold text-[#3d2e1e] uppercase tracking-wider">2 ORIENTACIONES</span>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#efe3c8] border border-[#c9b389] text-[11px] font-bold text-[#3d2e1e] uppercase tracking-wider">2 ORIENTACIONES</span>
             </div>
             <div class="min-w-0 flex-1">
               <h3 class="font-display text-lg sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-tight">3° AÑO</h3>
@@ -304,7 +310,7 @@
               <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#d9e2d5] border border-[#a9b9a4] flex items-center justify-center font-display text-sm font-extrabold text-[#1e3a29] shadow-inner">
                 AR
               </div>
-              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#e2e9df] border border-[#aebea9] text-[10px] font-bold text-[#1e3a29] uppercase tracking-wider">3 ORIENTACIONES</span>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#e2e9df] border border-[#aebea9] text-[11px] font-bold text-[#1e3a29] uppercase tracking-wider">3 ORIENTACIONES</span>
             </div>
             <div class="min-w-0 flex-1">
               <h3 class="font-display text-lg sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-tight">4° AÑO</h3>
@@ -320,7 +326,7 @@
               <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#f1deda] border border-[#cfaea7] flex items-center justify-center text-base shadow-inner">
                 🧭
               </div>
-              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#f4e4e0] border border-[#d4b3ac] text-[10px] font-bold text-[#6e241b] uppercase tracking-wider">ACCESO EXTERNO</span>
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-[#f4e4e0] border border-[#d4b3ac] text-[11px] font-bold text-[#6e241b] uppercase tracking-wider">ACCESO EXTERNO</span>
             </div>
             <div class="min-w-0 flex-1">
               <h3 class="font-display text-base sm:text-2xl font-extrabold text-stone-900 tracking-tight leading-tight">SOY OUTSIDER / INVITADO</h3>
@@ -367,7 +373,7 @@
     <section id="view-step2" class="hidden space-y-4 sm:space-y-6">
       <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
       <div class="text-center max-w-xl mx-auto space-y-2">
-        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
+        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[11px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 2 de 3 · Modalidad · <span id="step2-course-label">3° Año</span>
         </div>
         <h2 class="font-display text-xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">
@@ -443,7 +449,7 @@
     <!-- PASO 3: Configuración de participante y eje temático -->
     <section id="view-step3" class="hidden card-archival rounded-2xl p-4 sm:p-8 max-w-3xl mx-auto space-y-5 sm:space-y-6">
       <div class="space-y-1.5">
-        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
+        <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[11px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 3 de 3 · <span id="step3-summary-label">3° Año · Modo Desafío</span>
         </div>
         <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">Configurar partida</h2>
@@ -454,7 +460,7 @@
       <div id="roster-selection-box" class="space-y-4">
         <div id="last-player-box" class="hidden flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3 p-3.5 rounded-xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8]">
           <div class="flex-1 min-w-0 text-sm text-stone-800">
-            <span class="block text-[10px] font-bold uppercase tracking-widest text-stone-600">Último perfil en este dispositivo</span>
+            <span class="block text-[11px] font-bold uppercase tracking-widest text-stone-600">Último perfil en este dispositivo</span>
             <span id="last-player-label" class="block font-display text-base font-bold text-stone-900 break-words"></span>
           </div>
           <div class="flex gap-2 shrink-0">
@@ -465,9 +471,9 @@
         <div id="student-session-box" class="hidden flex items-center gap-2 p-2 rounded-xl border-2 border-emerald-300 bg-emerald-50">
           <span id="student-session-profile" class="shrink-0"></span>
           <div class="flex-1 min-w-0 text-sm text-stone-800">
-            <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
+            <span class="block text-[11px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
             <span id="student-session-label" class="block font-display text-xs sm:text-base font-bold text-stone-900 leading-tight break-words"></span>
-            <span id="student-session-level" class="block text-[10px] font-semibold text-emerald-900 leading-tight"></span>
+            <span id="student-session-level" class="block text-[11px] font-semibold text-emerald-900 leading-tight"></span>
           </div>
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>
@@ -520,44 +526,37 @@
         </div>
       </div>
 
-      <div id="review-settings" class="hidden p-4 sm:p-5 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] shadow-sm space-y-4">
-        <div class="flex items-start gap-3">
-          <span class="flex w-10 h-10 shrink-0 items-center justify-center rounded-xl border border-[#d9c29e] bg-white text-xl shadow-sm">📚</span>
+      <div id="review-settings" class="hidden p-3 sm:p-4 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#e4d5bb] bg-white/80 p-2.5">
           <div>
-            <h3 class="text-base font-bold text-stone-900">Configurá tu repaso</h3>
-            <p class="mt-0.5 text-xs leading-relaxed text-stone-600">Elegí la cantidad y los tipos de consigna. Algunas selecciones fijan automáticamente la cantidad.</p>
+            <label for="review-question-count" class="block text-sm font-bold text-stone-800">📚 Cantidad</label>
+            
           </div>
-        </div>
-        <div class="flex flex-col gap-2 rounded-xl border border-[#e4d5bb] bg-white/80 p-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <label for="review-question-count" class="block text-sm font-bold text-stone-800">Cantidad de preguntas</label>
-            <p class="text-[11px] text-stone-500">Elegí 5, 10 o 15 cuando la cantidad no esté fija.</p>
-          </div>
-          <select id="review-question-count" onchange="rememberReviewQuestionCount()" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-[#b69c77] bg-[#fffdf8] text-sm font-semibold text-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#c8a878]">
+          <select id="review-question-count" onchange="rememberReviewQuestionCount()" class="w-40 px-3 py-2 rounded-xl border border-[#b69c77] bg-[#fffdf8] text-sm font-semibold text-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#c8a878]">
             <option value="5">5 preguntas</option><option value="10" selected>10 preguntas</option><option value="15">15 preguntas</option>
           </select>
         </div>
         <div>
           <div class="mb-2 flex items-center justify-between gap-2">
             <h4 class="text-xs font-bold uppercase tracking-wide text-stone-700">Tipos de consigna</h4>
-            <span class="text-[10px] text-stone-500">Podés elegir varios</span>
+            <span class="text-[11px] text-stone-600">Podés elegir varios</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
-              <input name="review-question-type" type="checkbox" value="vf" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span><span class="block text-sm font-semibold text-stone-800">Verdadero o falso</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Elegí la respuesta y su justificación.</span></span>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="vf" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span class="text-sm font-semibold text-stone-800 leading-tight">✅ Verdadero o falso</span>
             </label>
-            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
-              <input name="review-question-type" type="checkbox" value="mc" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span><span class="block text-sm font-semibold text-stone-800">Marcar la opción correcta</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Identificá la respuesta correcta entre varias opciones.</span></span>
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="mc" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span class="text-sm font-semibold text-stone-800 leading-tight">🔘 Opción correcta</span>
             </label>
-            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
-              <input name="review-question-type" type="checkbox" value="order" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span><span class="block text-sm font-semibold text-stone-800">Ordenar cronológicamente</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Hasta 2 consignas por partida. Si elegís solo esta opción, serán 2 preguntas.</span></span>
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="order" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span class="text-sm font-semibold text-stone-800 leading-tight">🔢 Ordenar</span>
             </label>
-            <label class="review-type-option flex items-start gap-3 p-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
-              <input name="review-question-type" type="checkbox" value="fill" checked class="mt-0.5 h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span><span class="block text-sm font-semibold text-stone-800">Completar Texto</span><span class="mt-0.5 block text-[11px] leading-snug text-stone-500">Hasta 2 consignas por partida. Completá los espacios con palabras del banco.</span></span>
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+              <input name="review-question-type" type="checkbox" value="fill" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
+              <span class="text-sm font-semibold text-stone-800 leading-tight">✍️ Completar texto</span>
             </label>
           </div>
         </div>
@@ -596,9 +595,9 @@
         <p id="lobby-waiting-message" class="text-sm sm:text-base text-stone-700">Ya estás en la sala. Las consignas comenzarán cuando el docente habilite la partida.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Participante</div><div id="lobby-player" class="text-sm font-bold text-stone-900 mt-1"></div></div>
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Modalidad</div><div id="lobby-mode" class="text-sm font-bold text-stone-900 mt-1"></div></div>
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Sala</div><div id="lobby-room-code" class="font-typewriter text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Participante</div><div id="lobby-player" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Modalidad</div><div id="lobby-mode" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Sala</div><div id="lobby-room-code" class="font-typewriter text-sm font-bold text-stone-900 mt-1"></div></div>
       </div>
       <button type="button" onclick="leaveWaitingRoom()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Salir de la sala</button>
     </section>
@@ -614,13 +613,13 @@
         <p id="duel-lobby-message" class="text-sm sm:text-base text-stone-700"></p>
       </div>
       <div id="duel-lobby-code-box" class="space-y-1">
-        <div class="text-[11px] uppercase font-bold text-stone-500">Código del duelo</div>
+        <div class="text-[11px] uppercase font-bold text-stone-600">Código del duelo</div>
         <div id="duel-lobby-code" class="font-typewriter text-4xl sm:text-5xl font-extrabold tracking-[0.3em] text-indigo-900 select-all"></div>
         <p class="text-xs text-stone-600">Pasale este código a tu rival.</p>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Vos</div><div id="duel-lobby-me" class="text-sm font-bold text-stone-900 mt-1"></div></div>
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Rival</div><div id="duel-lobby-opp" class="text-sm font-bold text-stone-900 mt-1">Esperando…</div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Vos</div><div id="duel-lobby-me" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Rival</div><div id="duel-lobby-opp" class="text-sm font-bold text-stone-900 mt-1">Esperando…</div></div>
       </div>
       <button type="button" onclick="cancelDuelLobby()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Cancelar duelo</button>
     </section>
@@ -676,7 +675,7 @@
         <span id="hint-box" class="w-full sm:w-auto text-xs italic text-stone-700 mt-1 sm:mt-0 sm:ml-1"></span>
       </div>
 
-      <div id="feedback-box" class="hidden p-3.5 sm:p-4 rounded-xl border text-xs sm:text-sm"></div>
+      <div id="feedback-box" role="status" aria-live="polite" class="hidden p-3.5 sm:p-4 rounded-xl border text-xs sm:text-sm"></div>
 
       <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
         <button type="button" onclick="playSound('click'); goStep1()" class="nav-chip px-4 py-3 sm:py-2 rounded-xl text-xs font-semibold cursor-pointer text-center">
@@ -709,19 +708,19 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-[11px] sm:text-xs text-stone-500">Puntaje final</div>
+          <div class="text-[11px] sm:text-xs text-stone-600">Puntaje final</div>
           <div id="res-score" class="text-xl sm:text-2xl font-extrabold text-red-800">0</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-[11px] sm:text-xs text-stone-500">Aciertos</div>
+          <div class="text-[11px] sm:text-xs text-stone-600">Aciertos</div>
           <div id="res-correct" class="text-xl sm:text-2xl font-extrabold text-stone-900">0/0</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-[11px] sm:text-xs text-stone-500">Modalidad</div>
+          <div class="text-[11px] sm:text-xs text-stone-600">Modalidad</div>
           <div id="res-mode" class="text-xs sm:text-sm font-bold text-stone-800 mt-1">-</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-[11px] sm:text-xs text-stone-500">Estado registro</div>
+          <div class="text-[11px] sm:text-xs text-stone-600">Estado registro</div>
           <div id="res-cloud" class="text-[11px] sm:text-xs font-semibold text-emerald-800 mt-1.5">Sincronizando...</div>
         </div>
       </div>
@@ -753,7 +752,7 @@
       <button type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
         <span>📕</span>
         <span>Repaso</span>
-        <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[10px] font-bold">0</span>
+        <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[11px] font-bold">0</span>
       </button>
 
       <button id="btn-install-app" type="button" onclick="installApp()" class="hidden nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
@@ -784,18 +783,18 @@
   </div>
 
   <!-- AYUDA PARA INSTALAR LA APP -->
-  <div id="modal-room-team" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
+  <div id="modal-room-team" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
     <div class="card-archival rounded-2xl max-w-sm w-full p-5 space-y-3">
       <h3 class="font-display text-lg font-bold text-center">👥 Sala en vivo por equipos</h3>
       <p class="text-center text-[11px] text-stone-600">Esta sala es <b>por equipos</b>: vos + 1 a 3 compañeros. No suma XP, medallas ni ranking general; compite el equipo en el ranking de la sala.</p>
       <div id="room-team-selects" class="space-y-2"></div>
       <p id="room-team-error" class="hidden text-xs font-semibold text-red-700"></p>
       <button type="button" onclick="resolveRoomTeam('team')" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Armar equipo y entrar</button>
-      <button type="button" onclick="resolveRoomTeam(undefined)" class="w-full text-xs text-stone-500 underline cursor-pointer">Cancelar</button>
+      <button type="button" onclick="resolveRoomTeam(undefined)" class="w-full text-xs text-stone-600 underline cursor-pointer">Cancelar</button>
     </div>
   </div>
 
-  <div id="modal-push-ask" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
+  <div id="modal-push-ask" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
     <div class="card-archival rounded-2xl max-w-sm w-full p-5 space-y-3 text-center">
       <div class="text-4xl">🔔</div>
       <h3 class="font-display text-lg font-bold">¿Querés recibir avisos?</h3>
@@ -805,22 +804,22 @@
     </div>
   </div>
 
-  <div id="modal-room-results" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
+  <div id="modal-room-results" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-3 z-[60]">
     <div class="card-archival rounded-2xl max-w-md w-full p-5 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-lg font-bold">🏁 Resultados de la sala</h3>
-        <button type="button" onclick="closeRoomResults()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+        <button type="button" aria-label="Cerrar" onclick="closeRoomResults()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
       <div id="room-results-body" class="space-y-3"></div>
       <button type="button" onclick="closeRoomResults()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Cerrar</button>
     </div>
   </div>
 
-  <div id="modal-install" onclick="handleBackdropClose(event, closeInstallHelp)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+  <div id="modal-install" role="dialog" aria-modal="true" onclick="handleBackdropClose(event, closeInstallHelp)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-lg font-bold">📲 Instalar la app</h3>
-        <button type="button" onclick="closeInstallHelp()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+        <button type="button" aria-label="Cerrar" onclick="closeInstallHelp()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
       <p id="install-help-text" class="text-sm text-stone-800 leading-relaxed"></p>
     </div>
@@ -828,7 +827,7 @@
 
   <!-- VISOR DE IMAGEN AMPLIADA -->
   <!-- VENTANA EMERGENTE: MEDALLA GANADA -->
-  <div id="medal-popup" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[70]">
+  <div id="medal-popup" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[70]">
     <div class="card-archival rounded-2xl max-w-sm w-full p-6 text-center space-y-4 max-h-[90dvh] overflow-y-auto">
       <div id="medal-popup-title" class="font-display text-2xl font-extrabold text-amber-900"></div>
       <div id="medal-popup-list" class="space-y-3"></div>
@@ -841,7 +840,7 @@
   </div>
 
   <!-- MODAL: INGRESO DE ALUMNO -->
-  <div id="modal-student-login" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+  <div id="modal-student-login" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50 overflow-y-auto">
     <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-md w-full space-y-3 m-auto">
       <div class="flex items-center justify-between">
         <h3 id="lm-title" class="font-display text-lg font-bold text-stone-900">👤 Ingresar</h3>
@@ -870,27 +869,27 @@
       <p class="text-[11px] text-stone-600">Primera vez: escribí tu <b>día y mes de nacimiento en 4 números</b> (ej.: 5 de marzo = <b>0503</b>). Si ya ingresaste antes y se cerró tu sesión (o entrás desde otro dispositivo), pedile la clave a tu docente.</p>
       <p id="lm-msg" class="hidden text-xs font-semibold text-red-700"></p>
       <button type="button" id="lm-btn" onclick="doStudentLoginModal()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Ingresar</button>
-      <button type="button" onclick="showYearKeyStep()" class="w-full text-[11px] font-semibold text-stone-500 hover:text-stone-800 cursor-pointer underline">Usar la clave de otro año</button>
+      <button type="button" onclick="showYearKeyStep()" class="w-full text-[11px] font-semibold text-stone-600 hover:text-stone-800 cursor-pointer underline">Usar la clave de otro año</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL: MEDALLAS -->
-  <div id="modal-medals" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+  <div id="modal-medals" role="dialog" aria-modal="true" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">🏅 Mi perfil</h3>
           <p class="text-xs text-stone-600">Tus medallas, XP y estadísticas. Se ganan jugando y las ve tu docente.</p>
         </div>
-        <button type="button" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+        <button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-200/70">
         <button type="button" id="ptab-medals" onclick="switchProfileTab('medals')" class="py-2 rounded-lg text-xs font-bold cursor-pointer bg-white text-stone-900 shadow-sm">🏅 Medallas y XP</button>
         <button type="button" id="ptab-stats" onclick="switchProfileTab('stats')" class="py-2 rounded-lg text-xs font-bold cursor-pointer text-stone-600">📊 Mis estadísticas</button>
       </div>
       <div id="profile-bar" class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-        <select id="medals-player-select" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
+        <select id="medals-player-select" aria-label="Elegir alumno" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
         <span id="medals-summary" class="text-xs font-semibold text-stone-700"></span>
       </div>
       <div id="profile-pane-medals" class="space-y-4">
@@ -905,14 +904,14 @@
   </div>
 
   <!-- MODAL: REPASO DE ERRORES -->
-  <div id="modal-mistakes" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+  <div id="modal-mistakes" role="dialog" aria-modal="true" onclick="handleBackdropClose(event, closeMistakesModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">📝 Repaso de Errores</h3>
           <p class="text-xs text-stone-600">Consignas falladas guardadas para practicar y corregir.</p>
         </div>
-        <button type="button" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+        <button type="button" aria-label="Cerrar" onclick="closeMistakesModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <span id="mistakes-summary" class="text-xs font-semibold text-stone-700">0 consignas guardadas para repasar</span>
@@ -930,14 +929,14 @@
   </div>
 
   <!-- MODAL: RANKING -->
-  <div id="modal-leaderboard" onclick="handleBackdropClose(event, closeLeaderboardModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+  <div id="modal-leaderboard" role="dialog" aria-modal="true" onclick="handleBackdropClose(event, closeLeaderboardModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">🏆 Tabla de Posiciones</h3>
           <p class="text-xs text-stone-600">Mejores puntajes registrados por modalidad y curso.</p>
         </div>
-        <button type="button" onclick="closeLeaderboardModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+        <button type="button" aria-label="Cerrar" onclick="closeLeaderboardModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
 
       <div class="flex gap-1.5">
@@ -967,11 +966,11 @@
   </div>
 
   <!-- MODAL: ACCESO DOCENTE (HISTORIAL + NÓMINAS PROTEGIDAS POR HASH) -->
-  <div id="modal-teacher" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
+  <div id="modal-teacher" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-3 sm:p-4 z-50">
     <div class="card-archival rounded-2xl max-w-3xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold">🔐 Acceso Docente</h3>
-        <button type="button" onclick="closeTeacherModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
+        <button type="button" aria-label="Cerrar" onclick="closeTeacherModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
 
       <div id="teacher-pin-box" class="space-y-3">
@@ -988,14 +987,14 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 min-w-0 space-y-2">
               <div class="grid grid-cols-5 gap-1">
-                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>En vivo</button>
-                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Datos</button>
-                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
-                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">⚙️</span>Ajustes</button>
-                <button type="button" id="tgrp-security" onclick="switchTeacherGroup('security')" class="px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">🛡️</span>Integridad</button>
+                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>En vivo</button>
+                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Datos</button>
+                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
+                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">⚙️</span>Ajustes</button>
+                <button type="button" id="tgrp-security" onclick="switchTeacherGroup('security')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">🛡️</span>Integridad</button>
               </div>
               <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
-                <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span></button>
+                <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[11px] font-bold">0</span></button>
                 <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
                 <button type="button" id="tab-teacher-push" onclick="switchTeacherTab('push')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔔 Avisos</button>
               </div>
@@ -1104,7 +1103,7 @@
 
           <div class="flex items-center justify-between">
             <span id="teacher-live-summary" class="text-xs font-bold text-stone-800">0 participantes conectados en este momento</span>
-            <span class="text-[11px] text-stone-500">Actualización automática en tiempo real</span>
+            <span class="text-[11px] text-stone-600">Actualización automática en tiempo real</span>
           </div>
 
           <div id="teacher-live-list" class="space-y-2 text-xs"></div>
@@ -1205,7 +1204,7 @@
           <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
             <div>
               <div class="text-xs font-bold text-stone-800">🔊 Sonido del juego</div>
-              <p class="text-[11px] text-stone-500">Elegí el perfil de sonido que se aplicará a todos los participantes.</p>
+              <p class="text-[11px] text-stone-600">Elegí el perfil de sonido que se aplicará a todos los participantes.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
@@ -1224,7 +1223,7 @@
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="space-y-0.5">
               <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
-              <p class="text-[11px] text-stone-500">Pegá una URL de imagen institucional o dejá vacío para usar la ilustración histórica.</p>
+              <p class="text-[11px] text-stone-600">Pegá una URL de imagen institucional o dejá vacío para usar la ilustración histórica.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <input id="teacher-hero-url-input" type="url" placeholder="https://... (opcional)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs w-48 sm:w-56" />
@@ -1237,7 +1236,7 @@
           <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
             <div>
               <div class="text-xs font-bold text-stone-800">🔑 Clave docente</div>
-              <p class="text-[11px] text-stone-500">Cambiá la clave de acceso a este panel. Se guarda en el servidor y vale en todos tus dispositivos. Mínimo 6 caracteres; conviene usar 8 o más.</p>
+              <p class="text-[11px] text-stone-600">Cambiá la clave de acceso a este panel. Se guarda en el servidor y vale en todos tus dispositivos. Mínimo 6 caracteres; conviene usar 8 o más.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input id="pwd-current" type="password" autocomplete="off" placeholder="Clave actual" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
@@ -1275,7 +1274,7 @@
               <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Consignas con más errores</h5><div id="course-summary-hard-questions" class="space-y-2 text-xs"></div></section>
             </div>
             <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Justificaciones de V/F incorrectas más elegidas</h5><div id="course-summary-justifications" class="space-y-2 text-xs"></div></section>
-            <p class="text-[10px] leading-relaxed text-stone-500">El rendimiento general usa el resultado de cada partida. El desglose por eje y consigna se basa en las respuestas registradas; los historiales anteriores pueden tener datos parciales.</p>
+            <p class="text-[11px] leading-relaxed text-stone-600">El rendimiento general usa el resultado de cada partida. El desglose por eje y consigna se basa en las respuestas registradas; los historiales anteriores pueden tener datos parciales.</p>
           </div>
 
           <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2">
@@ -1288,7 +1287,7 @@
           <div class="p-3 rounded-xl border border-red-200 bg-red-50/70 space-y-1">
             <label class="flex items-center gap-2 text-xs font-bold text-red-900 cursor-pointer"><input type="checkbox" id="history-alerts-only" onchange="renderTeacherHistory()" class="w-4 h-4"> ⚠️ Mostrar solo partidas con alertas</label>
             <p id="history-alerts-count" class="text-[11px] text-stone-700"></p>
-            <p class="text-[10px] text-stone-500">Alertas: <b>Salió de la app</b> (cambió de pantalla mientras respondía; más de 4 s anula los puntos de esa consigna), <b>Muy rápida</b> (90% o más de aciertos con mediana menor a 3,5 s) y <b>Tiempos parejos</b> (aciertos con tiempos casi idénticos). Son señales, no pruebas.</p>
+            <p class="text-[11px] text-stone-600">Alertas: <b>Salió de la app</b> (cambió de pantalla mientras respondía; más de 4 s anula los puntos de esa consigna), <b>Muy rápida</b> (90% o más de aciertos con mediana menor a 3,5 s) y <b>Tiempos parejos</b> (aciertos con tiempos casi idénticos). Son señales, no pruebas.</p>
           </div>
           <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
           <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
@@ -1317,9 +1316,9 @@
             </div>
             <div id="export-status" class="text-[11px] text-stone-600">Cargando datos…</div>
             <button type="button" onclick="exportExcel()" class="w-full px-4 py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold cursor-pointer">📊 Descargar Excel (.xlsx)</button>
-            <p class="text-[11px] text-stone-500">Hojas: Ranking · Historial de partidas · Niveles y medallas · Beneficios.</p>
+            <p class="text-[11px] text-stone-600">Hojas: Ranking · Historial de partidas · Niveles y medallas · Beneficios.</p>
             <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-3 rounded-xl bg-stone-900 text-white text-sm font-bold cursor-pointer">💾 Copia de seguridad (.json)</button>
-            <p class="text-[11px] text-stone-500">Guarda todo (ranking, historial, medallas, niveles, beneficios y nóminas) en un único archivo. Guardalo en Drive o en tu compu.</p>
+            <p class="text-[11px] text-stone-600">Guarda todo (ranking, historial, medallas, niveles, beneficios y nóminas) en un único archivo. Guardalo en Drive o en tu compu.</p>
             <div id="export-msg" class="text-xs font-bold text-stone-700"></div>
           </div>
         </div>
@@ -1344,7 +1343,7 @@
           </div>
           <p id="cl-msg" class="hidden text-xs font-semibold"></p>
           <div id="cl-cards" class="space-y-2"></div>
-          <p class="text-[10px] leading-relaxed text-stone-500">Los borrados no se pueden deshacer. Si un alumno tiene guardado algo viejo en su propio dispositivo, el sistema usa la versión reiniciada la próxima vez que ingresa.</p>
+          <p class="text-[11px] leading-relaxed text-stone-600">Los borrados no se pueden deshacer. Si un alumno tiene guardado algo viejo en su propio dispositivo, el sistema usa la versión reiniciada la próxima vez que ingresa.</p>
         </div>
 
         <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
@@ -2577,7 +2576,7 @@
           card.classList.remove("cursor-pointer");
           card.setAttribute("aria-disabled", "true");
           action.textContent = "🔒 Límite diario alcanzado (" + limit + "/" + limit + "). ¡Volvé mañana!";
-          action.className = "text-xs font-bold text-stone-500 pt-1";
+          action.className = "text-xs font-bold text-stone-600 pt-1";
         } else {
           action.textContent += " · Hoy: " + used + "/" + limit;
         }
@@ -2602,7 +2601,7 @@
             : "🔒 Deshabilitado por el docente";
           action.className = available
             ? "text-xs font-bold text-[#8b261d] pt-1"
-            : "text-xs font-bold text-stone-500 pt-1";
+            : "text-xs font-bold text-stone-600 pt-1";
         }
       });
       applyDailyQuotaToUI();
@@ -3878,7 +3877,6 @@
               <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
             </span>
           </button>
-          <button type="button" onclick="openMyStats()" title="Mis estadísticas" aria-label="Mis estadísticas" class="shrink-0 w-10 h-10 rounded-xl text-base font-bold bg-white border border-[#c8b288] cursor-pointer">📊</button>
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
@@ -4225,13 +4223,13 @@
       let html = "", cta = "";
       if (!pushSupported()) {
         html = (isIosDevice() && !isStandaloneApp())
-          ? '<div class="text-center text-[10px] text-stone-500">🔔 Para recibir avisos en iPhone o iPad, instalá la app: Compartir → «Añadir a pantalla de inicio» y abrila desde ahí.</div>'
+          ? '<div class="text-center text-[11px] text-stone-600">🔔 Para recibir avisos en iPhone o iPad, instalá la app: Compartir → «Añadir a pantalla de inicio» y abrila desde ahí.</div>'
           : "";
       } else if (typeof Notification !== "undefined" && Notification.permission === "denied") {
-        html = '<div class="text-center text-[10px] text-stone-500">🔕 Los avisos están bloqueados en este navegador. Podés habilitarlos desde la configuración del sitio.</div>';
+        html = '<div class="text-center text-[11px] text-stone-600">🔕 Los avisos están bloqueados en este navegador. Podés habilitarlos desde la configuración del sitio.</div>';
       } else {
         const sub = await pushCurrentSubscription();
-        if (sub) html = '<div class="flex items-center justify-center gap-2 text-[10px] text-stone-500"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>';
+        if (sub) html = '<div class="flex items-center justify-center gap-2 text-[11px] text-stone-600"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>';
         else cta = '<button type="button" onclick="enablePush()" class="w-full px-4 py-3 rounded-xl bg-[#8b261d] text-white text-sm font-extrabold shadow-lg cursor-pointer animate-pulse">🔔 Activar avisos: enterate cuando abren una sala en vivo o te retan a un duelo</button>';
       }
       bars.forEach(bar => { bar.innerHTML = html; bar.classList.toggle("hidden", !html); });
@@ -4385,7 +4383,7 @@
       state.seenRoomResults = res.code + ":" + res.shownAt;
       const medals = ["🥇", "🥈", "🥉"];
       const mine = res.rows.findIndex(r => r.n === student.name || (String(r.n).startsWith("Equipo (") && String(r.n).includes(student.name)));
-      const podium = res.rows.slice(0, 3).map((r, i) => `<div class="flex items-center gap-3 p-3 rounded-xl ${i === 0 ? "bg-amber-100 border-2 border-amber-400" : "bg-stone-50 border border-stone-200"}"><span class="text-3xl">${medals[i]}</span><div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-stone-900 truncate">${escapeHtml(r.n)}</div><div class="text-[11px] text-stone-600">${escapeHtml(r.d)}</div></div><div class="text-right text-sm font-extrabold">${r.s} pts<div class="text-[10px] font-semibold text-stone-600">${r.c}/${r.t} aciertos</div></div></div>`).join("");
+      const podium = res.rows.slice(0, 3).map((r, i) => `<div class="flex items-center gap-3 p-3 rounded-xl ${i === 0 ? "bg-amber-100 border-2 border-amber-400" : "bg-stone-50 border border-stone-200"}"><span class="text-3xl">${medals[i]}</span><div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-stone-900 truncate">${escapeHtml(r.n)}</div><div class="text-[11px] text-stone-600">${escapeHtml(r.d)}</div></div><div class="text-right text-sm font-extrabold">${r.s} pts<div class="text-[11px] font-semibold text-stone-600">${r.c}/${r.t} aciertos</div></div></div>`).join("");
       const me = mine >= 0
         ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-sm font-bold text-emerald-950 text-center">Tu puesto: ${mine + 1}° de ${res.rows.length} · ${res.rows[mine].s} pts</div>`
         : "";
@@ -4870,14 +4868,14 @@
         const isWaiting = s.presenceStatus === "waiting";
         const borderClass = isDuplicate ? "border-red-500 bg-red-50/70" : isWaiting ? "border-amber-300 bg-amber-50/70" : "border-stone-200 bg-white";
         const presenceTag = isWaiting
-          ? `<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-bold">EN ESPERA</span>`
-          : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[10px] font-bold">EN PARTIDA</span>`;
+          ? `<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-950 text-[11px] font-bold">EN ESPERA</span>`
+          : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">EN PARTIDA</span>`;
         const presenceDotClass = isWaiting ? "bg-amber-500" : "bg-emerald-600";
         const codeTag = s.roomCode && s.roomCode !== "LIBRE"
-          ? `<span class="px-2 py-0.5 rounded bg-stone-900 text-amber-200 font-typewriter text-[10px] font-bold">SALA ${escapeHtml(s.roomCode)}</span>`
-          : `<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[10px] font-semibold">LIBRE</span>`;
+          ? `<span class="px-2 py-0.5 rounded bg-stone-900 text-amber-200 font-typewriter text-[11px] font-bold">SALA ${escapeHtml(s.roomCode)}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-stone-100 text-stone-600 text-[11px] font-semibold">LIBRE</span>`;
         const dupTag = isDuplicate
-          ? `<span class="px-2 py-0.5 rounded bg-red-700 text-white text-[10px] font-bold uppercase">⚠️ Duplicado</span>`
+          ? `<span class="px-2 py-0.5 rounded bg-red-700 text-white text-[11px] font-bold uppercase">⚠️ Duplicado</span>`
           : "";
         return `
           <div class="p-3 rounded-xl border ${borderClass} flex flex-wrap items-center justify-between gap-2">
@@ -4897,7 +4895,7 @@
             <div class="text-right shrink-0 space-y-1.5">
               <div class="font-extrabold text-stone-900">${isWaiting ? "Esperando inicio" : `Consigna ${escapeHtml(s.progress || "1/10")}`}</div>
               <div class="text-[11px] font-bold text-red-800">${s.score || 0} pts</div>
-              <button type="button" onclick="requestParticipantNameCorrection('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[10px] font-bold text-amber-950 cursor-pointer">Pedir reingreso con nombre</button>
+              <button type="button" onclick="requestParticipantNameCorrection('${escapeHtml(s.id)}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-[11px] font-bold text-amber-950 cursor-pointer">Pedir reingreso con nombre</button>
             </div>
           </div>
         `;
@@ -5939,7 +5937,7 @@
         state.correctCount += 1;
         if (state.isMistakePractice) removeMistakeById(q.id);
         feedbackBox.className = "p-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950 text-sm";
-        feedbackBox.innerHTML = "<strong>¡Correcto! +" + gained + " pts</strong>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
+        feedbackBox.innerHTML = "<strong>✓ ¡Correcto! +" + gained + " pts</strong>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
       } else {
         playSound("wrong");
         if (modeHasLives(meta)) {
@@ -6331,11 +6329,11 @@
       const lv = Number(level) || 0;
       if (lv < 1) return "";
       const ring = (LEVELS[Math.min(lv, LEVELS.length) - 1] || LEVELS[0]).ring;
-      return `<span class="inline-flex items-center gap-1 shrink-0"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-base leading-none" style="border:2.5px solid ${ring}">${escapeHtml(avatar || "🙂")}</span><span class="text-[10px] font-extrabold" style="color:${ring}">${(LEVELS[Math.min(lv, LEVELS.length) - 1] || LEVELS[0]).sym} Nv ${lv}</span></span>`;
+      return `<span class="inline-flex items-center gap-1 shrink-0"><span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white text-base leading-none" style="border:2.5px solid ${ring}">${escapeHtml(avatar || "🙂")}</span><span class="text-[11px] font-extrabold" style="color:${ring}">${(LEVELS[Math.min(lv, LEVELS.length) - 1] || LEVELS[0]).sym} Nv ${lv}</span></span>`;
     }
 
     function avatarBadgeHtml(avatar, info, sizeClass) {
-      return `<span class="relative inline-flex shrink-0"><span class="inline-flex items-center justify-center rounded-full bg-white ${sizeClass}" style="border:4px solid ${info.ring}; box-shadow: 0 0 0 2px #fff, 0 0 10px ${info.ring}66;">${escapeHtml(avatar || "🙂")}</span><span class="absolute -bottom-1 -right-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold leading-none text-white shadow" style="background:${info.ring}; border:2px solid #fff">${info.sym}${info.level}</span></span>`;
+      return `<span class="relative inline-flex shrink-0"><span class="inline-flex items-center justify-center rounded-full bg-white ${sizeClass}" style="border:4px solid ${info.ring}; box-shadow: 0 0 0 2px #fff, 0 0 10px ${info.ring}66;">${escapeHtml(avatar || "🙂")}</span><span class="absolute -bottom-1 -right-1.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[11px] font-extrabold leading-none text-white shadow" style="background:${info.ring}; border:2px solid #fff">${info.sym}${info.level}</span></span>`;
     }
 
     function loadMedalStore() {
@@ -6530,7 +6528,7 @@
       const pct = t ? Math.round(c / t * 100) : 0;
       const few = t < (opts && opts.min || 1);
       const color = few ? "#a8a29e" : pct >= 80 ? "#15803d" : pct >= 60 ? "#d97706" : "#b91c1c";
-      return `<div><div class="flex justify-between text-xs font-semibold text-stone-800"><span class="truncate pr-2">${escapeHtml(label)}</span><span class="shrink-0">${t ? pct + "%" : "—"} <span class="text-stone-500 font-normal">(${c}/${t})${few && t ? " · pocos datos" : ""}</span></span></div>
+      return `<div><div class="flex justify-between text-xs font-semibold text-stone-800"><span class="truncate pr-2">${escapeHtml(label)}</span><span class="shrink-0">${t ? pct + "%" : "—"} <span class="text-stone-600 font-normal">(${c}/${t})${few && t ? " · pocos datos" : ""}</span></span></div>
         <div class="h-2.5 rounded-full bg-stone-200 overflow-hidden mt-1"><div class="h-full rounded-full" style="width:${pct}%;background:${color}"></div></div></div>`;
     }
     function msSection(title, inner) {
@@ -6553,7 +6551,7 @@
       const sum = keys => keys.reduce((a, k) => ({ c: a.c + ((bm[k] || {}).c || 0), t: a.t + ((bm[k] || {}).t || 0) }), { c: 0, t: 0 });
       const timed = sum(["challenge", "blitz"]), rev = sum(["review"]), all = sum(["challenge", "blitz", "review"]);
       const streak = schoolStreakClient(st.days);
-      const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[10px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
+      const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[11px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
       let html = `<div class="grid grid-cols-3 gap-2">
         ${tile(all.t ? Math.round(all.c / all.t * 100) + "%" : "—", "aciertos en total")}
         ${tile(st.games, "partidas jugadas")}
@@ -6567,9 +6565,9 @@
         msBar("Desafío", (bm.challenge || {}).c || 0, (bm.challenge || {}).t || 0) +
         msBar("Contrarreloj", (bm.blitz || {}).c || 0, (bm.blitz || {}).t || 0) +
         msBar("Repaso", rev.c, rev.t) +
-        (timed.t ? `<p class="text-[11px] text-stone-500">Con reloj (Desafío y Contrarreloj): ${Math.round(timed.c / timed.t * 100)}%. Repaso va aparte porque es práctica sin tiempo.</p>` : ""));
+        (timed.t ? `<p class="text-[11px] text-stone-600">Con reloj (Desafío y Contrarreloj): ${Math.round(timed.c / timed.t * 100)}%. Repaso va aparte porque es práctica sin tiempo.</p>` : ""));
       const topics = Object.entries(st.byTopic || {}).map(([k, v]) => ({ k, c: v.c, t: v.t })).sort((a, b) => (a.t >= 5 ? a.c / a.t : 2) - (b.t >= 5 ? b.c / b.t : 2) || b.t - a.t);
-      if (topics.length) html += msSection("🧭 Por eje temático", topics.map(x => msBar(x.k, x.c, x.t, { min: 5 })).join("") + '<p class="text-[11px] text-stone-500">Ordenados de más flojo a más fuerte. Repasá los de arriba.</p>');
+      if (topics.length) html += msSection("🧭 Por eje temático", topics.map(x => msBar(x.k, x.c, x.t, { min: 5 })).join("") + '<p class="text-[11px] text-stone-600">Ordenados de más flojo a más fuerte. Repasá los de arriba.</p>');
       const TYPE_NAMES = { vf: "Verdadero o falso", mc: "Elegir la opción correcta", order: "Ordenar cronológicamente", fill: "Completar texto" };
       const types = Object.keys(TYPE_NAMES).filter(k => (st.byType || {})[k]);
       if (types.length) html += msSection("🧩 Por tipo de consigna", types.map(k => msBar(TYPE_NAMES[k], st.byType[k].c, st.byType[k].t, { min: 5 })).join(""));
@@ -6579,8 +6577,8 @@
         html += msSection("📈 Últimas partidas", `<div class="flex items-end gap-1.5 h-24">${recent.map(r => {
           const pct = r.t ? Math.round(r.c / r.t * 100) : 0;
           const col = r.m === "review" ? "#a8a29e" : pct >= 80 ? "#15803d" : pct >= 60 ? "#d97706" : "#b91c1c";
-          return `<div class="flex-1 flex flex-col items-center justify-end h-full min-w-0"><span class="text-[9px] font-bold text-stone-600">${pct}</span><div class="w-full rounded-t" style="height:${Math.max(4, pct * 0.7)}%;background:${col}"></div><span class="text-[9px] text-stone-500">${MI[r.m] || ""}</span></div>`;
-        }).join("")}</div><p class="text-[10px] text-stone-500">D = Desafío · C = Contrarreloj · R = Repaso (gris). De la más vieja a la más nueva.</p>`);
+          return `<div class="flex-1 flex flex-col items-center justify-end h-full min-w-0"><span class="text-[11px] font-bold text-stone-600">${pct}</span><div class="w-full rounded-t" style="height:${Math.max(4, pct * 0.7)}%;background:${col}"></div><span class="text-[11px] text-stone-600">${MI[r.m] || ""}</span></div>`;
+        }).join("")}</div><p class="text-[11px] text-stone-600">D = Desafío · C = Contrarreloj · R = Repaso (gris). De la más vieja a la más nueva.</p>`);
       }
       // Próximo nivel y medalla más cercana
       let next = "";
@@ -6651,7 +6649,7 @@
       const earned = MEDALS.filter(m => profile.earned[m.id]);
       const showcase = earned.length
         ? earned.map(m => `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`).join("")
-        : '<span class="text-xs text-stone-500">Tu vitrina está vacía: jugá para ganar medallas.</span>';
+        : '<span class="text-xs text-stone-600">Tu vitrina está vacía: jugá para ganar medallas.</span>';
       const editable = canEditProfile(name);
       card.innerHTML = `<div class="p-4 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] space-y-3">
         <div class="flex items-center gap-3.5">
@@ -6680,13 +6678,13 @@
         </details>
         <div id="profile-benefits">${editable ? profileBenefitsHtml(name, info, true) : ""}</div>
         <div>
-          <div class="text-[10px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
           <div class="flex flex-wrap gap-1.5">${showcase}</div>
         </div>
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">¿Cómo se gana XP?</summary>
           <table class="w-full mt-2 text-[11px] text-stone-800">
-            <thead><tr class="text-left text-stone-500"><th class="py-1">Qué hacés</th><th class="py-1 text-right">Desafío / Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
+            <thead><tr class="text-left text-stone-600"><th class="py-1">Qué hacés</th><th class="py-1 text-right">Desafío / Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
             <tbody class="divide-y divide-stone-100">
               <tr><td class="py-1">Respuesta correcta</td><td class="text-right font-bold">${XP_RULES.correct} XP</td><td class="text-right font-bold">${XP_RULES.correct * XP_RULES.reviewFactor} XP</td></tr>
               <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
@@ -6696,7 +6694,7 @@
               <tr><td class="py-1">Cada duelo ganado</td><td class="text-right font-bold" colspan="2">${XP_RULES.duelWin} XP</td></tr>
               <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del puntaje máximo (no vale Repaso)</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.lowPenalty} XP</td></tr>
               <tr><td class="py-1">Duelo perdido</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.duelLoss} XP</td></tr>
-              <tr><td class="py-1">Límite por día: ${DAILY_LIMITS.challenge} Desafíos, ${DAILY_LIMITS.blitz} Contrarreloj, ${DAILY_LIMITS.review} Repasos y ${DAILY_LIMITS.duel} Duelos</td><td class="text-right text-stone-500" colspan="2">—</td></tr>
+              <tr><td class="py-1">Límite por día: ${DAILY_LIMITS.challenge} Desafíos, ${DAILY_LIMITS.blitz} Contrarreloj, ${DAILY_LIMITS.review} Repasos y ${DAILY_LIMITS.duel} Duelos</td><td class="text-right text-stone-600" colspan="2">—</td></tr>
               <tr><td class="py-1">⭐ Bonus: sacar el ${Math.round(XP_RULES.bonusRatio * 100)}% o más del puntaje máximo de una partida (1 vez por día, no vale Repaso)</td><td class="text-right font-bold" colspan="2">+${XP_RULES.bonus} XP</td></tr>
             </tbody>
           </table>
@@ -6771,13 +6769,13 @@
           const date = new Date(when).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" });
           return `<div class="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-br from-amber-50 to-yellow-100 border border-amber-300">
             <span class="text-3xl">${m.icon}</span>
-            <div><div class="text-sm font-extrabold text-stone-900">${escapeHtml(m.name)}</div><div class="text-[11px] text-stone-600 leading-snug">${escapeHtml(m.desc)}</div><div class="text-[10px] font-semibold text-amber-900 mt-0.5">Conseguida el ${escapeHtml(date)}</div></div>
+            <div><div class="text-sm font-extrabold text-stone-900">${escapeHtml(m.name)}</div><div class="text-[11px] text-stone-600 leading-snug">${escapeHtml(m.desc)}</div><div class="text-[11px] font-semibold text-amber-900 mt-0.5">Conseguida el ${escapeHtml(date)}</div></div>
           </div>`;
         }
         let progress = "";
         if (m.prog) {
           const [cur, max] = m.prog(profile.stats, profile);
-          progress = `<div class="text-[10px] font-semibold text-stone-500 mt-0.5">Progreso: ${Math.min(cur, max)}/${max}</div>`;
+          progress = `<div class="text-[11px] font-semibold text-stone-600 mt-0.5">Progreso: ${Math.min(cur, max)}/${max}</div>`;
         }
         return `<div class="flex items-center gap-3 p-3 rounded-xl bg-stone-100 border border-stone-200 opacity-70">
           <span class="text-3xl" style="filter: brightness(0); opacity: 0.35;" aria-hidden="true">${m.icon}</span>
@@ -7157,7 +7155,7 @@
             </div>
             <div class="text-right shrink-0">
               <div class="font-extrabold text-red-800 text-sm">${r.score || 0} pts</div>
-              <div class="text-[11px] text-stone-500">${r.correct || 0}/${r.total || 10} aciertos</div>
+              <div class="text-[11px] text-stone-600">${r.correct || 0}/${r.total || 10} aciertos</div>
             </div>
           </div>
         `;
@@ -7366,7 +7364,7 @@
         const sub = document.getElementById("tsub-" + g);
         if (sub) { sub.classList.toggle("hidden", g !== activeGroup); sub.classList.toggle("flex", g === activeGroup); }
         const chip = document.getElementById("tgrp-" + g);
-        if (chip) chip.className = "px-0.5 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold cursor-pointer whitespace-nowrap leading-tight " + (g === activeGroup ? "bg-red-800 text-white" : "bg-stone-200 text-stone-800");
+        if (chip) chip.className = "px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap leading-tight " + (g === activeGroup ? "bg-red-800 text-white" : "bg-stone-200 text-stone-800");
       });
       TEACHER_TABS.forEach(name => {
         document.getElementById("teacher-pane-" + name)?.classList.toggle("hidden", name !== tabName);
@@ -7454,16 +7452,16 @@
           : "bg-amber-100 border-amber-300 text-amber-950";
         const side = (player, isWinner) => `<div class="min-w-0 ${isWinner ? "font-extrabold" : ""}">
           <div class="text-sm truncate">${isWinner ? "🏆 " : ""}${escapeHtml(player.name || "Jugador")}</div>
-          <div class="text-[11px] text-stone-500 font-normal truncate">${escapeHtml(player.division || "")} · ${Number(player.score) || 0} pts</div>
+          <div class="text-[11px] text-stone-600 font-normal truncate">${escapeHtml(player.division || "")} · ${Number(player.score) || 0} pts</div>
         </div>`;
         return `<div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
-          <div class="flex items-center justify-between gap-2 text-[11px] text-stone-500">
+          <div class="flex items-center justify-between gap-2 text-[11px] text-stone-600">
             <span>${escapeHtml(date)} · ${escapeHtml(d.year || "")} · ${escapeHtml(d.topic || "")}</span>
             <span class="font-mono">${escapeHtml(d.code || d.id)}</span>
           </div>
           <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-stone-900">
             ${side(d.host, result.winner === "host")}
-            <span class="text-xs font-bold text-stone-400">vs</span>
+            <span class="text-xs font-bold text-stone-600">vs</span>
             <div class="text-right">${side(d.guest, result.winner === "guest")}</div>
           </div>
           <div class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-bold ${tone}">${escapeHtml(result.text)}</div>
@@ -7605,15 +7603,15 @@
       list.innerHTML = rows.map(r => {
         const shown = studentKeyShown[r.uid];
         const status = r.claimed
-          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[10px] font-bold">Activado</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 text-[10px] font-bold">Sin activar</span>';
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">Activado</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 text-[11px] font-bold">Sin activar</span>';
         const actions = r.claimed
           ? `<button type="button" onclick="showStudentKey('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">${shown ? "🙈 Ocultar" : "👁️ Ver clave"}</button>
              <button type="button" onclick="logoutStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">⏏ Cerrar sesión</button>
              <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar</button>`
           : "";
         return `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
-          <div class="flex-1 min-w-[10rem] text-xs text-stone-900"><b>${escapeHtml(r.name)}</b> <span class="text-stone-500">· ${escapeHtml(r.division)}</span></div>
+          <div class="flex-1 min-w-[10rem] text-xs text-stone-900"><b>${escapeHtml(r.name)}</b> <span class="text-stone-600">· ${escapeHtml(r.division)}</span></div>
           ${status}
           ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
           ${actions}
@@ -7710,7 +7708,7 @@
         let status;
         if (u) status = `<span class="font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span>`;
         else if (unlocked) status = '<span class="font-bold text-emerald-700">🟢 Disponible: avisale a tu docente antes del examen</span>';
-        else status = `<span class="font-bold text-stone-500">🔒 Nivel ${b.level}</span>`;
+        else status = `<span class="font-bold text-stone-600">🔒 Nivel ${b.level}</span>`;
         let friend = "";
         if (b.friend && (unlocked || u)) {
           const chosen = (u && u.companion) || companion[b.level] || "";
@@ -7885,12 +7883,12 @@
           const chosenMate = (u && u.companion) || r.companion[b.level] || "";
           const friend = b.friend ? `<div class="text-[11px] text-stone-700">Compañero (${b.friend}): <b>${escapeHtml(chosenMate || "sin elegir")}</b></div>` : "";
           const action = u
-            ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[10px] font-bold cursor-pointer">Deshacer</button>`
+            ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[11px] font-bold cursor-pointer">Deshacer</button>`
             : `<button type="button" onclick="teacherMarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">Marcar como usado</button>`;
           return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}${b.friend ? ` <span class="text-stone-600">· 👥 Compañero: ${escapeHtml(b.friend)}</span>` : ""}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
         }).join("");
         const suspicious = false;
-        return `<div class="p-3 rounded-xl bg-white border border-stone-200"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(r.name)}</div><div class="text-[11px] text-stone-500">${escapeHtml(r.division)}</div></div><div class="text-right text-[11px]"><div class="font-extrabold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${r.xp} XP</div><div class="${suspicious ? "text-red-700 font-bold" : "text-stone-600"}">Partidas declaradas: ${r.games} · verificadas: ${r.verified}${suspicious ? " ⚠️" : ""}</div></div></div>${items}</div>`;
+        return `<div class="p-3 rounded-xl bg-white border border-stone-200"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(r.name)}</div><div class="text-[11px] text-stone-600">${escapeHtml(r.division)}</div></div><div class="text-right text-[11px]"><div class="font-extrabold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${r.xp} XP</div><div class="${suspicious ? "text-red-700 font-bold" : "text-stone-600"}">Partidas declaradas: ${r.games} · verificadas: ${r.verified}${suspicious ? " ⚠️" : ""}</div></div></div>${items}</div>`;
       }).join("");
     }
 
@@ -7956,10 +7954,10 @@
         return `<div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(row.playerName || "Alumno")}</div>
-            <div class="text-[11px] text-stone-500">${escapeHtml(row.division || "Sin división")}</div>
+            <div class="text-[11px] text-stone-600">${escapeHtml(row.division || "Sin división")}</div>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
-            ${owned.map(m => `<button type="button" onclick="teacherRevokeMedal('${row.id}', '${m.id}')" title="Quitar «${escapeHtml(m.name)}»" class="px-1.5 py-0.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-red-50 hover:border-red-400 text-base leading-none cursor-pointer">${m.icon}<span class="ml-0.5 text-[10px] font-bold text-red-700">✕</span></button>`).join("")}
+            ${owned.map(m => `<button type="button" onclick="teacherRevokeMedal('${row.id}', '${m.id}')" title="Quitar «${escapeHtml(m.name)}»" class="px-1.5 py-0.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-red-50 hover:border-red-400 text-base leading-none cursor-pointer">${m.icon}<span class="ml-0.5 text-[11px] font-bold text-red-700">✕</span></button>`).join("")}
             <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${row.count}/${MEDALS.length}</span>
             <button type="button" onclick="teacherRevokeMedal('${row.id}', null)" class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 cursor-pointer">🗑️ Borrar todas</button>
           </div>
@@ -8037,7 +8035,7 @@
         livesWrap.innerHTML = `
           <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 bg-stone-50 text-sm font-semibold text-stone-800 cursor-pointer">
             <input type="checkbox" ${livesEnabled() ? "checked" : ""} onchange="setLivesOption(this.checked)" class="mt-0.5 w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d] shrink-0" />
-            <span>❤️ Vidas en el Modo Desafío<span class="block text-[11px] font-medium text-stone-500 leading-snug mt-0.5">Con vidas, la partida termina al perder 3. Sin vidas, todos completan las 10 consignas.</span></span>
+            <span>❤️ Vidas en el Modo Desafío<span class="block text-[11px] font-medium text-stone-600 leading-snug mt-0.5">Con vidas, la partida termina al perder 3. Sin vidas, todos completan las 10 consignas.</span></span>
           </label>`;
       }
       renderTopics("3° Año", "availability-topics-3");
@@ -8114,7 +8112,7 @@
       const participants = new Set(attempts.filter(attempt => !attempt.isGroup && !attempt.isOutsider && attempt.playerName).map(attempt => attempt.playerName)).size;
       const responses = attempts.flatMap(attempt => (Array.isArray(attempt.questionResponses) ? attempt.questionResponses : []).map(response => ({ ...response, attempt })));
       const rate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
-      const kpi = (label, value, note) => '<div class="rounded-xl border border-[#e4d5bb] bg-white/90 p-3"><div class="text-[10px] font-semibold uppercase tracking-wide text-stone-500">' + label + '</div><div class="mt-1 text-xl font-extrabold text-[#633b20]">' + value + '</div><div class="text-[10px] text-stone-500">' + note + '</div></div>';
+      const kpi = (label, value, note) => '<div class="rounded-xl border border-[#e4d5bb] bg-white/90 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-stone-600">' + label + '</div><div class="mt-1 text-xl font-extrabold text-[#633b20]">' + value + '</div><div class="text-[11px] text-stone-600">' + note + '</div></div>';
       kpis.innerHTML = kpi("Partidas", String(attempts.length), "registradas en el curso") + kpi("Acierto general", totalQuestions ? rate + "%" : "—", totalQuestions ? totalCorrect + " de " + totalQuestions + " consignas" : "sin resultados") + kpi("Estudiantes", String(participants), "con participación individual") + kpi("Respuestas detalladas", String(responses.length), "registradas por consigna");
 
       const topicMap = new Map();
@@ -8145,11 +8143,11 @@
       topicsWrap.innerHTML = topicRows.length ? topicRows.map(item => {
         const percent = Math.round(item.correct / item.total * 100);
         return '<div class="space-y-1"><div class="flex justify-between gap-2"><span class="font-medium text-stone-700">' + escapeHtml(item.topic) + '</span><span class="font-bold text-stone-800">' + percent + '% · ' + item.correct + '/' + item.total + '</span></div><div class="h-2 overflow-hidden rounded-full bg-stone-100"><div class="h-full rounded-full bg-emerald-600" style="width:' + percent + '%"></div></div></div>';
-      }).join("") : '<p class="text-stone-500">Todavía no hay respuestas por eje registradas para este curso.</p>';
+      }).join("") : '<p class="text-stone-600">Todavía no hay respuestas por eje registradas para este curso.</p>';
       const hardRows = Array.from(questionMap.values()).filter(item => item.wrong > 0).sort((a, b) => b.wrong - a.wrong || (a.correct / a.total) - (b.correct / b.total)).slice(0, 5);
-      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[10px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + ' de ' + item.total + '</span></div><p class="text-stone-800">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-500">Todavía no aparecen consignas respondidas incorrectamente.</p>';
+      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + ' de ' + item.total + '</span></div><p class="text-stone-800">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no aparecen consignas respondidas incorrectamente.</p>';
       const justificationRows = Array.from(justificationMap.values()).sort((a, b) => b.count - a.count).slice(0, 5);
-      justificationsWrap.innerHTML = justificationRows.length ? justificationRows.map(item => '<div class="rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[10px] font-semibold text-amber-900"><span>' + escapeHtml(item.topic) + '</span><span>' + item.count + ' elección' + (item.count === 1 ? '' : 'es') + '</span></div><p class="font-medium text-stone-800">' + escapeHtml(item.prompt) + '</p><p class="text-stone-600">Justificación elegida: ' + escapeHtml(item.text) + '</p></div>').join("") : '<p class="text-stone-500">Las justificaciones incorrectas aparecerán cuando se registren nuevas partidas.</p>';
+      justificationsWrap.innerHTML = justificationRows.length ? justificationRows.map(item => '<div class="rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-amber-900"><span>' + escapeHtml(item.topic) + '</span><span>' + item.count + ' elección' + (item.count === 1 ? '' : 'es') + '</span></div><p class="font-medium text-stone-800">' + escapeHtml(item.prompt) + '</p><p class="text-stone-600">Justificación elegida: ' + escapeHtml(item.text) + '</p></div>').join("") : '<p class="text-stone-600">Las justificaciones incorrectas aparecerán cuando se registren nuevas partidas.</p>';
     }
 
     function renderWrongOptionInsights(rows) {
@@ -8204,7 +8202,7 @@
     }
     function integrityBadges(r) {
       const t = integrityText(r);
-      return t ? `<div class="mt-1 inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[10px] font-bold text-red-900">${escapeHtml(t)}</div>` : "";
+      return t ? `<div class="mt-1 inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[11px] font-bold text-red-900">${escapeHtml(t)}</div>` : "";
     }
 
     // ===== Integridad: fichas por alumno y medidas (docente) =====
@@ -8255,12 +8253,12 @@
         return `<div class="p-3 rounded-xl bg-white border ${blocked ? "border-red-400" : "border-stone-200"} space-y-2">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-sm font-bold text-stone-900">${escapeHtml(r.name)} ${blocked ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px]">SUSPENDIDO</span>' : ""}</div>
-              <div class="text-[11px] text-stone-500">${escapeHtml(r.division)}</div>
+              <div class="text-sm font-bold text-stone-900">${escapeHtml(r.name)} ${blocked ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-red-600 text-white text-[11px]">SUSPENDIDO</span>' : ""}</div>
+              <div class="text-[11px] text-stone-600">${escapeHtml(r.division)}</div>
             </div>
             <div class="text-right text-[11px] text-stone-700"><b>${pct}%</b> de aciertos · ${r.games} partidas<br><b class="${ratio >= 40 ? "text-red-700" : ""}">${r.flagged.length} con alertas (${ratio}%)</b></div>
           </div>
-          ${flagTxt ? `<div class="inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[10px] font-bold text-red-900">${escapeHtml(flagTxt)}${r.awayMs ? " · " + Math.round(r.awayMs / 1000) + " s fuera de la app" : ""}</div>` : ""}
+          ${flagTxt ? `<div class="inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[11px] font-bold text-red-900">${escapeHtml(flagTxt)}${r.awayMs ? " · " + Math.round(r.awayMs / 1000) + " s fuera de la app" : ""}</div>` : ""}
           <div class="flex flex-wrap gap-1.5">
             ${r.uid ? `<button type="button" onclick="integritySetBlock('${k}', ${blocked ? "false" : "true"})" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${blocked ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-red-100 border-red-300 text-red-900"}">${blocked ? "✅ Reactivar" : "🚫 Suspender"}</button>` : ""}
             ${r.flagged.length ? `<button type="button" onclick="integrityAnnul('${k}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 cursor-pointer">🗑 Anular partidas con alertas</button>` : ""}
@@ -8343,7 +8341,7 @@
             <div>
               <div class="font-bold text-stone-900">${escapeHtml(r.playerName)}</div>
               <div class="text-[11px] text-stone-600">${escapeHtml(r.division || r.year)} · ${escapeHtml(modeName)} · ${escapeHtml(r.topic || "-")}</div>
-              <div class="text-[10px] text-stone-400">${escapeHtml(dt)}</div>
+              <div class="text-[11px] text-stone-600">${escapeHtml(dt)}</div>
               ${integrityBadges(r)}
             </div>
             <div class="text-right">
@@ -8559,13 +8557,13 @@
           <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
             <div class="font-bold text-stone-900 border-b border-stone-200 pb-1.5 flex justify-between">
               <span>${escapeHtml(divName)}</span>
-              <span class="text-stone-500">${sorted.length}</span>
+              <span class="text-stone-600">${sorted.length}</span>
             </div>
             <ul class="space-y-1 max-h-56 overflow-y-auto pr-1">
               ${sorted.map(st => `
                 <li class="flex items-center justify-between gap-1 py-0.5 border-b border-stone-100">
                   <span class="truncate">${escapeHtml(st)}</span>
-                  <button type="button" onclick="removeStudentFromRoster('${escapeHtml(divName)}', '${escapeHtml(st)}')" class="text-red-700 hover:underline shrink-0 font-bold cursor-pointer">✕</button>
+                  <button type="button" onclick="removeStudentFromRoster('${escapeHtml(divName)}', '${escapeHtml(st)}')" aria-label="Quitar a ${escapeHtml(st)} de la nómina" class="text-red-700 hover:underline shrink-0 font-bold cursor-pointer">✕</button>
                 </li>
               `).join("")}
             </ul>
@@ -8606,6 +8604,14 @@
       renderRosterEditor();
       populateDivisionFilter();
     }
+
+    // Esc cierra la ventana abierta (no cierra login ni panel docente, para no perder lo escrito)
+    document.addEventListener("keydown", function(e) {
+      if (e.key !== "Escape") return;
+      const open = id => { const m = document.getElementById(id); return m && !m.classList.contains("hidden"); };
+      const map = [["image-lightbox", () => closeImageLightbox()], ["modal-medals", () => closeMedalsModal()], ["modal-mistakes", () => closeMistakesModal()], ["modal-leaderboard", () => closeLeaderboardModal()], ["modal-install", () => closeInstallHelp()]];
+      for (const [id, fn] of map) { if (open(id)) { e.preventDefault(); fn(); return; } }
+    });
 
     function handleBackdropClose(event, closeFn) {
       if (event.target === event.currentTarget) {
