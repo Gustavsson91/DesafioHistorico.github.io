@@ -3516,6 +3516,8 @@
     async function studentLogoutUI() {
       const cloud = window.__cloudBridge;
       if (cloud && typeof cloud.studentLogout === "function") await cloud.studentLogout();
+      // Al cerrar sesión se olvidan las claves de año: la próxima persona que use el dispositivo tiene que ingresarla.
+      try { localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}
       const divSelect = document.getElementById("division-filter-select");
       if (divSelect) divSelect.value = "";
       onDivisionFilterChange();
