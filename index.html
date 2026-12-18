@@ -156,14 +156,14 @@
 
   <!-- Barra superior institucional estilo archivo -->
   <header class="top-archival-bar sticky top-0 z-20">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-6 flex items-center justify-between gap-2.5 sm:gap-4">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
       <div class="flex items-center gap-2.5 sm:gap-5 cursor-pointer min-w-0" onclick="playSound('click'); goStep1()">
-        <img src="logo.png" alt="Desafío Histórico" width="64" height="64" class="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl shadow-inner border border-amber-900/40 shrink-0 object-cover" />
+        <img src="logo.png" alt="Desafío Histórico" width="64" height="64" class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl shadow-inner border border-amber-900/40 shrink-0 object-cover" />
         <div class="min-w-0">
-          <h1 class="font-display text-lg sm:text-2xl md:text-3xl font-extrabold text-stone-900 tracking-wide leading-tight whitespace-normal">
+          <h1 class="font-display text-sm sm:text-xl md:text-2xl font-extrabold text-stone-900 tracking-wide leading-tight whitespace-normal">
             DESAFÍO HISTÓRICO — Prof. Gustavo Quiroga
           </h1>
-          <div class="flex items-center gap-2 mt-0.5 sm:mt-1 text-[10px] sm:text-sm uppercase tracking-wider sm:tracking-widest text-amber-900/80 font-semibold">
+          <div class="flex items-center gap-2 mt-0 sm:mt-0.5 text-[9px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-amber-900/80 font-semibold">
             <span class="truncate">· Colegio Don Bosco</span>
             <span id="sync-badge" class="inline-flex items-center justify-center p-1 rounded-full bg-amber-100/90 border border-amber-300/80 shrink-0" title="Archivo listo" aria-label="Estado de conexión">
               <span id="sync-dot" class="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-500"></span>
@@ -355,7 +355,8 @@
     </section>
 
     <!-- PASO 2: Selección de modalidad de juego -->
-    <section id="view-step2" class="hidden space-y-5 sm:space-y-8">
+    <section id="view-step2" class="hidden space-y-4 sm:space-y-6">
+      <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
       <div class="text-center max-w-xl mx-auto space-y-2">
         <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 2 de 3 · Modalidad · <span id="step2-course-label">3° Año</span>
@@ -368,7 +369,6 @@
         </p>
         <p id="availability-mode-msg" class="hidden text-xs font-semibold text-red-700"></p>
       </div>
-      <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
       <div id="push-cta-2" class="max-w-xl mx-auto hidden"></div>
       <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
       <div id="duel-banner-2" class="hidden max-w-xl mx-auto space-y-2"></div>
@@ -453,14 +453,14 @@
             <button type="button" onclick="playSound('click'); forgetLastPlayer()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">No soy yo</button>
           </div>
         </div>
-        <div id="student-session-box" class="hidden flex items-center gap-3 p-3.5 rounded-xl border-2 border-emerald-300 bg-emerald-50">
+        <div id="student-session-box" class="hidden flex items-center gap-2 p-2 rounded-xl border-2 border-emerald-300 bg-emerald-50">
           <span id="student-session-profile" class="shrink-0"></span>
           <div class="flex-1 min-w-0 text-sm text-stone-800">
-            <span class="block text-[10px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
-            <span id="student-session-label" class="block font-display text-base font-bold text-stone-900 break-words"></span>
-            <span id="student-session-level" class="block text-[11px] font-semibold text-emerald-900"></span>
+            <span class="block text-[9px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
+            <span id="student-session-label" class="block font-display text-xs sm:text-base font-bold text-stone-900 leading-tight break-words"></span>
+            <span id="student-session-level" class="block text-[10px] font-semibold text-emerald-900 leading-tight"></span>
           </div>
-          <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">Cerrar sesión</button>
+          <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>
         <div id="roster-pick-grid" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
           <div class="sm:col-span-5">
@@ -485,12 +485,12 @@
           <p id="student-login-msg" class="hidden text-xs font-semibold text-red-700"></p>
         </div>
 
-        <label class="inline-flex items-center gap-2.5 py-1 text-xs font-semibold text-stone-800 cursor-pointer select-none">
+        <label id="group-mode-label" class="!hidden inline-flex items-center gap-2.5 py-1 text-xs font-semibold text-stone-800 cursor-pointer select-none">
           <input id="group-mode-checkbox" type="checkbox" onchange="toggleGroupMode(this.checked)" class="w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d]" />
-          <span>Jugar en equipo (2 a 4 integrantes de la misma división)</span>
+          <span>Jugar en equipo (vos + 1 a 3 compañeros de tu división)</span>
         </label>
 
-        <div id="group-members-box" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 sm:p-4 rounded-xl bg-[#f6efe1] border border-[#d8c7ab]">
+        <div id="group-members-box" class="hidden !hidden grid grid-cols-1 sm:grid-cols-2 gap-3 p-3.5 sm:p-4 rounded-xl bg-[#f6efe1] border border-[#d8c7ab]">
           <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
           <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
           <select onchange="syncGroupSelectOptions()" class="group-member-select w-full px-3 py-2.5 sm:py-2 rounded-xl border border-[#b69c77] bg-white text-xs" disabled></select>
@@ -775,6 +775,17 @@
   </div>
 
   <!-- AYUDA PARA INSTALAR LA APP -->
+  <div id="modal-room-team" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
+    <div class="card-archival rounded-2xl max-w-sm w-full p-5 space-y-3">
+      <h3 class="font-display text-lg font-bold text-center">👥 Sala en vivo por equipos</h3>
+      <p class="text-center text-[11px] text-stone-600">Esta sala es <b>por equipos</b>: vos + 1 a 3 compañeros. No suma XP, medallas ni ranking general; compite el equipo en el ranking de la sala.</p>
+      <div id="room-team-selects" class="space-y-2"></div>
+      <p id="room-team-error" class="hidden text-xs font-semibold text-red-700"></p>
+      <button type="button" onclick="resolveRoomTeam('team')" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Armar equipo y entrar</button>
+      <button type="button" onclick="resolveRoomTeam(undefined)" class="w-full text-xs text-stone-500 underline cursor-pointer">Cancelar</button>
+    </div>
+  </div>
+
   <div id="modal-push-ask" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-[70]">
     <div class="card-archival rounded-2xl max-w-sm w-full p-5 space-y-3 text-center">
       <div class="text-4xl">🔔</div>
@@ -1048,6 +1059,7 @@
               </label>
             </div>
             <label class="flex items-center gap-2 text-xs font-semibold text-stone-800"><input id="room-cfg-push" type="checkbox" checked /> 🔔 Avisar con notificación a los alumnos de ese año</label>
+            <label class="flex items-start gap-2 text-xs font-semibold text-stone-800"><input id="room-cfg-group" type="checkbox" class="mt-0.5" /> <span>👥 Sala por equipos: los alumnos juegan en grupo (vos + 1 a 3 compañeros). <span class="font-normal text-stone-600">No suma XP, medallas ni ranking general; solo el ranking de esta sala, por equipo.</span></span></label>
             <div class="text-xs font-semibold text-stone-800">Ejes temáticos</div>
             <div id="room-config-topics" class="space-y-2"></div>
           </div>
@@ -2982,7 +2994,10 @@
     function syncDuelStep3UI() {
       const on = Boolean(state.duelIntent);
       document.getElementById("duel-panel")?.classList.toggle("hidden", !on);
+      document.getElementById("group-mode-label")?.classList.toggle("hidden", on);
       if (on) {
+        const gcb = document.getElementById("group-mode-checkbox");
+        if (gcb && gcb.checked) { gcb.checked = false; toggleGroupMode(false); }
         state.duelRole = "create";
         const summary = document.getElementById("step3-summary-label");
         if (summary) summary.textContent = (state.isOutsider ? "Invitado (" + state.selectedYear + ")" : state.selectedYear) + " · Duelo 1 vs 1";
@@ -3785,7 +3800,12 @@
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
-        if (step2Bar) step2Bar.innerHTML = bar.innerHTML;
+        if (step2Bar) step2Bar.innerHTML = bar.innerHTML
+          .replace("w-12 h-12 text-2xl", "w-16 h-16 text-4xl")
+          .replace("p-2.5 sm:p-3 rounded-2xl border-2 border-[#c8b288]", "p-3.5 sm:p-4 rounded-2xl border-[3px] border-[#c8a04a] shadow-lg")
+          .replace("font-display text-sm sm:text-base font-extrabold text-stone-900 truncate", "font-display text-base sm:text-xl font-extrabold text-stone-900 leading-tight")
+          .replace("text-[11px] font-bold", "text-xs sm:text-sm font-bold")
+          .replace("h-1.5 mt-1", "h-2.5 mt-1.5");
         pullMedalProfile(student.name).then(() => {
           const again = getStudentSession();
           if (again && again.name === student.name) {
@@ -3837,7 +3857,11 @@
         </span>`;
       bar.querySelector("button").innerHTML = fresh;
       const step2Btn = document.querySelector("#step2-student-bar button");
-      if (step2Btn) step2Btn.innerHTML = fresh;
+      if (step2Btn) step2Btn.innerHTML = fresh
+        .replace("w-12 h-12 text-2xl", "w-16 h-16 text-4xl")
+        .replace("font-display text-sm sm:text-base font-extrabold text-stone-900 truncate", "font-display text-base sm:text-xl font-extrabold text-stone-900 leading-tight")
+        .replace("text-[11px] font-bold", "text-xs sm:text-sm font-bold")
+        .replace("h-1.5 mt-1", "h-2.5 mt-1.5");
       applyGameAvailabilityToUI();
     }
 
@@ -4006,17 +4030,64 @@
 
     // Con una sala abierta, el alumno que ingresa va directo al lobby. El modo, la cantidad y los ejes los define el docente
     // al abrir la sala; es una partida extra que no cuenta para el límite diario.
+    // Elección de equipo al entrar a la sala en vivo (único lugar donde se puede jugar en equipo).
+    let roomTeamResolver = null;
+    function askRoomTeam() {
+      const me = getStudentSession();
+      const rosters = getRosters();
+      const mates = ((me && rosters[me.division]) || []).filter(n => idTokens(n) !== idTokens(me.name)).sort((a, b) => a.localeCompare(b, "es"));
+      if (!me || mates.length === 0) return Promise.resolve(undefined);
+      const host = document.getElementById("room-team-selects");
+      host.innerHTML = [0, 1, 2].map(i => `<select onchange="syncRoomTeamSelects()" class="room-team-select w-full px-3 py-2.5 rounded-xl border border-[#b69c77] bg-white text-xs"><option value="">-- Compañero ${i + 1} ${i === 0 ? "(obligatorio)" : "(opcional)"} --</option>${mates.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")}</select>`).join("");
+      document.getElementById("room-team-error").classList.add("hidden");
+      const modal = document.getElementById("modal-room-team");
+      modal.classList.remove("hidden"); modal.classList.add("flex");
+      return new Promise(resolve => { roomTeamResolver = resolve; });
+    }
+
+    function syncRoomTeamSelects() {
+      const selects = Array.from(document.querySelectorAll(".room-team-select"));
+      const chosen = selects.map(s => s.value).filter(Boolean);
+      selects.forEach(sel => Array.from(sel.options).forEach(o => { if (o.value) o.disabled = o.value !== sel.value && chosen.includes(o.value); }));
+    }
+
+    function resolveRoomTeam(choice) {
+      playSound("click");
+      let result = choice;
+      if (choice === "team") {
+        const me = getStudentSession();
+        const mates = Array.from(document.querySelectorAll(".room-team-select")).map(s => s.value).filter(Boolean);
+        if (mates.length < 1) {
+          const err = document.getElementById("room-team-error");
+          err.textContent = "Elegí al menos un compañero.";
+          err.classList.remove("hidden");
+          return;
+        }
+        result = [me.name].concat(mates);
+      }
+      const modal = document.getElementById("modal-room-team");
+      modal.classList.add("hidden"); modal.classList.remove("flex");
+      const resolve = roomTeamResolver; roomTeamResolver = null;
+      if (resolve) resolve(result);
+    }
+
     async function enterOpenRoomLobby() {
       const open = Boolean(activeRoomCode) && activeRoomStatus !== "closed";
       if (!open || !getStudentSession() || state.isWaitingInLobby || !roomIsForMyYear()) return false;
       const cfg = activeRoomConfig || { mode: "challenge", count: 10, topics: {} };
       state.selectedMode = MODE_META[cfg.mode] ? cfg.mode : "challenge";
       state.duelIntent = false;
+      let team = null;
+      if (cfg.group) {
+        team = await askRoomTeam();
+        if (team === undefined) { if (!document.getElementById("modal-room-team").classList.contains("flex")) window.alert("No se pudo armar el equipo: no hay compañeros cargados en tu división. Avisale a tu docente."); return false; }
+      }
+      state.roomTeam = team;
       state.roomIntent = true;
       goStep3();
       // Sin pantalla de configuración: se muestra el lobby mientras se preparan las preguntas.
       const student = getStudentSession();
-      document.getElementById("lobby-player").textContent = student ? student.name : "";
+      document.getElementById("lobby-player").textContent = state.roomTeam ? "Equipo: " + state.roomTeam.join(" · ") : (student ? student.name : "");
       document.getElementById("lobby-mode").textContent = (MODE_META[state.selectedMode] || {}).label || "Partida";
       document.getElementById("lobby-room-code").textContent = "Sala en vivo";
       const waitMsg = document.getElementById("lobby-waiting-message");
@@ -4187,7 +4258,7 @@
       const attempts = cloud && typeof cloud.getRemoteAttempts === "function" ? cloud.getRemoteAttempts() : [];
       const best = new Map();
       attempts.forEach(a => {
-        if (!a || !a.room || a.roomCode !== code || a.isGroup || a.isOutsider) return;
+        if (!a || !a.room || a.roomCode !== code || a.isOutsider) return;
         const prev = best.get(a.playerName);
         const better = !prev || a.score > prev.score || (a.score === prev.score && (a.correct || 0) > (prev.correct || 0));
         if (better) best.set(a.playerName, a);
@@ -4232,7 +4303,7 @@
       if (playing) return;                                                   // no se interrumpe una partida en curso
       state.seenRoomResults = res.code + ":" + res.shownAt;
       const medals = ["🥇", "🥈", "🥉"];
-      const mine = res.rows.findIndex(r => r.n === student.name);
+      const mine = res.rows.findIndex(r => r.n === student.name || (String(r.n).startsWith("Equipo (") && String(r.n).includes(student.name)));
       const podium = res.rows.slice(0, 3).map((r, i) => `<div class="flex items-center gap-3 p-3 rounded-xl ${i === 0 ? "bg-amber-100 border-2 border-amber-400" : "bg-stone-50 border border-stone-200"}"><span class="text-3xl">${medals[i]}</span><div class="min-w-0 flex-1"><div class="text-sm font-extrabold text-stone-900 truncate">${escapeHtml(r.n)}</div><div class="text-[11px] text-stone-600">${escapeHtml(r.d)}</div></div><div class="text-right text-sm font-extrabold">${r.s} pts<div class="text-[10px] font-semibold text-stone-600">${r.c}/${r.t} aciertos</div></div></div>`).join("");
       const me = mine >= 0
         ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-sm font-bold text-emerald-950 text-center">Tu puesto: ${mine + 1}° de ${res.rows.length} · ${res.rows[mine].s} pts</div>`
@@ -4266,7 +4337,7 @@
       const modeLabel = (MODE_META[cfg.mode] || {}).label || "Partida";
       const year = cfg.year || "";
       const list = (cfg.topics || {})[year];
-      return (cfg.division || year ? (cfg.division || year + " (todos los cursos)") + " · " : "") + modeLabel + " · " + cfg.count + " preguntas · " + (Array.isArray(list) && list.length ? list.length + " eje(s)" : "todos los ejes");
+      return (cfg.division || year ? (cfg.division || year + " (todos los cursos)") + " · " : "") + modeLabel + " · " + cfg.count + " preguntas · " + (cfg.group ? "por equipos · " : "") + (Array.isArray(list) && list.length ? list.length + " eje(s)" : "todos los ejes");
     }
 
     function renderRoomConfigUI() {
@@ -4310,7 +4381,7 @@
       const available = QUESTION_BANK.filter(q => q.year === year && (!topics[year] || topics[year].includes(q.topic))).length;
       if (available < count) return { error: "Con esos ejes de " + year + " hay solo " + available + " preguntas. Elegí más ejes o menos preguntas." };
       const division = document.getElementById("room-cfg-div")?.value || "";
-      return { mode, count, year, division: (DIVISIONS_BY_YEAR[year] || []).includes(division) ? division : "", topics };
+      return { mode, count, year, division: (DIVISIONS_BY_YEAR[year] || []).includes(division) ? division : "", topics, group: Boolean(document.getElementById("room-cfg-group")?.checked) };
     }
 
     async function generateNewRoomCode() {
@@ -4585,7 +4656,8 @@
       if (singleCol) singleCol.classList.toggle("hidden", enabled);
       if (groupBox) groupBox.classList.toggle("hidden", !enabled);
 
-      const chosenDiv = document.getElementById("division-filter-select")?.value || "";
+      const me = getStudentSession();
+      const chosenDiv = (me && me.division) || document.getElementById("division-filter-select")?.value || "";
       const rosters = getRosters();
       const students = (rosters[chosenDiv] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
       resetGroupMemberSelects(students);
@@ -4593,13 +4665,20 @@
 
     function resetGroupMemberSelects(students) {
       const selects = Array.from(document.querySelectorAll(".group-member-select"));
+      const me = getStudentSession();
       selects.forEach((sel, idx) => {
+        if (me && idx === 0) {
+          sel.innerHTML = `<option value="${escapeHtml(me.name)}" selected>${escapeHtml(me.name)} (vos)</option>`;
+          sel.value = me.name;
+          sel.disabled = true;
+          return;
+        }
         if (!students || students.length === 0) {
           sel.innerHTML = `<option value="">Integrante ${idx + 1}</option>`;
           sel.disabled = true;
         } else {
           sel.innerHTML = `<option value="">-- Integrante ${idx + 1} ${idx < 2 ? "(obligatorio)" : "(opcional)"} --</option>` +
-            students.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+            students.filter(s => !me || idTokens(s) !== idTokens(me.name)).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
           sel.disabled = false;
         }
       });
@@ -4609,6 +4688,7 @@
       const selects = Array.from(document.querySelectorAll(".group-member-select"));
       const chosenValues = selects.map(s => s.value).filter(Boolean);
       selects.forEach(sel => {
+        if (sel.disabled && sel.options.length === 1) return;
         const ownVal = sel.value;
         Array.from(sel.options).forEach(opt => {
           if (!opt.value) return;
@@ -4886,11 +4966,9 @@
           }
           return;
         }
-        const isGroup = Boolean(document.getElementById("group-mode-checkbox")?.checked);
+        const isGroup = Boolean(state.roomGame && !state.duelIntent && Array.isArray(state.roomTeam) && state.roomTeam.length >= 2);
         if (isGroup) {
-          const members = Array.from(document.querySelectorAll(".group-member-select"))
-            .map(s => s.value)
-            .filter(Boolean);
+          const members = state.roomTeam.slice();
           if (members.length < 2) {
             if (errEl) {
               errEl.textContent = "Seleccioná al menos 2 integrantes para jugar en equipo.";
@@ -6668,7 +6746,7 @@
       if (!student) { el.innerHTML = ""; return; }
       const profile = getMedalProfile(loadMedalStore(), student.name);
       const info = levelInfo(profileXpRounded(profile));
-      el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-11 h-11 text-2xl");
+      el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-9 h-9 text-xl");
       const lv = document.getElementById("student-session-level");
       if (lv) lv.textContent = `Nivel ${info.level} ${info.sym} · ${info.title} · ${info.xp} XP`;
     }
