@@ -876,6 +876,19 @@
   </div>
 
   <!-- MODAL: MEDALLAS -->
+  <div id="modal-mystats" onclick="handleBackdropClose(event, closeMyStats)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
+    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-bold">📊 Mis estadísticas</h3>
+          <p class="text-xs text-stone-600">Solo las ves vos. Sirven para saber qué ejes repasar.</p>
+        </div>
+        <button type="button" onclick="closeMyStats()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
+      </div>
+      <div id="mystats-body" class="space-y-4"></div>
+    </div>
+  </div>
+
   <div id="modal-medals" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -888,6 +901,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <select id="medals-player-select" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
         <span id="medals-summary" class="text-xs font-semibold text-stone-700"></span>
+        <button type="button" onclick="openMyStats()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold cursor-pointer">📊 Mis estadísticas</button>
       </div>
       <div id="profile-card" class="hidden"></div>
       <div id="medals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -3868,6 +3882,7 @@
               <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
             </span>
           </button>
+          <button type="button" onclick="openMyStats()" title="Mis estadísticas" aria-label="Mis estadísticas" class="shrink-0 w-10 h-10 rounded-xl text-base font-bold bg-white border border-[#c8b288] cursor-pointer">📊</button>
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
@@ -6493,6 +6508,99 @@
       playSound("click");
       const popup = document.getElementById("medal-popup");
       if (popup) { popup.classList.add("hidden"); popup.classList.remove("flex"); }
+    }
+
+
+    // ===== Mis estadísticas (alumno) =====
+    function schoolStreakClient(days) {
+      const ms = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+      const isWk = t => { const w = new Date(t).getUTCDay(); return w !== 0 && w !== 6; };
+      const week = Array.from(new Set((days || []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))).map(ms).filter(isWk).sort((a, b) => a - b);
+      let best = 0, run = 0, prev = null;
+      week.forEach(t => {
+        if (prev !== null) { let n = prev + 86400000; while (!isWk(n)) n += 86400000; run = n === t ? run + 1 : 1; } else run = 1;
+        prev = t; best = Math.max(best, run);
+      });
+      let current = 0;
+      if (prev !== null) {
+        const today = ms(localDateKey());
+        let before = today - 86400000; while (!isWk(before)) before -= 86400000;
+        const ok = prev === before || (prev === today && isWk(today));
+        current = ok ? run : 0;
+      }
+      return { best, current };
+    }
+    function msBar(label, c, t, opts) {
+      const pct = t ? Math.round(c / t * 100) : 0;
+      const few = t < (opts && opts.min || 1);
+      const color = few ? "#a8a29e" : pct >= 80 ? "#15803d" : pct >= 60 ? "#d97706" : "#b91c1c";
+      return `<div><div class="flex justify-between text-xs font-semibold text-stone-800"><span class="truncate pr-2">${escapeHtml(label)}</span><span class="shrink-0">${t ? pct + "%" : "—"} <span class="text-stone-500 font-normal">(${c}/${t})${few && t ? " · pocos datos" : ""}</span></span></div>
+        <div class="h-2.5 rounded-full bg-stone-200 overflow-hidden mt-1"><div class="h-full rounded-full" style="width:${pct}%;background:${color}"></div></div></div>`;
+    }
+    function msSection(title, inner) {
+      return `<div class="p-3 rounded-xl bg-white border border-[#e0d4ba] space-y-2.5"><h4 class="text-sm font-extrabold text-stone-900">${title}</h4>${inner}</div>`;
+    }
+    function renderMyStats() {
+      const body = document.getElementById("mystats-body");
+      if (!body) return;
+      const name = medalPlayerName();
+      if (!name) { body.innerHTML = '<p class="text-sm text-stone-600">Ingresá con tu usuario para ver tus estadísticas.</p>'; return; }
+      const profile = getMedalProfile(loadMedalStore(), name);
+      const st = profile.stats;
+      const xp = profileXpRounded(profile);
+      const info = levelInfo(xp);
+      const bm = st.byMode || {};
+      const sum = keys => keys.reduce((a, k) => ({ c: a.c + ((bm[k] || {}).c || 0), t: a.t + ((bm[k] || {}).t || 0) }), { c: 0, t: 0 });
+      const timed = sum(["challenge", "blitz"]), rev = sum(["review"]), all = sum(["challenge", "blitz", "review"]);
+      const streak = schoolStreakClient(st.days);
+      const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[10px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
+      let html = `<div class="grid grid-cols-3 gap-2">
+        ${tile(all.t ? Math.round(all.c / all.t * 100) + "%" : "—", "aciertos en total")}
+        ${tile(st.games, "partidas jugadas")}
+        ${tile(st.correctTotal, "respuestas correctas")}
+        ${tile((streak.current || 0) + " 🔥", "días de clase seguidos")}
+        ${tile(streak.best, "mejor racha")}
+        ${tile((st.duelWins || []).length + " – " + (st.duelLosses || []).length, "duelos ganados – perdidos")}
+      </div>`;
+      if (!all.t) html += '<p class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">Estas estadísticas se arman con tus próximas partidas. Jugá una y volvé a mirar.</p>';
+      html += msSection("🎯 Por modo",
+        msBar("Desafío", (bm.challenge || {}).c || 0, (bm.challenge || {}).t || 0) +
+        msBar("Contrarreloj", (bm.blitz || {}).c || 0, (bm.blitz || {}).t || 0) +
+        msBar("Repaso", rev.c, rev.t) +
+        (timed.t ? `<p class="text-[11px] text-stone-500">Con reloj (Desafío y Contrarreloj): ${Math.round(timed.c / timed.t * 100)}%. Repaso va aparte porque es práctica sin tiempo.</p>` : ""));
+      const topics = Object.entries(st.byTopic || {}).map(([k, v]) => ({ k, c: v.c, t: v.t })).sort((a, b) => (a.t >= 5 ? a.c / a.t : 2) - (b.t >= 5 ? b.c / b.t : 2) || b.t - a.t);
+      if (topics.length) html += msSection("🧭 Por eje temático", topics.map(x => msBar(x.k, x.c, x.t, { min: 5 })).join("") + '<p class="text-[11px] text-stone-500">Ordenados de más flojo a más fuerte. Repasá los de arriba.</p>');
+      const TYPE_NAMES = { vf: "Verdadero o falso", mc: "Elegir la opción correcta", order: "Ordenar cronológicamente", fill: "Completar texto" };
+      const types = Object.keys(TYPE_NAMES).filter(k => (st.byType || {})[k]);
+      if (types.length) html += msSection("🧩 Por tipo de consigna", types.map(k => msBar(TYPE_NAMES[k], st.byType[k].c, st.byType[k].t, { min: 5 })).join(""));
+      const recent = (st.recent || []).slice(-10);
+      if (recent.length) {
+        const MI = { challenge: "D", blitz: "C", review: "R" };
+        html += msSection("📈 Últimas partidas", `<div class="flex items-end gap-1.5 h-24">${recent.map(r => {
+          const pct = r.t ? Math.round(r.c / r.t * 100) : 0;
+          const col = r.m === "review" ? "#a8a29e" : pct >= 80 ? "#15803d" : pct >= 60 ? "#d97706" : "#b91c1c";
+          return `<div class="flex-1 flex flex-col items-center justify-end h-full min-w-0"><span class="text-[9px] font-bold text-stone-600">${pct}</span><div class="w-full rounded-t" style="height:${Math.max(4, pct * 0.7)}%;background:${col}"></div><span class="text-[9px] text-stone-500">${MI[r.m] || ""}</span></div>`;
+        }).join("")}</div><p class="text-[10px] text-stone-500">D = Desafío · C = Contrarreloj · R = Repaso (gris). De la más vieja a la más nueva.</p>`);
+      }
+      // Próximo nivel y medalla más cercana
+      let next = "";
+      const upcoming = MEDALS.filter(m => !profile.earned[m.id] && m.prog && m.id !== "grandmaster").map(m => { const [c, g] = m.prog(st, profile); return { m, c, g, r: g ? c / g : 0 }; }).filter(x => x.r < 1).sort((a, b) => b.r - a.r)[0];
+      next += info.next ? `<div class="text-xs font-semibold text-stone-800">Nivel ${info.level} ${info.sym} ${escapeHtml(info.title)} → te faltan <b>${info.toNext} XP</b> para ${escapeHtml(info.nextTitle)}.</div><div class="h-2.5 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%;background:${info.ring}"></div></div>` : '<div class="text-xs font-semibold text-stone-800">¡Llegaste al nivel máximo! 👑</div>';
+      if (upcoming) next += `<div class="text-xs text-stone-700 mt-1">Medalla más cercana: ${upcoming.m.icon} <b>${escapeHtml(upcoming.m.name)}</b> (${Math.min(upcoming.c, upcoming.g)}/${upcoming.g}).</div>`;
+      html += msSection("🚀 Lo que sigue", next);
+      body.innerHTML = html;
+    }
+    function openMyStats() {
+      playSound("click");
+      renderMyStats();
+      const name = medalPlayerName();
+      if (name) pullMedalProfile(name).then(() => { const m = document.getElementById("modal-mystats"); if (m && !m.classList.contains("hidden")) renderMyStats(); });
+      const m = document.getElementById("modal-mystats");
+      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+    }
+    function closeMyStats() {
+      const m = document.getElementById("modal-mystats");
+      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
     }
 
     function openMedalsModal() {
