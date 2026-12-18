@@ -1002,6 +1002,20 @@
               </button>
             </div>
           </div>
+          <div id="room-config-box" class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Configurar la sala antes de abrirla</div>
+            <p class="text-[11px] text-stone-600">Los alumnos no eligen nada: entran al lobby y juegan con lo que definas acá. Es una partida <b>extra</b>: no cuenta para el límite diario.</p>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="text-xs font-semibold text-stone-800">Modo
+                <select id="room-cfg-mode" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option value="challenge">Desafío (40 s, vidas si están activas)</option><option value="blitz">Contrarreloj (15 s)</option></select>
+              </label>
+              <label class="text-xs font-semibold text-stone-800">Cantidad de preguntas
+                <select id="room-cfg-count" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select>
+              </label>
+            </div>
+            <div class="text-xs font-semibold text-stone-800">Ejes temáticos (por año)</div>
+            <div id="room-config-topics" class="space-y-2"></div>
+          </div>
           <div id="teacher-room-state" class="p-3 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700">No hay una sala activa.</div>
           <p id="teacher-room-action-msg" class="text-xs font-semibold text-emerald-800 hidden"></p>
 
@@ -1553,6 +1567,7 @@
           activeRoomCode: roomPayload.activeRoomCode || "",
           liveRoomStatus: roomPayload.liveRoomStatus || (roomPayload.activeRoomCode ? "waiting" : "closed"),
           liveRoomStartAt: Number(roomPayload.liveRoomStartAt) || 0,
+          ...(roomPayload.roomConfig !== undefined ? { roomConfig: roomPayload.roomConfig } : {}),
           roomUpdatedAt: roomPayload.roomUpdatedAt || new Date().toISOString(),
           updatedBy: currentUser.uid
         }, { merge: true });
@@ -2111,6 +2126,7 @@
     let activeRoomCode = "";
     let activeRoomStatus = "closed";
     let activeRoomStartAt = 0;
+    let activeRoomConfig = null;   // { mode, count, topics: { "3° Año": [..]|null, "4° Año": [..]|null } }
     let soundEnabled = true;
     let soundProfile = "archive"; // "archive" | "classic" | "soft"
     let audioCtx = null;
@@ -2865,6 +2881,7 @@
       if (msg) msg.classList.add("hidden");
       state.selectedMode = modeKey;
       state.duelIntent = false;
+      state.roomIntent = false;
       goStep3();
     }
 
@@ -2874,6 +2891,7 @@
     const DUEL_STALE_MS = 25000;
 
     function chooseDuel() {
+      state.roomIntent = false;
       if (dailyLimitReached("duel")) {
         const m = document.getElementById("availability-mode-msg");
         if (m) { m.textContent = "Llegaste al límite de 3 duelos por día. ¡Volvé mañana!"; m.classList.remove("hidden"); }
@@ -3517,7 +3535,7 @@
       const cloud = window.__cloudBridge;
       if (cloud && typeof cloud.studentLogout === "function") await cloud.studentLogout();
       // Al cerrar sesión se olvidan las claves de año: la próxima persona que use el dispositivo tiene que ingresarla.
-      try { localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}
+      try { sessionStorage.removeItem(YEAR_KEYS_STORAGE); localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}
       const divSelect = document.getElementById("division-filter-select");
       if (divSelect) divSelect.value = "";
       onDivisionFilterChange();
@@ -3555,16 +3573,18 @@
       return x.toString(36) + y.toString(36);
     }
 
+    try { localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}   // versiones anteriores la guardaban para siempre
+
     function unlockedYears() {
       try {
-        const raw = JSON.parse(localStorage.getItem(YEAR_KEYS_STORAGE) || "[]");
+        const raw = JSON.parse(sessionStorage.getItem(YEAR_KEYS_STORAGE) || "[]");
         return Array.isArray(raw) ? raw.filter(y => YEAR_KEY_HASHES[y]) : [];
       } catch (e) { return []; }
     }
 
     function rememberYear(year) {
       const list = Array.from(new Set([...unlockedYears(), year]));
-      try { localStorage.setItem(YEAR_KEYS_STORAGE, JSON.stringify(list)); } catch (e) {}
+      try { sessionStorage.setItem(YEAR_KEYS_STORAGE, JSON.stringify(list)); } catch (e) {}
     }
 
     function showYearKeyStep() {
@@ -3659,7 +3679,7 @@
           playSound("correct");
           closeStudentLoginModal();
           renderHomeStudent();
-          enterStudentCourse();
+          if (enterStudentCourse()) enterOpenRoomLobby();
         } else {
           say(loginFailureText(res));
           playSound("wrong");
@@ -3805,13 +3825,16 @@
           activeRoomCode = raw.activeRoomCode.toUpperCase();
           activeRoomStatus = raw.liveRoomStatus || (activeRoomCode ? "waiting" : "closed");
           activeRoomStartAt = Number(raw.liveRoomStartAt) || 0;
+          activeRoomConfig = raw.roomConfig || null;
         }
       } catch (e) {}
       syncRoomCodeUI();
     }
 
-    function saveRoomSettingsLocal(code, status = null, startAt = 0) {
+    function saveRoomSettingsLocal(code, status = null, startAt = 0, config) {
       activeRoomCode = (code || "").toUpperCase();
+      if (config !== undefined) activeRoomConfig = config || null;
+      if (!activeRoomCode) activeRoomConfig = null;
       activeRoomStatus = status || (activeRoomCode ? "waiting" : "closed");
       activeRoomStartAt = Number(startAt) || 0;
       try {
@@ -3819,6 +3842,7 @@
           activeRoomCode,
           liveRoomStatus: activeRoomStatus,
           liveRoomStartAt: activeRoomStartAt,
+          roomConfig: activeRoomConfig,
           roomUpdatedAt: new Date().toISOString()
         }));
       } catch (e) {}
@@ -3835,6 +3859,7 @@
         btnClear.classList.toggle("hidden", !activeRoomCode);
       }
       document.getElementById("btn-open-room")?.classList.toggle("hidden", Boolean(activeRoomCode));
+      renderRoomConfigUI();
       syncRoomBanner();
       updateTeacherRoomControls();
       syncRoomCodeStep3UI();
@@ -3862,14 +3887,14 @@
         status.textContent = "Cuenta regresiva en curso para la sala.";
         status.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-900";
       } else {
-        status.textContent = `Sala abierta. ${waitingCount} estudiante(s) esperando en el lobby.`;
+        status.textContent = `Sala abierta (${describeRoomConfig(activeRoomConfig)}). ${waitingCount} estudiante(s) esperando en el lobby.`;
         status.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950";
       }
     }
 
     // Aviso en el inicio cuando el docente abrió una sala en vivo (no hace falta código).
     function syncRoomBanner() {
-      const open = Boolean(activeRoomCode) && activeRoomStatus !== "closed";
+      const open = Boolean(activeRoomCode) && activeRoomStatus !== "closed" && (Boolean(getStudentSession()) || !studentLoginRequired());
       const b1 = document.getElementById("room-banner-1");
       const b2 = document.getElementById("room-banner-2");
       const logged = Boolean(getStudentSession());
@@ -3879,7 +3904,7 @@
           const started = activeRoomStatus === "started";
           b1.innerHTML = `<div class="p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0"><div class="text-sm font-extrabold text-emerald-950">📡 ¡Hay una sala en vivo abierta!</div>
-            <div class="text-xs text-emerald-900">${started ? "La partida ya empezó: podés sumarte." : "Entrá al lobby y esperá a que el docente inicie."}</div></div>
+            <div class="text-xs text-emerald-900">${started ? "La partida ya empezó: podés sumarte." : "Entrá al lobby y esperá a que el docente inicie."}${activeRoomConfig ? " · " + escapeHtml(describeRoomConfig({ ...activeRoomConfig, topics: {} }).split(" · ").slice(0, 2).join(" · ")) : ""} · Partida extra</div></div>
             <button type="button" onclick="joinOpenRoom()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer">${logged ? "Unirme" : "Ingresar y unirme"}</button>
           </div>`;
         }
@@ -3889,16 +3914,32 @@
         if (open) {
           b2.innerHTML = `<div class="p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-center">
             <div class="text-sm font-extrabold text-emerald-950">📡 Sala en vivo abierta</div>
-            <div class="text-xs text-emerald-900">Para entrar, elegí <b>Desafío</b> o <b>Contrarreloj</b> y tocá Comenzar: te lleva al lobby.</div>
+            <div class="text-xs text-emerald-900 mb-2">Es una partida extra: la configura el docente. Entrás al lobby y esperás a que la inicie.</div>
+            <button type="button" onclick="joinOpenRoom()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer">Unirme a la sala</button>
           </div>`;
         }
       }
+    }
+
+    // Con una sala abierta, el alumno que ingresa va directo al lobby. El modo, la cantidad y los ejes los define el docente
+    // al abrir la sala; es una partida extra que no cuenta para el límite diario.
+    async function enterOpenRoomLobby() {
+      const open = Boolean(activeRoomCode) && activeRoomStatus !== "closed";
+      if (!open || !getStudentSession() || state.isWaitingInLobby) return false;
+      const cfg = activeRoomConfig || { mode: "challenge", count: 10, topics: {} };
+      state.selectedMode = MODE_META[cfg.mode] ? cfg.mode : "challenge";
+      state.duelIntent = false;
+      state.roomIntent = true;
+      goStep3();
+      await startGame();
+      return true;
     }
 
     function joinOpenRoom() {
       playSound("click");
       if (getStudentSession()) {
         enterStudentCourse();
+        enterOpenRoomLobby();
       } else if (typeof openStudentLoginModal === "function") {
         openStudentLoginModal("");
       }
@@ -3923,19 +3964,71 @@
       }
     }
 
+    // ----- Configuración de la sala: modo, cantidad y temas (la elige el docente al abrirla) -----
+    function describeRoomConfig(cfg) {
+      if (!cfg) return "";
+      const modeLabel = (MODE_META[cfg.mode] || {}).label || "Partida";
+      const parts = Object.keys(DIVISIONS_BY_YEAR).map(year => {
+        const list = (cfg.topics || {})[year];
+        return year + ": " + (Array.isArray(list) && list.length ? list.length + " eje(s)" : "todos los ejes");
+      });
+      return modeLabel + " · " + cfg.count + " preguntas · " + parts.join(" · ");
+    }
+
+    function renderRoomConfigUI() {
+      const box = document.getElementById("room-config-box");
+      if (!box) return;
+      box.classList.toggle("hidden", Boolean(activeRoomCode));
+      if (activeRoomCode || box.dataset.built === "1") return;
+      box.dataset.built = "1";
+      const topicsFor = year => (year === "3° Año" ? TOPICS_3_ANIO : TOPICS_4_ANIO);
+      document.getElementById("room-config-topics").innerHTML = Object.keys(DIVISIONS_BY_YEAR).map((year, i) => `<details class="rounded-xl border border-stone-200 bg-white p-2.5">
+        <summary class="text-xs font-bold text-stone-800 cursor-pointer">${escapeHtml(year)} · <span id="room-cfg-count-${i}">todos los ejes</span></summary>
+        <div class="mt-2 space-y-1">${topicsFor(year).map(topic => `<label class="flex items-start gap-2 text-[11px] text-stone-800"><input type="checkbox" class="room-cfg-topic mt-0.5" data-year="${escapeHtml(year)}" value="${escapeHtml(topic)}" checked onchange="updateRoomConfigCounts()" /><span>${escapeHtml(topic)}</span></label>`).join("")}</div>
+      </details>`).join("");
+    }
+
+    function updateRoomConfigCounts() {
+      Object.keys(DIVISIONS_BY_YEAR).forEach((year, i) => {
+        const all = Array.from(document.querySelectorAll('.room-cfg-topic')).filter(el => el.dataset.year === year);
+        const on = all.filter(el => el.checked).length;
+        const label = document.getElementById("room-cfg-count-" + i);
+        if (label) label.textContent = on === all.length ? "todos los ejes" : on + " de " + all.length + " ejes";
+      });
+    }
+
+    function readRoomConfigFromUI() {
+      const mode = document.getElementById("room-cfg-mode")?.value === "blitz" ? "blitz" : "challenge";
+      const count = Math.max(3, Math.min(15, Number(document.getElementById("room-cfg-count")?.value) || 10));
+      const topics = {};
+      for (const year of Object.keys(DIVISIONS_BY_YEAR)) {
+        const all = Array.from(document.querySelectorAll('.room-cfg-topic')).filter(el => el.dataset.year === year);
+        const picked = all.filter(el => el.checked).map(el => el.value);
+        if (all.length && picked.length === 0) return { error: "Elegí al menos un eje para " + year + "." };
+        topics[year] = all.length && picked.length < all.length ? picked : null;
+        const available = QUESTION_BANK.filter(q => q.year === year && (!topics[year] || topics[year].includes(q.topic))).length;
+        if (available < count) return { error: "Con esos ejes de " + year + " hay solo " + available + " preguntas. Elegí más ejes o menos preguntas." };
+      }
+      return { mode, count, topics };
+    }
+
     async function generateNewRoomCode() {
       const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
       let code = "";
       for (let i = 0; i < 4; i++) {
         code += alphabet[Math.floor(Math.random() * alphabet.length)];
       }
-      saveRoomSettingsLocal(code, "waiting");
+      const config = readRoomConfigFromUI();
+      if (config.error) { setTeacherRoomMessage(config.error, true); playSound("wrong"); return; }
+      delete config.error;
+      saveRoomSettingsLocal(code, "waiting", 0, config);
       setTeacherRoomMessage("");
       playSound("lifeline");
       const cloud = window.__cloudBridge;
       const synced = Boolean(cloud && cloud.isReady() && await cloud.syncRoomSettings({
         activeRoomCode: code,
         liveRoomStatus: "waiting",
+        roomConfig: config,
         roomUpdatedAt: new Date().toISOString()
       }));
       setTeacherRoomMessage(synced ? "Sala abierta. A los alumnos les aparece el aviso en el inicio." : "La sala quedó abierta en este dispositivo, pero no se pudo publicar para los alumnos (revisá la conexión).", !synced);
@@ -3975,6 +4068,7 @@
         await window.__cloudBridge.syncRoomSettings({
           activeRoomCode: "",
           liveRoomStatus: "closed",
+          roomConfig: null,
           roomUpdatedAt: new Date().toISOString()
         });
       }
@@ -3986,7 +4080,7 @@
       const startAt = Number(data.liveRoomStartAt) || 0;
       let roomStatus = data.liveRoomStatus || (roomCode ? "waiting" : "closed");
       if (roomStatus === "starting" && startAt > 0 && startAt <= Date.now()) roomStatus = "started";
-      saveRoomSettingsLocal(roomCode, roomStatus, startAt);
+      saveRoomSettingsLocal(roomCode, roomStatus, startAt, data.roomConfig || null);
       if (!state.isWaitingInLobby) return;
       if (!roomCode || roomCode !== state.waitingRoomCode || roomStatus === "closed") {
         leaveWaitingRoom("El docente cerró la sala. Volvé a entrar cuando te avise.");
@@ -4040,7 +4134,7 @@
           mode: state.selectedMode,
           modeLabel: meta.label,
           topic: state.topicLabel || "",
-          roomCode: activeRoomCode || "LIBRE",
+          roomCode: (state.roomGame && activeRoomCode) ? activeRoomCode : "LIBRE",
           presenceStatus,
           progress: presenceStatus === "waiting" ? "En espera" : `${Math.min(state.currentIndex + 1, Math.max(1, state.questions.length))}/${Math.max(1, state.questions.length)}`,
           score: state.score || 0,
@@ -4440,6 +4534,8 @@
     async function startGame() {
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
+      state.roomGame = Boolean(state.roomIntent);
+      state.roomIntent = false;
 
       if (state.isOutsider && state.outsiderData) {
         state.playerLabel = `${state.outsiderData.name} (Outsider)`;
@@ -4505,7 +4601,7 @@
         document.getElementById("identity-correction-msg")?.classList.add("hidden");
       }
 
-      if (!isModeAvailable(state.duelIntent ? "duel" : state.selectedMode)) {
+      if (!state.roomGame && !isModeAvailable(state.duelIntent ? "duel" : state.selectedMode)) {
         goStep2();
         const msg = document.getElementById("availability-mode-msg");
         if (msg) {
@@ -4520,14 +4616,21 @@
         return;
       }
 
-      const chosenTopic = document.getElementById("topic-filter-select")?.value || "ALL";
+      const roomCfg = state.roomGame ? (activeRoomConfig || { mode: state.selectedMode, count: 10, topics: {} }) : null;
+      const roomTopics = roomCfg ? ((roomCfg.topics || {})[state.selectedYear] || null) : null;
+      const chosenTopic = roomCfg ? "ALL" : (document.getElementById("topic-filter-select")?.value || "ALL");
       const enabledTopics = getEnabledTopics(state.selectedYear);
-      let pool = QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
+      let pool = roomCfg
+        ? QUESTION_BANK.filter(q => q.year === state.selectedYear && (!roomTopics || roomTopics.includes(q.topic)))
+        : QUESTION_BANK.filter(q => q.year === state.selectedYear && enabledTopics.includes(q.topic));
       if (chosenTopic !== "ALL") {
         pool = pool.filter(q => q.topic === chosenTopic);
       }
 
-      if (state.selectedMode === "review") {
+      if (roomCfg) {
+        state.selectedMode = MODE_META[roomCfg.mode] ? roomCfg.mode : "challenge";
+        state.questions = shuffleArray(pool).slice(0, Number(roomCfg.count) || 10);
+      } else if (state.selectedMode === "review") {
         const requestedCount = Number(document.getElementById("review-question-count")?.value || 10);
         const selectedTypes = Array.from(document.querySelectorAll('[name="review-question-type"]:checked')).map(input => input.value);
         if (selectedTypes.length === 0) {
@@ -4550,7 +4653,7 @@
       }
       try {
         const specs = state.questions.map(question => ({ id: question.sourceQuestionId || question.id, type: question.type }));
-        const secureGame = await cloud.quizStart({ questions: specs, mode: state.selectedMode, topic: chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic });
+        const secureGame = await cloud.quizStart({ questions: specs, mode: state.selectedMode, room: state.roomGame, topic: chosenTopic === "ALL" ? (roomTopics ? roomTopics.length + " ejes elegidos" : "Todos los ejes") : chosenTopic });
         state.questions = secureGame.questions;
         state.secureQuizToken = secureGame.sessionToken;
         state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
@@ -4561,7 +4664,7 @@
         return;
       }
       state.questionResponses = [];
-      state.topicLabel = chosenTopic === "ALL" ? "Todos los ejes" : chosenTopic;
+      state.topicLabel = chosenTopic === "ALL" ? (roomTopics ? roomTopics.length + " ejes elegidos" : "Todos los ejes") : chosenTopic;
       state.currentIndex = 0;
       state.score = 0;
       state.correctCount = 0;
@@ -4572,7 +4675,7 @@
       state.lastSessionMistakesCount = 0;
 
       const roomStartHasPassed = activeRoomStatus === "starting" && activeRoomStartAt > 0 && activeRoomStartAt <= Date.now();
-      if (isLiveEligibleMode() && activeRoomCode && activeRoomStatus !== "started" && !roomStartHasPassed) {
+      if (state.roomGame && activeRoomCode && activeRoomStatus !== "started" && !roomStartHasPassed) {
         enterWaitingRoom();
         return;
       }
@@ -5940,7 +6043,7 @@
       if (!st.daily || st.daily.date !== localDateKey()) st.daily = { date: localDateKey(), challenge: 0, blitz: 0, review: 0, duel: 0 };
       {
         const dailyKey = state.duel ? "duel" : state.selectedMode;
-        if (DAILY_LIMITS[dailyKey]) st.daily[dailyKey] = (Number(st.daily[dailyKey]) || 0) + 1;
+        if (DAILY_LIMITS[dailyKey] && !state.roomGame) st.daily[dailyKey] = (Number(st.daily[dailyKey]) || 0) + 1;
       }
       {
         const perQ = 100 + ((MODE_META[state.selectedMode] || {}).maxBonus || 0);
@@ -6492,6 +6595,7 @@
       state.used5050 = false;
       state.usedHint = false;
       state.isMistakePractice = true;
+      state.roomGame = false;
 
       playSound("start");
       showOnlyView("view-game");
