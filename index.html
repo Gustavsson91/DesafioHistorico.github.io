@@ -763,7 +763,7 @@
 
       <button type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
         <span>🏅</span>
-        <span>Medallas</span>
+        <span>Mi perfil</span>
       </button>
 
       <button type="button" onclick="openTeacherModal('live')" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
@@ -876,35 +876,31 @@
   </div>
 
   <!-- MODAL: MEDALLAS -->
-  <div id="modal-mystats" onclick="handleBackdropClose(event, closeMyStats)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="font-display text-xl font-bold">📊 Mis estadísticas</h3>
-          <p class="text-xs text-stone-600">Solo las ves vos. Sirven para saber qué ejes repasar.</p>
-        </div>
-        <button type="button" onclick="closeMyStats()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
-      </div>
-      <div id="mystats-body" class="space-y-4"></div>
-    </div>
-  </div>
-
   <div id="modal-medals" onclick="handleBackdropClose(event, closeMedalsModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 max-h-[88dvh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="font-display text-xl font-bold">🏅 Mi perfil y medallas</h3>
-          <p class="text-xs text-stone-600">Se ganan jugando. Quedan guardadas en tu nombre y las ve tu docente.</p>
+          <h3 class="font-display text-xl font-bold">🏅 Mi perfil</h3>
+          <p class="text-xs text-stone-600">Tus medallas, XP y estadísticas. Se ganan jugando y las ve tu docente.</p>
         </div>
         <button type="button" onclick="closeMedalsModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer p-1">✕</button>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-200/70">
+        <button type="button" id="ptab-medals" onclick="switchProfileTab('medals')" class="py-2 rounded-lg text-xs font-bold cursor-pointer bg-white text-stone-900 shadow-sm">🏅 Medallas y XP</button>
+        <button type="button" id="ptab-stats" onclick="switchProfileTab('stats')" class="py-2 rounded-lg text-xs font-bold cursor-pointer text-stone-600">📊 Mis estadísticas</button>
+      </div>
+      <div id="profile-bar" class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <select id="medals-player-select" onchange="renderMedalsModal(this.value)" class="hidden max-w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-semibold"></select>
         <span id="medals-summary" class="text-xs font-semibold text-stone-700"></span>
-        <button type="button" onclick="openMyStats()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold cursor-pointer">📊 Mis estadísticas</button>
       </div>
-      <div id="profile-card" class="hidden"></div>
-      <div id="medals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div id="profile-pane-medals" class="space-y-4">
+        <div id="profile-card" class="hidden"></div>
+        <div id="medals-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+      <div id="profile-pane-stats" class="hidden space-y-1">
+        <p class="text-xs text-stone-600">Solo las ves vos. Sirven para saber qué ejes repasar.</p>
+        <div id="mystats-body" class="space-y-4"></div>
+      </div>
     </div>
   </div>
 
@@ -6594,27 +6590,35 @@
       html += msSection("🚀 Lo que sigue", next);
       body.innerHTML = html;
     }
+    function switchProfileTab(tab) {
+      const st = tab === "stats";
+      const set = (id, on) => { const e = document.getElementById(id); if (e) e.classList.toggle("hidden", !on); };
+      set("profile-pane-medals", !st); set("profile-bar", !st); set("profile-pane-stats", st);
+      const on = "py-2 rounded-lg text-xs font-bold cursor-pointer bg-white text-stone-900 shadow-sm";
+      const off = "py-2 rounded-lg text-xs font-bold cursor-pointer text-stone-600";
+      const tm = document.getElementById("ptab-medals"), ts = document.getElementById("ptab-stats");
+      if (tm) tm.className = st ? off : on;
+      if (ts) ts.className = st ? on : off;
+      if (st) renderMyStats();
+    }
+    function profileTabIsStats() {
+      const e = document.getElementById("profile-pane-stats");
+      return !!e && !e.classList.contains("hidden");
+    }
     function openMyStats() {
-      playSound("click");
-      renderMyStats();
-      const name = myStatsName();
-      if (name) pullMedalProfile(name).then(() => { const m = document.getElementById("modal-mystats"); if (m && !m.classList.contains("hidden")) renderMyStats(); });
-      const m = document.getElementById("modal-mystats");
-      if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+      openMedalsModal("stats");
     }
-    function closeMyStats() {
-      const m = document.getElementById("modal-mystats");
-      if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
-    }
+    function closeMyStats() { closeMedalsModal(); }
 
-    function openMedalsModal() {
+    function openMedalsModal(tab) {
       playSound("click");
       renderMedalsModal();
+      switchProfileTab(tab === "stats" ? "stats" : "medals");
       const loggedNow = getStudentSession();
       const who = loggedNow ? loggedNow.name : (studentLoginRequired() ? "" : (medalPlayerName() || loadMedalStore().last));
       if (who) pullMedalProfile(who).then(() => {
         const modal = document.getElementById("modal-medals");
-        if (modal && !modal.classList.contains("hidden")) renderMedalsModal(who);
+        if (modal && !modal.classList.contains("hidden")) { renderMedalsModal(who); if (profileTabIsStats()) renderMyStats(); }
       });
       const modal = document.getElementById("modal-medals");
       if (modal) {
