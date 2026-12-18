@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="tailwind.css" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
@@ -3047,11 +3047,6 @@
       }).join("");
     }
 
-    function generateDuelCode() {
-      let code = "";
-      for (let i = 0; i < 5; i += 1) code += DUEL_CODE_ALPHABET[Math.floor(Math.random() * DUEL_CODE_ALPHABET.length)];
-      return code;
-    }
 
     function getDuelOpponent() {
       const duel = state.duel;
@@ -5513,72 +5508,7 @@
 
     let selectedOrderRow = null;
 
-    function handleOrderRowTap(row, event) {
-      if (state.answered) return;
-      if (event && event.target && event.target.closest("button")) return;
-      const list = document.getElementById("order-items-list");
-      if (!list || !row) return;
 
-      if (!selectedOrderRow) {
-        selectedOrderRow = row;
-        row.classList.add("ring-2", "ring-amber-600", "bg-amber-50");
-        playSound("click");
-        return;
-      }
-
-      if (selectedOrderRow === row) {
-        row.classList.remove("ring-2", "ring-amber-600", "bg-amber-50");
-        selectedOrderRow = null;
-        playSound("click");
-        return;
-      }
-
-      // Intercambiar posiciones entre la tarjeta seleccionada y la tocada
-      const rows = Array.from(list.children);
-      const idxA = rows.indexOf(selectedOrderRow);
-      const idxB = rows.indexOf(row);
-      if (idxA >= 0 && idxB >= 0) {
-        const placeholder = document.createElement("div");
-        list.insertBefore(placeholder, selectedOrderRow);
-        list.insertBefore(selectedOrderRow, row);
-        list.insertBefore(row, placeholder);
-        list.removeChild(placeholder);
-      }
-
-      selectedOrderRow.classList.remove("ring-2", "ring-amber-600", "bg-amber-50");
-      selectedOrderRow = null;
-      playSound("click");
-
-      Array.from(list.children).forEach((r, i) => {
-        const badge = r.querySelector(".order-pos");
-        if (badge) badge.textContent = String(i + 1);
-      });
-    }
-
-    function moveOrderItem(btn, delta) {
-      if (state.answered) return;
-      if (selectedOrderRow) {
-        selectedOrderRow.classList.remove("ring-2", "ring-amber-600", "bg-amber-50");
-        selectedOrderRow = null;
-      }
-      playSound("click");
-      const row = btn.closest(".order-row");
-      const list = document.getElementById("order-items-list");
-      if (!row || !list) return;
-      const rows = Array.from(list.children);
-      const idx = rows.indexOf(row);
-      const targetIdx = idx + delta;
-      if (targetIdx < 0 || targetIdx >= rows.length) return;
-      if (delta < 0) {
-        list.insertBefore(row, rows[targetIdx]);
-      } else {
-        list.insertBefore(rows[targetIdx], row);
-      }
-      Array.from(list.children).forEach((r, i) => {
-        const badge = r.querySelector(".order-pos");
-        if (badge) badge.textContent = String(i + 1);
-      });
-    }
 
     async function useFiftyFifty() {
       if (state.answered || state.validationPending || state.used5050) return;
