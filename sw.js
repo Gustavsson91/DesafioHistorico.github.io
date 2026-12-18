@@ -1,7 +1,7 @@
 // Service worker de Desafío Histórico.
 // Guarda la app (y sus librerías) para que abra rápido y también sin conexión.
 // NUNCA guarda las llamadas a Firebase: las respuestas, el ranking y los duelos siempre vienen del servidor.
-const CACHE = "desafio-historico-v93";
+const CACHE = "desafio-historico-v94";
 const SHELL = ["./", "./index.html", "./tailwind.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./logo.png", "./favicon-32.png", "./badge-96.png"];
 // Librerías y tipografías que se guardan la primera vez que se usan.
 const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -9,7 +9,7 @@ const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.google
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => Promise.allSettled(SHELL.map(file => cache.add(file))))
+      .then(cache => Promise.allSettled(SHELL.map(file => cache.add(new Request(file, { cache: "reload" })))))
       .then(() => self.skipWaiting())
   );
 });
@@ -44,6 +44,20 @@ self.addEventListener("fetch", event => {
   const sameOrigin = url.origin === self.location.origin;
   const cacheableCdn = CACHEABLE_HOSTS.includes(url.hostname);
   if (!sameOrigin && !cacheableCdn) return; // Firebase y todo lo demás: directo a la red.
+
+  // Los estilos (tailwind.css) van primero por la red, sin usar la copia temporal del navegador:
+  // así nunca se mezcla una página nueva con estilos viejos. Sin internet usa la copia guardada.
+  if (sameOrigin && url.pathname.endsWith("/tailwind.css")) {
+    event.respondWith(
+      fetch(request, { cache: "no-cache" })
+        .then(response => {
+          if (response && response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy)); }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
 
   // Archivos estáticos: lo guardado al instante y se actualiza en segundo plano.
   event.respondWith(
