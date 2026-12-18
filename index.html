@@ -178,6 +178,7 @@
 
     <!-- PASO 1: Selección de curso o acceso Outsider -->
     <section id="view-step1" class="space-y-5 sm:space-y-8">
+      <div id="room-banner-1" class="hidden max-w-3xl mx-auto"></div>
       <!-- Ilustración / imagen de portada en el inicio -->
       <div class="max-w-3xl mx-auto">
         <div class="card-archival rounded-2xl p-2 sm:p-3 overflow-hidden">
@@ -365,6 +366,7 @@
         <p id="availability-mode-msg" class="hidden text-xs font-semibold text-red-700"></p>
       </div>
       <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
+      <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
@@ -584,7 +586,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
         <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Participante</div><div id="lobby-player" class="text-sm font-bold text-stone-900 mt-1"></div></div>
         <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Modalidad</div><div id="lobby-mode" class="text-sm font-bold text-stone-900 mt-1"></div></div>
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Código de sala</div><div id="lobby-room-code" class="font-typewriter text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[10px] uppercase font-bold text-stone-500">Sala</div><div id="lobby-room-code" class="font-typewriter text-sm font-bold text-stone-900 mt-1"></div></div>
       </div>
       <button type="button" onclick="leaveWaitingRoom()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Salir de la sala</button>
     </section>
@@ -917,37 +919,27 @@
       </div>
 
       <div id="teacher-content-box" class="hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5">
-              <span>📡 Sala en Vivo</span>
-              <span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span>
-            </button>
-            <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              🗂️ Historial de Partidas
-            </button>
-            <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              📋 Nóminas de Cursos
-            </button>
-            <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              🎨 Formato
-            </button>
-            <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              ⚙️ Modos y ejes
-            </button>
-            <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              🤺 Duelos
-            </button>
-            <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              🔑 Alumnos
-            </button>
-            <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">
-              🏅 Medallas
-            </button>
+        <div class="border-b border-stone-200 pb-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 w-24 shrink-0">Seguimiento</span>
+                <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">0</span></button>
+                <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
+                <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
+                <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 w-24 shrink-0">Gestión</span>
+                <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Alumnos</button>
+                <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📋 Nóminas</button>
+                <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚙️ Modos y ejes</button>
+                <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎨 Formato</button>
+                <button type="button" id="tab-teacher-cleanup" onclick="switchTeacherTab('cleanup')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧹 Borrar datos</button>
+              </div>
+            </div>
+            <button type="button" onclick="lockTeacherPanel()" class="shrink-0 px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">🔒 Bloquear</button>
           </div>
-          <button type="button" onclick="lockTeacherPanel()" class="px-3 py-1 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-xs font-semibold cursor-pointer">
-            🔒 Bloquear
-          </button>
         </div>
 
         <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
@@ -982,18 +974,18 @@
         <div id="teacher-pane-live" class="space-y-4">
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
-              <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Código de sesión para el pizarrón</div>
-              <p class="text-xs text-stone-600">Activá un código de 4 caracteres para abrir el lobby del aula. Los estudiantes ingresan y esperan hasta que habilites la partida para todos.</p>
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-900">Sala en vivo de la clase</div>
+              <p class="text-xs text-stone-600">Al abrir la sala, a los alumnos con sesión iniciada les aparece un aviso en el inicio y entran con un toque (sin código). Esperan en el lobby hasta que toques «Iniciar para todos».</p>
             </div>
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-              <div id="teacher-room-code-display" class="px-4 py-2 rounded-xl bg-stone-900 text-amber-200 font-typewriter text-xl font-extrabold tracking-[0.25em] border border-amber-700 select-all">
-                LIBRE
+              <div id="teacher-room-code-display" class="px-4 py-2 rounded-xl bg-stone-900 text-amber-200 font-typewriter text-base font-extrabold tracking-widest border border-amber-700">
+                SALA CERRADA
               </div>
-              <button type="button" onclick="generateNewRoomCode()" class="btn-primary px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
-                🎲 Generar código
+              <button id="btn-open-room" type="button" onclick="generateNewRoomCode()" class="btn-primary px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                🟢 Abrir sala
               </button>
               <button id="btn-clear-room-code" type="button" onclick="clearRoomCode()" class="hidden px-3 py-2.5 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer">
-                🔓 Liberar sala
+                🔒 Cerrar sala
               </button>
               <button id="btn-start-room" type="button" onclick="startRoomForAll()" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
                 ▶ Iniciar para todos
@@ -1022,17 +1014,8 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <select id="teacher-duels-division" onchange="renderTeacherDuels()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
-              <button id="btn-clear-duels" type="button" onclick="requestClearDuels()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-900 cursor-pointer">🗑️ Borrar historial</button>
             </div>
           </div>
-          <div id="duels-clear-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2">
-            <span id="duels-clear-confirm-text" class="text-xs font-semibold text-red-950"></span>
-            <span class="flex items-center gap-2">
-              <button type="button" onclick="confirmClearDuels()" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-bold cursor-pointer">Sí, borrar</button>
-              <button type="button" onclick="cancelClearDuels()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer">Cancelar</button>
-            </span>
-          </div>
-          <p id="duels-clear-msg" class="hidden text-xs font-semibold text-emerald-800"></p>
           <div id="teacher-duels-list" class="space-y-2"></div>
         </div>
 
@@ -1132,27 +1115,8 @@
         <!-- SUBPESTAÑA: HISTORIAL DE PARTIDAS -->
         <div id="teacher-pane-history" class="hidden space-y-3">
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[11px] text-stone-600">Administrá por separado los mejores puntajes y el registro de partidas.</div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
-              <button type="button" onclick="promptResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">🗑️ Limpiar ranking</button>
-              <button type="button" onclick="promptResetCloudHistory()" class="px-3 py-1.5 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer">🧾 Limpiar historial</button>
-            </div>
-          </div>
-
-          <div id="reset-cloud-ranking-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
-            <span class="font-semibold">¿Borrar el ranking público y local? El historial de partidas se conservará.</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="executeResetCloudRanking()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, limpiar ranking</button>
-              <button type="button" onclick="cancelResetCloudRanking()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold cursor-pointer">Cancelar</button>
-            </div>
-          </div>
-          <div id="reset-cloud-history-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2 text-xs text-red-950">
-            <span class="font-semibold">¿Borrar el historial de partidas público y local? El ranking se conservará.</span>
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="executeResetCloudHistory()" class="px-3 py-1.5 rounded-lg bg-red-800 text-white font-bold cursor-pointer">Sí, limpiar historial</button>
-              <button type="button" onclick="cancelResetCloudHistory()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white font-semibold cursor-pointer">Cancelar</button>
-            </div>
+            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
+            <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
           </div>
 
           <div class="p-4 rounded-2xl border border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] space-y-4">
@@ -1184,6 +1148,31 @@
           </div>
           <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
           <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- SUBPESTAÑA: BORRAR DATOS -->
+        <div id="teacher-pane-cleanup" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">¿A quién se aplica?</h4>
+              <p class="text-[11px] text-stone-600">Dejá todo en «Todos» para borrar en general, o elegí un curso y un alumno para borrar solo lo suyo. Vale para las cuatro opciones de abajo.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cl-division" onchange="cleanupFillStudents(); renderCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
+              <select id="cl-student" onchange="renderCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 min-w-48"></select>
+            </div>
+            <p id="cl-scope-text" class="text-xs font-semibold text-amber-900"></p>
+          </div>
+          <div id="cl-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2">
+            <span id="cl-confirm-text" class="text-xs font-semibold text-red-950"></span>
+            <span class="flex items-center gap-2">
+              <button id="cl-confirm-yes" type="button" onclick="confirmCleanup()" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-bold cursor-pointer">Sí, borrar</button>
+              <button type="button" onclick="cancelCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer">Cancelar</button>
+            </span>
+          </div>
+          <p id="cl-msg" class="hidden text-xs font-semibold"></p>
+          <div id="cl-cards" class="space-y-2"></div>
+          <p class="text-[10px] leading-relaxed text-stone-500">Los borrados no se pueden deshacer. Si un alumno tiene guardado algo viejo en su propio dispositivo, el sistema usa la versión reiniciada la próxima vez que ingresa.</p>
         </div>
 
         <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
@@ -1721,6 +1710,21 @@
       }
     }
 
+    async function deleteCloudRows(collectionName, ids) {
+      if (!cloudReady || !currentUser || !firebaseDb) return 0;
+      const appId = getResolvedAppId();
+      let ok = 0;
+      await Promise.all((ids || []).map(async id => {
+        try {
+          await deleteDoc(doc(firebaseDb, "artifacts", appId, "public", "data", collectionName, String(id)));
+          ok++;
+        } catch (err) {
+          console.error("No se pudo borrar " + collectionName + "/" + id, err);
+        }
+      }));
+      return ok;
+    }
+
     async function resetCloudLeaderboard() {
       return resetCloudCollection("leaderboard", remoteLeaderboard);
     }
@@ -1959,6 +1963,7 @@
       syncRosters: syncRostersToCloud,
       syncRoomSettings: syncRoomSettingsToCloud,
       saveGameResult: persistAttemptAndRankingToCloud,
+      deleteCloudRows,
       resetCloudLeaderboard,
       resetCloudAttempts,
       prepareSecureQuiz: async questions => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "prepareSecureQuiz")({ questions })).data,
@@ -3395,6 +3400,7 @@
 
     // Barra de inicio (botón de ingreso o ficha del alumno) y habilitación de cursos según la sesión.
     function renderHomeStudent() {
+      try { syncRoomBanner(); } catch (e) {}
       const bar = document.getElementById("home-student-bar");
       if (!bar) return;
       const student = getStudentSession();
@@ -3542,11 +3548,13 @@
       const display = document.getElementById("teacher-room-code-display");
       const btnClear = document.getElementById("btn-clear-room-code");
       if (display) {
-        display.textContent = activeRoomCode || "LIBRE";
+        display.textContent = activeRoomCode ? "SALA ABIERTA" : "SALA CERRADA";
       }
       if (btnClear) {
         btnClear.classList.toggle("hidden", !activeRoomCode);
       }
+      document.getElementById("btn-open-room")?.classList.toggle("hidden", Boolean(activeRoomCode));
+      syncRoomBanner();
       updateTeacherRoomControls();
       syncRoomCodeStep3UI();
       renderTeacherLiveMonitor();
@@ -3564,17 +3572,54 @@
       }
       if (!status) return;
       if (!activeRoomCode) {
-        status.textContent = "No hay una sala activa. Generá un código para abrir el lobby.";
+        status.textContent = "No hay una sala abierta. Tocá «Abrir sala» para avisarle a los alumnos.";
         status.className = "p-3 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-700";
       } else if (activeRoomStatus === "started") {
-        status.textContent = `Partida habilitada para la sala ${activeRoomCode}.`;
+        status.textContent = "Partida habilitada: los alumnos de la sala ya están jugando.";
         status.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-900";
       } else if (activeRoomStatus === "starting") {
-        status.textContent = `Cuenta regresiva en curso para la sala ${activeRoomCode}.`;
+        status.textContent = "Cuenta regresiva en curso para la sala.";
         status.className = "p-3 rounded-xl border border-emerald-300 bg-emerald-50 text-xs font-semibold text-emerald-900";
       } else {
-        status.textContent = `Lobby abierto (${activeRoomCode}). ${waitingCount} estudiante(s) en espera.`;
+        status.textContent = `Sala abierta. ${waitingCount} estudiante(s) esperando en el lobby.`;
         status.className = "p-3 rounded-xl border border-amber-300 bg-amber-50 text-xs font-semibold text-amber-950";
+      }
+    }
+
+    // Aviso en el inicio cuando el docente abrió una sala en vivo (no hace falta código).
+    function syncRoomBanner() {
+      const open = Boolean(activeRoomCode) && activeRoomStatus !== "closed";
+      const b1 = document.getElementById("room-banner-1");
+      const b2 = document.getElementById("room-banner-2");
+      const logged = Boolean(getStudentSession());
+      if (b1) {
+        b1.classList.toggle("hidden", !open);
+        if (open) {
+          const started = activeRoomStatus === "started";
+          b1.innerHTML = `<div class="p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0"><div class="text-sm font-extrabold text-emerald-950">📡 ¡Hay una sala en vivo abierta!</div>
+            <div class="text-xs text-emerald-900">${started ? "La partida ya empezó: podés sumarte." : "Entrá al lobby y esperá a que el docente inicie."}</div></div>
+            <button type="button" onclick="joinOpenRoom()" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold cursor-pointer">${logged ? "Unirme" : "Ingresar y unirme"}</button>
+          </div>`;
+        }
+      }
+      if (b2) {
+        b2.classList.toggle("hidden", !open);
+        if (open) {
+          b2.innerHTML = `<div class="p-3 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-center">
+            <div class="text-sm font-extrabold text-emerald-950">📡 Sala en vivo abierta</div>
+            <div class="text-xs text-emerald-900">Para entrar, elegí <b>Desafío</b> o <b>Contrarreloj</b> y tocá Comenzar: te lleva al lobby.</div>
+          </div>`;
+        }
+      }
+    }
+
+    function joinOpenRoom() {
+      playSound("click");
+      if (getStudentSession()) {
+        enterStudentCourse();
+      } else if (typeof openStudentLoginModal === "function") {
+        openStudentLoginModal("");
       }
     }
 
@@ -3588,7 +3633,7 @@
     function syncRoomCodeStep3UI() {
       const topicWrap = document.getElementById("topic-col-wrap");
       const codeWrap = document.getElementById("room-code-step3-wrap");
-      const hasCode = Boolean(activeRoomCode && isLiveEligibleMode());
+      const hasCode = false; // ya no se pide código: la sala se abre desde el aviso del inicio
       if (topicWrap) {
         topicWrap.className = hasCode ? "sm:col-span-8" : "sm:col-span-12";
       }
@@ -3612,7 +3657,7 @@
         liveRoomStatus: "waiting",
         roomUpdatedAt: new Date().toISOString()
       }));
-      setTeacherRoomMessage(synced ? "Lobby publicado. Los estudiantes ya pueden ingresar." : "El código quedó guardado en este dispositivo, pero no se pudo publicar para los estudiantes.", !synced);
+      setTeacherRoomMessage(synced ? "Sala abierta. A los alumnos les aparece el aviso en el inicio." : "La sala quedó abierta en este dispositivo, pero no se pudo publicar para los alumnos (revisá la conexión).", !synced);
     }
 
     async function startRoomForAll() {
@@ -3663,7 +3708,7 @@
       saveRoomSettingsLocal(roomCode, roomStatus, startAt);
       if (!state.isWaitingInLobby) return;
       if (!roomCode || roomCode !== state.waitingRoomCode || roomStatus === "closed") {
-        leaveWaitingRoom("El docente cerró o cambió la sala. Volvé a ingresar con el nuevo código.");
+        leaveWaitingRoom("El docente cerró la sala. Volvé a entrar cuando te avise.");
       } else if (roomStatus === "starting" && startAt > Date.now()) {
         scheduleLobbyStart(startAt);
       } else if (roomStatus === "started") {
@@ -4077,7 +4122,7 @@
         lobbyEl.innerHTML = miniBadgeHtml(meta.avatar, meta.level) + " " + escapeHtml(state.playerLabel);
       }
       document.getElementById("lobby-mode").textContent = MODE_META[state.selectedMode]?.label || "Partida";
-      document.getElementById("lobby-room-code").textContent = activeRoomCode;
+      document.getElementById("lobby-room-code").textContent = "Sala en vivo";
       startLivePresence("waiting");
       showOnlyView("view-lobby");
       if (activeRoomStatus === "starting" && activeRoomStartAt > Date.now()) {
@@ -4114,26 +4159,6 @@
     async function startGame() {
       const errEl = document.getElementById("step3-error");
       if (errEl) errEl.classList.add("hidden");
-
-      if (activeRoomCode && isLiveEligibleMode() && !state.duelIntent) {
-        const enteredCode = (document.getElementById("room-code-input")?.value || "").trim().toUpperCase();
-        if (!enteredCode) {
-          if (errEl) {
-            errEl.textContent = "Ingresá el código de sala de 4 caracteres anotado en el pizarrón.";
-            errEl.classList.remove("hidden");
-          }
-          playSound("wrong");
-          return;
-        }
-        if (enteredCode !== activeRoomCode) {
-          if (errEl) {
-            errEl.textContent = "El código de sala ingresado no coincide con el de la clase activa.";
-            errEl.classList.remove("hidden");
-          }
-          playSound("wrong");
-          return;
-        }
-      }
 
       if (state.isOutsider && state.outsiderData) {
         state.playerLabel = `${state.outsiderData.name} (Outsider)`;
@@ -6014,6 +6039,7 @@
     window.onCloudAttemptsUpdated = function() {
       if (state.teacherUnlocked) {
         renderTeacherHistory();
+        if (state.teacherActiveTab === "cleanup") renderCleanup();
       }
     };
 
@@ -6488,97 +6514,32 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
+    const TEACHER_TABS = ["live", "history", "medals", "duels", "students", "roster", "availability", "format", "cleanup"];
+
     function switchTeacherTab(tabName) {
+      if (!TEACHER_TABS.includes(tabName)) tabName = "live";
       state.teacherActiveTab = tabName;
-      const isLive = tabName === "live";
-      const isHistory = tabName === "history";
-      const isRoster = tabName === "roster";
-      const isFormat = tabName === "format";
-      const isAvailability = tabName === "availability";
-      const isMedals = tabName === "medals";
-      const isDuels = tabName === "duels";
-      const isStudents = tabName === "students";
-      document.getElementById("teacher-pane-students")?.classList.toggle("hidden", !isStudents);
-      const btnStudents = document.getElementById("tab-teacher-students");
-      if (btnStudents) {
-        btnStudents.className = isStudents
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
-      document.getElementById("teacher-pane-duels")?.classList.toggle("hidden", !isDuels);
-      const btnDuels = document.getElementById("tab-teacher-duels");
-      if (btnDuels) {
-        btnDuels.className = isDuels
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
+      TEACHER_TABS.forEach(name => {
+        document.getElementById("teacher-pane-" + name)?.classList.toggle("hidden", name !== tabName);
+        const btn = document.getElementById("tab-teacher-" + name);
+        if (btn) {
+          const base = "px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer" + (name === "live" ? " inline-flex items-center gap-1.5" : "");
+          btn.className = base + (name === tabName ? " bg-stone-900 text-white" : " bg-stone-200 text-stone-800");
+        }
+      });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (isMedals) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
-        if (isDuels) watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
+        if (tabName === "medals" || tabName === "cleanup") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (tabName === "duels" || tabName === "cleanup") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
-      document.getElementById("teacher-pane-medals")?.classList.toggle("hidden", !isMedals);
-      const btnMedals = document.getElementById("tab-teacher-medals");
-      if (btnMedals) {
-        btnMedals.className = isMedals
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
-
-      document.getElementById("teacher-pane-live")?.classList.toggle("hidden", !isLive);
-      document.getElementById("teacher-pane-history")?.classList.toggle("hidden", !isHistory);
-      document.getElementById("teacher-pane-roster")?.classList.toggle("hidden", !isRoster);
-      document.getElementById("teacher-pane-format")?.classList.toggle("hidden", !isFormat);
-      document.getElementById("teacher-pane-availability")?.classList.toggle("hidden", !isAvailability);
-
-      const btnLive = document.getElementById("tab-teacher-live");
-      const btnHist = document.getElementById("tab-teacher-history");
-      const btnRost = document.getElementById("tab-teacher-roster");
-      const btnFormat = document.getElementById("tab-teacher-format");
-      const btnAvailability = document.getElementById("tab-teacher-availability");
-
-      if (btnLive) {
-        btnLive.className = isLive
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer inline-flex items-center gap-1.5";
-      }
-      if (btnHist) {
-        btnHist.className = isHistory
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
-      if (btnRost) {
-        btnRost.className = isRoster
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
-
-      if (btnFormat) {
-        btnFormat.className = isFormat
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
-      if (btnAvailability) {
-        btnAvailability.className = isAvailability
-          ? "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer"
-          : "px-3.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer";
-      }
-
-      if (isLive) {
-        syncRoomCodeUI();
-      } else if (isHistory) {
-        renderTeacherHistory();
-      } else if (isRoster) {
-        renderRosterEditor();
-      } else if (isAvailability) {
-        renderAvailabilityEditor();
-      } else if (isMedals) {
-        renderTeacherMedals();
-      } else if (isDuels) {
-        renderTeacherDuels();
-      } else if (isStudents) {
-        loadStudentsList();
-      }
+      if (tabName === "live") syncRoomCodeUI();
+      else if (tabName === "history") renderTeacherHistory();
+      else if (tabName === "roster") renderRosterEditor();
+      else if (tabName === "availability") renderAvailabilityEditor();
+      else if (tabName === "medals") renderTeacherMedals();
+      else if (tabName === "duels") renderTeacherDuels();
+      else if (tabName === "students") loadStudentsList();
+      else if (tabName === "cleanup") initCleanupTab();
     }
 
     // Resultado de un duelo a partir de los datos guardados.
@@ -6655,58 +6616,9 @@
       }).join("");
     }
 
-    // Duelos que se pueden borrar: los de la división elegida que no estén en juego,
-    // y (viendo todas las divisiones) las salas creadas hace más de una hora a las que nunca entró nadie.
-    function getClearableDuels() {
-      const cloud = window.__cloudBridge;
-      const all = cloud && typeof cloud.getRemoteDuels === "function" ? cloud.getRemoteDuels() : [];
-      const chosen = document.getElementById("teacher-duels-division")?.value || "ALL";
-      return all.filter(d => {
-        if (!d || !d.host) return false;
-        if (!d.guest) return chosen === "ALL" && Date.now() - (Number(d.createdAt) || 0) > 3600000;
-        if (chosen !== "ALL" && ![d.host.division, d.guest.division].includes(chosen)) return false;
-        return describeDuelResult(d).state !== "live";
-      });
-    }
-
-    function requestClearDuels() {
-      const box = document.getElementById("duels-clear-confirm-box");
-      const text = document.getElementById("duels-clear-confirm-text");
-      document.getElementById("duels-clear-msg")?.classList.add("hidden");
-      const count = getClearableDuels().length;
-      if (!box || !text) return;
-      if (count === 0) {
-        text.textContent = "No hay duelos para borrar (los que están en juego no se borran).";
-        box.classList.remove("hidden");
-        return;
-      }
-      const chosen = document.getElementById("teacher-duels-division")?.value || "ALL";
-      text.textContent = "¿Borrar " + count + (count === 1 ? " duelo" : " duelos") + (chosen === "ALL" ? "" : " de " + chosen) + "? No se puede deshacer. Los duelos en juego no se borran.";
-      box.classList.remove("hidden");
-    }
-
-    function cancelClearDuels() {
-      document.getElementById("duels-clear-confirm-box")?.classList.add("hidden");
-    }
-
-    async function confirmClearDuels() {
-      const cloud = window.__cloudBridge;
-      const targets = getClearableDuels();
-      cancelClearDuels();
-      const msg = document.getElementById("duels-clear-msg");
-      if (!cloud || !cloud.isReady() || targets.length === 0) return;
-      const results = await Promise.all(targets.map(d => cloud.duelDelete(d.code || d.id)));
-      const ok = results.filter(Boolean).length;
-      if (msg) {
-        msg.textContent = ok === targets.length
-          ? "Se borraron " + ok + (ok === 1 ? " duelo." : " duelos.")
-          : "Se borraron " + ok + " de " + targets.length + ". Los demás no se pudieron borrar (revisá las reglas de Firestore).";
-        msg.className = "text-xs font-semibold " + (ok === targets.length ? "text-emerald-800" : "text-red-700");
-      }
-    }
-
     window.onCloudDuelsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "duels") renderTeacherDuels();
+      if (state.teacherUnlocked && state.teacherActiveTab === "cleanup") renderCleanup();
     };
 
 
@@ -6960,6 +6872,7 @@
 
     window.onCloudMedalsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "medals") renderTeacherMedals();
+      if (state.teacherUnlocked && state.teacherActiveTab === "cleanup") renderCleanup();
     };
 
     function renderAvailabilityEditor() {
@@ -7201,49 +7114,168 @@
       URL.revokeObjectURL(url);
     }
 
-    function promptResetCloudRanking() {
-      document.getElementById("reset-cloud-history-confirm-box")?.classList.add("hidden");
-      document.getElementById("reset-cloud-ranking-confirm-box")?.classList.remove("hidden");
+    // ==================== BORRAR DATOS (PESTAÑA DOCENTE) ====================
+    let cleanupPending = null;
+
+    function cleanupScope() {
+      return {
+        division: document.getElementById("cl-division")?.value || "ALL",
+        student: document.getElementById("cl-student")?.value || ""
+      };
     }
 
-    function cancelResetCloudRanking() {
-      document.getElementById("reset-cloud-ranking-confirm-box")?.classList.add("hidden");
+    function cleanupInScope(name, division) {
+      const sc = cleanupScope();
+      const n = String(name || "");
+      if (sc.student) return idTokens(n) === idTokens(sc.student);
+      if (sc.division === "ALL") return true;
+      if (String(division || "") === sc.division) return true;
+      const t = idTokens(n);
+      return (getRosters()[sc.division] || []).some(r => idTokens(r) === t);
     }
 
-    async function executeResetCloudRanking() {
-      localStorage.removeItem(STORAGE_LEADERBOARD_KEY);
-      const cloud = window.__cloudBridge;
-      const shared = Boolean(cloud && cloud.isReady() && await cloud.resetCloudLeaderboard());
-      cancelResetCloudRanking();
-      renderLeaderboard();
-      renderTeacherHistory();
-      const msg = document.getElementById("history-action-msg");
-      if (msg) {
-        msg.textContent = shared ? "Ranking limpiado. El historial de partidas se conservó." : "Ranking local limpiado; no se pudo borrar el ranking compartido.";
-        msg.classList.remove("hidden");
+    function cleanupIsGeneral() {
+      const sc = cleanupScope();
+      return sc.division === "ALL" && !sc.student;
+    }
+
+    function cleanupFillStudents() {
+      const sel = document.getElementById("cl-student");
+      const div = document.getElementById("cl-division")?.value || "ALL";
+      if (!sel) return;
+      const names = div === "ALL" ? [] : (getRosters()[div] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
+      sel.innerHTML = '<option value="">' + (div === "ALL" ? "Todos los alumnos" : "Todos los alumnos del curso") + '</option>' +
+        names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      sel.disabled = div === "ALL";
+    }
+
+    function initCleanupTab() {
+      const div = document.getElementById("cl-division");
+      if (div && !div.options.length) {
+        const all = Object.values(DIVISIONS_BY_YEAR).flat();
+        div.innerHTML = '<option value="ALL">Todos los cursos</option>' + all.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
+        cleanupFillStudents();
       }
+      cancelCleanup();
+      document.getElementById("cl-msg")?.classList.add("hidden");
+      renderCleanup();
     }
 
-    function promptResetCloudHistory() {
-      document.getElementById("reset-cloud-ranking-confirm-box")?.classList.add("hidden");
-      document.getElementById("reset-cloud-history-confirm-box")?.classList.remove("hidden");
-    }
-
-    function cancelResetCloudHistory() {
-      document.getElementById("reset-cloud-history-confirm-box")?.classList.add("hidden");
-    }
-
-    async function executeResetCloudHistory() {
-      localStorage.removeItem(STORAGE_ATTEMPTS_KEY);
-      const cloud = window.__cloudBridge;
-      const shared = Boolean(cloud && cloud.isReady() && await cloud.resetCloudAttempts());
-      cancelResetCloudHistory();
-      renderTeacherHistory();
-      const msg = document.getElementById("history-action-msg");
-      if (msg) {
-        msg.textContent = shared ? "Historial limpiado. El ranking se conservó." : "Historial local limpiado; no se pudo borrar el historial compartido.";
-        msg.classList.remove("hidden");
+    function cleanupTargets(kind) {
+      const cloud = window.__cloudBridge || {};
+      const get = fn => (typeof cloud[fn] === "function" ? cloud[fn]() : []);
+      if (kind === "attempts") return get("getRemoteAttempts").filter(r => r && cleanupInScope(r.playerName, r.division));
+      if (kind === "ranking") return get("getRemoteLeaderboard").filter(r => r && cleanupInScope(r.playerName, r.division));
+      if (kind === "duels") {
+        return get("getRemoteDuels").filter(d => {
+          if (!d || !d.host) return false;
+          if (!d.guest) return cleanupIsGeneral() && Date.now() - (Number(d.createdAt) || 0) > 3600000;
+          if (describeDuelResult(d).state === "live") return false;
+          return cleanupInScope(d.host.name, d.host.division) || cleanupInScope(d.guest.name, d.guest.division);
+        });
       }
+      if (kind === "medals") {
+        return get("getRemoteMedals").filter(r => r && cleanupInScope(r.playerName, r.division) &&
+          (Object.keys(r.earned || {}).length > 0 || (Number(r.xp) || 0) > 0));
+      }
+      return [];
+    }
+
+    const CLEANUP_KINDS = [
+      { id: "attempts", icon: "🗂️", title: "Historial de partidas", desc: "El registro de cada partida jugada (de ahí salen las estadísticas y el resumen del curso). El ranking de puntajes no se toca.", unit: "partida(s)" },
+      { id: "ranking", icon: "🏆", title: "Ranking de puntajes", desc: "Los mejores puntajes de la Tabla de Posiciones. El historial de partidas se conserva.", unit: "puntaje(s)" },
+      { id: "duels", icon: "🤺", title: "Historial de duelos", desc: "Los duelos terminados o abandonados. Los que están en juego no se borran.", unit: "duelo(s)" },
+      { id: "medals", icon: "🏅", title: "Medallas, XP y niveles", desc: "Quita todas las medallas y deja el XP y el nivel en cero (el XP se calcula con las mismas estadísticas, por eso van juntos). También reinicia los límites diarios del alumno.", unit: "alumno(s)" }
+    ];
+
+    function cleanupScopeText() {
+      const sc = cleanupScope();
+      if (sc.student) return "Se aplica solo a: " + sc.student + " (" + sc.division + ").";
+      if (sc.division !== "ALL") return "Se aplica a todo el curso: " + sc.division + ".";
+      return "Se aplica a TODOS los cursos y alumnos.";
+    }
+
+    function renderCleanup() {
+      const wrap = document.getElementById("cl-cards");
+      if (!wrap) return;
+      const txt = document.getElementById("cl-scope-text");
+      if (txt) txt.textContent = cleanupScopeText();
+      wrap.innerHTML = CLEANUP_KINDS.map(k => {
+        const n = cleanupTargets(k.id).length;
+        return `<div class="p-3.5 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0 flex-1 basis-64">
+            <div class="text-sm font-bold text-stone-900">${k.icon} ${k.title}</div>
+            <p class="text-[11px] text-stone-600 mt-0.5">${k.desc}</p>
+            <p class="text-[11px] font-bold text-stone-800 mt-1">${n} ${k.unit} en este alcance</p>
+          </div>
+          <button type="button" onclick="requestCleanup('${k.id}')" ${n === 0 ? "disabled" : ""} class="shrink-0 px-3.5 py-2 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-xs font-bold text-red-900 cursor-pointer ${n === 0 ? "opacity-40 cursor-not-allowed" : ""}">🗑️ Borrar</button>
+        </div>`;
+      }).join("");
+    }
+
+    function requestCleanup(kind) {
+      const def = CLEANUP_KINDS.find(k => k.id === kind);
+      const n = cleanupTargets(kind).length;
+      if (!def || n === 0) return;
+      cleanupPending = kind;
+      document.getElementById("cl-msg")?.classList.add("hidden");
+      const text = document.getElementById("cl-confirm-text");
+      if (text) text.textContent = "¿Borrar " + def.title.toLowerCase() + " (" + n + " " + def.unit +")? " + cleanupScopeText() + " No se puede deshacer.";
+      const box = document.getElementById("cl-confirm-box");
+      if (box) { box.classList.remove("hidden"); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    }
+
+    function cancelCleanup() {
+      cleanupPending = null;
+      document.getElementById("cl-confirm-box")?.classList.add("hidden");
+    }
+
+    function cleanupLocalFilter(storageKey) {
+      try {
+        if (cleanupIsGeneral()) { localStorage.removeItem(storageKey); return; }
+        const raw = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (Array.isArray(raw)) localStorage.setItem(storageKey, JSON.stringify(raw.filter(r => !(r && cleanupInScope(r.playerName, r.division)))));
+      } catch (e) {}
+    }
+
+    async function confirmCleanup() {
+      const kind = cleanupPending;
+      const def = CLEANUP_KINDS.find(k => k.id === kind);
+      const cloud = window.__cloudBridge;
+      const msg = document.getElementById("cl-msg");
+      const targets = def ? cleanupTargets(kind) : [];
+      cancelCleanup();
+      if (!def || !cloud || !cloud.isReady() || targets.length === 0) return;
+      playSound("click");
+      let ok = 0;
+      if (kind === "attempts") {
+        ok = await cloud.deleteCloudRows("attempts", targets.map(r => r.id));
+        cleanupLocalFilter(STORAGE_ATTEMPTS_KEY);
+      } else if (kind === "ranking") {
+        ok = await cloud.deleteCloudRows("leaderboard", targets.map(r => r.id));
+        cleanupLocalFilter(STORAGE_LEADERBOARD_KEY);
+      } else if (kind === "duels") {
+        const results = await Promise.all(targets.map(d => cloud.duelDelete(d.code || d.id)));
+        ok = results.filter(Boolean).length;
+      } else if (kind === "medals") {
+        const now = new Date().toISOString();
+        const results = await Promise.all(targets.map(row => cloud.saveMedalProfile(row.playerName, {
+          earned: {}, stats: freshMedalStats(), resetAt: now, revoked: {}, count: 0,
+          avatar: String(row.avatar || ""), avatarAt: String(row.avatarAt || ""),
+          xp: 0, level: levelInfo(0).level,
+          division: String(row.division || ""), year: String(row.year || "")
+        })));
+        ok = results.filter(Boolean).length;
+      }
+      if (msg) {
+        msg.textContent = ok === targets.length
+          ? "✓ Listo: se borraron " + ok + " " + def.unit + "."
+          : "Se borraron " + ok + " de " + targets.length + ". El resto no se pudo borrar (revisá la conexión o las reglas de Firestore).";
+        msg.className = "text-xs font-semibold " + (ok === targets.length ? "text-emerald-800" : "text-red-700");
+      }
+      if (typeof renderLeaderboard === "function") renderLeaderboard();
+      renderTeacherHistory();
+      renderCleanup();
     }
 
     // ==================== EDITOR DE NÓMINAS ====================
