@@ -8272,12 +8272,17 @@
       gameAvailability.datos = { ...(gameAvailability.datos || {}), [key]: [...cur].sort((x, y) => x - y) };
       renderInfoToggles();
       await persistGameAvailability();
-      if (on && !wasOn) setAvailabilityActionMessage("Dato habilitado. Tocá 📣 Avisar para avisar a los alumnos.", false);
+      if (on && !wasOn) {
+        // Aviso automático al habilitar, como máximo uno por día. Si ya salió hoy, el dato queda habilitado igual.
+        if (gameAvailability.infoAvisos === false) setAvailabilityActionMessage("Dato habilitado. Los avisos a los alumnos están desactivados.", false);
+        else if (gameAvailability.infoPushDay === todayKey()) setAvailabilityActionMessage("Dato habilitado. Ya se avisó hoy; el próximo aviso sale mañana.", false);
+        else await sendInfoAviso(key, id, true);
+      }
     }
 
     // Aviso push a demanda: lo dispara el docente con el botón 📣 de cada dato habilitado.
     // Máximo un aviso por día (y solo si el interruptor de avisos está activado).
-    async function sendInfoAviso(key, id) {
+    async function sendInfoAviso(key, id, automatic = false) {
       const [year, topic] = key.split("|");
       const item = ((infoData && infoData[year] && infoData[year][topic]) || []).find(d => Number(d.id) === id);
       const cloud = window.__cloudBridge;
@@ -8288,7 +8293,7 @@
         const r = await cloud.pushBroadcast({ title: "📚 Datos Curiosos", body: `Nuevo dato: «${item.titulo}». Entrá a Datos Curiosos.`, year, url: "./?datos=1" });
         gameAvailability.infoPushDay = todayKey();
         await persistGameAvailability();
-        setAvailabilityActionMessage(`Aviso enviado a ${r && r.sent ? r.sent : 0} alumno(s).`, false);
+        setAvailabilityActionMessage(`${automatic ? "Dato habilitado. " : ""}Aviso enviado a ${r && r.sent ? r.sent : 0} alumno(s).`, false);
       } catch (err) {
         console.error("No se pudo enviar el aviso:", err);
         setAvailabilityActionMessage("No se pudo enviar el aviso.", true);
