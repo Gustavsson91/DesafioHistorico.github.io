@@ -181,7 +181,7 @@
     }
   </script>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-36 sm:pb-20">
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-24 sm:pb-20">
 
   <!-- Barra superior institucional estilo archivo -->
   <header class="top-archival-bar sticky top-0 z-20">
@@ -766,43 +766,38 @@
         </button>
       </div>
     </section>
+    <div class="text-center pt-6 pb-2">
+      <button type="button" onclick="openTeacherModal('live')" class="text-[11px] font-semibold text-stone-600 underline decoration-dotted underline-offset-4 hover:text-stone-900 cursor-pointer px-3 py-2">🔐 Acceso docente</button>
+    </div>
   </main>
 
   <!-- Barra inferior fija de herramientas, estado en vivo y gestión docente -->
   <footer id="main-footer" class="bottom-archival-bar safe-bottom-bar fixed bottom-0 inset-x-0 z-30">
-    <div class="max-w-6xl mx-auto px-2 sm:px-6 pt-2 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+    <div class="max-w-6xl mx-auto px-2 sm:px-6 pt-2 flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
 
 
-      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
+      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>🏆</span>
         <span>Ranking</span>
       </button>
 
-      <button type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
+      <button type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>📕</span>
-        <span>Repaso</span>
-        <span id="mistakes-badge" class="px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[11px] font-bold">0</span>
+        <span>Errores</span>
+        <span id="mistakes-badge" class="hidden px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[11px] font-bold">0</span>
       </button>
 
-      <button id="btn-install-app" type="button" onclick="installApp()" class="hidden nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
+      <button id="btn-install-app" type="button" onclick="installApp()" class="hidden nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>📲</span>
-        <span>Instalar app</span>
+        <span>Instalar</span>
       </button>
 
-      <button type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
+      <button type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>🏅</span>
         <span>Mi perfil</span>
       </button>
 
-      <button type="button" onclick="openTeacherModal('live')" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 basis-[30%] sm:basis-auto sm:flex-initial">
-        <span>🔐</span>
-        <span>Docente</span>
-      </button>
 
-      <button id="btn-footer-sound-toggle" type="button" onclick="toggleSound()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0" title="Silenciar efectos de sonido" aria-label="Alternar sonido">
-        <span id="footer-sound-icon">🔊</span>
-        <span id="footer-sound-label" class="hidden sm:inline">Sonido</span>
-      </button>
     </div>
   </footer>
 
@@ -3883,6 +3878,18 @@
     }
 
     // Barra de inicio (botón de ingreso o ficha del alumno) y habilitación de cursos según la sesión.
+    // Contenido de la tarjeta del alumno (pantalla de inicio y de modalidad): avatar, nombre, nivel, XP exacto y barra.
+    function studentBarInner(student, profile, info) {
+      const xpTxt = info.next ? info.xp + " / " + (info.xp + info.toNext) + " XP" : info.xp + " XP";
+      return `${avatarBadgeHtml(profile.avatar, info, "w-11 h-11 text-2xl shrink-0")}
+        <span class="min-w-0 flex-1">
+          <span class="block font-display text-[13px] sm:text-base font-extrabold text-stone-900 leading-tight truncate">${escapeHtml(student.name)}</span>
+          <span class="flex items-center justify-between gap-2 text-[11px] font-bold" style="color:${info.ring}"><span class="truncate">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</span><span class="shrink-0">${xpTxt}</span></span>
+          <span class="block h-2 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
+        </span>`;
+    }
+    function studentBarTitle(info) { return info.next ? "Faltan " + info.toNext + " XP para el nivel " + (info.level + 1) : "Nivel máximo"; }
+
     function renderHomeStudent() {
       try { syncRoomBanner(); renderDuelBanners(); renderPushBar(); } catch (e) {}
       const bar = document.getElementById("home-student-bar");
@@ -3893,23 +3900,14 @@
         const profile = getMedalProfile(loadMedalStore(), student.name);
         const info = levelInfo(profileXpRounded(profile));
         bar.innerHTML = `<div class="flex items-center gap-2">
-          <button type="button" onclick="openMedalsModal()" class="flex-1 min-w-0 flex items-center gap-3 p-2.5 sm:p-3 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
-            ${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
-            <span class="min-w-0 flex-1">
-              <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
-              <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
-              <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
-            </span>
+          <button type="button" onclick="openMedalsModal()" title="${studentBarTitle(info)}" class="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
+            ${studentBarInner(student, profile, info)}
           </button>
           <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-3 py-2 rounded-xl text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
         if (step2Bar) step2Bar.innerHTML = bar.innerHTML
-          .replace("w-12 h-12 text-2xl", "w-16 h-16 text-4xl")
-          .replace("p-2.5 sm:p-3 rounded-2xl border-2 border-[#c8b288]", "p-3.5 sm:p-4 rounded-2xl border-[3px] border-[#c8a04a] shadow-lg")
-          .replace("font-display text-sm sm:text-base font-extrabold text-stone-900 truncate", "font-display text-base sm:text-xl font-extrabold text-stone-900 leading-tight")
-          .replace("text-[11px] font-bold", "text-xs sm:text-sm font-bold")
-          .replace("h-1.5 mt-1", "h-2.5 mt-1.5");
+          .replace("border-2 border-[#c8b288]", "border-2 border-[#c8a04a] shadow-md");
         pullMedalProfile(student.name).then(() => {
           const again = getStudentSession();
           if (again && again.name === student.name) {
@@ -3952,19 +3950,11 @@
       const info = levelInfo(profileXpRounded(profile));
       const bar = document.getElementById("home-student-bar");
       if (!bar || !bar.querySelector("button")) return;
-      const fresh = `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-2xl shrink-0")}
-        <span class="min-w-0 flex-1">
-          <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 truncate">${escapeHtml(student.name)}</span>
-          <span class="block text-[11px] font-bold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${info.xp} XP</span>
-          <span class="block h-1.5 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
-        </span>`;
+      const fresh = studentBarInner(student, profile, info);
       bar.querySelector("button").innerHTML = fresh;
+      bar.querySelector("button").title = studentBarTitle(info);
       const step2Btn = document.querySelector("#step2-student-bar button");
-      if (step2Btn) step2Btn.innerHTML = fresh
-        .replace("w-12 h-12 text-2xl", "w-16 h-16 text-4xl")
-        .replace("font-display text-sm sm:text-base font-extrabold text-stone-900 truncate", "font-display text-base sm:text-xl font-extrabold text-stone-900 leading-tight")
-        .replace("text-[11px] font-bold", "text-xs sm:text-sm font-bold")
-        .replace("h-1.5 mt-1", "h-2.5 mt-1.5");
+      if (step2Btn) { step2Btn.innerHTML = fresh; step2Btn.title = studentBarTitle(info); }
       applyGameAvailabilityToUI();
     }
 
@@ -6973,7 +6963,7 @@
     function updateMistakesBadge() {
       const count = getSavedMistakes().length;
       const badge = document.getElementById("mistakes-badge");
-      if (badge) badge.textContent = String(count);
+      if (badge) { badge.textContent = String(count); badge.classList.toggle("hidden", count === 0); }
     }
 
     function openMistakesModal() {
