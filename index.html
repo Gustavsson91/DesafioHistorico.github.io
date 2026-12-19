@@ -480,7 +480,7 @@
           Paso 3 de 3 · <span id="step3-summary-label">3° Año · Modo Desafío</span>
         </div>
         <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">Configurar partida</h2>
-        <p class="text-xs text-stone-700">Identificate en la nómina y elegí el eje temático a evaluar.</p>
+        <p id="step3-subtitle" class="text-xs text-stone-700">Identificate en la nómina y elegí el eje temático a evaluar.</p>
       </div>
 
       <!-- Selección de división y estudiante(s) -->
@@ -495,10 +495,9 @@
             <button type="button" onclick="playSound('click'); forgetLastPlayer()" class="flex-1 sm:flex-none px-3 py-2.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">No soy yo</button>
           </div>
         </div>
-        <div id="student-session-box" class="hidden flex items-center gap-2 p-2 rounded-xl border-2 border-emerald-300 bg-emerald-50">
+        <div id="student-session-box" class="hidden flex items-center gap-2 px-2 py-1.5 rounded-xl border-2 border-emerald-300 bg-emerald-50" title="Sesión iniciada">
           <span id="student-session-profile" class="shrink-0"></span>
           <div class="flex-1 min-w-0 text-sm text-stone-800">
-            <span class="block text-[11px] font-bold uppercase tracking-widest text-emerald-800">Sesión iniciada</span>
             <span id="student-session-label" class="block font-display text-xs sm:text-base font-bold text-stone-900 leading-tight break-words"></span>
             <span id="student-session-level" class="block text-[11px] font-semibold text-emerald-900 leading-tight"></span>
           </div>
@@ -569,21 +568,21 @@
             <span class="text-[11px] text-stone-600">Podés elegir varios</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-2.5 min-h-[3.25rem] rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
               <input name="review-question-type" type="checkbox" value="vf" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span class="text-sm font-semibold text-stone-800 leading-tight">✅ Verdadero o falso</span>
+              <span class="w-5 shrink-0 text-center text-base leading-none" aria-hidden="true">⚖️</span><span class="text-sm font-semibold text-stone-800 leading-tight">Verdadero o falso</span>
             </label>
-            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-2.5 min-h-[3.25rem] rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
               <input name="review-question-type" type="checkbox" value="mc" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span class="text-sm font-semibold text-stone-800 leading-tight">🔘 Opción correcta</span>
+              <span class="w-5 shrink-0 text-center text-base leading-none" aria-hidden="true">🔘</span><span class="text-sm font-semibold text-stone-800 leading-tight">Opción correcta</span>
             </label>
-            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-2.5 min-h-[3.25rem] rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
               <input name="review-question-type" type="checkbox" value="order" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span class="text-sm font-semibold text-stone-800 leading-tight">🔢 Ordenar</span>
+              <span class="w-5 shrink-0 text-center text-base leading-none" aria-hidden="true">🔢</span><span class="text-sm font-semibold text-stone-800 leading-tight">Ordenar</span>
             </label>
-            <label class="review-type-option flex items-center gap-2 px-2.5 py-3 rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
+            <label class="review-type-option flex items-center gap-2 px-2.5 py-2.5 min-h-[3.25rem] rounded-xl border border-[#e7ddca] bg-[#fffdfa] hover:border-[#b69c77] hover:bg-[#fbf4e7] transition cursor-pointer">
               <input name="review-question-type" type="checkbox" value="fill" checked class="h-4 w-4 shrink-0 accent-[#8b5e34]" onchange="updateReviewQuestionCountLock()" />
-              <span class="text-sm font-semibold text-stone-800 leading-tight">✍️ Completar texto</span>
+              <span class="w-5 shrink-0 text-center text-base leading-none" aria-hidden="true">✍️</span><span class="text-sm font-semibold text-stone-800 leading-tight">Completar texto</span>
             </label>
           </div>
         </div>
@@ -601,7 +600,7 @@
       <p id="identity-correction-msg" class="text-xs text-amber-900 font-semibold hidden"></p>
       <p id="game-status-msg" class="text-xs text-amber-900 font-medium hidden"></p>
 
-      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-2">
+      <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1 pb-3">
         <button type="button" onclick="playSound('click'); goStep2()" class="nav-chip px-4 py-3 sm:py-2.5 rounded-xl text-xs font-semibold cursor-pointer text-center">
           ← Cambiar modalidad
         </button>
@@ -4804,8 +4803,14 @@
       const topicSelect = document.getElementById("topic-filter-select");
       if (!topicSelect) return;
       const topics = getEnabledTopics(state.selectedYear);
-      topicSelect.innerHTML = `<option value="ALL">Todos los ejes disponibles (mezclado)</option>` +
+      // Con un solo eje habilitado, ese eje queda elegido (no hace falta la opción "Todos").
+      topicSelect.innerHTML = (topics.length === 1 ? "" : `<option value="ALL">Todos los ejes</option>`) +
         topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+      if (topics.length === 1) topicSelect.value = topics[0];
+      const sub = document.getElementById("step3-subtitle");
+      if (sub) sub.textContent = getStudentSession()
+        ? (topics.length === 1 ? "Hay un solo eje habilitado. Configurá tu partida." : "Elegí el eje temático y configurá tu partida.")
+        : "Identificate en la nómina y elegí el eje temático a evaluar.";
     }
 
     function getActiveLiveSessionsCount() {
@@ -6790,7 +6795,7 @@
       if (!student) { el.innerHTML = ""; return; }
       const profile = getMedalProfile(loadMedalStore(), student.name);
       const info = levelInfo(profileXpRounded(profile));
-      el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-9 h-9 text-xl");
+      el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-8 h-8 text-lg", true);
       const lv = document.getElementById("student-session-level");
       if (lv) lv.textContent = `Nivel ${info.level} ${info.sym} · ${info.title} · ${info.xp} XP`;
     }
