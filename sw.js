@@ -1,7 +1,7 @@
 // Service worker de Desafío Histórico.
 // Guarda la app (y sus librerías) para que abra rápido y también sin conexión.
 // NUNCA guarda las llamadas a Firebase: las respuestas, el ranking y los duelos siempre vienen del servidor.
-const CACHE = "desafio-historico-v112";
+const CACHE = "desafio-historico-v113";
 const SHELL = ["./", "./index.html", "./tailwind.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./logo.png", "./favicon-32.png", "./badge-96.png"];
 // Librerías y tipografías que se guardan la primera vez que se usan.
 const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -44,6 +44,19 @@ self.addEventListener("fetch", event => {
   const sameOrigin = url.origin === self.location.origin;
   const cacheableCdn = CACHEABLE_HOSTS.includes(url.hostname);
   if (!sameOrigin && !cacheableCdn) return; // Firebase y todo lo demás: directo a la red.
+
+  // Los datos curiosos (info.json) también van primero por la red, así los cambios llegan sin esperar.
+  if (sameOrigin && url.pathname.endsWith("/info.json")) {
+    event.respondWith(
+      fetch(request, { cache: "no-cache" })
+        .then(response => {
+          if (response && response.ok) { const copy = response.clone(); caches.open(CACHE).then(cache => cache.put(request, copy)); }
+          return response;
+        })
+        .catch(() => caches.match(request))
+    );
+    return;
+  }
 
   // Los estilos (tailwind.css) van primero por la red, sin usar la copia temporal del navegador:
   // así nunca se mezcla una página nueva con estilos viejos. Sin internet usa la copia guardada.
