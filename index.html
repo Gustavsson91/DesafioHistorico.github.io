@@ -969,7 +969,6 @@
         <p id="memo-done-info"></p>
         <button type="button" class="memo-btn" onclick="closeMemotest()">Volver a la app</button>
       </section>
-      <div class="memo-foot">Desafío Histórico · Banco de 249 banderas del mundo</div>
     </div>
   </div>
 
@@ -2437,6 +2436,7 @@
       memotestStatus: async payload => callWithRetry("memotestStatus", { ...payload, appId: getResolvedAppId() }),
       memotestStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "memotestStart")({ ...payload, appId: getResolvedAppId() })).data,
       memotestFinish: async payload => callWithRetry("memotestFinish", { ...payload, appId: getResolvedAppId() }),
+      memotestCancel: async payload => callWithRetry("memotestCancel", { ...payload, appId: getResolvedAppId() }),
       quizStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizStart")({ ...payload, appId: getResolvedAppId() })).data,
       quizBeginQuestion: payload => callWithRetry("quizBeginQuestion", payload),
       quizAnswer: payload => callWithRetry("quizAnswer", payload),
@@ -4797,6 +4797,7 @@
         }, 1000);
       }
       card.classList.add("flipped");
+      memoGame.flips = (memoGame.flips || 0) + 1;
       memoGame.flipped.push(card);
       if (memoGame.flipped.length === 2) {
         memoGame.attempts++;
@@ -4814,7 +4815,14 @@
         memoGame.pairs++;
         memoGame.flipped = [];
         document.getElementById("memo-pairs").textContent = `${memoGame.pairs} / ${MEMO_TOTAL_PAIRS}`;
-        banner.textContent = `${memoFlag(c1.dataset.code)} ¡Match! ${c1.dataset.name}`;
+        banner.textContent = "";
+        const flagWrap = document.createElement("span");
+        flagWrap.style.cssText = "display:inline-flex;align-items:center;margin-right:8px;";
+        flagWrap.innerHTML = memoFlag(c1.dataset.code);
+        const flagImg = flagWrap.querySelector("img");
+        if (flagImg) flagImg.style.cssText = "width:30px;max-width:none;max-height:none;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.35);";
+        banner.appendChild(flagWrap);
+        banner.appendChild(document.createTextNode(`¡Match! ${c1.dataset.name}`));
         banner.classList.add("active");
         playSound("correct");
         if (memoGame.pairs === MEMO_TOTAL_PAIRS) memoFinishGame();
@@ -4859,8 +4867,13 @@
         if (!window.confirm("Si salís ahora, no vas a poder volver a jugar hoy. ¿Salir igual?")) return;
       }
       if (memoGame && memoGame.timer) clearInterval(memoGame.timer);
-      if (memoGame && !memoGame.finished) {
-        // El desafío ya quedó iniciado en el servidor: salir cuenta como jugado (sin XP).
+      if (memoGame && !memoGame.finished && !memoGame.flips) {
+        // Salió sin dar vuelta ninguna carta: no vio nada, así que puede volver a empezar hoy.
+        const cloud = memoCloud();
+        if (cloud && typeof cloud.memotestCancel === "function") cloud.memotestCancel({}).catch(() => {});
+        memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: false, abandoned: false });
+      } else if (memoGame && !memoGame.finished) {
+        // Ya dio vuelta cartas: salir cuenta como jugado (sin XP).
         memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: true, abandoned: true });
       }
       memoGame = null;
