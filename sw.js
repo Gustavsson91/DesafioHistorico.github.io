@@ -1,7 +1,7 @@
 // Service worker de Desafío Histórico.
 // Guarda la app (y sus librerías) para que abra rápido y también sin conexión.
 // NUNCA guarda las llamadas a Firebase: las respuestas, el ranking y los duelos siempre vienen del servidor.
-const CACHE = "desafio-historico-v116";
+const CACHE = "desafio-historico-v120";
 const SHELL = ["./", "./index.html", "./tailwind.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./logo.png", "./favicon-32.png", "./badge-96.png"];
 // Librerías y tipografías que se guardan la primera vez que se usan.
 const CACHEABLE_HOSTS = ["cdn.tailwindcss.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
@@ -107,7 +107,13 @@ self.addEventListener("notificationclick", event => {
   const target = (event.notification.data && event.notification.data.url) || "./";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(list => {
-      for (const client of list) { if ("focus" in client) return client.focus(); }
+      for (const client of list) {
+        if ("focus" in client) {
+          // La app ya está abierta: le indicamos el destino (por ejemplo, Datos Curiosos) y la traemos al frente.
+          client.postMessage({ type: "abrir", url: target });
+          return client.focus();
+        }
+      }
       return self.clients.openWindow(target);
     })
   );

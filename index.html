@@ -794,9 +794,9 @@
         <span id="mistakes-badge" class="hidden px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[11px] font-bold">0</span>
       </button>
 
-      <button id="btn-footer-info" type="button" onclick="openInfoModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+      <button id="btn-footer-info" type="button" onclick="openInfoModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial leading-tight text-center">
         <span>📚</span>
-        <span>Datos</span>
+        <span class="whitespace-normal">Datos Curiosos</span>
       </button>
 
       <button id="btn-install-app" type="button" onclick="installApp()" class="hidden nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
@@ -818,7 +818,7 @@
     <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h3 id="info-title" class="font-display text-xl font-bold">📚 Datos curiosos</h3>
+          <h3 id="info-title" class="font-display text-xl font-bold">📚 Datos Curiosos</h3>
           <p class="text-xs text-stone-600">Historias y datos para seguir aprendiendo. Elegí un eje.</p>
         </div>
         <button type="button" aria-label="Cerrar" onclick="closeInfoModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
@@ -1239,7 +1239,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">📚 Datos curiosos · visibles para todos</h5>
+              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">📚 Datos Curiosos · visibles para todos</h5>
               <p class="text-[11px] text-stone-600">Marcá solo los ejes que ya tienen datos cargados. Los alumnos ven una pestaña por cada uno.</p>
               <div id="availability-info" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
             </div>
@@ -2575,7 +2575,9 @@
         options: { lives: false },
         topics: { "3° Año": TOPICS_3_ANIO.slice(), "4° Año": TOPICS_4_ANIO.slice() },
         info: { "3° Año": [], "4° Año": [] },
-        datos: {}
+        datos: {},
+        infoPushDay: "",
+        infoAvisos: true
       };
     }
 
@@ -2607,7 +2609,9 @@
           if (Array.isArray(raw.datos[k])) datos[k] = [...new Set(raw.datos[k].map(Number).filter(Number.isInteger))].sort((a, b) => a - b);
         });
       }
-      return { modes, options, topics, info, datos };
+      const infoPushDay = typeof raw?.infoPushDay === "string" ? raw.infoPushDay : "";
+      const infoAvisos = raw?.infoAvisos !== false;
+      return { modes, options, topics, info, datos, infoPushDay, infoAvisos };
     }
 
     let gameAvailability = createDefaultGameAvailability();
@@ -6298,7 +6302,25 @@
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js").catch(error => console.warn("No se pudo registrar el service worker:", error));
       });
+      // Si la app ya estaba abierta, el aviso le pide abrir una sección concreta.
+      navigator.serviceWorker.addEventListener("message", event => {
+        if (event.data && event.data.type === "abrir") abrirDestinoDeAviso(event.data.url);
+      });
     }
+
+    // Avisos con destino: "./?datos=1" abre directamente Datos Curiosos.
+    function abrirDestinoDeAviso(url) {
+      try {
+        const params = new URL(url, location.href).searchParams;
+        if (params.get("datos") === "1") {
+          setTimeout(() => { try { openInfoModal(); } catch (e) {} }, 300);
+        }
+      } catch (e) {}
+      try {
+        if (location.search.includes("datos=1")) history.replaceState(null, "", location.pathname);
+      } catch (e) {}
+    }
+    try { abrirDestinoDeAviso(location.href); } catch (e) {}
 
     // ==================== IMÁGENES EN LAS CONSIGNAS ====================
     // Cada consigna puede llevar una imagen (opcional). Las imágenes van en la carpeta "imagenes/"
@@ -6374,6 +6396,13 @@
       { id: "reviewstreak5", icon: "🔂", name: "Racha de repaso", desc: "Encadená 5 aciertos seguidos en una partida de Repaso." },
       { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
       { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
+      { id: "infoEje", icon: "📚", name: "Lector de un eje", desc: "Respondé bien los 10 datos curiosos de un mismo eje (+10 XP de bono).", prog: (st, profile) => [profile && profile.earned && profile.earned.infoEje ? 1 : 0, 1] },
+      { id: "infoSiete", icon: "🗺️", name: "Lector de los 5", desc: "Respondé bien los datos curiosos de 5 ejes completos de tu año (todas las respuestas correctas en cada eje).", prog: (st, profile) => {
+        const me = getStudentSession();
+        const year = me ? studentYearOf(me.division) : "";
+        const n = profile && profile.info ? Object.keys(profile.info).filter(k => k.endsWith("|*") && k.startsWith(year + "|")).length : 0;
+        return [Math.min(n, 5), 5];
+      } },
       { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && profile.earned[m.id]).length : 0, MEDALS.length - 1] },
       { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] }
     ];
@@ -8205,7 +8234,10 @@
 
     function enabledInfoList() {
       const out = [];
+      const me = getStudentSession();
+      const myYear = me ? studentYearOf(me.division) : "";
       ["3° Año", "4° Año"].forEach(year => {
+        if (myYear && year !== myYear) return;
         const all = year === "3° Año" ? TOPICS_3_ANIO : TOPICS_4_ANIO;
         const on = (gameAvailability.info && gameAvailability.info[year]) || [];
         all.forEach(topic => { if (on.includes(topic) && datosEnabled(`${year}|${topic}`).length) out.push({ year, topic }); });
@@ -8229,12 +8261,40 @@
       return Array.isArray(m[key]) ? m[key].map(Number) : [];
     }
 
-    function setInfoDato(key, id, on) {
+    function todayKey() {
+      return new Date().toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Mendoza" });
+    }
+
+    async function setInfoDato(key, id, on) {
+      const wasOn = datosEnabled(key).includes(id);
       const cur = new Set(datosEnabled(key));
       if (on) cur.add(id); else cur.delete(id);
       gameAvailability.datos = { ...(gameAvailability.datos || {}), [key]: [...cur].sort((x, y) => x - y) };
       renderInfoToggles();
-      persistGameAvailability();
+      await persistGameAvailability();
+      // Aviso a los alumnos: solo al habilitar un dato nuevo y como máximo uno por día.
+      if (!on || wasOn) return;
+      const [year, topic] = key.split("|");
+      const item = ((infoData && infoData[year] && infoData[year][topic]) || []).find(d => Number(d.id) === id);
+      const cloud = window.__cloudBridge;
+      if (!item || !cloud || !cloud.isReady() || typeof cloud.pushBroadcast !== "function") return;
+      if (gameAvailability.infoAvisos === false) {
+        setAvailabilityActionMessage("Dato habilitado. Los avisos a los alumnos están desactivados.", false);
+        return;
+      }
+      if (gameAvailability.infoPushDay === todayKey()) {
+        setAvailabilityActionMessage("Dato habilitado. Ya se avisó hoy a los alumnos; el aviso del próximo dato sale mañana.", false);
+        return;
+      }
+      try {
+        const r = await cloud.pushBroadcast({ title: "📚 Datos Curiosos", body: `Nuevo dato: «${item.titulo}». Entrá a Datos Curiosos.`, year, url: "./?datos=1" });
+        gameAvailability.infoPushDay = todayKey();
+        await persistGameAvailability();
+        setAvailabilityActionMessage(`Dato habilitado. Aviso enviado a ${r && r.sent ? r.sent : 0} alumno(s).`, false);
+      } catch (err) {
+        console.error("No se pudo enviar el aviso:", err);
+        setAvailabilityActionMessage("Dato habilitado, pero no se pudo enviar el aviso.", true);
+      }
     }
 
     function renderInfoToggles() {
@@ -8271,7 +8331,14 @@
             </div>`);
         });
       });
-      wrap.innerHTML = blocks.length ? blocks.join("") : `<p class="text-xs text-stone-600">Todavía no hay ejes con datos cargados.</p>`;
+      const avisoToggle = `
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#c8b288] bg-[#fffdf8] text-xs font-semibold text-stone-900 cursor-pointer md:col-span-2">
+          <input type="checkbox" id="info-avisos-toggle" ${gameAvailability.infoAvisos !== false ? "checked" : ""} class="mt-0.5 w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d] shrink-0" />
+          <span>🔔 Avisar a los alumnos al habilitar un dato nuevo
+            <span class="block text-[11px] font-medium text-stone-600">Como máximo un aviso por día.</span>
+          </span>
+        </label>`;
+      wrap.innerHTML = avisoToggle + (blocks.length ? blocks.join("") : `<p class="text-xs text-stone-600">Todavía no hay ejes con datos cargados.</p>`);
     }
 
     // Datos curiosos: el XP y las marcas viven en el servidor (perfil del alumno). Acá solo se muestra el estado.
@@ -8311,6 +8378,9 @@
         infoNote = r.correct
           ? `¡Correcto! +2 XP. La respuesta era ${word}.`
           : `Incorrecto. −2 XP. La respuesta era ${word}.`;
+        if (r.bonus) infoNote += ` ¡Completaste el eje con todas bien! +${r.bonus} XP de bono.`;
+        if (Array.isArray(r.medals) && r.medals.includes("infoEje")) infoNote += " 🏅 Medalla nueva: Lector de un eje.";
+        if (Array.isArray(r.medals) && r.medals.includes("infoSiete")) infoNote += " 🏅 Medalla nueva: Lector de los 5.";
         applyInfoResultLocal(infoActive.key, infoActive.id, r, r.infoXp);
         infoActive = null;
         await refreshInfoProfile();
@@ -8433,6 +8503,11 @@
     });
     document.addEventListener("change", function(e) {
       const box = e.target;
+      if (box && box.id === "info-avisos-toggle") {
+        gameAvailability.infoAvisos = box.checked;
+        persistGameAvailability();
+        return;
+      }
       if (box && box.matches && box.matches("#availability-info input[data-info-dato-key]")) {
         setInfoDato(box.getAttribute("data-info-dato-key"), Number(box.getAttribute("data-info-dato-id")), box.checked);
         return;
