@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Desafío Histórico - Prof. Gustavo Quiroga</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#1b2637" />
@@ -90,8 +90,11 @@
     }
 
     .course-card:active, .option-btn:active:not(:disabled), .btn-primary:active:not(:disabled), .nav-chip:active {
-      transform: scale(0.985);
+      transform: scale(0.97);
     }
+    /* Área de toque mínima de 44 px sin cambiar el tamaño visual del botón */
+    .hit-44 { position: relative; }
+    .hit-44::before { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); }
 
     .safe-bottom-bar {
       padding-bottom: max(0.55rem, env(safe-area-inset-bottom));
@@ -192,7 +195,7 @@
 <body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-24 sm:pb-20">
 
   <!-- Barra superior institucional estilo archivo -->
-  <header class="top-archival-bar sticky top-0 z-20">
+  <header class="top-archival-bar sticky top-0 z-20" style="padding-top: env(safe-area-inset-top)">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
       <div class="flex items-center gap-2.5 sm:gap-5 cursor-pointer min-w-0" onclick="playSound('click'); goStep1()">
         <img src="logo.png" alt="Desafío Histórico" width="64" height="64" class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl shadow-inner border border-amber-900/40 shrink-0 object-cover" />
@@ -209,8 +212,8 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-theme" type="button" onclick="toggleTheme()" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🌙</button>
-        <button id="btn-top-sound" type="button" onclick="toggleSound()" aria-label="Activar o silenciar el sonido" title="Sonido" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🔊</button>
+        <button id="btn-theme" type="button" onclick="toggleTheme()" class="hit-44" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🌙</button>
+        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44" aria-label="Activar o silenciar el sonido" title="Sonido" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🔊</button>
       </div>
     </div>
   </header>
@@ -791,7 +794,7 @@
       </button>
 
       <button id="btn-footer-info" type="button" onclick="openInfoModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial leading-tight text-center">
-        <span>📚</span>
+        <span class="relative">📚<span id="info-dot" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-600 ring-2 ring-white"></span></span>
         <span class="whitespace-normal">Datos Curiosos</span>
       </button>
 
@@ -3990,6 +3993,7 @@
     function renderHomeStudent() {
       try { updateFooterAuth(); } catch (e) {}
       try { syncRoomBanner(); renderDuelBanners(); renderPushBar(); } catch (e) {}
+      try { updateInfoDot(); } catch (e) {}
       const bar = document.getElementById("home-student-bar");
       if (!bar) return;
       const student = getStudentSession();
@@ -4001,7 +4005,7 @@
           <button type="button" onclick="openMedalsModal()" title="${studentBarTitle(info)}" class="w-full min-w-0 flex items-center gap-3 pl-3 pr-16 py-2.5 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
             ${studentBarInner(student, profile, info)}
           </button>
-          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 border border-stone-300 text-stone-600 cursor-pointer">Salir</button>
+          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="hit-44 absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 border border-stone-300 text-stone-600 cursor-pointer">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
         if (step2Bar) step2Bar.innerHTML = bar.innerHTML
@@ -8383,6 +8387,18 @@
     let infoBusy = false;
     let infoNote = "";       // mensaje corto debajo de la lista (resultado o error)
 
+    // Datos habilitados que el alumno todavía no marcó como leídos (para el punto de "nuevo").
+    function infoUnreadCount(key) {
+      if (!getStudentSession()) return 0;
+      return datosEnabled(key).filter(id => !infoStatusFor(key, id)).length;
+    }
+    function updateInfoDot() {
+      const dot = document.getElementById("info-dot");
+      if (!dot) return;
+      const total = enabledInfoList().reduce((a, item) => a + infoUnreadCount(`${item.year}|${item.topic}`), 0);
+      dot.classList.toggle("hidden", total === 0);
+    }
+
     function infoStatusFor(key, id) {
       const student = getStudentSession();
       if (!student) return null;
@@ -8497,10 +8513,13 @@
         listWrap.innerHTML = `<p class="text-sm text-stone-700">Todavía no hay datos curiosos publicados. ¡Pronto!</p>`;
         return;
       }
+      updateInfoDot();
       tabsWrap.innerHTML = list.map(item => {
         const key = `${item.year}|${item.topic}`;
         const active = key === infoSelected;
-        return `<button type="button" data-info-key="${escapeHtml(key)}" aria-pressed="${active}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">${escapeHtml(item.topic)}</button>`;
+        const unread = infoUnreadCount(key);
+        const dot = unread ? `<span class="ml-1.5 inline-block w-2 h-2 rounded-full bg-red-600 align-middle" title="${unread} dato(s) nuevo(s)" aria-label="${unread} dato(s) nuevo(s)"></span>` : "";
+        return `<button type="button" data-info-key="${escapeHtml(key)}" aria-pressed="${active}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">${escapeHtml(item.topic)}${dot}</button>`;
       }).join("");
       if (loadFailed) { listWrap.innerHTML = `<p class="text-sm text-amber-900 font-semibold">No pudimos cargar los datos. Revisá la conexión y volvé a intentar.</p>`; return; }
       if (!infoData) { listWrap.innerHTML = `<p class="text-sm text-stone-700">Cargando…</p>`; return; }
