@@ -158,6 +158,12 @@
     .memo-done p { font-size: .92rem; color: var(--ink-muted); font-weight: 600; }
     .memo-xp { background: #e6f4ec; color: #2f6f4e; border: 1.5px solid #82c49e; border-radius: 999px; padding: 6px 18px; font-weight: 800; font-size: 1.15rem; }
     html.dark .memo-xp { background: rgba(110, 231, 183, .12); color: #6ee7b7; border-color: #3fa77c; }
+    .memo-chip { display:inline-flex; align-items:center; white-space:nowrap; font-size:.8rem; font-weight:800; padding:4px 10px; border-radius:999px; border:1.5px solid; background:#fbe3df; color:#7a1f17; border-color:#d9877d; }
+    .memo-chip.is-done { background:#dff3e8; color:#1f5a3c; border-color:#6fb391; }
+    .memo-chip.is-start { background:#fff1cf; color:#6b4a06; border-color:#d9b25a; }
+    html.dark .memo-chip { background:rgba(230,90,75,.22); color:#ffd3cc; border-color:#e8786a; }
+    html.dark .memo-chip.is-done { background:rgba(110,231,183,.18); color:#c8f5e0; border-color:#4fbf93; }
+    html.dark .memo-chip.is-start { background:rgba(240,190,80,.20); color:#ffe6a6; border-color:#e0b25a; }
     .memo-btn { background: #8b261d; color: #fff; border: none; border-radius: 12px; padding: 10px 18px; font-weight: 700; cursor: pointer; min-height: 44px; }
     .memo-foot { flex-shrink: 0; text-align: center; font-size: .72rem; color: var(--ink-muted); }
     /* ===== Portada de bienvenida (se muestra siempre al abrir la app) ===== */
@@ -541,51 +547,51 @@
 
       <button type="button" id="memo-entry" onclick="openMemotest()" aria-label="Desafío diario: Memoria de Banderas" style="display:none;width:100%;margin-bottom:12px;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:10px 14px;text-align:left;cursor:pointer;background:var(--card-bg);border:1.5px solid var(--border-sepia);color:var(--ink)">
         <span style="font-weight:800;font-size:.95rem">🧩 Desafío diario: Banderas</span>
-        <span id="memo-entry-status" style="font-size:.78rem;font-weight:800;color:#8b261d;white-space:nowrap">Pendiente</span>
+        <span id="memo-entry-status" class="memo-chip">Pendiente</span>
       </button>
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
         <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">📖</span>Modo Repaso</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase whitespace-nowrap">Estudio</span>
           </div>
           <p class="text-xs text-stone-700 leading-relaxed">
             Sin límite de tiempo ni vidas. Ideal para estudiar tranquilo.
           </p>
-          <div id="mode-action-review" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Repaso →</div>
+          <div id="mode-action-review" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Repaso&nbsp;→</div>
         </button>
 
         <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">⚔️</span>Modo Desafío</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase whitespace-nowrap">Competitivo</span>
           </div>
           <p id="mode-desc-challenge" class="text-xs text-stone-700 leading-relaxed">
             40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.
           </p>
-          <div id="mode-action-challenge" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Desafío →</div>
+          <div id="mode-action-challenge" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Desafío&nbsp;→</div>
         </button>
 
         <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">⚡</span>Contrarreloj</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase whitespace-nowrap">Velocidad</span>
           </div>
           <p class="text-xs text-stone-700 leading-relaxed">
             15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
           </p>
-          <div id="mode-action-blitz" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Contrarreloj →</div>
+          <div id="mode-action-blitz" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Contrarreloj&nbsp;→</div>
         </button>
 
         <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">🤺</span>Duelo</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-[11px] font-bold text-indigo-900 uppercase whitespace-nowrap">1 vs 1</span>
           </div>
           <p class="text-xs text-stone-700 leading-relaxed">
             Retá a un compañero. Mismo tiempo, mismas consignas.
           </p>
-          <div id="mode-action-duel" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Jugar un duelo →</div>
+          <div id="mode-action-duel" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5">Jugar un duelo&nbsp;→</div>
         </button>
       </div>
       <div id="push-bar-2" class="hidden max-w-xl mx-auto mt-3"></div>
@@ -918,7 +924,7 @@
       </button>
 
       <button id="btn-footer-info" type="button" onclick="openInfoModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial leading-tight text-center">
-        <span class="relative">📚<span id="info-dot" class="hidden" style="position:absolute;top:-7px;right:-11px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff"></span></span>
+        <span class="relative" style="margin-right:6px">📚<span id="info-dot" class="hidden" style="position:absolute;top:-7px;right:-11px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff"></span></span>
         <span class="whitespace-normal">Datos Curiosos</span>
       </button>
 
@@ -2832,12 +2838,12 @@
           card.classList.remove("cursor-pointer");
           card.setAttribute("aria-disabled", "true");
           action.textContent = "🔒 Límite diario alcanzado (" + limit + "/" + limit + "). ¡Volvé mañana!";
-          action.className = "flex items-center justify-between gap-2 text-xs font-bold text-stone-600 pt-0.5";
+          action.className = "flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-stone-600 pt-0.5";
         } else {
           const base = action.textContent.replace(/ · Hoy:.*$/, "");
           action.textContent = base;
           const lim = document.createElement("span");
-          lim.className = "font-medium text-stone-600";
+          lim.className = "font-medium text-stone-600 whitespace-nowrap";
           lim.textContent = " · Hoy: " + used + "/" + limit;
           action.appendChild(lim);
         }
@@ -2858,11 +2864,11 @@
         const action = document.getElementById("mode-action-" + key);
         if (action) {
           action.textContent = available
-            ? (key === "duel" ? "Jugar un duelo →" : "Seleccionar " + AVAILABILITY_MODE_LABELS[key].replace("Modo ", "") + " →")
+            ? (key === "duel" ? "Jugar un duelo\u00a0→" : "Seleccionar " + AVAILABILITY_MODE_LABELS[key].replace("Modo ", "") + "\u00a0→")
             : "🔒 Deshabilitado por el docente";
           action.className = available
-            ? "flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5"
-            : "flex items-center justify-between gap-2 text-xs font-bold text-stone-600 pt-0.5";
+            ? "flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5"
+            : "flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-stone-600 pt-0.5";
         }
       });
       applyDailyQuotaToUI();
@@ -4668,9 +4674,10 @@
       if (!status) return;
       const loc = memoLocal();
       const today = memoTodayKey();
-      if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.style.color = "#2f6f4e"; }
-      else if (loc.date === today && loc.started) { status.textContent = "Empezado"; status.style.color = "#8b261d"; }
-      else { status.textContent = "Pendiente"; status.style.color = "#8b261d"; }
+      status.style.color = ""; status.className = "memo-chip";
+      if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.classList.add("is-done"); }
+      else if (loc.date === today && loc.started) { status.textContent = "Empezado"; status.classList.add("is-start"); }
+      else { status.textContent = "Pendiente"; }
     }
 
     function memoShowDone(title, rank, xpText, info) {
@@ -4704,7 +4711,8 @@
       memoShowDone("Cargando…", "", "", "");
       const today = memoTodayKey();
       const loc = memoLocal();
-      const cloud = memoCloud();
+      let cloud = memoCloud();
+      for (let i = 0; !cloud && i < 15; i++) { await new Promise(r => setTimeout(r, 400)); cloud = memoCloud(); }
       if (!cloud) {
         if (loc.date === today && loc.record) memoShowRecord(loc.record, true);
         else memoShowDone("Sin conexión", "", "", "Necesitás conexión para jugar el desafío diario. Volvé a intentar en un momento.");
@@ -4712,7 +4720,7 @@
       }
       let st;
       try { st = await cloud.memotestStatus({}); }
-      catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo verificar el desafío de hoy. Probá de nuevo en un momento."); return; }
+      catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo verificar el desafío de hoy. Probá de nuevo en un momento. (Detalle: " + ((e && (e.code || e.message)) || "desconocido") + ")"); return; }
       if (st.played) {
         memoSaveLocal({ date: today, started: true, record: st.record });
         memoShowRecord(st.record, true);
@@ -4738,7 +4746,7 @@
           renderMemoEntry();
           return;
         }
-      } catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo empezar el desafío. Revisá la conexión e intentá de nuevo."); return; }
+      } catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo empezar el desafío. Revisá la conexión e intentá de nuevo. (Detalle: " + ((e && (e.code || e.message)) || "desconocido") + ")"); return; }
       memoSaveLocal({ date: today, started: true });
       renderMemoEntry();
       memoStartGame();
