@@ -1186,6 +1186,16 @@
             <button type="button" onclick="sendManualPush()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">📣 Enviar aviso</button>
             <p id="push-result" class="hidden text-xs font-semibold"></p>
           </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-stone-900">Alumnos con avisos activados</h4>
+                <p class="text-xs text-stone-600">Quienes tienen los avisos activos en al menos un dispositivo.</p>
+              </div>
+              <button type="button" onclick="loadPushSubscribers()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-900 cursor-pointer">🔄 Ver lista</button>
+            </div>
+            <div id="push-subs-list" class="text-xs text-stone-700">Tocá «Ver lista» para cargarla.</div>
+          </div>
         </div>
 
         <!-- SUBPESTAÑA: BENEFICIOS POR NIVEL -->
@@ -2262,6 +2272,7 @@
       pushNotifyRoom: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushNotifyRoom")(payload)).data,
       pushNotifyDuel: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushNotifyDuel")({ ...payload, appId: getResolvedAppId() })).data,
       pushBroadcast: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushBroadcast")(payload)).data,
+      pushSubscribers: async () => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushSubscribers")({})).data,
       infoQuestion: async payload => callWithRetry("infoQuestion", { ...payload, appId: getResolvedAppId() }),
       infoAnswer: async payload => callWithRetry("infoAnswer", { ...payload, appId: getResolvedAppId() }),
       quizStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizStart")({ ...payload, appId: getResolvedAppId() })).data,
@@ -4412,6 +4423,33 @@
       sel.dataset.built = "1";
       sel.innerHTML = '<option value="">Todos los alumnos</option>' + Object.keys(DIVISIONS_BY_YEAR).map(y => `<option value="year|${escapeHtml(y)}">${escapeHtml(y)} (todo el año)</option>`).join("") +
         Object.entries(DIVISIONS_BY_YEAR).map(([y, divs]) => divs.map(d => `<option value="div|${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("")).join("");
+    }
+
+    // Lista de alumnos con avisos activados (solo docente), agrupada por división.
+    async function loadPushSubscribers() {
+      const wrap = document.getElementById("push-subs-list");
+      const cloud = window.__cloudBridge;
+      if (!wrap) return;
+      if (!cloud || typeof cloud.pushSubscribers !== "function" || !cloud.isReady()) { wrap.innerHTML = `<span class="font-semibold text-red-700">Sin conexión con el servidor.</span>`; return; }
+      wrap.textContent = "Cargando…";
+      try {
+        const res = await cloud.pushSubscribers();
+        const rows = (res && res.students) || [];
+        if (!rows.length) { wrap.innerHTML = `<span class="font-semibold">Ningún alumno tiene los avisos activados todavía.</span>`; return; }
+        const devices = rows.reduce((a, r) => a + (Number(r.devices) || 0), 0);
+        const byDiv = new Map();
+        rows.forEach(r => { const k = r.division || "Sin división"; if (!byDiv.has(k)) byDiv.set(k, []); byDiv.get(k).push(r); });
+        const fmt = ts => ts ? new Date(ts).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Mendoza", day: "2-digit", month: "2-digit" }) : "";
+        wrap.innerHTML = `<p class="font-bold text-stone-900 mb-2">${rows.length} alumno(s) · ${devices} dispositivo(s)</p>` +
+          [...byDiv.entries()].map(([div, list]) => `
+            <div class="mb-2">
+              <p class="font-bold text-stone-800">${escapeHtml(div)} <span class="font-normal text-stone-600">(${list.length})</span></p>
+              <ul class="ml-3 list-disc">${list.map(r => `<li>${escapeHtml(r.name)} <span class="text-stone-500">· ${r.devices} dispositivo(s) · desde ${fmt(r.updatedAt)}</span></li>`).join("")}</ul>
+            </div>`).join("");
+      } catch (error) {
+        console.error(error);
+        wrap.innerHTML = `<span class="font-semibold text-red-700">No se pudo cargar la lista: ${escapeHtml((error && error.message) || "error")}</span>`;
+      }
     }
 
     async function sendManualPush() {
