@@ -785,7 +785,7 @@
         <span>Ranking</span>
       </button>
 
-      <button type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+      <button id="btn-footer-mistakes" type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>📕</span>
         <span>Errores</span>
         <span id="mistakes-badge" class="hidden px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[11px] font-bold">0</span>
@@ -796,7 +796,7 @@
         <span>Instalar</span>
       </button>
 
-      <button type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+      <button id="btn-footer-profile" type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>🏅</span>
         <span>Mi perfil</span>
       </button>
@@ -969,7 +969,6 @@
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
         <div id="lb-mode-tabs" class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="tab-lb-mode-challenge" onclick="setLeaderboardModeTab('challenge')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer">⚔️ Desafío</button>
-          <button type="button" id="tab-lb-mode-review" onclick="setLeaderboardModeTab('review')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📖 Repaso</button>
           <button type="button" id="tab-lb-mode-blitz" onclick="setLeaderboardModeTab('blitz')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚡ Contrarreloj</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
@@ -3644,6 +3643,7 @@
     }
 
     function renderStudentLogin() {
+      try { updateFooterAuth(); } catch (e) {}
       const sessionBox = document.getElementById("student-session-box");
       const loginBox = document.getElementById("student-login-box");
       const grid = document.getElementById("roster-pick-grid");
@@ -3899,7 +3899,17 @@
     }
     function studentBarTitle(info) { return info.next ? "Faltan " + info.toNext + " XP para el nivel " + (info.level + 1) : "Nivel máximo"; }
 
+    // Sin sesión de alumno (y con login obligatorio) no hay perfil ni errores propios: se ocultan.
+    function updateFooterAuth() {
+      const hide = studentLoginRequired() && !getStudentSession();
+      ["btn-footer-mistakes", "btn-footer-profile"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", hide);
+      });
+    }
+
     function renderHomeStudent() {
+      try { updateFooterAuth(); } catch (e) {}
       try { syncRoomBanner(); renderDuelBanners(); renderPushBar(); } catch (e) {}
       const bar = document.getElementById("home-student-bar");
       if (!bar) return;
