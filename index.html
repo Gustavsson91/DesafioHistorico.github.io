@@ -785,7 +785,7 @@
         <span>Ranking</span>
       </button>
 
-      <button id="btn-footer-mistakes" type="button" onclick="openMistakesModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+      <button id="btn-footer-mistakes" type="button" onclick="openMistakesModal()" class="hidden nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>📕</span>
         <span>Errores</span>
         <span id="mistakes-badge" class="hidden px-1.5 py-0.2 rounded-full bg-red-800 text-white text-[11px] font-bold">0</span>
@@ -796,7 +796,7 @@
         <span>Instalar</span>
       </button>
 
-      <button id="btn-footer-profile" type="button" onclick="openMedalsModal()" class="nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+      <button id="btn-footer-profile" type="button" onclick="openMedalsModal()" class="hidden nav-chip px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>🏅</span>
         <span>Mi perfil</span>
       </button>
@@ -3901,12 +3901,16 @@
 
     // Sin sesión de alumno (y con login obligatorio) no hay perfil ni errores propios: se ocultan.
     function updateFooterAuth() {
-      const hide = studentLoginRequired() && !getStudentSession();
+      // Solo se muestran con sesión de alumno o como invitado; por defecto quedan ocultos.
+      const hide = !(getStudentSession() || state.isOutsider);
       ["btn-footer-mistakes", "btn-footer-profile"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", hide);
       });
     }
+
+    setInterval(() => { try { updateFooterAuth(); } catch (e) {} }, 1000);
+    document.addEventListener("DOMContentLoaded", () => { try { updateFooterAuth(); } catch (e) {} });
 
     function renderHomeStudent() {
       try { updateFooterAuth(); } catch (e) {}
