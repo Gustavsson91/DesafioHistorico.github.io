@@ -162,6 +162,12 @@
     #splash-enter:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
     #splash-enter:active { transform: translateX(-50%) scale(0.97); }
     @media (prefers-reduced-motion: reduce) { #splash { transition: none; } }
+    /* En pantallas anchas la ilustración vertical se muestra completa, centrada, sin recortar */
+    @media (min-width: 640px) {
+      #splash { background: radial-gradient(ellipse at center, #1b2a5c 0%, #0b1433 70%); }
+      #splash img { left: 50%; right: auto; width: auto; height: 100%; max-width: none; transform: translateX(-50%); object-fit: contain; }
+      #splash::after { left: 50%; right: auto; width: min(100%, 56.25vh); transform: translateX(-50%); }
+    }
 
     .card-archival {
       background-color: var(--card-bg);
