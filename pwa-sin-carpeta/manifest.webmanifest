@@ -1,0 +1,32 @@
+{
+  "name": "Desafío Histórico — Prof. Gustavo Quiroga",
+  "short_name": "Desafío Histórico",
+  "description": "Trivia de Historia del Colegio Don Bosco: repaso, desafío, contrarreloj y duelos.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b2637",
+  "theme_color": "#1b2637",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
