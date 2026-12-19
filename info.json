@@ -7,7 +7,8 @@
         "texto": "El 27 de agosto de 1896, la flota británica bombardeó el palacio del sultán de Zanzíbar, que había asumido sin permiso de Gran Bretaña. El conflicto duró entre 38 y 45 minutos: es la guerra más breve registrada.",
         "imagen": "datos/dato-01.webp",
         "fuente": null,
-        "alt": "Palacio real de Zanzíbar con daños tras el bombardeo británico de 1896."
+        "alt": "Palacio real de Zanzíbar con daños tras el bombardeo británico de 1896.",
+        "pregunta": true
       },
       {
         "id": 2,
@@ -15,7 +16,8 @@
         "texto": "En 1896, en la batalla de Adua, el ejército etíope, comandado por Menelik II y armado con rifles modernos, derrotó a las tropas italianas. Es uno de los pocos casos en que un país africano venció a una potencia europea en batalla, y así Etiopía mantuvo su independencia durante el reparto de África.",
         "imagen": "datos/dato-02.webp",
         "fuente": null,
-        "alt": "Retrato del emperador Menelik II sentado en su trono, con corona y manto ceremonial."
+        "alt": "Retrato del emperador Menelik II sentado en su trono, con corona y manto ceremonial.",
+        "pregunta": true
       },
       {
         "id": 3,
@@ -23,7 +25,8 @@
         "texto": "Entre fines del siglo XIX y principios del XX, las exposiciones internacionales de París, Londres, Hamburgo o Bruselas exhibían personas traídas de las colonias, en recintos que imitaban sus aldeas. El público pagaba entrada para verlas como una atracción exótica.",
         "imagen": "datos/dato-03.webp",
         "fuente": null,
-        "alt": "Grupo de personas de una colonia africana posando en una feria de París, rodeadas de público europeo."
+        "alt": "Grupo de personas de una colonia africana posando en una feria de París, rodeadas de público europeo.",
+        "pregunta": true
       },
       {
         "id": 4,
@@ -31,7 +34,8 @@
         "texto": "Durante siglos, la malaria mató a muchos europeos en África, por eso la región se llamaba «tumba del hombre blanco». A mediados del siglo XIX, la producción de quinina, extraída de la corteza de un árbol de los Andes, permitió sobrevivir a la enfermedad y avanzar hacia el interior del continente.",
         "imagen": "datos/dato-04.webp",
         "fuente": null,
-        "alt": "Ilustración botánica de la planta Cinchona officinalis, de la que se extrae la quinina, con flores rosadas y hojas verdes."
+        "alt": "Ilustración botánica de la planta Cinchona officinalis, de la que se extrae la quinina, con flores rosadas y hojas verdes.",
+        "pregunta": true
       },
       {
         "id": 5,
@@ -39,7 +43,8 @@
         "texto": "Inventada en 1884, fue la primera ametralladora portátil y automática. En la batalla de Omdurmán (Sudán, 1898), el ejército británico derrotó en pocas horas a unos 50.000 guerreros, en su mayoría armados con lanzas y espadas. El poeta Hilaire Belloc lo resumió con ironía: «Pase lo que pase, nosotros tenemos la ametralladora Maxim, y ellos no».",
         "imagen": "datos/dato-05.webp",
         "fuente": null,
-        "alt": "Ocho soldados británicos posan con una ametralladora Maxim y sus fusiles en el campo."
+        "alt": "Ocho soldados británicos posan con una ametralladora Maxim y sus fusiles en el campo.",
+        "pregunta": true
       },
       {
         "id": 6,
@@ -47,7 +52,8 @@
         "texto": "Marineros, ingenieros y soldados británicos llevaron sus deportes a las zonas donde se instalaban. El rugby se arraigó en colonias como Sudáfrica, Australia y Nueva Zelanda, y el fútbol se extendió también por América Latina, como en Argentina, Uruguay y Brasil.",
         "imagen": "datos/dato-06.webp",
         "fuente": "Rugby Pioneers (Flickr), ca. 1893, autor desconocido. Dominio público, vía Wikimedia Commons.",
-        "alt": "Ilustración de un partido de rugby de fines del siglo XIX: jugadores de camiseta blanca y otros de camiseta azul y verde corren tras la pelota en un campo de hierba, con público de sombrero de copa al fondo."
+        "alt": "Ilustración de un partido de rugby de fines del siglo XIX: jugadores de camiseta blanca y otros de camiseta azul y verde corren tras la pelota en un campo de hierba, con público de sombrero de copa al fondo.",
+        "pregunta": true
       },
       {
         "id": 7,
@@ -55,7 +61,8 @@
         "texto": "A fines del siglo XIX, el neumático inflable disparó la demanda de caucho. En el Congo, el régimen del rey Leopoldo II de Bélgica impuso cuotas imposibles a los trabajadores africanos. Quienes no las cumplían eran castigados con mutilaciones, y las primeras fotografías de esas atrocidades llegaron a Europa gracias a misioneros.",
         "imagen": "datos/dato-07.webp",
         "fuente": null,
-        "alt": "Caricatura de Punch de 1906 en la que el rey Leopoldo II aparece enroscado por una serpiente de caucho, mientras un trabajador del Congo sufre el castigo."
+        "alt": "Caricatura de Punch de 1906 en la que el rey Leopoldo II aparece enroscado por una serpiente de caucho, mientras un trabajador del Congo sufre el castigo.",
+        "pregunta": true
       },
       {
         "id": 8,
@@ -63,7 +70,8 @@
         "texto": "En 1876 la reina Victoria fue proclamada Emperatriz de la India, pero nunca viajó allí. Sintió gran fascinación por su cultura: contrató a un sirviente indio, Abdul Karim, que se convirtió en su confidente y le enseñó urdu.",
         "imagen": "datos/dato-08.webp",
         "fuente": null,
-        "alt": "Retrato de la reina Victoria sentada, con un velo de encaje y vestido oscuro, de perfil."
+        "alt": "Retrato de la reina Victoria sentada, con un velo de encaje y vestido oscuro, de perfil.",
+        "pregunta": true
       },
       {
         "id": 9,
@@ -71,7 +79,8 @@
         "texto": "Aunque la Conferencia de Berlín fijó las reglas generales del reparto, las fronteras exactas se negociaron en despachos europeos. Por eso, algunos límites africanos son líneas rectas, como la frontera entre Egipto y Sudán, que sigue el paralelo 22° N. Así se partieron pueblos y se encerraron grupos enemigos en un mismo país.",
         "imagen": "datos/dato-09.webp",
         "fuente": null,
-        "alt": "Caricatura en blanco y negro en la que Bismarck corta con un cuchillo un pastel con la forma de África, rodeado de hombres de traje."
+        "alt": "Caricatura en blanco y negro en la que Bismarck corta con un cuchillo un pastel con la forma de África, rodeado de hombres de traje.",
+        "pregunta": true
       },
       {
         "id": 10,
@@ -79,7 +88,8 @@
         "texto": "Se cuenta que los oficiales británicos en la India mezclaban la quinina, muy amarga y usada contra la malaria, con agua gasificada, azúcar y ginebra para que fuera más fácil de tomar. Así surgió el famoso trago. El agua tónica actual tiene mucha menos quinina que la de aquella época.",
         "imagen": "datos/dato-10.webp",
         "fuente": null,
-        "alt": "Vaso de gin-tonic con hielo y una rodaja de lima, junto a una botella de ginebra."
+        "alt": "Vaso de gin-tonic con hielo y una rodaja de lima, junto a una botella de ginebra.",
+        "pregunta": true
       }
     ]
   }
