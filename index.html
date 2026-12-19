@@ -128,6 +128,38 @@
       box-shadow: 0 -2px 10px rgba(44, 33, 23, 0.06);
     }
 
+    /* ===== Memoria de Banderas (desafío diario) ===== */
+    #memo-overlay { position: fixed; inset: 0; z-index: 90; display: none; flex-direction: column; align-items: center; background: var(--parchment); padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); height: 100vh; height: 100dvh; overflow: hidden; }
+    .memo-app { width: 100%; max-width: 420px; height: 100%; display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+    .memo-head { flex-shrink: 0; text-align: center; padding: 6px 10px; background: var(--card-bg); border: 1.5px solid var(--border-sepia); border-radius: 14px; }
+    .memo-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .memo-badge { font-size: .66rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #8a6a2a; border: 1.2px dashed #b89146; border-radius: 999px; padding: 2px 10px; }
+    html.dark .memo-badge { color: #c9b27a; }
+    .memo-close { min-width: 44px; min-height: 44px; border: none; background: transparent; color: var(--ink); font-size: 1.1rem; cursor: pointer; }
+    .memo-title { font-family: Cinzel, Georgia, serif; font-size: 1.15rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .memo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
+    .memo-stat { background: var(--card-bg); border: 1.5px solid var(--border-sepia); border-radius: 10px; padding: 5px 4px; text-align: center; }
+    .memo-stat span { display: block; font-size: .64rem; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: .05em; }
+    .memo-stat b { display: block; font-size: .98rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .memo-banner { flex-shrink: 0; min-height: 34px; display: flex; align-items: center; justify-content: center; background: var(--card-bg); border: 1.5px solid var(--border-sepia); border-radius: 10px; padding: 5px 10px; font-size: .85rem; font-weight: 600; color: var(--ink-muted); text-align: center; transition: all .25s ease; }
+    .memo-banner.active { background: #e6f4ec; border-color: #2f6f4e; color: #2f6f4e; }
+    html.dark .memo-banner.active { background: rgba(110, 231, 183, .12); border-color: #6ee7b7; color: #6ee7b7; }
+    .memo-board { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(6, 1fr); gap: 5px; }
+    .memo-card { position: relative; min-height: 0; perspective: 700px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .memo-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .3s cubic-bezier(.25, .8, .25, 1); }
+    .memo-card.flipped .memo-inner, .memo-card.matched .memo-inner { transform: rotateY(180deg); }
+    .memo-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 11px; display: flex; align-items: center; justify-content: center; user-select: none; }
+    .memo-back { background: linear-gradient(145deg, #d8c298, #b89146); border: 1.5px solid #9d7a36; color: #fffaf0; font-family: Cinzel, Georgia, serif; font-size: 1.25rem; font-weight: 800; }
+    .memo-front { background: var(--card-bg); border: 1.5px solid var(--border-sepia); transform: rotateY(180deg); font-size: clamp(1.4rem, 7vw, 2rem); }
+    .memo-card.matched .memo-front { background: #ebf7f0; border-color: #6ab088; }
+    html.dark .memo-card.matched .memo-front { background: rgba(110, 231, 183, .14); border-color: #6ee7b7; }
+    .memo-done { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; background: var(--card-bg); border: 2px solid #b89146; border-radius: 16px; padding: 22px 18px; }
+    .memo-done h3 { font-family: Cinzel, Georgia, serif; font-size: 1.2rem; color: var(--ink); }
+    .memo-done p { font-size: .92rem; color: var(--ink-muted); font-weight: 600; }
+    .memo-xp { background: #e6f4ec; color: #2f6f4e; border: 1.5px solid #82c49e; border-radius: 999px; padding: 6px 18px; font-weight: 800; font-size: 1.15rem; }
+    html.dark .memo-xp { background: rgba(110, 231, 183, .12); color: #6ee7b7; border-color: #3fa77c; }
+    .memo-btn { background: #8b261d; color: #fff; border: none; border-radius: 12px; padding: 10px 18px; font-weight: 700; cursor: pointer; min-height: 44px; }
+    .memo-foot { flex-shrink: 0; text-align: center; font-size: .72rem; color: var(--ink-muted); }
     /* ===== Portada de bienvenida (se muestra siempre al abrir la app) ===== */
     html.splash-open, html.splash-open body { overflow: hidden; }
     #splash {
@@ -491,8 +523,12 @@
       <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
       <div id="duel-banner-2" class="hidden max-w-xl mx-auto space-y-2"></div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+      <button type="button" id="memo-entry" onclick="openMemotest()" aria-label="Desafío diario: Memoria de Banderas" style="display:none;width:100%;margin-bottom:12px;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:10px 14px;text-align:left;cursor:pointer;background:var(--card-bg);border:1.5px solid var(--border-sepia);color:var(--ink)">
+        <span style="font-weight:800;font-size:.95rem">🧩 Desafío diario: Banderas</span>
+        <span id="memo-entry-status" style="font-size:.78rem;font-weight:800;color:#8b261d;white-space:nowrap">Pendiente</span>
+      </button>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">📖</span>Modo Repaso</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase whitespace-nowrap">Estudio</span>
@@ -503,7 +539,7 @@
           <div id="mode-action-review" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Repaso →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">⚔️</span>Modo Desafío</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase whitespace-nowrap">Competitivo</span>
@@ -514,7 +550,7 @@
           <div id="mode-action-challenge" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Desafío →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">⚡</span>Contrarreloj</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase whitespace-nowrap">Velocidad</span>
@@ -525,7 +561,7 @@
           <div id="mode-action-blitz" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Contrarreloj →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+        <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
           <div class="flex items-center justify-between gap-2">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">🤺</span>Duelo</h3>
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-[11px] font-bold text-indigo-900 uppercase whitespace-nowrap">1 vs 1</span>
@@ -852,9 +888,11 @@
     <div class="max-w-6xl mx-auto px-2 sm:px-6 pt-2 flex flex-nowrap items-center justify-center gap-1.5 sm:gap-2">
 
 
-      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
-        <span>🏆</span>
-        <span>Ranking</span>
+      
+
+      <button id="btn-footer-profile" type="button" onclick="openMedalsModal()" class="hidden nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+        <span>🏅</span>
+        <span>Mi perfil</span>
       </button>
 
       <button id="btn-footer-mistakes" type="button" onclick="openMistakesModal()" class="hidden nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
@@ -868,21 +906,51 @@
         <span class="whitespace-normal">Datos Curiosos</span>
       </button>
 
+      <button type="button" onclick="openLeaderboardModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
+        <span>🏆</span>
+        <span>Ranking</span>
+      </button>
+
       <button id="btn-install-app" type="button" onclick="installApp()" class="hidden nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
         <span>📲</span>
         <span>Instalar</span>
       </button>
 
-      <button id="btn-footer-profile" type="button" onclick="openMedalsModal()" class="hidden nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial">
-        <span>🏅</span>
-        <span>Mi perfil</span>
-      </button>
+      
 
 
     </div>
   </footer>
 
   <!-- DATOS CURIOSOS (visible para cualquiera) -->
+  <!-- Memoria de Banderas: pantalla de juego (ocupa toda la pantalla) -->
+  <div id="memo-overlay" role="dialog" aria-modal="true" aria-labelledby="memo-title">
+    <div class="memo-app">
+      <header class="memo-head">
+        <div class="memo-row">
+          <span class="memo-badge" id="memo-date">DESAFÍO DIARIO</span>
+          <button type="button" class="memo-close" onclick="closeMemotest()" aria-label="Cerrar el desafío">✕</button>
+        </div>
+        <h2 id="memo-title" class="memo-title">Memoria de Banderas</h2>
+      </header>
+      <section class="memo-stats" aria-label="Estadísticas de la partida">
+        <div class="memo-stat"><span>Intentos</span><b id="memo-attempts">0</b></div>
+        <div class="memo-stat"><span>Parejas</span><b id="memo-pairs">0 / 15</b></div>
+        <div class="memo-stat"><span>Tiempo</span><b id="memo-timer">00:00</b></div>
+      </section>
+      <div class="memo-banner" id="memo-banner" role="status" aria-live="polite">Encontrá las 15 parejas de banderas del día</div>
+      <main class="memo-board" id="memo-board" aria-label="Tablero de cartas de banderas"></main>
+      <section class="memo-done" id="memo-done" style="display:none">
+        <h3 id="memo-done-title">¡Desafío completado!</h3>
+        <p id="memo-done-rank"></p>
+        <div class="memo-xp" id="memo-done-xp"></div>
+        <p id="memo-done-info"></p>
+        <button type="button" class="memo-btn" onclick="closeMemotest()">Volver a la app</button>
+      </section>
+      <div class="memo-foot">Desafío Histórico · Banco de 249 banderas del mundo</div>
+    </div>
+  </div>
+
   <div id="modal-info" role="dialog" aria-modal="true" aria-labelledby="info-title" onclick="handleBackdropClose(event, closeInfoModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
     <div style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch" class="card-archival rounded-t-2xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -2344,6 +2412,9 @@
       pushSubscribers: async () => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushSubscribers")({})).data,
       infoQuestion: async payload => callWithRetry("infoQuestion", { ...payload, appId: getResolvedAppId() }),
       infoAnswer: async payload => callWithRetry("infoAnswer", { ...payload, appId: getResolvedAppId() }),
+      memotestStatus: async payload => callWithRetry("memotestStatus", { ...payload, appId: getResolvedAppId() }),
+      memotestStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "memotestStart")({ ...payload, appId: getResolvedAppId() })).data,
+      memotestFinish: async payload => callWithRetry("memotestFinish", { ...payload, appId: getResolvedAppId() }),
       quizStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizStart")({ ...payload, appId: getResolvedAppId() })).data,
       quizBeginQuestion: payload => callWithRetry("quizBeginQuestion", payload),
       quizAnswer: payload => callWithRetry("quizAnswer", payload),
@@ -3156,6 +3227,7 @@
           : state.selectedYear;
       }
       applyGameAvailabilityToUI();
+      try { renderMemoEntry(); } catch (e) {}
       showOnlyView("view-step2");
       try { renderPushBar(); } catch (e) {}
     }
@@ -3888,8 +3960,7 @@
         }
       } catch (e) {}
       if (cloud && typeof cloud.studentLogout === "function") await cloud.studentLogout();
-      // Al cerrar sesión se olvidan las claves de año: la próxima persona que use el dispositivo tiene que ingresarla.
-      try { sessionStorage.removeItem(YEAR_KEYS_STORAGE); localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}
+      // Las claves de año se recuerdan en el dispositivo: al volver a ingresar no hay que escribirlas otra vez.
       const divSelect = document.getElementById("division-filter-select");
       if (divSelect) divSelect.value = "";
       onDivisionFilterChange();
@@ -3915,7 +3986,7 @@
       return "Clave incorrecta. Si ya ingresaste antes, pedile tu clave al docente." + (res && res.remainingAttempts > 0 ? " Quedan " + res.remainingAttempts + " intentos." : "");
     }
 
-    // Clave por año (3° y 4°): oculta la lista de nombres a quien no la tiene. Se guarda en el dispositivo.
+    // Clave por año (3° y 4°): oculta la lista de nombres a quien no la tiene. Se recuerda en el dispositivo (también después de cerrar sesión).
     const YEAR_KEY_HASHES = { "3° Año": "ogcd0d1jdy5ol", "4° Año": "ogg9a21je2mla" };
     const YEAR_KEYS_STORAGE = "desafio_historico_gnq_yearkeys_v1";
     let loginModalYear = "";
@@ -3927,18 +3998,16 @@
       return x.toString(36) + y.toString(36);
     }
 
-    try { localStorage.removeItem(YEAR_KEYS_STORAGE); } catch (e) {}   // versiones anteriores la guardaban para siempre
-
     function unlockedYears() {
       try {
-        const raw = JSON.parse(sessionStorage.getItem(YEAR_KEYS_STORAGE) || "[]");
+        const raw = JSON.parse(localStorage.getItem(YEAR_KEYS_STORAGE) || "[]");
         return Array.isArray(raw) ? raw.filter(y => YEAR_KEY_HASHES[y]) : [];
       } catch (e) { return []; }
     }
 
     function rememberYear(year) {
       const list = Array.from(new Set([...unlockedYears(), year]));
-      try { sessionStorage.setItem(YEAR_KEYS_STORAGE, JSON.stringify(list)); } catch (e) {}
+      try { localStorage.setItem(YEAR_KEYS_STORAGE, JSON.stringify(list)); } catch (e) {}
     }
 
     function showYearKeyStep() {
@@ -4087,7 +4156,7 @@
           <button type="button" onclick="openMedalsModal()" title="${studentBarTitle(info)}" class="w-full min-w-0 flex items-center gap-3 pl-3 pr-16 py-2.5 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
             ${studentBarInner(student, profile, info)}
           </button>
-          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="hit-44 absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 border border-stone-300 text-stone-600 cursor-pointer">Salir</button>
+          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="hit-44 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 border border-stone-300 text-stone-600 cursor-pointer" style="position:absolute;top:8px;right:8px;">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
         if (step2Bar) step2Bar.innerHTML = bar.innerHTML
@@ -4412,12 +4481,39 @@
       } catch (e) { return null; }
     }
 
+    // El docente puede cortar los avisos de un alumno desde el servidor, aunque su navegador siga suscripto.
+    // Al abrir la app con sesión, se vuelve a registrar la suscripción del dispositivo (el servidor la reemplaza, no la duplica).
+    async function resyncPushOnce(sub) {
+      if (state.pushResynced) return;
+      state.pushResynced = true;
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.pushRegister !== "function" || (typeof cloud.isReady === "function" && !cloud.isReady())) { state.pushResynced = false; return; }
+      try { await cloud.pushRegister({ subscription: sub.toJSON() }); }
+      catch (e) { state.pushResynced = false; }
+    }
+
+    // Devuelve la suscripción actual, o null si no hay, o "unknown" si el service worker todavía no respondió.
+    async function pushStateKnown() {
+      if (!pushSupported()) return null;
+      try {
+        const ready = navigator.serviceWorker.ready;
+        const timeout = new Promise(resolve => setTimeout(() => resolve("unknown"), 2500));
+        const reg = await Promise.race([ready, timeout]);
+        if (reg === "unknown") return "unknown";
+        return await reg.pushManager.getSubscription();
+      } catch (e) { return null; }
+    }
+
     async function renderPushBar() {
       const bars = ["push-bar", "push-bar-2"].map(id => document.getElementById(id)).filter(Boolean);
       const ctas = ["push-cta", "push-cta-2"].map(id => document.getElementById(id)).filter(Boolean);
       if (!bars.length) return;
       const student = getStudentSession();
       if (!student) { bars.concat(ctas).forEach(el => el.classList.add("hidden")); return; }
+      // Mientras el service worker no respondió no se sabe si hay avisos activos: no se muestra el banner todavía.
+      const known = await pushStateKnown();
+      if (known === "unknown") { state.pushRetries = (state.pushRetries || 0) + 1; if (state.pushRetries < 10) setTimeout(renderPushBar, 800); return; }
+      state.pushRetries = 0;
       let html = "", cta = "";
       if (!pushSupported()) {
         html = (isIosDevice() && !isStandaloneApp())
@@ -4426,8 +4522,8 @@
       } else if (typeof Notification !== "undefined" && Notification.permission === "denied") {
         html = '<div class="text-center text-[11px] text-stone-600">🔕 Los avisos están bloqueados en este navegador. Podés habilitarlos desde la configuración del sitio.</div>';
       } else {
-        const sub = await pushCurrentSubscription();
-        if (sub) html = '<div class="flex items-center justify-center gap-2 text-[11px] text-stone-600"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>';
+        const sub = known;
+        if (sub) { html = '<div class="flex items-center justify-center gap-2 text-[11px] text-stone-600"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>'; resyncPushOnce(sub); }
         else cta = '<button type="button" onclick="enablePush()" class="w-full px-4 py-3 rounded-xl bg-[#8b261d] text-white text-sm font-extrabold shadow-lg cursor-pointer animate-pulse">🔔 Activar avisos: enterate cuando abren una sala en vivo o te retan a un duelo</button>';
       }
       bars.forEach(bar => { bar.innerHTML = html; bar.classList.toggle("hidden", !html); });
@@ -4496,6 +4592,254 @@
         }
       } catch (error) { console.error(error); }
       renderPushBar();
+    }
+
+    const MEMO_COUNTRIES = [{code:"AD",name:"Andorra"}, {code:"AE",name:"Emiratos Árabes Unidos"}, {code:"AF",name:"Afganistán"}, {code:"AG",name:"Antigua y Barbuda"}, {code:"AI",name:"Anguila"}, {code:"AL",name:"Albania"}, {code:"AM",name:"Armenia"}, {code:"AO",name:"Angola"}, {code:"AQ",name:"Antártida"}, {code:"AR",name:"Argentina"}, {code:"AS",name:"Samoa Americana"}, {code:"AT",name:"Austria"}, {code:"AU",name:"Australia"}, {code:"AW",name:"Aruba"}, {code:"AX",name:"Islas Åland"}, {code:"AZ",name:"Azerbaiyán"}, {code:"BA",name:"Bosnia y Herzegovina"}, {code:"BB",name:"Barbados"}, {code:"BD",name:"Bangladés"}, {code:"BE",name:"Bélgica"}, {code:"BF",name:"Burkina Faso"}, {code:"BG",name:"Bulgaria"}, {code:"BH",name:"Baréin"}, {code:"BI",name:"Burundi"}, {code:"BJ",name:"Benín"}, {code:"BL",name:"San Bartolomé"}, {code:"BM",name:"Bermudas"}, {code:"BN",name:"Brunéi"}, {code:"BO",name:"Bolivia"}, {code:"BQ",name:"Caribe Neerlandés"}, {code:"BR",name:"Brasil"}, {code:"BS",name:"Bahamas"}, {code:"BT",name:"Bután"}, {code:"BV",name:"Isla Bouvet"}, {code:"BW",name:"Botsuana"}, {code:"BY",name:"Bielorrusia"}, {code:"BZ",name:"Belice"}, {code:"CA",name:"Canadá"}, {code:"CC",name:"Islas Cocos"}, {code:"CD",name:"República Democrática del Congo"}, {code:"CF",name:"República Centroafricana"}, {code:"CG",name:"República del Congo"}, {code:"CH",name:"Suiza"}, {code:"CI",name:"Costa de Marfil"}, {code:"CK",name:"Islas Cook"}, {code:"CL",name:"Chile"}, {code:"CM",name:"Camerún"}, {code:"CN",name:"China"}, {code:"CO",name:"Colombia"}, {code:"CR",name:"Costa Rica"}, {code:"CU",name:"Cuba"}, {code:"CV",name:"Cabo Verde"}, {code:"CW",name:"Curazao"}, {code:"CX",name:"Isla de Navidad"}, {code:"CY",name:"Chipre"}, {code:"CZ",name:"República Checa"}, {code:"DE",name:"Alemania"}, {code:"DJ",name:"Yibuti"}, {code:"DK",name:"Dinamarca"}, {code:"DM",name:"Dominica"}, {code:"DO",name:"República Dominicana"}, {code:"DZ",name:"Argelia"}, {code:"EC",name:"Ecuador"}, {code:"EE",name:"Estonia"}, {code:"EG",name:"Egipto"}, {code:"EH",name:"Sahara Occidental"}, {code:"ER",name:"Eritrea"}, {code:"ES",name:"España"}, {code:"ET",name:"Etiopía"}, {code:"FI",name:"Finlandia"}, {code:"FJ",name:"Fiyi"}, {code:"FK",name:"Islas Malvinas"}, {code:"FM",name:"Micronesia"}, {code:"FO",name:"Islas Feroe"}, {code:"FR",name:"Francia"}, {code:"GA",name:"Gabón"}, {code:"GB",name:"Reino Unido"}, {code:"GD",name:"Granada"}, {code:"GE",name:"Georgia"}, {code:"GF",name:"Guayana Francesa"}, {code:"GG",name:"Guernsey"}, {code:"GH",name:"Ghana"}, {code:"GI",name:"Gibraltar"}, {code:"GL",name:"Groenlandia"}, {code:"GM",name:"Gambia"}, {code:"GN",name:"Guinea"}, {code:"GP",name:"Guadalupe"}, {code:"GQ",name:"Guinea Ecuatorial"}, {code:"GR",name:"Grecia"}, {code:"GS",name:"Islas Georgias del Sur y Sandwich del Sur"}, {code:"GT",name:"Guatemala"}, {code:"GU",name:"Guam"}, {code:"GW",name:"Guinea-Bisáu"}, {code:"GY",name:"Guyana"}, {code:"HK",name:"Hong Kong"}, {code:"HM",name:"Islas Heard y McDonald"}, {code:"HN",name:"Honduras"}, {code:"HR",name:"Croacia"}, {code:"HT",name:"Haití"}, {code:"HU",name:"Hungría"}, {code:"ID",name:"Indonesia"}, {code:"IE",name:"Irlanda"}, {code:"IL",name:"Israel"}, {code:"IM",name:"Isla de Man"}, {code:"IN",name:"India"}, {code:"IO",name:"Territorio Británico del Océano Índico"}, {code:"IQ",name:"Irak"}, {code:"IR",name:"Irán"}, {code:"IS",name:"Islandia"}, {code:"IT",name:"Italia"}, {code:"JE",name:"Jersey"}, {code:"JM",name:"Jamaica"}, {code:"JO",name:"Jordania"}, {code:"JP",name:"Japón"}, {code:"KE",name:"Kenia"}, {code:"KG",name:"Kirguistán"}, {code:"KH",name:"Camboya"}, {code:"KI",name:"Kiribati"}, {code:"KM",name:"Comoras"}, {code:"KN",name:"San Cristóbal y Nieves"}, {code:"KP",name:"Corea del Norte"}, {code:"KR",name:"Corea del Sur"}, {code:"KW",name:"Kuwait"}, {code:"KY",name:"Islas Caimán"}, {code:"KZ",name:"Kazajistán"}, {code:"LA",name:"Laos"}, {code:"LB",name:"Líbano"}, {code:"LC",name:"Santa Lucía"}, {code:"LI",name:"Liechtenstein"}, {code:"LK",name:"Sri Lanka"}, {code:"LR",name:"Liberia"}, {code:"LS",name:"Lesoto"}, {code:"LT",name:"Lituania"}, {code:"LU",name:"Luxemburgo"}, {code:"LV",name:"Letonia"}, {code:"LY",name:"Libia"}, {code:"MA",name:"Marruecos"}, {code:"MC",name:"Mónaco"}, {code:"MD",name:"Moldavia"}, {code:"ME",name:"Montenegro"}, {code:"MF",name:"San Martín"}, {code:"MG",name:"Madagascar"}, {code:"MH",name:"Islas Marshall"}, {code:"MK",name:"Macedonia del Norte"}, {code:"ML",name:"Malí"}, {code:"MM",name:"Myanmar"}, {code:"MN",name:"Mongolia"}, {code:"MO",name:"Macao"}, {code:"MP",name:"Islas Marianas del Norte"}, {code:"MQ",name:"Martinica"}, {code:"MR",name:"Mauritania"}, {code:"MS",name:"Montserrat"}, {code:"MT",name:"Malta"}, {code:"MU",name:"Mauricio"}, {code:"MV",name:"Maldivas"}, {code:"MW",name:"Malaui"}, {code:"MX",name:"México"}, {code:"MY",name:"Malasia"}, {code:"MZ",name:"Mozambique"}, {code:"NA",name:"Namibia"}, {code:"NC",name:"Nueva Caledonia"}, {code:"NE",name:"Níger"}, {code:"NF",name:"Isla Norfolk"}, {code:"NG",name:"Nigeria"}, {code:"NI",name:"Nicaragua"}, {code:"NL",name:"Países Bajos"}, {code:"NO",name:"Noruega"}, {code:"NP",name:"Nepal"}, {code:"NR",name:"Nauru"}, {code:"NU",name:"Niue"}, {code:"NZ",name:"Nueva Zelanda"}, {code:"OM",name:"Omán"}, {code:"PA",name:"Panamá"}, {code:"PE",name:"Perú"}, {code:"PF",name:"Polinesia Francesa"}, {code:"PG",name:"Papúa Nueva Guinea"}, {code:"PH",name:"Filipinas"}, {code:"PK",name:"Pakistán"}, {code:"PL",name:"Polonia"}, {code:"PM",name:"San Pedro y Miquelón"}, {code:"PN",name:"Islas Pitcairn"}, {code:"PR",name:"Puerto Rico"}, {code:"PS",name:"Palestina"}, {code:"PT",name:"Portugal"}, {code:"PW",name:"Palaos"}, {code:"PY",name:"Paraguay"}, {code:"QA",name:"Catar"}, {code:"RE",name:"Reunión"}, {code:"RO",name:"Rumania"}, {code:"RS",name:"Serbia"}, {code:"RU",name:"Rusia"}, {code:"RW",name:"Ruanda"}, {code:"SA",name:"Arabia Saudita"}, {code:"SB",name:"Islas Salomón"}, {code:"SC",name:"Seychelles"}, {code:"SD",name:"Sudán"}, {code:"SE",name:"Suecia"}, {code:"SG",name:"Singapur"}, {code:"SH",name:"Santa Elena"}, {code:"SI",name:"Eslovenia"}, {code:"SJ",name:"Svalbard y Jan Mayen"}, {code:"SK",name:"Eslovaquia"}, {code:"SL",name:"Sierra Leona"}, {code:"SM",name:"San Marino"}, {code:"SN",name:"Senegal"}, {code:"SO",name:"Somalia"}, {code:"SR",name:"Surinam"}, {code:"SS",name:"Sudán del Sur"}, {code:"ST",name:"Santo Tomé y Príncipe"}, {code:"SV",name:"El Salvador"}, {code:"SX",name:"Sint Maarten"}, {code:"SY",name:"Siria"}, {code:"SZ",name:"Esuatini"}, {code:"TC",name:"Islas Turcas y Caicos"}, {code:"TD",name:"Chad"}, {code:"TF",name:"Tierras Australes y Antárticas Francesas"}, {code:"TG",name:"Togo"}, {code:"TH",name:"Tailandia"}, {code:"TJ",name:"Tayikistán"}, {code:"TK",name:"Tokelau"}, {code:"TL",name:"Timor Oriental"}, {code:"TM",name:"Turkmenistán"}, {code:"TN",name:"Túnez"}, {code:"TO",name:"Tonga"}, {code:"TR",name:"Turquía"}, {code:"TT",name:"Trinidad y Tobago"}, {code:"TV",name:"Tuvalu"}, {code:"TW",name:"Taiwán"}, {code:"TZ",name:"Tanzania"}, {code:"UA",name:"Ucrania"}, {code:"UG",name:"Uganda"}, {code:"UM",name:"Islas Ultramarinas Menores de EE. UU."}, {code:"US",name:"Estados Unidos"}, {code:"UY",name:"Uruguay"}, {code:"UZ",name:"Uzbekistán"}, {code:"VA",name:"Ciudad del Vaticano"}, {code:"VC",name:"San Vicente y las Granadinas"}, {code:"VE",name:"Venezuela"}, {code:"VG",name:"Islas Vírgenes Británicas"}, {code:"VI",name:"Islas Vírgenes de EE. UU."}, {code:"VN",name:"Vietnam"}, {code:"VU",name:"Vanuatu"}, {code:"WF",name:"Wallis y Futuna"}, {code:"WS",name:"Samoa"}, {code:"YE",name:"Yemen"}, {code:"YT",name:"Mayotte"}, {code:"ZA",name:"Sudáfrica"}, {code:"ZM",name:"Zambia"}, {code:"ZW",name:"Zimbabue"}];
+    // ----- Memoria de Banderas (desafío diario, uno por día y por alumno) -----
+    // El servidor decide: si ya jugó, si ya empezó y la XP. En el dispositivo solo se guarda una copia para mostrar el estado sin demora.
+    const MEMO_STORAGE_KEY = "desafio_historico_gnq_memotest_v1";
+    const MEMO_TOTAL_PAIRS = 15;
+    let memoGame = null; // partida en curso: { deck, flipped, lock, attempts, pairs, seconds, timer, finished }
+
+    function memoTodayKey() {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    }
+    function memoLocal() {
+      try { const v = JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; }
+    }
+    function memoSaveLocal(obj) { try { localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {} }
+    function memoFlag(code) { return [...code.toUpperCase()].map(c => String.fromCodePoint(127397 + c.charCodeAt(0))).join(""); }
+    function memoRng(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // Semilla del tablero: fecha + alumno (hash FNV-1a). Cada día cambia y cada alumno tiene el suyo.
+    function memoSeed(dateKey, who) {
+      const text = `${dateKey}|${who}`;
+      let h = 0x811c9dc5;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+      return h >>> 0;
+    }
+    function memoStudentKey() {
+      const st = getStudentSession() || {};
+      return `${st.name || ""}|${st.division || ""}`;
+    }
+    function memoShuffle(arr, rng) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+    function memoFormatTime(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
+    }
+    function memoCloud() {
+      const cloud = window.__cloudBridge;
+      return cloud && cloud.isReady && cloud.isReady() && typeof cloud.memotestStatus === "function" ? cloud : null;
+    }
+
+    // Tarjeta de acceso en Paso 2: muestra el estado de hoy (lo que se sabe en el dispositivo).
+    function renderMemoEntry() {
+      const el = document.getElementById("memo-entry");
+      if (!el) return;
+      const student = getStudentSession();
+      el.style.display = student ? "flex" : "none";
+      const status = document.getElementById("memo-entry-status");
+      if (!status) return;
+      const loc = memoLocal();
+      const today = memoTodayKey();
+      if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.style.color = "#2f6f4e"; }
+      else if (loc.date === today && loc.started) { status.textContent = "Empezado"; status.style.color = "#8b261d"; }
+      else { status.textContent = "Pendiente"; status.style.color = "#8b261d"; }
+    }
+
+    function memoShowDone(title, rank, xpText, info) {
+      document.getElementById("memo-board").style.display = "none";
+      document.getElementById("memo-banner").style.display = "none";
+      const done = document.getElementById("memo-done");
+      done.style.display = "flex";
+      document.getElementById("memo-done-title").textContent = title;
+      document.getElementById("memo-done-rank").textContent = rank || "";
+      document.getElementById("memo-done-xp").textContent = xpText || "";
+      document.getElementById("memo-done-xp").style.display = xpText ? "inline-block" : "none";
+      document.getElementById("memo-done-info").textContent = info || "";
+    }
+    function memoShowRecord(record, alreadyPlayed) {
+      const info = `Intentos: ${record.attempts} · Tiempo: ${memoFormatTime(record.seconds || 0)}`;
+      memoShowDone(alreadyPlayed ? "Ya jugaste el desafío de hoy" : "¡Felicitaciones!", `Rango: ${record.rank}`, `Puntaje: +${record.xp} XP`, info + (alreadyPlayed ? "" : " · Volvé mañana para un nuevo tablero."));
+      document.getElementById("memo-attempts").textContent = record.attempts;
+      document.getElementById("memo-pairs").textContent = `${MEMO_TOTAL_PAIRS} / ${MEMO_TOTAL_PAIRS}`;
+      document.getElementById("memo-timer").textContent = memoFormatTime(record.seconds || 0);
+    }
+
+    async function openMemotest() {
+      playSound("click");
+      const student = getStudentSession();
+      if (!student) return;
+      const overlay = document.getElementById("memo-overlay");
+      if (overlay.style.display === "flex") return;
+      lockPageScroll();
+      overlay.style.display = "flex";
+      document.getElementById("memo-date").textContent = `DESAFÍO DIARIO · ${memoTodayKey()}`;
+      memoShowDone("Cargando…", "", "", "");
+      const today = memoTodayKey();
+      const loc = memoLocal();
+      const cloud = memoCloud();
+      if (!cloud) {
+        if (loc.date === today && loc.record) memoShowRecord(loc.record, true);
+        else memoShowDone("Sin conexión", "", "", "Necesitás conexión para jugar el desafío diario. Volvé a intentar en un momento.");
+        return;
+      }
+      let st;
+      try { st = await cloud.memotestStatus({}); }
+      catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo verificar el desafío de hoy. Probá de nuevo en un momento."); return; }
+      if (st.played) {
+        memoSaveLocal({ date: today, started: true, record: st.record });
+        memoShowRecord(st.record, true);
+        renderMemoEntry();
+        return;
+      }
+      // Quedó un resultado sin guardar (se perdió la conexión al terminar): se reintenta ahora.
+      if (loc.date === today && loc.pending) {
+        try { await memoSendResult(loc.pending); } catch (e) { memoShowDone("Resultado pendiente", "", "", "Tu resultado de hoy todavía no se pudo guardar. Revisá la conexión y volvé a abrir el desafío."); }
+        return;
+      }
+      if (st.started) {
+        memoShowDone("Ya empezaste el desafío de hoy", "", "", "No se puede volver a jugar en el mismo día. Volvé mañana para un nuevo tablero.");
+        memoSaveLocal({ date: today, started: true });
+        renderMemoEntry();
+        return;
+      }
+      try {
+        const s = await cloud.memotestStart({});
+        if (!s.ok) {
+          if (s.played) { memoSaveLocal({ date: today, started: true, record: s.record }); memoShowRecord(s.record, true); }
+          else memoShowDone("Ya empezaste el desafío de hoy", "", "", "No se puede volver a jugar en el mismo día. Volvé mañana para un nuevo tablero.");
+          renderMemoEntry();
+          return;
+        }
+      } catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo empezar el desafío. Revisá la conexión e intentá de nuevo."); return; }
+      memoSaveLocal({ date: today, started: true });
+      renderMemoEntry();
+      memoStartGame();
+    }
+
+    function memoStartGame() {
+      const today = memoTodayKey();
+      const rng = memoRng(memoSeed(today, memoStudentKey()));
+      const daily = memoShuffle(MEMO_COUNTRIES, rng).slice(0, MEMO_TOTAL_PAIRS);
+      const deck = memoShuffle([...daily, ...daily], rng);
+      memoGame = { deck, flipped: [], lock: false, attempts: 0, pairs: 0, seconds: 0, timer: null, finished: false };
+      const board = document.getElementById("memo-board");
+      board.innerHTML = "";
+      board.style.display = "grid";
+      document.getElementById("memo-banner").style.display = "flex";
+      document.getElementById("memo-banner").classList.remove("active");
+      document.getElementById("memo-banner").textContent = "Encontrá las 15 parejas de banderas del día";
+      document.getElementById("memo-done").style.display = "none";
+      document.getElementById("memo-attempts").textContent = "0";
+      document.getElementById("memo-pairs").textContent = `0 / ${MEMO_TOTAL_PAIRS}`;
+      document.getElementById("memo-timer").textContent = "00:00";
+      deck.forEach(country => {
+        const card = document.createElement("div");
+        card.className = "memo-card";
+        card.dataset.code = country.code;
+        card.dataset.name = country.name;
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", "Carta de bandera oculta");
+        card.innerHTML = `<div class="memo-inner"><div class="memo-face memo-back">?</div><div class="memo-face memo-front">${memoFlag(country.code)}</div></div>`;
+        card.addEventListener("click", () => memoFlip(card));
+        card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); memoFlip(card); } });
+        board.appendChild(card);
+      });
+    }
+
+    function memoFlip(card) {
+      if (!memoGame || memoGame.finished || memoGame.lock) return;
+      if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+      if (!memoGame.timer) {
+        memoGame.timer = setInterval(() => {
+          memoGame.seconds++;
+          document.getElementById("memo-timer").textContent = memoFormatTime(memoGame.seconds);
+        }, 1000);
+      }
+      card.classList.add("flipped");
+      memoGame.flipped.push(card);
+      if (memoGame.flipped.length === 2) {
+        memoGame.attempts++;
+        document.getElementById("memo-attempts").textContent = memoGame.attempts;
+        memoCheck();
+      }
+    }
+
+    function memoCheck() {
+      const [c1, c2] = memoGame.flipped;
+      const banner = document.getElementById("memo-banner");
+      if (c1.dataset.code === c2.dataset.code) {
+        c1.classList.add("matched");
+        c2.classList.add("matched");
+        memoGame.pairs++;
+        memoGame.flipped = [];
+        document.getElementById("memo-pairs").textContent = `${memoGame.pairs} / ${MEMO_TOTAL_PAIRS}`;
+        banner.textContent = `${memoFlag(c1.dataset.code)} ¡Match! ${c1.dataset.name}`;
+        banner.classList.add("active");
+        playSound("correct");
+        if (memoGame.pairs === MEMO_TOTAL_PAIRS) memoFinishGame();
+      } else {
+        memoGame.lock = true;
+        setTimeout(() => {
+          c1.classList.remove("flipped");
+          c2.classList.remove("flipped");
+          memoGame.flipped = [];
+          memoGame.lock = false;
+        }, 700);
+      }
+    }
+
+    async function memoFinishGame() {
+      memoGame.finished = true;
+      clearInterval(memoGame.timer);
+      const pending = { attempts: memoGame.attempts, seconds: memoGame.seconds };
+      memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: true, pending });
+      document.getElementById("memo-banner").textContent = "Guardando tu resultado…";
+      await new Promise(r => setTimeout(r, 600));
+      try { await memoSendResult(pending); }
+      catch (e) { memoShowDone("Resultado pendiente", "", "", "No se pudo guardar tu resultado. Revisá la conexión y volvé a abrir el desafío: se intenta de nuevo."); }
+    }
+
+    // Envía el resultado al servidor; el servidor calcula la XP y el rango, y devuelve lo que guardó.
+    async function memoSendResult(pending) {
+      const cloud = memoCloud();
+      if (!cloud) throw new Error("sin conexión");
+      const r = await cloud.memotestFinish({ attempts: pending.attempts, pairs: MEMO_TOTAL_PAIRS, seconds: pending.seconds });
+      const record = { date: memoTodayKey(), attempts: r.attempts, seconds: r.seconds, xp: r.xp, rank: r.rank };
+      memoSaveLocal({ date: record.date, started: true, record });
+      memoGame = null;
+      try { await refreshInfoProfile(); } catch (e) {}
+      memoShowRecord(record, Boolean(r.repeated));
+      renderMemoEntry();
+      if (!r.repeated) playSound("correct");
+    }
+
+    function closeMemotest() {
+      if (memoGame && !memoGame.finished) {
+        if (!window.confirm("Si salís ahora, no vas a poder volver a jugar hoy. ¿Salir igual?")) return;
+      }
+      if (memoGame && memoGame.timer) clearInterval(memoGame.timer);
+      if (memoGame && !memoGame.finished) {
+        // El desafío ya quedó iniciado en el servidor: salir cuenta como jugado (sin XP).
+        memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: true, abandoned: true });
+      }
+      memoGame = null;
+      document.getElementById("memo-overlay").style.display = "none";
+      unlockPageScroll();
+      playSound("click");
+      renderMemoEntry();
     }
 
     // ----- Panel docente: aviso manual -----
