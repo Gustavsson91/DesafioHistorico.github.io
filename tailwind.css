@@ -171,7 +171,7 @@ html.dark .top-archival-bar{background-color:hsl(232 34% 15%);border-bottom:1.5p
 html.dark .bottom-archival-bar::before{background:linear-gradient(to top, hsl(232 34% 18% / 0.95), rgba(237, 226, 206, 0))}
 html.dark html.dark .bottom-archival-bar::before{background:linear-gradient(to top, hsl(230 36% 28% / 0.95), rgba(14, 18, 38, 0))}
 html.dark .bottom-archival-bar{background-color:hsl(232 34% 15%);border-top:1.5px solid hsl(240 28% 33%)}
-html.dark #splash{background:radial-gradient(ellipse at center, hsl(226 55% 30%) 0%, hsl(227 65% 30%) 70%)}
+html.dark #splash{background:hsl(227 65% 30%)}
 html.dark #splash-frame::after{background:linear-gradient(to top, hsl(227 65% 30%) 55%, rgba(11, 20, 51, 0))}
 html.dark #splash-enter{border:2px solid hsl(43 49% 29%);background:linear-gradient(180deg, hsl(45 36% 14%) 0%, hsl(39 36% 18%) 100%);color:hsl(223 52% 83%)}
 html.dark .course-card{background-color:hsl(232 34% 12%);border:1.5px solid hsl(240 28% 33%)}
@@ -180,3 +180,4 @@ html.dark .step-pill{background-color:hsl(232 34% 15%);border:1px dashed hsl(240
 html.dark .nav-chip{background-color:hsl(232 34% 12%);border:1px solid hsl(240 28% 30%);color:hsl(242 30% 82%)}
 html.dark .nav-chip:hover{background-color:hsl(39 36% 12%);border-color:hsl(240 28% 35%)}
 html.dark .btn-primary{color:[object Object]}
+@media (min-width: 640px){html.dark #splash{background:radial-gradient(ellipse at center, hsl(226 55% 30%) 0%, hsl(227 65% 30%) 70%)}}

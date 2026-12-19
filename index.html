@@ -133,21 +133,28 @@
     #splash {
       position: fixed; inset: 0; z-index: 100;
       height: 100vh; height: 100dvh;
-      background: radial-gradient(ellipse at center, #1b2a5c 0%, #0b1433 70%);
+      background: #0b1433;
       overflow: hidden;
       touch-action: none; overscroll-behavior: none;
       transition: opacity 200ms ease;
     }
     #splash.is-leaving { opacity: 0; pointer-events: none; }
-    /* Marco 9:16 centrado: la ilustración entra completa, sin recortes, en cualquier pantalla */
-    #splash-frame {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: min(100vw, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16;
-      overflow: hidden; box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-    }
+    /* Celular: la ilustración ocupa toda la pantalla, sin franjas */
+    #splash-frame { position: absolute; inset: 0; overflow: hidden; }
     #splash-frame img {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover; object-position: center; pointer-events: none;
+    }
+    /* Escritorio: marco 9:16 completo y centrado, con fondo oscuro a los costados */
+    @media (min-width: 640px) {
+      #splash { background: radial-gradient(ellipse at center, #1b2a5c 0%, #0b1433 70%); }
+      #splash-frame {
+        left: 50%; top: 0; right: auto; bottom: auto;
+        width: min(100vw, 56.25vh); height: 100%;
+        transform: translateX(-50%);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+      }
+      #splash-frame img { object-fit: contain; }
     }
     /* Tapa la leyenda pequeña que trae la ilustración en la parte de abajo */
     #splash-frame::after {
