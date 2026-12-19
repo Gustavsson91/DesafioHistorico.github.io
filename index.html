@@ -27,7 +27,9 @@
   <link rel="stylesheet" href="tailwind.css" onerror="var s=document.createElement('script');s.src='https://cdn.tailwindcss.com';document.head.appendChild(s);">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet" /></noscript>
   <style>
 
     @keyframes res-pop { 0% { transform: scale(.92); opacity: 0; } 60% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); } }
@@ -198,7 +200,7 @@
   <header class="top-archival-bar sticky top-0 z-20" style="padding-top: env(safe-area-inset-top)">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-1.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
       <div class="flex items-center gap-2.5 sm:gap-5 cursor-pointer min-w-0" onclick="playSound('click'); goStep1()">
-        <img src="logo.png" alt="Desafío Histórico" width="64" height="64" class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl shadow-inner border border-amber-900/40 shrink-0 object-cover" />
+        <img src="logo-96.png" alt="Desafío Histórico" width="48" height="48" class="w-8 h-8 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl shadow-inner border border-amber-900/40 shrink-0 object-cover" />
         <div class="min-w-0">
           <h1 class="font-display text-[15px] sm:text-xl md:text-2xl font-extrabold text-stone-900 tracking-wide leading-none whitespace-nowrap">
             DESAFÍO HISTÓRICO
@@ -230,13 +232,28 @@
           <div class="relative rounded-xl overflow-hidden border border-[#b69c77] bg-[#e6d6b8] aspect-[16/6] sm:aspect-[21/7] flex items-center justify-center">
             <img
               id="home-hero-img"
+              fetchpriority="high"
               alt="Archivo Histórico - Colegio Don Bosco"
               class="hidden w-full h-full object-cover sepia-[.18] contrast-[1.03]"
               onerror="handleHeroImageError()"
             />
             <script>
               // Carga inmediata de la portada guardada (antes de que termine de cargar la página).
-              try { const u = localStorage.getItem("desafio_historico_gnq_hero_img_v1"); const i = document.getElementById("home-hero-img"); if (u && i) { i.src = u; i.classList.remove("hidden"); } } catch (e) {}
+              try {
+                const u = localStorage.getItem("desafio_historico_gnq_hero_img_v1");
+                const i = document.getElementById("home-hero-img");
+                if (u && i) {
+                  // Pide la portada apenas se conoce la URL (sin esperar al script), con prioridad alta.
+                  const origin = new URL(u, location.href).origin;
+                  const con = document.createElement("link");
+                  con.rel = "preconnect"; con.href = origin;
+                  document.head.appendChild(con);
+                  const pre = document.createElement("link");
+                  pre.rel = "preload"; pre.as = "image"; pre.href = u; pre.setAttribute("fetchpriority", "high");
+                  document.head.appendChild(pre);
+                  i.src = u; i.classList.remove("hidden");
+                }
+              } catch (e) {}
             </script>
             <!-- Ilustración SVG de archivo histórico por defecto (nítida y adaptable) -->
             <div id="home-hero-svg" class="w-full h-full flex items-center justify-center">
