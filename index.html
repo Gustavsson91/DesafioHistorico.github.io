@@ -139,28 +139,25 @@
       transition: opacity 200ms ease;
     }
     #splash.is-leaving { opacity: 0; pointer-events: none; }
-    /* Celular: la ilustración ocupa toda la pantalla, sin franjas */
-    #splash-frame { position: absolute; inset: 0; overflow: hidden; }
-    #splash-frame img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
+    #splash img {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      width: 100%; height: 100%;
       object-fit: cover; object-position: center; pointer-events: none;
     }
-    /* Escritorio: marco 9:16 completo y centrado, con fondo oscuro a los costados */
-    @media (min-width: 640px) {
-      #splash { background: radial-gradient(ellipse at center, #1b2a5c 0%, #0b1433 70%); }
-      #splash-frame {
-        left: 50%; top: 0; right: auto; bottom: auto;
-        width: min(100vw, 56.25vh); height: 100%;
-        transform: translateX(-50%);
-        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
-      }
-      #splash-frame img { object-fit: contain; }
-    }
     /* Tapa la leyenda pequeña que trae la ilustración en la parte de abajo */
-    #splash-frame::after {
+    #splash::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10%;
       background: linear-gradient(to top, #0b1433 55%, rgba(11, 20, 51, 0));
       pointer-events: none;
+    }
+    /* Escritorio: la portada completa y centrada, con fondo oscuro a los costados */
+    @media (min-width: 640px) {
+      #splash { background: radial-gradient(ellipse at center, #1b2a5c 0%, #0b1433 70%); }
+      #splash img {
+        left: 50%; right: auto; width: auto; height: 100%; max-width: none;
+        transform: translateX(-50%); object-fit: contain;
+      }
+      #splash::after { left: 50%; right: auto; width: min(100%, 56.25vh); transform: translateX(-50%); }
     }
     #splash-enter {
       position: absolute; left: 50%; transform: translateX(-50%);
@@ -247,10 +244,8 @@
 <body class="antialiased selection:bg-amber-200 selection:text-stone-900 pb-24 sm:pb-20">
   <!-- Portada de bienvenida: siempre al abrir la app -->
   <div id="splash" role="dialog" aria-modal="true" aria-label="Bienvenida a Desafío Histórico">
-    <div id="splash-frame">
-      <img src="splash.webp" alt="Desafío Histórico: portada" width="1080" height="1920" fetchpriority="high" />
-      <button id="splash-enter" type="button" onclick="dismissSplash()">INGRESAR →</button>
-    </div>
+    <img src="splash.webp" alt="Desafío Histórico: portada" width="1080" height="1920" fetchpriority="high" />
+    <button id="splash-enter" type="button" onclick="dismissSplash()">INGRESAR →</button>
   </div>
   <script>document.documentElement.classList.add("splash-open");</script>
 
