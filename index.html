@@ -418,53 +418,49 @@
       <div id="room-banner-2" class="hidden max-w-xl mx-auto"></div>
       <div id="duel-banner-2" class="hidden max-w-xl mx-auto space-y-2"></div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase">Estudio</span>
-            <span class="text-2xl">📖</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+        <button type="button" onclick="playSound('click'); chooseMode('review')" id="mode-card-review" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">📖</span>Modo Repaso</h3>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-300 text-[11px] font-bold text-emerald-900 uppercase whitespace-nowrap">Estudio</span>
           </div>
-          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Repaso</h3>
           <p class="text-xs text-stone-700 leading-relaxed">
             Sin límite de tiempo ni vidas. Ideal para estudiar tranquilo cada eje temático antes de evaluar.
           </p>
-          <div id="mode-action-review" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Repaso →</div>
+          <div id="mode-action-review" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Repaso →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase">Competitivo</span>
-            <span class="text-2xl">⚔️</span>
+        <button type="button" onclick="playSound('click'); chooseMode('challenge')" id="mode-card-challenge" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">⚔️</span>Modo Desafío</h3>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 uppercase whitespace-nowrap">Competitivo</span>
           </div>
-          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Modo Desafío</h3>
           <p id="mode-desc-challenge" class="text-xs text-stone-700 leading-relaxed">
             40 segundos por consigna, comodines 50/50 y Pista. Suma puntaje por velocidad.
           </p>
-          <div id="mode-action-challenge" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Desafío →</div>
+          <div id="mode-action-challenge" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Desafío →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase">Velocidad</span>
-            <span class="text-2xl">⚡</span>
+        <button type="button" onclick="playSound('click'); chooseMode('blitz')" id="mode-card-blitz" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">⚡</span>Contrarreloj</h3>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase whitespace-nowrap">Velocidad</span>
           </div>
-          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Contrarreloj</h3>
           <p class="text-xs text-stone-700 leading-relaxed">
             15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
           </p>
-          <div id="mode-action-blitz" class="text-xs font-bold text-[#8b261d] pt-1">Seleccionar Contrarreloj →</div>
+          <div id="mode-action-blitz" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Seleccionar Contrarreloj →</div>
         </button>
 
-        <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl p-4 sm:p-6 text-left space-y-2.5 sm:space-y-3 cursor-pointer">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-[11px] font-bold text-indigo-900 uppercase">1 vs 1</span>
-            <span class="text-2xl">🤺</span>
+        <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl px-3.5 py-3 sm:p-5 text-left space-y-1.5 sm:space-y-2 cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">🤺</span>Duelo</h3>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-indigo-100 border border-indigo-300 text-[11px] font-bold text-indigo-900 uppercase whitespace-nowrap">1 vs 1</span>
           </div>
-          <h3 class="font-display text-lg sm:text-xl font-extrabold text-stone-900">Duelo</h3>
           <p class="text-xs text-stone-700 leading-relaxed">
             Un compañero crea el duelo y comparte el código; el otro se une. Mismas consignas, al mismo tiempo. Cuenta para el ranking de Desafío.
           </p>
-          <div id="mode-action-duel" class="text-xs font-bold text-[#8b261d] pt-1">Jugar un duelo →</div>
+          <div id="mode-action-duel" class="flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5">Jugar un duelo →</div>
         </button>
       </div>
       <div id="push-bar-2" class="hidden max-w-xl mx-auto mt-3"></div>
@@ -2676,7 +2672,7 @@
           card.classList.remove("cursor-pointer");
           card.setAttribute("aria-disabled", "true");
           action.textContent = "🔒 Límite diario alcanzado (" + limit + "/" + limit + "). ¡Volvé mañana!";
-          action.className = "text-xs font-bold text-stone-600 pt-1";
+          action.className = "flex items-center justify-between gap-2 text-xs font-bold text-stone-600 pt-0.5";
         } else {
           const base = action.textContent.replace(/ · Hoy:.*$/, "");
           action.textContent = base;
@@ -2705,8 +2701,8 @@
             ? (key === "duel" ? "Jugar un duelo →" : "Seleccionar " + AVAILABILITY_MODE_LABELS[key].replace("Modo ", "") + " →")
             : "🔒 Deshabilitado por el docente";
           action.className = available
-            ? "text-xs font-bold text-[#8b261d] pt-1"
-            : "text-xs font-bold text-stone-600 pt-1";
+            ? "flex items-center justify-between gap-2 text-xs font-bold text-[#8b261d] pt-0.5"
+            : "flex items-center justify-between gap-2 text-xs font-bold text-stone-600 pt-0.5";
         }
       });
       applyDailyQuotaToUI();
@@ -3969,11 +3965,11 @@
     // Contenido de la tarjeta del alumno (pantalla de inicio y de modalidad): avatar, nombre, nivel, XP exacto y barra.
     function studentBarInner(student, profile, info) {
       const xpTxt = info.next ? info.xp + " / " + (info.xp + info.toNext) + " XP" : info.xp + " XP";
-      return `${avatarBadgeHtml(profile.avatar, info, "w-11 h-11 text-2xl shrink-0", true)}
+      return `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-3xl shrink-0", true)}
         <span class="min-w-0 flex-1">
-          <span class="block font-display text-[13px] sm:text-base font-extrabold text-stone-900 leading-tight truncate">${escapeHtml(student.name)}</span>
-          <span class="flex items-center justify-between gap-2 text-[11px] font-bold" style="color:${info.ring}"><span class="truncate">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</span><span class="shrink-0">${xpTxt}</span></span>
-          <span class="block h-2 mt-1 rounded-full bg-stone-200 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
+          <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 leading-tight truncate">${escapeHtml(student.name)}</span>
+          <span class="flex items-center justify-between gap-2 text-xs font-bold" style="color:${info.ring}"><span class="truncate">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</span><span class="shrink-0">${xpTxt}</span></span>
+          <span class="block h-2.5 mt-1.5 rounded-full bg-stone-300 ring-1 ring-stone-400/70 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
         </span>`;
     }
     function studentBarTitle(info) { return info.next ? "Faltan " + info.toNext + " XP para el nivel " + (info.level + 1) : "Nivel máximo"; }
@@ -4001,11 +3997,11 @@
       if (student) {
         const profile = getMedalProfile(loadMedalStore(), student.name);
         const info = levelInfo(profileXpRounded(profile));
-        bar.innerHTML = `<div class="flex items-center gap-2">
-          <button type="button" onclick="openMedalsModal()" title="${studentBarTitle(info)}" class="flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
+        bar.innerHTML = `<div class="relative">
+          <button type="button" onclick="openMedalsModal()" title="${studentBarTitle(info)}" class="w-full min-w-0 flex items-center gap-3 pl-3 pr-16 py-2.5 rounded-2xl border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
             ${studentBarInner(student, profile, info)}
           </button>
-          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="shrink-0 px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-transparent border border-stone-300 text-stone-600 cursor-pointer">Salir</button>
+          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 border border-stone-300 text-stone-600 cursor-pointer">Salir</button>
         </div>`;
         const step2Bar = document.getElementById("step2-student-bar");
         if (step2Bar) step2Bar.innerHTML = bar.innerHTML
