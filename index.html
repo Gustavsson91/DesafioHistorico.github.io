@@ -5252,8 +5252,8 @@
         lifelinesBar.classList.remove("hidden");
         btn5050.disabled = state.used5050 || q.type !== "mc";
         btn5050.classList.toggle("opacity-40", btn5050.disabled);
-        btnHint.disabled = state.usedHint || q.type === "order";
-        btnHint.title = q.type === "order" ? "No hay pista en las consignas de ordenar" : "";
+        btnHint.disabled = state.usedHint || q.type === "mc";
+        btnHint.title = q.type === "mc" ? "En opción correcta tenés el 50/50" : "";
         btnHint.classList.toggle("opacity-40", btnHint.disabled);
       } else {
         lifelinesBar.classList.add("hidden");
@@ -5618,7 +5618,7 @@
 
     async function useHint() {
       if (state.answered || state.validationPending || state.usedHint) return;
-      if ((state.questions[state.currentIndex] || {}).type === "order") return;
+      if ((state.questions[state.currentIndex] || {}).type === "mc") return;
       const btnHint = document.getElementById("btn-hint");
       if (btnHint) btnHint.disabled = true;
       try {
