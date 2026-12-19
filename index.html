@@ -811,7 +811,7 @@
       </button>
 
       <button id="btn-footer-info" type="button" onclick="openInfoModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial leading-tight text-center">
-        <span class="relative">📚<span id="info-dot" class="hidden absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-red-600 ring-2 ring-white"></span></span>
+        <span class="relative">📚<span id="info-dot" class="hidden" style="position:absolute;top:-7px;right:-11px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff"></span></span>
         <span class="whitespace-normal">Datos Curiosos</span>
       </button>
 
@@ -8413,6 +8413,7 @@
       const dot = document.getElementById("info-dot");
       if (!dot) return;
       const total = enabledInfoList().reduce((a, item) => a + infoUnreadCount(`${item.year}|${item.topic}`), 0);
+      dot.textContent = total > 9 ? "9+" : String(total);
       dot.classList.toggle("hidden", total === 0);
     }
 
@@ -8535,7 +8536,7 @@
         const key = `${item.year}|${item.topic}`;
         const active = key === infoSelected;
         const unread = infoUnreadCount(key);
-        const dot = unread ? `<span class="ml-1.5 inline-block w-2 h-2 rounded-full bg-red-600 align-middle" title="${unread} dato(s) nuevo(s)" aria-label="${unread} dato(s) nuevo(s)"></span>` : "";
+        const dot = unread ? `<span style="display:inline-block;margin-left:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:18px;text-align:center;vertical-align:middle" title="${unread} dato(s) nuevo(s)" aria-label="${unread} dato(s) nuevo(s)">${unread > 9 ? "9+" : unread}</span>` : "";
         return `<button type="button" data-info-key="${escapeHtml(key)}" aria-pressed="${active}" class="px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${active ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">${escapeHtml(item.topic)}${dot}</button>`;
       }).join("");
       if (loadFailed) { listWrap.innerHTML = `<p class="text-sm text-amber-900 font-semibold">No pudimos cargar los datos. Revisá la conexión y volvé a intentar.</p>`; return; }
