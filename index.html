@@ -815,7 +815,7 @@
 
   <!-- DATOS CURIOSOS (visible para cualquiera) -->
   <div id="modal-info" role="dialog" aria-modal="true" aria-labelledby="info-title" onclick="handleBackdropClose(event, closeInfoModal)" class="fixed inset-0 bg-black/50 hidden items-end sm:items-center justify-center p-0 sm:p-4 z-50">
-    <div class="card-archival rounded-t-2xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
+    <div style="overscroll-behavior:contain;-webkit-overflow-scrolling:touch" class="card-archival rounded-t-2xl sm:rounded-2xl max-w-xl w-full p-4 sm:p-6 max-h-[88vh] overflow-y-auto space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
           <h3 id="info-title" class="font-display text-xl font-bold">📚 Datos Curiosos</h3>
@@ -8272,29 +8272,28 @@
       gameAvailability.datos = { ...(gameAvailability.datos || {}), [key]: [...cur].sort((x, y) => x - y) };
       renderInfoToggles();
       await persistGameAvailability();
-      // Aviso a los alumnos: solo al habilitar un dato nuevo y como máximo uno por día.
-      if (!on || wasOn) return;
+      if (on && !wasOn) setAvailabilityActionMessage("Dato habilitado. Tocá 📣 Avisar para avisar a los alumnos.", false);
+    }
+
+    // Aviso push a demanda: lo dispara el docente con el botón 📣 de cada dato habilitado.
+    // Máximo un aviso por día (y solo si el interruptor de avisos está activado).
+    async function sendInfoAviso(key, id) {
       const [year, topic] = key.split("|");
       const item = ((infoData && infoData[year] && infoData[year][topic]) || []).find(d => Number(d.id) === id);
       const cloud = window.__cloudBridge;
-      if (!item || !cloud || !cloud.isReady() || typeof cloud.pushBroadcast !== "function") return;
-      if (gameAvailability.infoAvisos === false) {
-        setAvailabilityActionMessage("Dato habilitado. Los avisos a los alumnos están desactivados.", false);
-        return;
-      }
-      if (gameAvailability.infoPushDay === todayKey()) {
-        setAvailabilityActionMessage("Dato habilitado. Ya se avisó hoy a los alumnos; el aviso del próximo dato sale mañana.", false);
-        return;
-      }
+      if (!item || !cloud || !cloud.isReady() || typeof cloud.pushBroadcast !== "function") { setAvailabilityActionMessage("No se pudo enviar el aviso. Revisá la conexión.", true); return; }
+      if (gameAvailability.infoAvisos === false) { setAvailabilityActionMessage("Los avisos a los alumnos están desactivados.", true); return; }
+      if (gameAvailability.infoPushDay === todayKey()) { setAvailabilityActionMessage("Hoy ya se envió un aviso. El próximo sale mañana.", true); return; }
       try {
         const r = await cloud.pushBroadcast({ title: "📚 Datos Curiosos", body: `Nuevo dato: «${item.titulo}». Entrá a Datos Curiosos.`, year, url: "./?datos=1" });
         gameAvailability.infoPushDay = todayKey();
         await persistGameAvailability();
-        setAvailabilityActionMessage(`Dato habilitado. Aviso enviado a ${r && r.sent ? r.sent : 0} alumno(s).`, false);
+        setAvailabilityActionMessage(`Aviso enviado a ${r && r.sent ? r.sent : 0} alumno(s).`, false);
       } catch (err) {
         console.error("No se pudo enviar el aviso:", err);
-        setAvailabilityActionMessage("Dato habilitado, pero no se pudo enviar el aviso.", true);
+        setAvailabilityActionMessage("No se pudo enviar el aviso.", true);
       }
+      renderInfoToggles();
     }
 
     function renderInfoToggles() {
@@ -8306,6 +8305,7 @@
         return;
       }
       const blocks = [];
+      const avisoDisponible = gameAvailability.infoAvisos !== false && gameAvailability.infoPushDay !== todayKey();
       ["3° Año", "4° Año"].forEach(year => {
         const all = year === "3° Año" ? TOPICS_3_ANIO : TOPICS_4_ANIO;
         const on = (gameAvailability.info && gameAvailability.info[year]) || [];
@@ -8323,10 +8323,13 @@
               </label>
               <div class="pl-6 space-y-1.5">
                 ${items.map((d, i) => `
-                  <label class="flex items-start gap-2 text-[11px] text-stone-800 cursor-pointer">
-                    <input type="checkbox" data-info-dato-key="${escapeHtml(key)}" data-info-dato-id="${Number(d.id)}" ${enabledIds.includes(Number(d.id)) ? "checked" : ""} class="mt-0.5 w-3.5 h-3.5 rounded border-stone-400 shrink-0" />
-                    <span>${i + 1}. ${escapeHtml(d.titulo || "")}</span>
-                  </label>`).join("")}
+                  <div class="flex items-start gap-2">
+                    <label class="flex items-start gap-2 flex-1 text-[11px] text-stone-800 cursor-pointer">
+                      <input type="checkbox" data-info-dato-key="${escapeHtml(key)}" data-info-dato-id="${Number(d.id)}" ${enabledIds.includes(Number(d.id)) ? "checked" : ""} class="mt-0.5 w-3.5 h-3.5 rounded border-stone-400 shrink-0" />
+                      <span>${i + 1}. ${escapeHtml(d.titulo || "")}</span>
+                    </label>
+                    ${enabledIds.includes(Number(d.id)) ? `<button type="button" data-info-aviso-key="${escapeHtml(key)}" data-info-aviso-id="${Number(d.id)}" ${avisoDisponible ? "" : "disabled"} class="shrink-0 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-stone-900 text-white cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">📣 Avisar</button>` : ""}
+                  </div>`).join("")}
               </div>
             </div>`);
         });
@@ -8334,8 +8337,8 @@
       const avisoToggle = `
         <label class="flex items-start gap-2.5 p-3 rounded-xl border border-[#c8b288] bg-[#fffdf8] text-xs font-semibold text-stone-900 cursor-pointer md:col-span-2">
           <input type="checkbox" id="info-avisos-toggle" ${gameAvailability.infoAvisos !== false ? "checked" : ""} class="mt-0.5 w-4 h-4 rounded border-stone-400 text-[#8b261d] focus:ring-[#8b261d] shrink-0" />
-          <span>🔔 Avisar a los alumnos al habilitar un dato nuevo
-            <span class="block text-[11px] font-medium text-stone-600">Como máximo un aviso por día.</span>
+          <span>🔔 Permitir avisos push a los alumnos
+            <span class="block text-[11px] font-medium text-stone-600">Se envían con el botón 📣 de cada dato. Como máximo un aviso por día.${gameAvailability.infoPushDay === todayKey() ? " Hoy ya se avisó." : ""}</span>
           </span>
         </label>`;
       wrap.innerHTML = avisoToggle + (blocks.length ? blocks.join("") : `<p class="text-xs text-stone-600">Todavía no hay ejes con datos cargados.</p>`);
@@ -8408,8 +8411,32 @@
       try { renderHomeStudent(); } catch (e) {}
     }
 
+    // Bloquea el scroll de la pantalla de atrás mientras el modal está abierto.
+    let infoScrollY = null;
+    function lockPageScroll() {
+      if (infoScrollY !== null) return;
+      infoScrollY = window.scrollY || 0;
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${infoScrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.overflow = "hidden";
+    }
+    function unlockPageScroll() {
+      if (infoScrollY === null) return;
+      const y = infoScrollY;
+      infoScrollY = null;
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.overflow = "";
+      window.scrollTo(0, y);
+    }
+
     function openInfoModal() {
       playSound("click");
+      lockPageScroll();
       const list = enabledInfoList();
       if (!list.some(item => `${item.year}|${item.topic}` === infoSelected)) {
         infoSelected = list.length ? `${list[0].year}|${list[0].topic}` : null;
@@ -8423,6 +8450,7 @@
     function closeInfoModal() {
       const modal = document.getElementById("modal-info");
       if (modal) { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+      unlockPageScroll();
     }
 
     function renderInfoModal(loadFailed = false) {
@@ -8498,6 +8526,8 @@
     document.addEventListener("click", function(e) {
       const ask = e.target.closest && e.target.closest("[data-info-ask]");
       if (ask) { askInfoQuestion(ask.getAttribute("data-info-ask"), Number(ask.getAttribute("data-info-id"))); return; }
+      const aviso = e.target.closest && e.target.closest("[data-info-aviso-key]");
+      if (aviso) { sendInfoAviso(aviso.getAttribute("data-info-aviso-key"), Number(aviso.getAttribute("data-info-aviso-id"))); return; }
       const ans = e.target.closest && e.target.closest("[data-info-answer]");
       if (ans) { answerInfoQuestion(ans.getAttribute("data-info-answer") === "true"); }
     });
