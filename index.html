@@ -924,7 +924,7 @@
       </button>
 
       <button id="btn-footer-info" type="button" onclick="openInfoModal()" class="nav-chip px-1 sm:px-3 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer flex-1 min-w-0 sm:flex-initial leading-tight text-center">
-        <span class="relative" style="margin-right:6px">📚<span id="info-dot" class="hidden" style="position:absolute;top:-7px;right:-11px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;box-shadow:0 0 0 2px #fff"></span></span>
+        <span class="relative inline-block" style="margin-right:12px">📚<span id="info-dot" class="hidden" style="position:absolute;top:-9px;right:-9px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:9px;font-weight:700;line-height:16px;text-align:center;box-shadow:0 0 0 2px #fff"></span></span>
         <span class="whitespace-normal">Datos Curiosos</span>
       </button>
 
@@ -1202,6 +1202,7 @@
               </div>
               <div id="tsub-data" class="hidden flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
+                <button type="button" id="tab-teacher-memotest" onclick="switchTeacherTab('memotest')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧩 Desafío diario</button>
                 <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
                 <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
                 <button type="button" id="tab-teacher-export" onclick="switchTeacherTab('export')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📥 Exportar</button>
@@ -1370,6 +1371,17 @@
         </div>
 
         <!-- SUBPESTAÑA: MEDALLAS DE LOS ALUMNOS -->
+        <div id="teacher-pane-memotest" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">Desafío diario: Banderas</h4>
+              <p id="teacher-memotest-summary" class="text-xs text-stone-600"></p>
+            </div>
+            <span id="teacher-memotest-date" class="text-[11px] font-bold text-stone-600"></span>
+          </div>
+          <p class="text-[11px] text-stone-600">Muestra quién jugó o empezó el desafío de hoy. Con «Reiniciar» se quita su resultado de hoy (y su XP) y puede volver a jugarlo.</p>
+          <div id="teacher-memotest-list" class="space-y-2"></div>
+        </div>
         <div id="teacher-pane-medals" class="hidden space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -2436,6 +2448,7 @@
       memotestStatus: async payload => callWithRetry("memotestStatus", { ...payload, appId: getResolvedAppId() }),
       memotestStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "memotestStart")({ ...payload, appId: getResolvedAppId() })).data,
       memotestFinish: async payload => callWithRetry("memotestFinish", { ...payload, appId: getResolvedAppId() }),
+      memotestSave: async payload => callWithRetry("memotestSave", { ...payload, appId: getResolvedAppId() }),
       memotestCancel: async payload => callWithRetry("memotestCancel", { ...payload, appId: getResolvedAppId() }),
       quizStart: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "quizStart")({ ...payload, appId: getResolvedAppId() })).data,
       quizBeginQuestion: payload => callWithRetry("quizBeginQuestion", payload),
@@ -4627,10 +4640,15 @@
       const n = new Date();
       return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
     }
+    // El estado local es por alumno: si entra otro alumno en el mismo dispositivo, no hereda el desafío del anterior.
     function memoLocal() {
-      try { const v = JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; }
+      try {
+        const v = JSON.parse(localStorage.getItem(MEMO_STORAGE_KEY) || "null");
+        if (!v || typeof v !== "object" || v.who !== memoStudentKey()) return {};
+        return v;
+      } catch (e) { return {}; }
     }
-    function memoSaveLocal(obj) { try { localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {} }
+    function memoSaveLocal(obj) { try { localStorage.setItem(MEMO_STORAGE_KEY, JSON.stringify({ ...obj, who: memoStudentKey() })); } catch (e) {} }
     function memoFlag(code) {
       const c = String(code || "").toUpperCase();
       const lc = c.toLowerCase();
@@ -4680,7 +4698,7 @@
       const today = memoTodayKey();
       status.style.color = ""; status.className = "memo-chip";
       if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.classList.add("is-done"); }
-      else if (loc.date === today && loc.started) { status.textContent = "Empezado"; status.classList.add("is-start"); }
+      else if (loc.date === today && loc.started) { status.textContent = "En curso"; status.classList.add("is-start"); }
       else { status.textContent = "Pendiente"; }
     }
 
@@ -4737,17 +4755,22 @@
         return;
       }
       if (st.started) {
-        memoShowDone("Ya empezaste el desafío de hoy", "", "", "No se puede volver a jugar en el mismo día. Volvé mañana para un nuevo tablero.");
+        // Quedó a la mitad: sigue en el mismo punto. Si no dio vuelta ninguna carta, empieza de cero.
         memoSaveLocal({ date: today, started: true });
         renderMemoEntry();
+        memoStartGame(st.resume || null);
         return;
       }
       try {
         const s = await cloud.memotestStart({});
         if (!s.ok) {
           if (s.played) { memoSaveLocal({ date: today, started: true, record: s.record }); memoShowRecord(s.record, true); }
-          else memoShowDone("Ya empezaste el desafío de hoy", "", "", "No se puede volver a jugar en el mismo día. Volvé mañana para un nuevo tablero.");
-          renderMemoEntry();
+          else {
+            const again = await cloud.memotestStatus({});
+            memoSaveLocal({ date: today, started: true });
+            renderMemoEntry();
+            memoStartGame(again.resume || null);
+          }
           return;
         }
       } catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo empezar el desafío. Revisá la conexión e intentá de nuevo. (Detalle: " + ((e && (e.code || e.message)) || "desconocido") + ")"); return; }
@@ -4756,12 +4779,13 @@
       memoStartGame();
     }
 
-    function memoStartGame() {
+    function memoStartGame(resume) {
       const today = memoTodayKey();
       const rng = memoRng(memoSeed(today, memoStudentKey()));
       const daily = memoShuffle(MEMO_COUNTRIES, rng).slice(0, MEMO_TOTAL_PAIRS);
       const deck = memoShuffle([...daily, ...daily], rng);
-      memoGame = { deck, flipped: [], lock: false, attempts: 0, pairs: 0, seconds: 0, timer: null, finished: false };
+      const doneCodes = new Set(resume && Array.isArray(resume.matched) ? resume.matched : []);
+      memoGame = { deck, flipped: [], lock: false, attempts: Number(resume && resume.attempts) || 0, pairs: 0, seconds: Number(resume && resume.seconds) || 0, timer: null, finished: false, flips: Number(resume && resume.attempts) > 0 ? 1 : 0 };
       const board = document.getElementById("memo-board");
       board.innerHTML = "";
       board.style.display = "grid";
@@ -4783,8 +4807,23 @@
         card.innerHTML = `<div class="memo-inner"><div class="memo-face memo-back">?</div><div class="memo-face memo-front">${memoFlag(country.code)}</div></div>`;
         card.addEventListener("click", () => memoFlip(card));
         card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); memoFlip(card); } });
+        if (doneCodes.has(country.code)) card.classList.add("matched");
         board.appendChild(card);
       });
+      memoGame.pairs = doneCodes.size;
+      document.getElementById("memo-attempts").textContent = String(memoGame.attempts);
+      document.getElementById("memo-pairs").textContent = `${memoGame.pairs} / ${MEMO_TOTAL_PAIRS}`;
+      document.getElementById("memo-timer").textContent = memoFormatTime(memoGame.seconds);
+      if (memoGame.pairs > 0) document.getElementById("memo-banner").textContent = "Seguí desde donde quedaste";
+    }
+
+    // Guarda el avance (parejas encontradas, intentos y tiempo) para seguir más tarde.
+    function memoSaveProgress() {
+      if (!memoGame || memoGame.finished) return;
+      const cloud = memoCloud();
+      if (!cloud || typeof cloud.memotestSave !== "function") return;
+      const matched = [...new Set([...document.querySelectorAll("#memo-board .memo-card.matched")].map(c => c.dataset.code))];
+      cloud.memotestSave({ matched, attempts: memoGame.attempts, seconds: memoGame.seconds }).catch(() => {});
     }
 
     function memoFlip(card) {
@@ -4803,6 +4842,7 @@
         memoGame.attempts++;
         document.getElementById("memo-attempts").textContent = memoGame.attempts;
         memoCheck();
+        memoSaveProgress();
       }
     }
 
@@ -4863,8 +4903,9 @@
     }
 
     function closeMemotest() {
-      if (memoGame && !memoGame.finished) {
-        if (!window.confirm("Si salís ahora, no vas a poder volver a jugar hoy. ¿Salir igual?")) return;
+      if (memoGame && !memoGame.finished && memoGame.flips) {
+        if (!window.confirm("Si salís ahora, el tablero queda guardado y podés seguir después desde donde quedaste. ¿Salir igual?")) return;
+        memoSaveProgress();
       }
       if (memoGame && memoGame.timer) clearInterval(memoGame.timer);
       if (memoGame && !memoGame.finished && !memoGame.flips) {
@@ -4873,8 +4914,8 @@
         if (cloud && typeof cloud.memotestCancel === "function") cloud.memotestCancel({}).catch(() => {});
         memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: false, abandoned: false });
       } else if (memoGame && !memoGame.finished) {
-        // Ya dio vuelta cartas: salir cuenta como jugado (sin XP).
-        memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: true, abandoned: true });
+        // Ya dio vuelta cartas: el tablero queda guardado en el servidor y se puede seguir.
+        memoSaveLocal({ ...memoLocal(), date: memoTodayKey(), started: true });
       }
       memoGame = null;
       document.getElementById("memo-overlay").style.display = "none";
@@ -6964,6 +7005,7 @@
         + (Array.isArray(st.bonusDays) ? st.bonusDays.length : 0) * XP_RULES.bonus
         + medalsPts
         + (Number(profile && profile.infoXp) || 0)
+        + (Number(profile && profile.memotestXp) || 0)
         - (Number(st.lowGames) || 0) * XP_RULES.lowPenalty
         - (Array.isArray(st.duelLosses) ? st.duelLosses.length : 0) * XP_RULES.duelLoss);
     }
@@ -8026,9 +8068,9 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
-    const TEACHER_TABS = ["live", "history", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup", "integrity"];
+    const TEACHER_TABS = ["live", "history", "memotest", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup", "integrity"];
 
-    const TEACHER_GROUPS = { live: ["live", "duels", "push"], data: ["history", "medals", "benefits", "export"], people: ["students", "roster"], settings: ["availability", "format", "cleanup"], security: ["integrity"] };
+    const TEACHER_GROUPS = { live: ["live", "duels", "push"], data: ["history", "memotest", "medals", "benefits", "export"], people: ["students", "roster"], settings: ["availability", "format", "cleanup"], security: ["integrity"] };
     function switchTeacherGroup(group) {
       playSound("click");
       const tabs = TEACHER_GROUPS[group] || TEACHER_GROUPS.live;
@@ -8054,7 +8096,7 @@
       });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (tabName === "medals" || tabName === "cleanup" || tabName === "benefits" || tabName === "export" || tabName === "integrity") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (tabName === "medals" || tabName === "memotest" || tabName === "cleanup" || tabName === "benefits" || tabName === "export" || tabName === "integrity") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
         if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "benefits" || tabName === "export") watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "cleanup") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
@@ -8063,6 +8105,7 @@
       else if (tabName === "roster") renderRosterEditor();
       else if (tabName === "availability") renderAvailabilityEditor();
       else if (tabName === "medals") renderTeacherMedals();
+      else if (tabName === "memotest") renderTeacherMemotest();
       else if (tabName === "benefits") renderTeacherBenefits();
       else if (tabName === "push") renderTeacherPush();
       else if (tabName === "duels") renderTeacherDuels();
@@ -8605,6 +8648,47 @@
       if (state.teacherUnlocked && state.teacherActiveTab === "benefits") renderTeacherBenefits();
     };
 
+    // Fecha de Argentina (igual que el servidor) para ver quién jugó hoy.
+    function teacherArgentinaToday() { return new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10); }
+    function fmtMemoTime(sec) { const s = Math.max(0, Math.floor(Number(sec) || 0)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+    function renderTeacherMemotest() {
+      const list = document.getElementById("teacher-memotest-list");
+      const summary = document.getElementById("teacher-memotest-summary");
+      const dateEl = document.getElementById("teacher-memotest-date");
+      if (!list || !summary) return;
+      const today = teacherArgentinaToday();
+      if (dateEl) dateEl.textContent = today;
+      const cloud = window.__cloudBridge;
+      const all = cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [];
+      const rows = all.filter(r => r && ((r.ultimoMemotest === today && r.memotestRecord) || (r.memotestStart === today && r.ultimoMemotest !== today)))
+        .sort((a, b) => String(a.division || "").localeCompare(String(b.division || ""), "es") || String(a.playerName || "").localeCompare(String(b.playerName || ""), "es"));
+      const played = rows.filter(r => r.ultimoMemotest === today && r.memotestRecord).length;
+      summary.textContent = rows.length === 0 ? "Nadie jugó ni empezó el desafío de hoy." : `${played} jugaron · ${rows.length - played} en curso`;
+      list.innerHTML = rows.map(r => {
+        const done = r.ultimoMemotest === today && r.memotestRecord;
+        const info = done
+          ? `Jugado · ${r.memotestRecord.attempts} intentos · ${fmtMemoTime(r.memotestRecord.seconds)} · +${r.memotestRecord.xp} XP`
+          : "En curso (empezó y no terminó)";
+        return `<div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(r.playerName || "Alumno")}</div>
+            <div class="text-[11px] text-stone-600">${escapeHtml(r.division || "Sin división")} · ${escapeHtml(info)}</div>
+          </div>
+          <button type="button" onclick="teacherMemotestReset('${escapeHtml(r.id)}', '${escapeHtml(r.playerName || "el alumno")}')" class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 cursor-pointer">↺ Reiniciar</button>
+        </div>`;
+      }).join("");
+    }
+    async function teacherMemotestReset(medalKey, name) {
+      if (!confirm(`¿Reiniciar el desafío de hoy de ${name}? Se le quita el resultado de hoy y su XP, y puede volver a jugarlo.`)) return;
+      try {
+        const fn = httpsCallable(getFunctions(firebaseApp, "us-central1"), "teacherMemotestReset");
+        const res = await fn({ appId: getResolvedAppId(), medalKey });
+        if (res.data && res.data.reset) alert("Desafío reiniciado: " + name);
+        else alert("No había un desafío de hoy para reiniciar.");
+      } catch (e) {
+        alert("No se pudo reiniciar: " + ((e && e.message) || "error"));
+      }
+    }
     function renderTeacherMedals() {
       const list = document.getElementById("teacher-medals-list");
       const select = document.getElementById("teacher-medals-division");
@@ -8682,6 +8766,7 @@
 
     window.onCloudMedalsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "medals") renderTeacherMedals();
+      if (state.teacherUnlocked && state.teacherActiveTab === "memotest") renderTeacherMemotest();
       if (state.teacherUnlocked && state.teacherActiveTab === "benefits") renderTeacherBenefits();
       if (state.teacherUnlocked && state.teacherActiveTab === "cleanup") renderCleanup();
     };
