@@ -191,6 +191,21 @@
       }
       #splash::after { left: 50%; right: auto; width: min(100%, 56.25vh); transform: translateX(-50%); }
     }
+    /* Escritorio con pantalla horizontal: portada horizontal a pantalla completa (sin la leyenda ni el botón dibujados) */
+    #splash img.splash-pc { display: none; }
+    @media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+      #splash img:not(.splash-pc) { display: none; }
+      #splash img.splash-pc {
+        display: block; position: absolute; inset: 0; left: 0; right: 0; top: 0; bottom: 0;
+        width: 100%; height: 100%; transform: none; max-width: none;
+        object-fit: cover; object-position: center;
+      }
+      #splash::after {
+        display: block; left: 0; right: 0; width: auto; transform: none; height: 22%;
+        background: linear-gradient(to top, #0b1433 10%, rgba(11, 20, 51, 0));
+      }
+      #splash-enter { bottom: 7%; width: min(360px, 60%); z-index: 1; }
+    }
     #splash-enter {
       position: absolute; left: 50%; transform: translateX(-50%);
       bottom: 8%; z-index: 1;
@@ -277,6 +292,7 @@
   <!-- Portada de bienvenida: siempre al abrir la app -->
   <div id="splash" role="dialog" aria-modal="true" aria-label="Bienvenida a Desafío Histórico">
     <img src="splash.webp" alt="Desafío Histórico: portada" width="1080" height="1920" fetchpriority="high" />
+    <img class="splash-pc" src="splash-desktop.webp" alt="" aria-hidden="true" width="1344" height="604" />
     <button id="splash-enter" type="button" onclick="dismissSplash()">INGRESAR →</button>
   </div>
   <script>document.documentElement.classList.add("splash-open");</script>

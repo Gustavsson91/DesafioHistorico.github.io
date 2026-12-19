@@ -192,3 +192,4 @@ html.dark .nav-chip{background-color:hsl(232 34% 12%);border:1px solid hsl(240 2
 html.dark .nav-chip:hover{background-color:hsl(39 36% 12%);border-color:hsl(240 28% 35%)}
 html.dark .btn-primary{color:[object Object]}
 @media (min-width: 640px){html.dark #splash{background:radial-gradient(ellipse at center, hsl(226 55% 30%) 0%, hsl(227 65% 30%) 70%)}}
+@media (min-width: 900px) and (min-aspect-ratio: 4/3){html.dark #splash::after{background:linear-gradient(to top, hsl(227 65% 30%) 10%, rgba(11, 20, 51, 0))}}
