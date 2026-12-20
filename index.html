@@ -726,7 +726,7 @@
 
       <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 pt-1 pb-3">
         <button type="button" onclick="playSound('click'); goStep2()" class="nav-chip px-4 py-3 sm:py-2.5 rounded-xl text-xs font-semibold cursor-pointer text-center">
-          ← Cambiar modalidad
+          ← Cambiar modo
         </button>
         <button id="btn-start-game" type="button" onclick="startGame()" class="btn-primary px-6 py-3.5 sm:py-3 rounded-xl text-sm font-bold cursor-pointer shadow text-center">
           Comenzar partida →
@@ -746,7 +746,7 @@
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
         <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Participante</div><div id="lobby-player" class="text-sm font-bold text-stone-900 mt-1"></div></div>
-        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Modalidad</div><div id="lobby-mode" class="text-sm font-bold text-stone-900 mt-1"></div></div>
+        <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Modo</div><div id="lobby-mode" class="text-sm font-bold text-stone-900 mt-1"></div></div>
         <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-[11px] uppercase font-bold text-stone-600">Sala</div><div id="lobby-room-code" class="font-typewriter text-sm font-bold text-stone-900 mt-1"></div></div>
       </div>
       <button type="button" onclick="leaveWaitingRoom()" class="nav-chip px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer">Salir de la sala</button>
@@ -873,7 +873,7 @@
           <div id="res-correct" class="text-xl sm:text-2xl font-extrabold text-stone-900">0/0</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
-          <div class="text-[11px] sm:text-xs text-stone-600">Modalidad</div>
+          <div class="text-[11px] sm:text-xs text-stone-600">Modo</div>
           <div id="res-mode" class="text-xs sm:text-sm font-bold text-stone-800 mt-1">-</div>
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
@@ -1131,7 +1131,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-bold">🏆 Tabla de Posiciones</h3>
-          <p class="text-xs text-stone-600">Mejores puntajes registrados por modalidad y curso.</p>
+          <p class="text-xs text-stone-600">Mejores puntajes registrados por modo y curso.</p>
         </div>
         <button type="button" aria-label="Cerrar" onclick="closeLeaderboardModal()" class="text-stone-600 hover:text-stone-900 font-bold cursor-pointer">✕</button>
       </div>
@@ -1391,10 +1391,10 @@
         <div id="teacher-pane-availability" class="hidden space-y-4">
           <div class="space-y-1">
             <h4 class="text-sm font-bold text-stone-900">Disponibilidad para los estudiantes</h4>
-            <p class="text-xs text-stone-600">Los cambios se comparten con todos cuando hay conexión. Podés bloquear todas las modalidades; mantené al menos un eje habilitado por curso.</p>
+            <p class="text-xs text-stone-600">Los cambios se comparten con todos cuando hay conexión. Podés bloquear todos los modos; mantené al menos un eje habilitado por curso.</p>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Modalidades</h5>
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Modos</h5>
             <div id="availability-modes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
@@ -3258,6 +3258,7 @@
       }
       applyGameAvailabilityToUI();
       try { renderMemoEntry(); } catch (e) {}
+      try { maybeShowMemoPrompt(); } catch (e) {}
       showOnlyView("view-step2");
       try { renderPushBar(); } catch (e) {}
     }
@@ -3311,7 +3312,7 @@
       if (!isModeAvailable(modeKey)) {
         const msg = document.getElementById("availability-mode-msg");
         if (msg) {
-          msg.textContent = "Esa modalidad fue inhabilitada por el docente.";
+          msg.textContent = "Ese modo fue inhabilitado por el docente.";
           msg.classList.remove("hidden");
         }
         return;
@@ -4714,12 +4715,55 @@
       document.getElementById("memo-done-xp").style.display = xpText ? "inline-block" : "none";
       document.getElementById("memo-done-info").textContent = info || "";
     }
-    function memoShowRecord(record, alreadyPlayed) {
+    function memoShowRecord(record, alreadyPlayed, best) {
       const info = `Intentos: ${record.attempts} · Tiempo: ${memoFormatTime(record.seconds || 0)}`;
-      memoShowDone(alreadyPlayed ? "Ya jugaste el desafío de hoy" : "¡Felicitaciones!", `Rango: ${record.rank}`, `Puntaje: +${record.xp} XP`, info + (alreadyPlayed ? "" : " · Volvé mañana para un nuevo tablero."));
+      if (alreadyPlayed) {
+        // Ya jugado: solo la mejor marca y la última partida.
+        const bestLine = best ? `Mejor marca: ${best.attempts} intentos · ${memoFormatTime(best.seconds || 0)}` : "";
+        const lastLine = `Última: ${record.attempts} intentos · ${memoFormatTime(record.seconds || 0)}`;
+        memoShowDone("Ya jugaste el desafío de hoy", bestLine, "", lastLine);
+      } else {
+        memoShowDone("¡Felicitaciones!", `Rango: ${record.rank}`, `Puntaje: +${record.xp} XP`, info + " · Volvé mañana para un nuevo tablero.");
+      }
       document.getElementById("memo-attempts").textContent = record.attempts;
       document.getElementById("memo-pairs").textContent = `${MEMO_TOTAL_PAIRS} / ${MEMO_TOTAL_PAIRS}`;
       document.getElementById("memo-timer").textContent = memoFormatTime(record.seconds || 0);
+    }
+
+    // Al ingresar, si el alumno todavía no jugó el desafío de hoy, se le ofrece jugarlo (una vez por sesión).
+    async function maybeShowMemoPrompt() {
+      const student = getStudentSession();
+      if (!student) return;
+      const today = memoTodayKey();
+      const key = "desafio_historico_gnq_memoprompt_" + today;
+      try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+      const cloud = memoCloud();
+      if (!cloud || typeof cloud.memotestStatus !== "function") return;
+      let st = null;
+      try { st = await cloud.memotestStatus({}); } catch (e) { return; }
+      if (!st || st.played) return;
+      try { sessionStorage.setItem(key, "1"); } catch (e) {}
+      if (document.getElementById("memo-prompt")) return;
+      const wrap = document.createElement("div");
+      wrap.id = "memo-prompt";
+      wrap.setAttribute("role", "dialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.style.cssText = "position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,4,.55)";
+      const title = st.started ? "Tenés el desafío de hoy en curso" : "Nuevo desafío diario";
+      const body = st.started ? "Seguí desde donde quedaste." : "Banderas del mundo: 15 parejas. Se puede jugar una sola vez por día.";
+      wrap.innerHTML = `<div style="max-width:360px;width:100%;padding:20px;border-radius:18px;background:#fffdf8;border:2px solid #c8a04a;box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:center">
+        <div style="font-size:34px;line-height:1">🧩</div>
+        <div class="font-display" style="font-size:20px;font-weight:800;color:#2b2010;margin-top:6px">${escapeHtml(title)}</div>
+        <p style="font-size:13px;color:#5b4a2e;margin:8px 0 16px">${escapeHtml(body)}</p>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button type="button" id="memo-prompt-play" style="flex:1;min-width:140px;padding:10px 14px;border-radius:12px;background:#8b261d;color:#fff;font-weight:800;border:0;cursor:pointer">${st.started ? "Seguir" : "Jugar ahora"}</button>
+          <button type="button" id="memo-prompt-later" style="flex:1;min-width:110px;padding:10px 14px;border-radius:12px;background:#ece4d2;color:#3b2f1c;font-weight:700;border:1px solid #c8b288;cursor:pointer">Más tarde</button>
+        </div>
+      </div>`;
+      document.body.appendChild(wrap);
+      const close = () => wrap.remove();
+      document.getElementById("memo-prompt-later").onclick = () => { playSound("click"); close(); };
+      document.getElementById("memo-prompt-play").onclick = () => { playSound("click"); close(); openMemotest(); };
     }
 
     async function openMemotest() {
@@ -4746,7 +4790,7 @@
       catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo verificar el desafío de hoy. Probá de nuevo en un momento. (Detalle: " + ((e && (e.code || e.message)) || "desconocido") + ")"); return; }
       if (st.played) {
         memoSaveLocal({ date: today, started: true, record: st.record });
-        memoShowRecord(st.record, true);
+        memoShowRecord(st.record, true, st.best);
         renderMemoEntry();
         return;
       }
@@ -4765,7 +4809,7 @@
       try {
         const s = await cloud.memotestStart({});
         if (!s.ok) {
-          if (s.played) { memoSaveLocal({ date: today, started: true, record: s.record }); memoShowRecord(s.record, true); }
+          if (s.played) { memoSaveLocal({ date: today, started: true, record: s.record }); memoShowRecord(s.record, true, s.best); }
           else {
             const again = await cloud.memotestStatus({});
             memoSaveLocal({ date: today, started: true });
@@ -5748,7 +5792,7 @@
         goStep2();
         const msg = document.getElementById("availability-mode-msg");
         if (msg) {
-          msg.textContent = "El docente inhabilitó esta modalidad. Elegí otra para continuar.";
+          msg.textContent = "El docente inhabilitó este modo. Elegí otro para continuar.";
           msg.classList.remove("hidden");
         }
         return;
@@ -9474,7 +9518,7 @@
 
     function exportHistoryCSV() {
       const rows = getConsolidatedAttempts();
-      const header = ["Fecha", "Participante", "Curso", "Division", "Modalidad", "Eje", "Puntaje", "Aciertos", "Total", "Alertas"];
+      const header = ["Fecha", "Participante", "Curso", "Division", "Modo", "Eje", "Puntaje", "Aciertos", "Total", "Alertas"];
       const csvLines = [header.join(";")];
       rows.forEach(r => {
         const line = [
