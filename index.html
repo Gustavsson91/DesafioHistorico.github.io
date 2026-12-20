@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <link rel="preload" as="image" href="portada.webp" fetchpriority="high" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Desafío Histórico - Prof. Gustavo Quiroga</title>
@@ -284,6 +285,7 @@
   </style>
   <script>
     try { if (localStorage.getItem("desafio_historico_gnq_hero_img_v1")) document.documentElement.classList.add("hero-custom"); } catch (e) {}
+
     // Definición temprana para evitar ReferenceError si el navegador evalúa onerror antes de cargar el script inferior
     function handleHeroImageError() {
       const img = document.getElementById("home-hero-img");
@@ -339,9 +341,12 @@
           <div class="relative rounded-xl overflow-hidden border border-[#b69c77] bg-[#e6d6b8] aspect-[16/6] sm:aspect-[21/7] flex items-center justify-center">
             <img
               id="home-hero-img"
+              src="portada.webp"
+              width="1288"
+              height="724"
               fetchpriority="high"
               alt="Archivo Histórico - Colegio Don Bosco"
-              class="hidden w-full h-full object-cover sepia-[.18] contrast-[1.03]"
+              class="w-full h-full object-cover sepia-[.18] contrast-[1.03]"
               onerror="handleHeroImageError()"
             />
             <script>
@@ -363,7 +368,7 @@
               } catch (e) {}
             </script>
             <!-- Ilustración SVG de archivo histórico por defecto (nítida y adaptable) -->
-            <div id="home-hero-svg" class="w-full h-full flex items-center justify-center">
+            <div id="home-hero-svg" class="hidden w-full h-full flex items-center justify-center">
               <svg viewBox="0 0 900 280" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración histórica de archivo">
                 <defs>
                   <linearGradient id="parchGrad" x1="0" y1="0" x2="1" y2="1">
@@ -10027,9 +10032,10 @@
         svgBox.classList.add("hidden");
         document.documentElement.classList.add("hero-custom");
       } else {
-        img.removeAttribute("src");
-        img.classList.add("hidden");
-        svgBox.classList.remove("hidden");
+        // Sin portada elegida: se muestra la portada por defecto.
+        if (img.getAttribute("src") !== "portada.webp") img.src = "portada.webp";
+        img.classList.remove("hidden");
+        svgBox.classList.add("hidden");
         document.documentElement.classList.remove("hero-custom");
       }
     }
