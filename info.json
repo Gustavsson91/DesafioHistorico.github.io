@@ -98,7 +98,7 @@
         "titulo": "La Tregua de Navidad",
         "texto": "En la Navidad de 1914 los enemigos dejaron las armas para jugar al fútbol. En el Frente Occidental, soldados alemanes, británicos y franceses salieron de sus trincheras sin permiso de sus generales para cantar villancicos, intercambiar cigarrillos, chocolate y comida, e incluso disputar partidos improvisados de fútbol en la \"tierra de nadie\". A este episodio se lo conoce como la Tregua de Navidad.",
         "imagen": "datos/3/eje2/01.webp",
-        "fuente": "Wikimedia Commons: 01_Tregua_de_Navidad.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Soldados de distintos bandos compartiendo un momento juntos en tierra de nadie durante la Navidad de 1914.",
         "pregunta": false
       },
@@ -107,7 +107,7 @@
         "titulo": "El oso que inspiró a Winnie the Pooh",
         "texto": "En 1914, un veterinario militar canadiense compró una cría de osa negra por 20 dólares y la llamó Winnipeg (o Winnie) en honor a su ciudad. Al ser enviado al frente en Francia, la dejó al cuidado del Zoológico de Londres, donde el hijo del escritor A. A. Milne se encariñó tanto con ella que le puso su nombre a su oso de peluche, dando origen al famoso personaje.",
         "imagen": "datos/3/eje2/02.webp",
-        "fuente": "Wikimedia Commons: 02_Winnipeg.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Osa negra en un zoológico, la osa Winnie que inspiró al personaje de Winnie the Pooh.",
         "pregunta": false
       },
@@ -116,7 +116,7 @@
         "titulo": "Los taxis del Marne",
         "texto": "En septiembre de 1914, durante la decisiva Batalla del Marne, los alemanes estaban a punto de llegar a París. Sin suficientes trenes disponibles, el ejército francés requisó unos 600 taxis parisinos para trasladar urgentemente a miles de soldados al frente. Pasaron a la historia como los \"Taxis del Marne\".",
         "imagen": "datos/3/eje2/03.webp",
-        "fuente": "Wikimedia Commons: 03_Taxi_de_la_Marne_Renault_Type_AG_1913.JPG (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Taxis parisinos alineados que trasladaban soldados al frente durante la Batalla del Marne.",
         "pregunta": false
       },
@@ -125,7 +125,7 @@
         "titulo": "Cher Ami, la paloma heroica",
         "texto": "Ante los cortes de cables telefónicos y la falta de radios portátiles, se usaron miles de palomas para enviar mensajes vitales. La más famosa fue Cher Ami, que en 1918 logró entregar un mensaje que salvó a casi 200 soldados estadounidenses atrapados, a pesar de haber recibido un disparo en el pecho, perder una pata y quedar ciega de un ojo.",
         "imagen": "datos/3/eje2/04.webp",
-        "fuente": "Wikimedia Commons: 04_Homing_Pigeon_PSF.png (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Paloma mensajera de guerra posada, con una pata protegida y la cabeza en alto.",
         "pregunta": false
       },
@@ -134,7 +134,7 @@
         "titulo": "Barcos pintados con rayas",
         "texto": "Como no había forma de camuflar un barco gigante en medio del océano, los aliados crearon el camuflaje Dazzle (deslumbrante): pintaban los buques con patrones geométricos y colores contrastantes que parecían arte moderno. El objetivo no era volverlos invisibles, sino confundir a los submarinos alemanes sobre la dirección y velocidad a la que navegaban.",
         "imagen": "datos/3/eje2/05.webp",
-        "fuente": "Wikimedia Commons: 05_SS_Bremen_with_Dazzle_Camouflage.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Buque de guerra pintado con un patrón geométrico de franjas y bloques de colores contrastantes.",
         "pregunta": false
       },
@@ -143,7 +143,7 @@
         "titulo": "El reloj de pulsera llega a la guerra",
         "texto": "Hasta 1914, los hombres llevaban relojes de bolsillo y los de pulsera se consideraban un accesorio femenino. Sin embargo, en el caos de la guerra, los soldados necesitaban tener las dos manos libres para disparar y sincronizar los ataques al segundo, por lo que atarse el reloj a la muñeca se volvió indispensable y cambió la moda masculina para siempre.",
         "imagen": "datos/3/eje2/06.webp",
-        "fuente": "Wikimedia Commons: 06_Trench_watch_1916.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Soldado con un reloj de pulsera en la muñeca, durante la Primera Guerra Mundial.",
         "pregunta": false
       },
@@ -152,7 +152,7 @@
         "titulo": "Perros en el frente",
         "texto": "Más de un millón de perros participaron en la guerra. Los más famosos fueron los perros mensajeros (que corrían entre trincheras bajo fuego enemigo porque eran más rápidos y difíciles de alcanzar que un humano) y los perros de rescate, que llevaban botiquines en el lomo para auxiliar a los heridos.",
         "imagen": "datos/3/eje2/07.webp",
-        "fuente": "Wikimedia Commons: 07_Red_Cross_collie.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Perro de guerra con un equipo de primeros auxilios sujeto al lomo.",
         "pregunta": false
       },
@@ -161,7 +161,7 @@
         "titulo": "El origen de los pañuelos descartables",
         "texto": "Durante el conflicto se inventó un material súper absorbente hecho de pulpa de madera llamado Cellucotton, pensado como sustituto del algodón quirúrgico para vendar heridas de soldados. Al terminar la guerra, sobró tanto stock que la empresa fabricante (Kimberly-Clark) lo rediseñó y lo vendió como las primeras toallas sanitarias descartables (Kotex, 1920) y, poco después, como los famosos pañuelos de papel (Kleenex, 1924).",
         "imagen": "datos/3/eje2/08.webp",
-        "fuente": "Wikimedia Commons: 08_Kotex-newspaperad-1920.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Rollo de material absorbente de pulpa de madera, usado como vendaje durante la guerra.",
         "pregunta": false
       },
@@ -170,7 +170,7 @@
         "titulo": "Cirugía plástica moderna",
         "texto": "Las mujeres que empezaron a trabajar en fábricas de municiones estaban expuestas a productos químicos peligrosos, mientras que en el frente se desarrollaron las primeras cirugías plásticas reconstructivas modernas. Médicos como Harold Gillies fueron pioneros en reconstruir el rostro de miles de soldados desfigurados por la metralla.",
         "imagen": "datos/3/eje2/09.webp",
-        "fuente": "Wikimedia Commons: 09_Walter_Yeo_skin_graft.jpg (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Soldado con heridas faciales tras un combate, atendido en un hospital militar.",
         "pregunta": false
       },
@@ -179,7 +179,7 @@
         "titulo": "Un París falso para engañar a los bombarderos",
         "texto": "Para proteger la capital de los ataques nocturnos de aviones y dirigibles alemanes, los ingenieros franceses levantaron una réplica de madera y lonas a las afueras de la ciudad. Tenía calles iluminadas, trenes simulados y hasta una imitación luminosa de los Campos Elíseos para desviar las bombas al campo vacío; sin embargo, la guerra terminó antes de que la maqueta quedara completamente operativa y nunca llegó a ser bombardeada.",
         "imagen": "datos/3/eje2/10.webp",
-        "fuente": "Wikimedia Commons: 10_FAKE_PARIS (revisar licencia)",
+        "fuente": "Wikimedia Commons",
         "alt": "Mapa de París de la época, con calles, estaciones y vías ferroviarias marcadas.",
         "pregunta": false
       }

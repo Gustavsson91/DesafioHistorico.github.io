@@ -2705,14 +2705,6 @@
         topBtn.title = soundEnabled ? "Silenciar el sonido" : "Activar el sonido";
         topBtn.classList.toggle("opacity-60", !soundEnabled);
       }
-      const footerIcon = document.getElementById("footer-sound-icon");
-      const footerLabel = document.getElementById("footer-sound-label");
-      const footerBtn = document.getElementById("btn-footer-sound-toggle");
-      if (footerIcon) footerIcon.textContent = soundEnabled ? "🔊" : "🔇";
-      if (footerLabel) footerLabel.textContent = soundEnabled ? "Sonido" : "Silenciado";
-      if (footerBtn) {
-        footerBtn.title = soundEnabled ? "Silenciar efectos de sonido" : "Activar efectos de sonido";
-      }
     }
 
     // Exponer explícitamente en window para garantizar acceso desde manejadores onclick
@@ -7359,10 +7351,6 @@
       const e = document.getElementById("profile-pane-stats");
       return !!e && !e.classList.contains("hidden");
     }
-    function openMyStats() {
-      openMedalsModal("stats");
-    }
-    function closeMyStats() { closeMedalsModal(); }
 
     function openMedalsModal(tab) {
       playSound("click");
@@ -8900,10 +8888,6 @@
     function datosEnabled(key) {
       const m = gameAvailability.datos || {};
       return Array.isArray(m[key]) ? m[key].map(Number) : [];
-    }
-
-    function todayKey() {
-      return new Date().toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Mendoza" });
     }
 
     async function setInfoDato(key, id, on) {
