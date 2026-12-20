@@ -530,7 +530,7 @@
     <section id="view-step2" class="hidden space-y-4 sm:space-y-6">
       <div id="step2-student-bar" class="max-w-xl mx-auto"></div>
       <button type="button" id="memo-entry" onclick="openMemotest()" aria-label="Desafío diario: Memoria de Banderas" style="display:none;width:100%;margin:16px auto 0;max-width:36rem;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:10px 14px;text-align:left;cursor:pointer;background:var(--card-bg);border:1.5px solid var(--border-sepia);color:var(--ink)">
-        <span style="font-weight:800;font-size:.95rem">🧩 Desafío diario: Banderas</span>
+        <span style="font-weight:800;font-size:.95rem;white-space:nowrap">🧩 Banderas · Diario</span>
         <span id="memo-entry-status" class="memo-chip">Pendiente</span>
       </button>
       <div class="text-center max-w-xl mx-auto space-y-2">
@@ -4560,12 +4560,15 @@
       } else {
         const sub = known;
         if (sub) { html = '<div class="flex items-center justify-center gap-2 text-[11px] text-stone-600"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>'; resyncPushOnce(sub); }
-        else cta = '<button type="button" onclick="enablePush()" class="w-full px-4 py-3 rounded-xl bg-[#8b261d] text-white text-sm font-extrabold shadow-lg cursor-pointer animate-pulse">🔔 Activar avisos: enterate cuando abren una sala en vivo o te retan a un duelo</button>';
+        else if (!pushCtaDismissed()) cta = '<div class="flex items-stretch gap-1.5"><button type="button" onclick="enablePush()" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg cursor-pointer text-left" style="background:#211a0f;border:1px solid #b08a3e;color:#f3deb0;font-size:12px;font-weight:700"><span class="truncate">🔔 Activar avisos</span><span class="shrink-0 text-[11px]" style="opacity:.8;font-weight:600">salas y duelos</span></button><button type="button" onclick="dismissPushCta()" aria-label="Cerrar aviso" class="shrink-0 px-2.5 rounded-lg cursor-pointer" style="background:#211a0f;border:1px solid #b08a3e;color:#f3deb0;font-size:14px;font-weight:700">×</button></div>';
       }
       bars.forEach(bar => { bar.innerHTML = html; bar.classList.toggle("hidden", !html); });
       ctas.forEach(el => { el.innerHTML = cta ? '<div class="mb-3">' + cta + '</div>' : ""; el.classList.toggle("hidden", !cta); });
       if (!state.pushAskScheduled) { state.pushAskScheduled = true; setTimeout(() => { state.pushAskScheduled = false; maybeAskPush(); }, 1500); }
     }
+
+    function pushCtaDismissed() { try { return sessionStorage.getItem("desafio_historico_gnq_pushcta_hidden") === "1"; } catch (e) { return false; } }
+    function dismissPushCta() { try { sessionStorage.setItem("desafio_historico_gnq_pushcta_hidden", "1"); } catch (e) {} renderPushBar(); }
 
     // Al ingresar, se ofrece activar los avisos una sola vez (si dice "Ahora no", se vuelve a ofrecer la próxima vez que abra la app).
     const PUSH_ASK_KEY = "desafio_historico_gnq_pushask_v1";
