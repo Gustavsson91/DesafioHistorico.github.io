@@ -7433,20 +7433,26 @@
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">¿Cómo se gana XP?</summary>
           <table class="w-full mt-2 text-[11px] text-stone-800">
-            <thead><tr class="text-left text-stone-600"><th class="py-1">Qué hacés</th><th class="py-1 text-right">Desafío / Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
+            <thead><tr class="text-left text-stone-600"><th class="py-1">Por partida</th><th class="py-1 text-right">Desafío / Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
             <tbody class="divide-y divide-stone-100">
               <tr><td class="py-1">Respuesta correcta</td><td class="text-right font-bold">${XP_RULES.correct} XP</td><td class="text-right font-bold">${XP_RULES.correct * XP_RULES.reviewFactor} XP</td></tr>
               <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
-              <tr><td class="py-1">Tope diario de XP en Repaso</td><td class="text-right font-bold">—</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP por día</td></tr>
-              <tr><td class="py-1">Cada día distinto que jugás</td><td class="text-right font-bold" colspan="2">${XP_RULES.day} XP</td></tr>
-              <tr><td class="py-1">Medalla fácil · media · difícil</td><td class="text-right font-bold" colspan="2">20 · 40 · ${XP_RULES.medal} XP</td></tr>
-              <tr><td class="py-1">Cada duelo ganado</td><td class="text-right font-bold" colspan="2">${XP_RULES.duelWin} XP</td></tr>
-              <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del puntaje máximo (no vale Repaso)</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.lowPenalty} XP</td></tr>
-              <tr><td class="py-1">Duelo perdido</td><td class="text-right font-bold text-red-700" colspan="2">−${XP_RULES.duelLoss} XP</td></tr>
-              <tr><td class="py-1">Límite por día: ${DAILY_LIMITS.challenge} Desafíos, ${DAILY_LIMITS.blitz} Contrarreloj, ${DAILY_LIMITS.review} Repasos y ${DAILY_LIMITS.duel} Duelos</td><td class="text-right text-stone-600" colspan="2">—</td></tr>
-              <tr><td class="py-1">⭐ Bonus: sacar el ${Math.round(XP_RULES.bonusRatio * 100)}% o más del puntaje máximo de una partida (1 vez por día, no vale Repaso)</td><td class="text-right font-bold" colspan="2">+${XP_RULES.bonus} XP</td></tr>
+              <tr><td class="py-1">⭐ Bonus: ${Math.round(XP_RULES.bonusRatio * 100)}% o más del máximo (1 vez por día)</td><td class="text-right font-bold">+${XP_RULES.bonus} XP</td><td class="text-right text-stone-500">—</td></tr>
+              <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del máximo</td><td class="text-right font-bold text-red-700">−${XP_RULES.lowPenalty} XP</td><td class="text-right text-stone-500">—</td></tr>
+              <tr><td class="py-1">Tope diario</td><td class="text-right font-bold">${DAILY_LIMITS.challenge} Desafíos · ${DAILY_LIMITS.blitz} Contrarreloj</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP · ${DAILY_LIMITS.review} Repasos</td></tr>
             </tbody>
           </table>
+          <p class="text-xs font-bold text-stone-800 mt-3 mb-1">Generales</p>
+          <ul class="text-[11px] text-stone-800 divide-y divide-stone-100">
+            <li class="flex justify-between gap-3 py-1"><span>Primer juego de cada día</span><b class="whitespace-nowrap">${XP_RULES.day} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Desafío diario de banderas (1 vez por día)</span><b class="whitespace-nowrap">2 a 15 XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: respuesta correcta</span><b class="whitespace-nowrap">2 XP <span class="text-red-700">(−2 si errás)</span></b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: eje completo</span><b class="whitespace-nowrap">+10 XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Medalla fácil · media · difícil</span><b class="whitespace-nowrap">20 · 40 · ${XP_RULES.medal} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Duelo ganado</span><b class="whitespace-nowrap">${XP_RULES.duelWin} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Duelo perdido</span><b class="whitespace-nowrap text-red-700">−${XP_RULES.duelLoss} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Duelos por día</span><b class="whitespace-nowrap">hasta ${DAILY_LIMITS.duel}</b></li>
+          </ul>
         </details>
         <div>
           <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
