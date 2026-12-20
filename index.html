@@ -499,29 +499,43 @@
       <div id="outsider-panel" onclick="handleBackdropClose(event, toggleOutsiderForm)" class="fixed inset-0 bg-black/50 hidden justify-center p-3 sm:p-4 z-50 overflow-y-auto">
        <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 m-auto">
         <div class="flex items-center justify-between">
-          <h3 class="font-display text-base font-bold text-stone-900">Entrar como invitado</h3>
+          <h3 class="font-display text-base font-bold text-stone-900">Acceso para invitados</h3>
           <button type="button" onclick="toggleOutsiderForm()" class="text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">✕ Cerrar</button>
         </div>
-        <div class="grid grid-cols-1 gap-3">
-          <div>
-            <label for="outsider-name" class="block text-xs font-semibold text-stone-700 mb-1">Tu nombre</label>
-            <input id="outsider-name" type="text" placeholder="Ej. Ana Gómez" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+        <div class="space-y-3">
+          <p class="text-xs font-bold text-stone-900">Crear cuenta (tu progreso se guarda)</p>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="outsider-reg-name" type="text" placeholder="Tu nombre" autocomplete="name" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <input id="outsider-reg-email" type="email" placeholder="Tu email" autocomplete="email" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <select id="outsider-reg-track" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm">
+              <option value="3° Año">3° Año (Historia Mundial y Radicalismo)</option>
+              <option value="4° Año">4° Año (Historia Argentina Contemporánea)</option>
+            </select>
+            <input id="outsider-reg-pass" type="password" placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
           </div>
-          <div>
-            <label for="outsider-track" class="block text-xs font-semibold text-stone-700 mb-1">Programa de contenidos</label>
+          <button type="button" onclick="playSound('click'); outsiderRegisterSubmit()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Crear cuenta y entrar</button>
+        </div>
+        <div class="space-y-2 border-t border-[#c8b288] pt-3">
+          <p class="text-xs font-bold text-stone-900">Ya tengo cuenta</p>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="outsider-login-email" type="email" placeholder="Tu email" autocomplete="email" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <input id="outsider-login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+          </div>
+          <button type="button" onclick="playSound('click'); outsiderLoginSubmit()" class="w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer border border-[#b69c77] bg-white text-stone-900">Ingresar</button>
+        </div>
+        <div class="space-y-2 border-t border-[#c8b288] pt-3">
+          <p class="text-xs font-bold text-stone-900">Sin cuenta: entrar como invitado</p>
+          <p class="text-[11px] text-stone-600">Podés jugar sin guardar progreso: no suma XP ni medallas.</p>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="outsider-name" type="text" placeholder="Tu nombre" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <select id="outsider-track" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm">
               <option value="3° Año">3° Año (Historia Mundial y Radicalismo)</option>
               <option value="4° Año">4° Año (Historia Argentina Contemporánea)</option>
             </select>
           </div>
+          <button type="button" onclick="playSound('click'); submitOutsider()" class="w-full px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer border border-[#b69c77] bg-[#f6efe0] text-stone-800">Continuar sin cuenta →</button>
         </div>
-        <p class="text-[11px] text-stone-600">Para conocer cómo funciona: no suma al ranking ni gana medallas.</p>
         <p id="outsider-error" class="text-xs text-red-700 font-semibold hidden"></p>
-        <div class="flex justify-end">
-          <button type="button" onclick="playSound('click'); submitOutsider()" class="btn-primary w-full sm:w-auto px-5 py-3 sm:py-2.5 rounded-xl text-sm sm:text-xs font-bold cursor-pointer">
-            Continuar al Paso 2 →
-          </button>
-        </div>
        </div>
       </div>
     </section>
@@ -1221,6 +1235,12 @@
         <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
         <div id="teacher-pane-students" class="hidden space-y-4">
           <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <h3 class="font-display text-base font-bold text-stone-900">Invitados con cuenta</h3>
+            <p class="text-xs text-stone-700">Si un invitado olvida su contraseña, tocá «Nueva clave». La clave aparece una sola vez: anotala y pasásela.</p>
+            <button type="button" onclick="loadTeacherOutsiders()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-900 cursor-pointer">Ver lista</button>
+            <div id="teacher-outsiders-list" class="text-xs text-stone-700">Tocá «Ver lista» para cargarla.</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
             <h3 class="font-display text-base font-bold text-stone-900">1 · Cargar las fechas de nacimiento</h3>
             <p class="text-xs text-stone-700">Pegá una línea por alumno: <b>división;nombre;nacimiento</b> (podés copiar y pegar desde una planilla). La fecha puede ir como <b>05/03/2010</b> o como <b>0503</b>. Solo se usa el <b>día y mes</b> (4 números), cifrados; la fecha completa no sale de tu dispositivo ni queda en ningún lado.</p>
             <div class="flex flex-wrap gap-2">
@@ -1859,7 +1879,7 @@
         try {
           const res = await user.getIdTokenResult();
           if (res.claims && res.claims.student) {
-            next = { uid: user.uid, name: String(res.claims.studentName || ""), division: String(res.claims.division || "") };
+            next = { uid: user.uid, name: String(res.claims.studentName || ""), division: String(res.claims.division || ""), medalKey: String(res.claims.medalKey || ""), outsider: res.claims.outsider === true };
           }
         } catch (e) { console.error("No se pudo leer la sesión de alumno:", e); }
       }
@@ -1900,6 +1920,30 @@
         return { ok: false, reason: "offline" };
       }
     }
+
+    // Invitados con cuenta (email + contraseña). El servidor crea la cuenta y después se ingresa como cualquier alumno.
+    async function outsiderRegisterCloud(name, email, track, password) {
+      if (!cloudReady || !firebaseAuth) return { ok: false, reason: "offline" };
+      let res;
+      try { res = await callTeacherFunction("outsiderRegister", { name, email, track, password }); }
+      catch (e) { return { ok: false, reason: "offline" }; }
+      if (!res || !res.ok) return { ok: false, reason: (res && res.reason) || "invalid" };
+      return outsiderLoginCloud(res.email || email, password);
+    }
+    async function outsiderLoginCloud(email, password) {
+      if (!cloudReady || !firebaseAuth) return { ok: false, reason: "offline" };
+      try {
+        await signInWithEmailAndPassword(firebaseAuth, String(email || "").trim().toLowerCase(), String(password || ""));
+        return { ok: true };
+      } catch (e) {
+        const code = String((e && e.code) || "");
+        if (code === "auth/network-request-failed") return { ok: false, reason: "offline" };
+        if (code === "auth/too-many-requests") return { ok: false, reason: "locked" };
+        return { ok: false, reason: "invalid" };
+      }
+    }
+    async function teacherOutsiderListCloud() { return callTeacherFunction("teacherOutsiderList", {}); }
+    async function teacherOutsiderResetCloud(uid) { return callTeacherFunction("teacherOutsiderReset", { uid }); }
 
     async function studentLogoutCloud() {
       if (!firebaseAuth) return;
@@ -2249,6 +2293,7 @@
 
     // ===== Medallas por alumno: artifacts/{appId}/public/data/medals/{nombre normalizado} =====
     function medalDocKey(name) {
+      if (currentStudent && currentStudent.medalKey && name === currentStudent.name) return currentStudent.medalKey;
       return String(name || "")
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 120);
@@ -2410,6 +2455,10 @@
       teacherLogout: teacherLogoutCloud,
       getStudent: () => currentStudent,
       studentLogin: studentLoginCloud,
+      outsiderRegister: outsiderRegisterCloud,
+      outsiderLogin: outsiderLoginCloud,
+      teacherOutsiderList: teacherOutsiderListCloud,
+      teacherOutsiderReset: teacherOutsiderResetCloud,
       studentLogout: studentLogoutCloud,
       teacherImportStudents: students => teacherStudentsCall("teacherImportStudents", { students }),
       teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
@@ -3209,6 +3258,91 @@
       }
     }
 
+    const OUTSIDER_REASON_TEXT = {
+      name: "Escribí tu nombre (mínimo 2 letras).",
+      email: "Revisá el email.",
+      track: "Elegí tu programa.",
+      password: "La contraseña debe tener al menos 8 caracteres.",
+      exists: "Ya existe una cuenta con ese email. Usá «Ingresar».",
+      offline: "Sin conexión. Probá de nuevo en un momento.",
+      locked: "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+      invalid: "Email o contraseña incorrectos."
+    };
+    function outsiderSetMsg(text, ok) {
+      const el = document.getElementById("outsider-error");
+      if (!el) return;
+      if (!text) { el.classList.add("hidden"); return; }
+      el.textContent = text;
+      el.className = "text-xs font-semibold " + (ok ? "text-emerald-800" : "text-red-700");
+    }
+    function finishOutsiderLogin() {
+      state.isOutsider = false;
+      state.outsiderData = null;
+      toggleOutsiderForm();
+      renderStudentLogin();
+    }
+    async function outsiderRegisterSubmit() {
+      const cloud = window.__cloudBridge;
+      const name = (document.getElementById("outsider-reg-name")?.value || "").trim();
+      const email = (document.getElementById("outsider-reg-email")?.value || "").trim();
+      const track = document.getElementById("outsider-reg-track")?.value || "3° Año";
+      const password = document.getElementById("outsider-reg-pass")?.value || "";
+      if (!cloud || typeof cloud.outsiderRegister !== "function") { outsiderSetMsg(OUTSIDER_REASON_TEXT.offline); return; }
+      if (name.length < 2) { outsiderSetMsg(OUTSIDER_REASON_TEXT.name); playSound("wrong"); return; }
+      if (password.length < 8) { outsiderSetMsg(OUTSIDER_REASON_TEXT.password); playSound("wrong"); return; }
+      outsiderSetMsg("Creando tu cuenta…", true);
+      let res;
+      try { res = await cloud.outsiderRegister(name, email, track, password); }
+      catch (e) { res = { ok: false, reason: "offline" }; }
+      if (res && res.ok) { outsiderSetMsg(""); playSound("correct"); finishOutsiderLogin(); return; }
+      outsiderSetMsg(OUTSIDER_REASON_TEXT[res && res.reason] || OUTSIDER_REASON_TEXT.invalid);
+      playSound("wrong");
+    }
+    async function outsiderLoginSubmit() {
+      const cloud = window.__cloudBridge;
+      const email = (document.getElementById("outsider-login-email")?.value || "").trim();
+      const password = document.getElementById("outsider-login-pass")?.value || "";
+      if (!cloud || typeof cloud.outsiderLogin !== "function") { outsiderSetMsg(OUTSIDER_REASON_TEXT.offline); return; }
+      if (!email || !password) { outsiderSetMsg("Escribí tu email y tu contraseña."); playSound("wrong"); return; }
+      outsiderSetMsg("Ingresando…", true);
+      let res;
+      try { res = await cloud.outsiderLogin(email, password); }
+      catch (e) { res = { ok: false, reason: "offline" }; }
+      if (res && res.ok) { outsiderSetMsg(""); playSound("correct"); finishOutsiderLogin(); return; }
+      outsiderSetMsg(OUTSIDER_REASON_TEXT[res && res.reason] || OUTSIDER_REASON_TEXT.invalid);
+      playSound("wrong");
+    }
+
+    window.__outsiderNames = {};
+    async function loadTeacherOutsiders() {
+      const wrap = document.getElementById("teacher-outsiders-list");
+      const cloud = window.__cloudBridge;
+      if (!wrap) return;
+      if (!cloud || !cloud.isReady || !cloud.isReady() || typeof cloud.teacherOutsiderList !== "function") { wrap.textContent = "Sin conexión."; return; }
+      wrap.textContent = "Cargando…";
+      try {
+        const res = await cloud.teacherOutsiderList();
+        const list = (res && res.accounts) || [];
+        if (!list.length) { wrap.textContent = "Todavía no hay invitados con cuenta."; return; }
+        window.__outsiderNames = {};
+        wrap.innerHTML = list.map(a => {
+          window.__outsiderNames[a.uid] = a.name;
+          return '<div class="flex items-center justify-between gap-2 py-2 border-b border-stone-200"><span><b>' + escapeHtml(a.name) + '</b> · ' + escapeHtml(a.track) + '<br><span class="text-[11px] text-stone-500">' + escapeHtml(a.email) + '</span></span>' +
+            '<button type="button" onclick="resetOutsiderKey(\'' + a.uid + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-stone-400 bg-white cursor-pointer">Nueva clave</button></div>';
+        }).join("");
+      } catch (e) { wrap.textContent = "No se pudo cargar la lista."; }
+    }
+    async function resetOutsiderKey(uid) {
+      const cloud = window.__cloudBridge;
+      const name = window.__outsiderNames[uid] || "este invitado";
+      if (!window.confirm("¿Generar una clave nueva para " + name + "? La clave anterior deja de servir.")) return;
+      try {
+        const res = await cloud.teacherOutsiderReset(uid);
+        if (res && res.ok) window.alert("Clave nueva de " + name + ":\n\n" + res.key + "\n\nAnotala: no se vuelve a mostrar.");
+        else window.alert("No se pudo generar la clave.");
+      } catch (e) { window.alert("No se pudo generar la clave. Probá de nuevo."); }
+    }
+
     function submitOutsider() {
       const nameInput = document.getElementById("outsider-name");
       const trackSelect = document.getElementById("outsider-track");
@@ -3250,6 +3384,7 @@
       }
       applyGameAvailabilityToUI();
       try { renderMemoEntry(); } catch (e) {}
+      try { memoPrefetch(); } catch (e) {}
       try { maybeShowMemoPrompt(); } catch (e) {}
       showOnlyView("view-step2");
       try { renderPushBar(); } catch (e) {}
@@ -4549,7 +4684,11 @@
         html = '<div class="text-center text-[11px] text-stone-600">🔕 Los avisos están bloqueados en este navegador. Podés habilitarlos desde la configuración del sitio.</div>';
       } else {
         const sub = known;
-        if (sub) { html = '<div class="flex items-center justify-center gap-2 text-[11px] text-stone-600"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>'; resyncPushOnce(sub); }
+        // Permiso ya dado pero sin suscripción en este navegador: se suscribe sola (sin preguntar de nuevo) y no se muestra el banner.
+        if (!sub && Notification.permission === "granted" && !state.pushAutoTried) {
+          state.pushAutoTried = true;
+          enablePush(true);
+        } else if (sub) { html = '<div class="flex items-center justify-center gap-2 text-[11px] text-stone-600"><span>🔔 Avisos activados</span><button type="button" onclick="disablePush()" class="underline cursor-pointer">Desactivar</button></div>'; resyncPushOnce(sub); }
         else if (!pushCtaDismissed()) cta = '<div class="flex items-stretch gap-1.5"><button type="button" onclick="enablePush()" class="flex-1 min-w-0 flex items-center justify-between gap-2 px-3 py-2 rounded-lg cursor-pointer text-left" style="background:#211a0f;border:1px solid #b08a3e;color:#f3deb0;font-size:12px;font-weight:700"><span class="truncate">🔔 Activar avisos</span><span class="shrink-0 text-[11px]" style="opacity:.8;font-weight:600">salas y duelos</span></button><button type="button" onclick="dismissPushCta()" aria-label="Cerrar aviso" class="shrink-0 px-2.5 rounded-lg cursor-pointer" style="background:#211a0f;border:1px solid #b08a3e;color:#f3deb0;font-size:14px;font-weight:700">×</button></div>';
       }
       bars.forEach(bar => { bar.innerHTML = html; bar.classList.toggle("hidden", !html); });
@@ -4591,9 +4730,9 @@
       await enablePush();
     }
 
-    async function enablePush() {
+    async function enablePush(silent = false) {
       const cloud = window.__cloudBridge;
-      playSound("click");
+      if (!silent) playSound("click");
       if (!pushSupported() || !cloud || typeof cloud.pushRegister !== "function") return;
       try {
         const permission = await Notification.requestPermission();
@@ -4602,10 +4741,10 @@
         let sub = await reg.pushManager.getSubscription();
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pushKeyToBytes(PUSH_VAPID_PUBLIC) });
         await cloud.pushRegister({ subscription: sub.toJSON() });
-        playSound("correct");
+        if (!silent) playSound("correct");
       } catch (error) {
         console.error("No se pudieron activar los avisos:", error);
-        window.alert("No se pudieron activar los avisos. Revisá la conexión e intentá de nuevo.");
+        if (!silent) window.alert("No se pudieron activar los avisos. Revisá la conexión e intentá de nuevo.");
       }
       renderPushBar();
     }
@@ -4675,6 +4814,22 @@
     function memoFormatTime(sec) {
       return `${String(Math.floor(sec / 60)).padStart(2, "0")}:${String(sec % 60).padStart(2, "0")}`;
     }
+    // Estado del desafío de hoy, guardado unos minutos para que abrirlo (o el aviso de ingreso) no espere otra llamada.
+    async function memoStatusCached(cloud) {
+      const today = memoTodayKey();
+      const c = state.memoStatusCache;
+      if (c && c.date === today && Date.now() - c.at < 600000 && !c.st.played) return c.st;
+      const st = await cloud.memotestStatus({});
+      state.memoStatusCache = { date: today, st, at: Date.now() };
+      return st;
+    }
+    // Precarga el estado del desafío al entrar, para que abrirlo después responda al instante.
+    function memoPrefetch() {
+      if (!getStudentSession()) return;
+      const cloud = memoCloud();
+      if (!cloud) return;
+      memoStatusCached(cloud).catch(() => {});
+    }
     function memoCloud() {
       const cloud = window.__cloudBridge;
       return cloud && cloud.isReady && cloud.isReady() && typeof cloud.memotestStatus === "function" ? cloud : null;
@@ -4732,7 +4887,7 @@
       const cloud = memoCloud();
       if (!cloud || typeof cloud.memotestStatus !== "function") return;
       let st = null;
-      try { st = await cloud.memotestStatus({}); } catch (e) { return; }
+      try { st = await memoStatusCached(cloud); } catch (e) { return; }
       if (!st || st.played) return;
       try { sessionStorage.setItem(key, "1"); } catch (e) {}
       if (document.getElementById("memo-prompt")) return;
@@ -4778,7 +4933,7 @@
         return;
       }
       let st;
-      try { st = await cloud.memotestStatus({}); }
+      try { st = await memoStatusCached(cloud); }
       catch (e) { memoShowDone("Sin conexión", "", "", "No se pudo verificar el desafío de hoy. Probá de nuevo en un momento. (Detalle: " + ((e && (e.code || e.message)) || "desconocido") + ")"); return; }
       if (st.played) {
         memoSaveLocal({ date: today, started: true, record: st.record });
@@ -4799,6 +4954,7 @@
         return;
       }
       try {
+        state.memoStatusCache = null;
         const s = await cloud.memotestStart({});
         if (!s.ok) {
           if (s.played) { memoSaveLocal({ date: today, started: true, record: s.record }); memoShowRecord(s.record, true, s.best); }
@@ -4927,6 +5083,7 @@
 
     // Envía el resultado al servidor; el servidor calcula la XP y el rango, y devuelve lo que guardó.
     async function memoSendResult(pending) {
+      state.memoStatusCache = null;
       const cloud = memoCloud();
       if (!cloud) throw new Error("sin conexión");
       const r = await cloud.memotestFinish({ attempts: pending.attempts, pairs: MEMO_TOTAL_PAIRS, seconds: pending.seconds });
