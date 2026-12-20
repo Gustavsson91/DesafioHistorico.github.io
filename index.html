@@ -903,7 +903,7 @@
         <button id="btn-results-mistakes" type="button" onclick="playSound('click'); openMistakesModal()" class="px-5 py-3 sm:py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-sm font-semibold text-amber-950 cursor-pointer hidden text-center">
           📕 Repasar mis errores (<span id="res-mistakes-count">0</span>)
         </button>
-        <button type="button" onclick="playSound('click'); openLeaderboardModal()" class="nav-chip px-5 py-3 sm:py-2.5 rounded-xl text-sm font-semibold cursor-pointer text-center">
+        <button id="btn-results-ranking" type="button" onclick="playSound('click'); openLeaderboardModal()" class="nav-chip px-5 py-3 sm:py-2.5 rounded-xl text-sm font-semibold cursor-pointer text-center">
           🏆 Ver Ranking
         </button>
       </div>
@@ -6988,8 +6988,12 @@
 
       saveLocalAttemptAndLeaderboard(record);
 
+      // Invitado en repaso: no hay ranking para él (ni botón ni mensaje de ranking).
+      const guestReview = !isRegisteredStudentUI() && state.selectedMode === "review";
+      document.getElementById("btn-results-ranking")?.classList.toggle("hidden", guestReview);
       if (cloudLabel) {
-        if (serverResult && serverResult.savedCloud && state.isOutsider) cloudLabel.textContent = "Modo invitado: entra al ranking «Invitado» (sin XP ni medallas)";
+        if (guestReview) cloudLabel.textContent = "Modo repaso: no suma al ranking";
+        else if (serverResult && serverResult.savedCloud && state.isOutsider) cloudLabel.textContent = "Modo invitado: entra al ranking «Invitado» (sin XP ni medallas)";
         else if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Guardado en la nube y en este navegador";
         else if (serverResult && serverResult.limited) cloudLabel.textContent = "Llegaste al límite diario: esta partida no suma al ranking";
         else if (serverResult) cloudLabel.textContent = "✓ Guardado en este navegador";
@@ -7961,8 +7965,25 @@
     }
 
     // ==================== RANKING ====================
+    // Invitado (sin cuenta de alumno): solo ve el ranking «Invitado» de Desafío y Contrarreloj.
+    // No ve puntajes de alumnos por curso, ni niveles XP de alumnos.
+    function applyLeaderboardGuestView() {
+      const guest = !isRegisteredStudentUI();
+      // style.display: las funciones que pintan los botones reescriben su className y borrarían una clase "hidden".
+      ["tab-lb-kind-levels", "tab-lb-all", "tab-lb-3", "tab-lb-4"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = guest ? "none" : "";
+      });
+      if (guest) {
+        state.leaderboardKind = "scores";
+        if (state.leaderboardTab !== "Invitado") setLeaderboardTab("Invitado");
+        if (state.leaderboardModeTab !== "challenge" && state.leaderboardModeTab !== "blitz") state.leaderboardModeTab = "challenge";
+      }
+    }
+
     function openLeaderboardModal() {
       playSound("click");
+      applyLeaderboardGuestView();
       renderLeaderboard();
       const modal = document.getElementById("modal-leaderboard");
       if (modal) {
@@ -8010,7 +8031,7 @@
 
     function setLeaderboardKind(kind) {
       playSound("click");
-      state.leaderboardKind = kind === "levels" ? "levels" : "scores";
+      state.leaderboardKind = kind === "levels" && isRegisteredStudentUI() ? "levels" : "scores";
       renderLeaderboard();
     }
 
@@ -8069,7 +8090,7 @@
     function renderLeaderboard() {
       const wrap = document.getElementById("leaderboard-list");
       if (!wrap) return;
-      const levels = state.leaderboardKind === "levels";
+      const levels = state.leaderboardKind === "levels" && isRegisteredStudentUI();
       document.getElementById("lb-mode-tabs")?.classList.toggle("hidden", levels);
       document.getElementById("lb-division-wrap")?.classList.toggle("hidden", !levels);
       [["scores", "tab-lb-kind-scores"], ["levels", "tab-lb-kind-levels"]].forEach(([k, id]) => {
