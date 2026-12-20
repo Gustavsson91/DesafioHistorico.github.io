@@ -605,19 +605,13 @@
 
     <!-- PASO 3: Configuración de participante y eje temático -->
     <section id="view-step3" class="hidden card-archival rounded-2xl p-4 sm:p-8 max-w-3xl mx-auto space-y-5 sm:space-y-6">
-      <div id="student-session-box" class="hidden flex items-center gap-2 px-2 py-1.5 rounded-xl border-2 border-emerald-300 bg-emerald-50" title="Sesión iniciada">
-        <span id="student-session-profile" class="shrink-0"></span>
-        <div class="flex-1 min-w-0 text-sm text-stone-800">
-          <span id="student-session-label" class="block font-display text-xs sm:text-base font-bold text-stone-900 leading-tight break-words"></span>
-          <span id="student-session-level" class="block text-[11px] font-semibold text-emerald-900 leading-tight"></span>
-        </div>
-        <button type="button" onclick="playSound('click'); studentLogoutUI()" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-stone-200 text-stone-800 cursor-pointer">Salir</button>
-      </div>
+      <div id="student-session-box" class="hidden relative" title="Sesión iniciada"></div>
       <div class="space-y-1.5">
         <div class="inline-block step-pill px-3.5 py-1 rounded-full text-[11px] sm:text-[11px] font-bold uppercase tracking-widest">
           Paso 3 de 3 · <span id="step3-summary-label">3° Año · Modo Desafío</span>
         </div>
-        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">Configurar partida</h2>
+        <h2 id="step3-title" class="font-display text-xl sm:text-2xl font-extrabold text-stone-900">Modo Desafío</h2>
+        <p class="text-sm font-semibold text-stone-600 -mt-1">Configurar partida</p>
         <p id="step3-subtitle" class="text-xs text-stone-700">Identificate en la nómina y elegí el eje temático a evaluar.</p>
       </div>
 
@@ -3373,6 +3367,8 @@
         state.duelRole = "create";
         const summary = document.getElementById("step3-summary-label");
         if (summary) summary.textContent = (state.isOutsider ? "Invitado (" + state.selectedYear + ")" : state.selectedYear) + " · Duelo 1 vs 1";
+        const stepTitle = document.getElementById("step3-title");
+        if (stepTitle) stepTitle.textContent = "Duelo 1 vs 1";
         document.getElementById("room-code-step3-wrap")?.classList.add("hidden");
         document.getElementById("topic-col-wrap")?.classList.remove("hidden");
         fillDuelOpponents();
@@ -3921,7 +3917,6 @@
         document.getElementById("last-player-box")?.classList.add("hidden");
         loginBox.classList.add("hidden");
         sessionBox.classList.remove("hidden");
-        document.getElementById("student-session-label").textContent = `${student.name} · ${student.division}`;
         renderSessionProfile();
         pullMedalProfile(student.name).then(renderSessionProfile);
         grid.classList.add("hidden");
@@ -4276,6 +4271,8 @@
           ? `Outsider (${state.selectedYear}) · ${modeLabel}`
           : `${state.selectedYear} · ${modeLabel}`;
       }
+      const stepTitle = document.getElementById("step3-title");
+      if (stepTitle) stepTitle.textContent = modeLabel;
 
       const rosterBox = document.getElementById("roster-selection-box");
       if (rosterBox) {
@@ -7450,15 +7447,20 @@
 
     // Avatar y nivel junto al nombre en el paso 3.
     function renderSessionProfile() {
-      const el = document.getElementById("student-session-profile");
+      // La caja del paso 3 es la misma que la del paso 2.
+      const box = document.getElementById("student-session-box");
       const student = getStudentSession();
-      if (!el) return;
-      if (!student) { el.innerHTML = ""; return; }
+      if (!box) return;
+      if (!student) { box.innerHTML = ""; return; }
       const profile = getMedalProfile(loadMedalStore(), student.name);
       const info = levelInfo(profileXpRounded(profile));
-      el.innerHTML = avatarBadgeHtml(profile.avatar, info, "w-8 h-8 text-lg", true);
-      const lv = document.getElementById("student-session-level");
-      if (lv) lv.textContent = `Nivel ${info.level} ${info.sym} · ${info.title} · ${info.xp} XP`;
+      // Mismo markup que la caja del paso 2 (con el borde dorado de ese paso).
+      box.innerHTML = `<div class="relative">
+          <button type="button" onclick="openMedalsModal()" title="${studentBarTitle(info)}" class="w-full min-w-0 flex items-center gap-3 pl-3 pr-16 py-2.5 rounded-2xl border-2 border-[#c8a04a] shadow-md bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] text-left cursor-pointer">
+            ${studentBarInner(student, profile, info)}
+          </button>
+          <button type="button" onclick="playSound('click'); if (confirm('¿Cerrar sesión? Para volver a entrar vas a necesitar tu clave.')) studentLogoutUI()" class="hit-44 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/90 border border-stone-300 text-stone-600 cursor-pointer" style="position:absolute;top:8px;right:8px;">Salir</button>
+        </div>`;
     }
 
     function renderMedalsModal(selectedName) {
