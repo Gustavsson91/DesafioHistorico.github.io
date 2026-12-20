@@ -1183,35 +1183,35 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 min-w-0 space-y-2">
               <div class="grid grid-cols-5 gap-1">
-                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>En vivo</button>
-                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Datos</button>
-                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
-                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">⚙️</span>Ajustes</button>
-                <button type="button" id="tgrp-security" onclick="switchTeacherGroup('security')" class="px-0.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">🛡️</span>Integridad</button>
+                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>Hoy</button>
+                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Reportes</button>
+                <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
+                <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">⚙️</span>Ajustes</button>
+                <button type="button" id="tgrp-security" onclick="switchTeacherGroup('security')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">🛡️</span>Peligro</button>
               </div>
-              <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
+                            <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[11px] font-bold">0</span></button>
+                <button type="button" id="tab-teacher-memotest" onclick="switchTeacherTab('memotest')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧩 Desafío diario</button>
                 <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
-                <button type="button" id="tab-teacher-push" onclick="switchTeacherTab('push')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔔 Avisos</button>
               </div>
               <div id="tsub-data" class="hidden flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
-                <button type="button" id="tab-teacher-memotest" onclick="switchTeacherTab('memotest')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧩 Desafío diario</button>
-                <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
-                <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
                 <button type="button" id="tab-teacher-export" onclick="switchTeacherTab('export')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📥 Exportar</button>
               </div>
               <div id="tsub-people" class="hidden flex-wrap items-center gap-1.5">
-                <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Alumnos</button>
+                <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Accesos</button>
                 <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📋 Nóminas</button>
-              </div>
-              <div id="tsub-security" class="hidden flex-wrap items-center gap-1.5">
-                <button type="button" id="tab-teacher-integrity" onclick="switchTeacherTab('integrity')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🛡️ Alertas y medidas</button>
+                <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
               </div>
               <div id="tsub-settings" class="hidden flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚙️ Modos y ejes</button>
+                <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
+                <button type="button" id="tab-teacher-push" onclick="switchTeacherTab('push')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔔 Avisos</button>
                 <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎨 Formato</button>
-                <button type="button" id="tab-teacher-cleanup" onclick="switchTeacherTab('cleanup')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧹 Borrar datos</button>
+              </div>
+              <div id="tsub-security" class="hidden flex-wrap items-center gap-1.5">
+                <button type="button" id="tab-teacher-integrity" onclick="switchTeacherTab('integrity')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🛡️ Alertas de alumnos</button>
+                <button type="button" id="tab-teacher-cleanup" onclick="switchTeacherTab('cleanup')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-100 text-red-900 border border-red-400 cursor-pointer">🧹 Borrar datos</button>
               </div>
             </div>
             <button type="button" onclick="lockTeacherPanel()" title="Bloquear panel" aria-label="Bloquear panel" class="shrink-0 w-9 h-9 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-sm cursor-pointer">🔒</button>
@@ -8114,7 +8114,7 @@
 
     const TEACHER_TABS = ["live", "history", "memotest", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup", "integrity"];
 
-    const TEACHER_GROUPS = { live: ["live", "duels", "push"], data: ["history", "memotest", "medals", "benefits", "export"], people: ["students", "roster"], settings: ["availability", "format", "cleanup"], security: ["integrity"] };
+    const TEACHER_GROUPS = { live: ["live", "memotest", "duels"], data: ["history", "export"], people: ["students", "roster", "medals"], settings: ["availability", "benefits", "push", "format"], security: ["integrity", "cleanup"] };
     function switchTeacherGroup(group) {
       playSound("click");
       const tabs = TEACHER_GROUPS[group] || TEACHER_GROUPS.live;
@@ -8135,7 +8135,8 @@
         const btn = document.getElementById("tab-teacher-" + name);
         if (btn) {
           const base = "px-2.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer" + (name === "live" ? " inline-flex items-center gap-1.5" : "");
-          btn.className = base + (name === tabName ? " bg-stone-900 text-white" : " bg-stone-200 text-stone-800");
+          const danger = name === "cleanup";
+          btn.className = base + (name === tabName ? " bg-stone-900 text-white" : (danger ? " bg-red-100 text-red-900 border border-red-400" : " bg-stone-200 text-stone-800"));
         }
       });
       const watcher = window.__cloudBridge;
