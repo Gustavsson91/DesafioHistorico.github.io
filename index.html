@@ -2174,6 +2174,11 @@
       }
     }
 
+    // Un duelo es solo entre alumnos registrados o solo entre invitados (regla igual en Firestore).
+    function isRegisteredStudentNow() {
+      return Boolean(currentUser && /^s_[a-f0-9]{24}$/.test(String(currentUser.uid || "")));
+    }
+
     async function duelJoin(code, info) {
       if (!cloudReady || !currentUser || !firebaseDb) return { ok: false, reason: "offline" };
       const ref = duelDocRef(code);
@@ -2183,6 +2188,7 @@
           if (!snap.exists()) return { ok: false, reason: "notfound" };
           const data = snap.data();
           if (data.host && data.host.uid === currentUser.uid) return { ok: false, reason: "self" };
+          if (data.host && /^s_[a-f0-9]{24}$/.test(String(data.host.uid || "")) !== isRegisteredStudentNow()) return { ok: false, reason: "pool" };
           if (data.guest && data.guest.uid !== currentUser.uid) return { ok: false, reason: "full" };
           if (data.status !== "waiting" && !(data.guest && data.guest.uid === currentUser.uid)) return { ok: false, reason: "started" };
           if (!data.guest) {
@@ -2199,6 +2205,7 @@
     // Reto asincrónico: el retador crea el duelo con el rival ya asignado (sin código) y el rival juega cuando quiera.
     async function duelCreateChallenge(info, opponent, meta, specs) {
       if (!cloudReady || !currentUser || !firebaseDb) return { ok: false, reason: "offline" };
+      if (!isRegisteredStudentNow()) return { ok: false, reason: "pool" };
       try {
         const opponentUid = await studentUidFor(opponent.name, opponent.division);
         const code = "R" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
@@ -2455,6 +2462,7 @@
       teacherLogout: teacherLogoutCloud,
       getStudent: () => currentStudent,
       studentLogin: studentLoginCloud,
+      isStudentSignedIn: () => isRegisteredStudentNow(),
       outsiderRegister: outsiderRegisterCloud,
       outsiderLogin: outsiderLoginCloud,
       teacherOutsiderList: teacherOutsiderListCloud,
@@ -2900,6 +2908,11 @@
     }
 
     function applyGameAvailabilityToUI() {
+      // Los invitados (sin cuenta de alumno) no ven el modo duelo ni sus banners.
+      const hideDuels = !isRegisteredStudentUI();
+      document.getElementById("mode-card-duel")?.classList.toggle("hidden", hideDuels);
+      document.getElementById("duel-banner-1")?.classList.toggle("hidden", hideDuels || !document.getElementById("duel-banner-1")?.innerHTML.trim());
+      document.getElementById("duel-banner-2")?.classList.toggle("hidden", hideDuels || !document.getElementById("duel-banner-2")?.innerHTML.trim());
       AVAILABILITY_MODE_KEYS.forEach(key => {
         const available = isModeAvailable(key);
         const card = document.getElementById("mode-card-" + key);
@@ -3258,6 +3271,10 @@
       }
     }
 
+    function isRegisteredStudentUI() {
+      const c = window.__cloudBridge;
+      return Boolean(c && typeof c.isStudentSignedIn === "function" && c.isStudentSignedIn());
+    }
     const OUTSIDER_REASON_TEXT = {
       name: "Escribí tu nombre (mínimo 2 letras).",
       email: "Revisá el email.",
@@ -3463,6 +3480,7 @@
     const DUEL_STALE_MS = 25000;
 
     function chooseDuel() {
+      if (!isRegisteredStudentUI()) return;
       state.roomIntent = false;
       if (dailyLimitReached("duel")) {
         const m = document.getElementById("availability-mode-msg");
@@ -3515,6 +3533,10 @@
       const sel = document.getElementById("duel-opponent");
       if (!sel) return;
       const me = getStudentSession();
+      if (!isRegisteredStudentUI()) {
+        sel.innerHTML = '<option value="">Los invitados no pueden retar a alumnos registrados</option>';
+        return;
+      }
       const rosters = getRosters();
       const divisions = DIVISIONS_BY_YEAR[state.selectedYear] || [];
       const meTokens = me ? idTokens(me.name) : "";
@@ -3567,6 +3589,7 @@
         return;
       }
       if (dailyLimitReached("duel")) { fail("Llegaste al límite de " + DAILY_LIMITS.duel + " duelos por día. ¡Volvé mañana!"); return; }
+      if (!isRegisteredStudentUI()) { fail("Los invitados no pueden retar a alumnos registrados."); return; }
       const picked = document.getElementById("duel-opponent")?.value || "";
       if (!picked) { fail("Elegí a quién querés retar."); return; }
       const sep = picked.indexOf("|");
@@ -3659,6 +3682,11 @@
     function renderDuelBanners() {
       const b1 = document.getElementById("duel-banner-1");
       const b2 = document.getElementById("duel-banner-2");
+      if (!isRegisteredStudentUI()) {
+        if (b1) { b1.innerHTML = ""; b1.classList.add("hidden"); }
+        if (b2) { b2.innerHTML = ""; b2.classList.add("hidden"); }
+        return;
+      }
       const logged = Boolean(getStudentSession());
       const received = logged ? receivedPendingDuels() : [];
       const results = logged ? unseenDuelResults() : [];
