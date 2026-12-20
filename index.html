@@ -2419,6 +2419,7 @@
       studentLogout: studentLogoutCloud,
       teacherImportStudents: students => teacherStudentsCall("teacherImportStudents", { students }),
       teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
+      teacherMemotestReset: payload => teacherStudentsCall("teacherMemotestReset", { ...payload, appId: getResolvedAppId() }),
       teacherGetStudentKey: uid => teacherStudentsCall("teacherGetStudentKey", { uid }),
       teacherResetStudent: uid => teacherStudentsCall("teacherResetStudent", { uid }),
       teacherLogoutStudent: uid => teacherStudentsCall("teacherLogoutStudent", { uid }),
@@ -8681,8 +8682,9 @@
     async function teacherMemotestReset(medalKey, name) {
       if (!confirm(`¿Reiniciar el desafío de hoy de ${name}? Se le quita el resultado de hoy y su XP, y puede volver a jugarlo.`)) return;
       try {
-        const fn = httpsCallable(getFunctions(firebaseApp, "us-central1"), "teacherMemotestReset");
-        const res = await fn({ appId: getResolvedAppId(), medalKey });
+        const cloud = window.__cloudBridge;
+        if (!cloud || typeof cloud.teacherMemotestReset !== "function") throw new Error("sin conexión con el servidor");
+        const res = { data: await cloud.teacherMemotestReset({ medalKey }) };
         if (res.data && res.data.reset) alert("Desafío reiniciado: " + name);
         else alert("No había un desafío de hoy para reiniciar.");
       } catch (e) {
