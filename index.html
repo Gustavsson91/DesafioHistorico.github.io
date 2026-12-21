@@ -182,12 +182,6 @@
       width: 100%; height: 100%;
       object-fit: cover; object-position: center; pointer-events: none;
     }
-    /* Tapa la leyenda pequeña que trae la ilustración en la parte de abajo */
-    #splash::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10%;
-      background: linear-gradient(to top, #0b1433 55%, rgba(11, 20, 51, 0));
-      pointer-events: none;
-    }
     /* Escritorio: la portada completa y centrada, con fondo oscuro a los costados */
     @media (min-width: 640px) {
       #splash { background: radial-gradient(ellipse at center, #1b2a5c 0%, #0b1433 70%); }
@@ -195,7 +189,6 @@
         left: 50%; right: auto; width: auto; height: 100%; max-width: none;
         transform: translateX(-50%); object-fit: contain;
       }
-      #splash::after { left: 50%; right: auto; width: min(100%, 56.25vh); transform: translateX(-50%); }
     }
     /* Escritorio con pantalla horizontal: portada horizontal a pantalla completa (sin la leyenda ni el botón dibujados) */
     #splash img.splash-pc { display: none; }
