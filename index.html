@@ -1251,6 +1251,7 @@
               <h3 class="font-display text-base font-bold text-stone-900">2 · Estado de las cuentas</h3>
               <div class="flex items-center gap-2">
                 <select id="students-division-filter" onchange="renderStudentsList()" class="px-2.5 py-1.5 rounded-lg border border-[#b69c77] bg-white text-xs"></select>
+                <button type="button" onclick="toggleAllStudentRows()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">▾ Desplegar / plegar todos</button>
                 <button type="button" onclick="loadStudentsList()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">↻ Actualizar</button>
               </div>
             </div>
@@ -1835,6 +1836,18 @@
       return callTeacherFunction("teacherChangePassword", { currentPassword, newPassword });
     }
 
+    // Al recargar la página (o deslizar para actualizar) la sesión docente del servidor sigue vigente en el usuario: se lee el claim y se avisa a la app.
+    async function syncTeacherClaim(user) {
+      try {
+        const r = await user.getIdTokenResult(true);
+        const until = Number(r.claims.teacherUntil) || 0;
+        const ok = r.claims.teacher === true && until > Date.now();
+        window.dispatchEvent(new CustomEvent("cloud:teacher-claim", { detail: { ok, until } }));
+      } catch (e) {
+        console.warn("No se pudo leer la sesión docente:", e);
+      }
+    }
+
     async function teacherLogoutCloud() {
       stopAttemptsWatch();
       stopMedalsWatch();
@@ -1936,6 +1949,7 @@
           const code = String((e && e.code) || "");
           if (code === "auth/network-request-failed") return { ok: false, reason: "offline" };
           if (code === "auth/too-many-requests") return { ok: false, reason: "locked" };
+          if (code === "auth/user-disabled") return { ok: false, reason: "blocked" };
           return { ok: false, reason: "invalid" };
         }
       }
@@ -1950,6 +1964,8 @@
     }
     async function teacherOutsiderListCloud() { return callTeacherFunction("teacherOutsiderList", {}); }
     async function teacherOutsiderResetCloud(uid) { return callTeacherFunction("teacherOutsiderReset", { uid }); }
+    async function teacherOutsiderBlockCloud(uid, blocked) { return callTeacherFunction("teacherOutsiderBlock", { uid, blocked: blocked === true }); }
+    async function teacherOutsiderDeleteCloud(uid) { return callTeacherFunction("teacherOutsiderDelete", { uid }); }
 
     async function studentLogoutCloud() {
       if (!firebaseAuth) return;
@@ -2473,6 +2489,8 @@
       outsiderLogin: outsiderLoginCloud,
       teacherOutsiderList: teacherOutsiderListCloud,
       teacherOutsiderReset: teacherOutsiderResetCloud,
+      teacherOutsiderBlock: teacherOutsiderBlockCloud,
+      teacherOutsiderDelete: teacherOutsiderDeleteCloud,
       studentLogout: studentLogoutCloud,
       teacherImportStudents: students => teacherStudentsCall("teacherImportStudents", { students }),
       teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
@@ -2543,6 +2561,7 @@
             cloudReady = true;
             updateSyncStatusBadge("connected", "En línea · sincronizado", "Sincronización compartida activa.");
             attachFirestoreListeners(user.uid);
+            syncTeacherClaim(user);
           } else {
             cloudReady = false;
           }
@@ -3291,6 +3310,7 @@
       ambiguous: "Hay más de una cuenta con ese nombre. Ingresá con tu email.",
       offline: "Sin conexión. Probá de nuevo en un momento.",
       locked: "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
+      blocked: "Esta cuenta está bloqueada. Consultá con el docente.",
       invalid: "Email o contraseña incorrectos."
     };
     function outsiderSetMsg(text, ok) {
@@ -3346,6 +3366,9 @@
     }
 
     window.__outsiderNames = {};
+    let outsidersCache = [];
+    let outsiderRowOpen = {}; // uid -> true si la fila está desplegada
+
     async function loadTeacherOutsiders() {
       const wrap = document.getElementById("teacher-outsiders-list");
       const cloud = window.__cloudBridge;
@@ -3354,16 +3377,79 @@
       wrap.textContent = "Cargando…";
       try {
         const res = await cloud.teacherOutsiderList();
-        const list = (res && res.accounts) || [];
-        if (!list.length) { wrap.textContent = "Todavía no hay invitados con cuenta."; return; }
+        outsidersCache = (res && res.accounts) || [];
         window.__outsiderNames = {};
-        wrap.innerHTML = list.map(a => {
-          window.__outsiderNames[a.uid] = a.name;
-          return '<div class="flex items-center justify-between gap-2 py-2 border-b border-stone-200"><span><b>' + escapeHtml(a.name) + '</b> · ' + escapeHtml(a.track) + '<br><span class="text-[11px] text-stone-500">' + escapeHtml(a.email) + '</span></span>' +
-            '<button type="button" onclick="resetOutsiderKey(\'' + a.uid + '\')" class="px-2 py-1 rounded-lg text-[11px] font-bold border border-stone-400 bg-white cursor-pointer">Nueva clave</button></div>';
-        }).join("");
+        outsidersCache.forEach(a => { window.__outsiderNames[a.uid] = a.name; });
+        renderOutsidersList();
       } catch (e) { wrap.textContent = "No se pudo cargar la lista."; }
     }
+
+    function renderOutsidersList() {
+      const wrap = document.getElementById("teacher-outsiders-list");
+      if (!wrap) return;
+      if (!outsidersCache.length) { wrap.textContent = "Todavía no hay invitados con cuenta."; return; }
+      const rows = outsidersCache.slice().sort((a, b) => String(a.track).localeCompare(String(b.track), "es") || String(a.name).localeCompare(String(b.name), "es"));
+      const toggleAll = '<div class="flex justify-end pb-2"><button type="button" onclick="toggleAllOutsiderRows()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">▾ Desplegar / plegar todos</button></div>';
+      wrap.innerHTML = toggleAll + rows.map(a => {
+        const open = outsiderRowOpen[a.uid] === true;
+        const when = a.createdAt ? "Primer ingreso: " + new Date(a.createdAt).toLocaleDateString("es-AR") : "Primer ingreso: fecha no registrada";
+        return '<div class="rounded-lg bg-stone-50 border border-stone-200 mb-1.5">' +
+          '<button type="button" onclick="toggleOutsiderRow(\'' + a.uid + '\')" aria-expanded="' + open + '" class="w-full flex items-center gap-2 p-2 text-left cursor-pointer">' +
+            '<span class="flex-1 min-w-0 text-xs text-stone-900"><b>' + escapeHtml(a.name) + '</b> <span class="text-stone-600">· ' + escapeHtml(a.track) + '</span></span>' +
+            (a.blocked
+              ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-900 border border-red-300 text-[11px] font-bold whitespace-nowrap">Bloqueado</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold whitespace-nowrap">Con cuenta</span>') +
+            '<span class="text-stone-500 text-xs" aria-hidden="true">' + (open ? "▴" : "▾") + '</span>' +
+          '</button>' +
+          (open ? '<div class="px-2 pb-2 pt-2 flex flex-wrap items-center gap-2 border-t border-stone-200">' +
+            '<span class="w-full text-[11px] text-stone-600">' + when + '</span>' +
+            '<span class="w-full text-[11px] text-stone-500 break-all">' + escapeHtml(a.email) + '</span>' +
+            '<button type="button" onclick="resetOutsiderKey(\'' + a.uid + '\')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Nueva clave</button>' +
+            '<button type="button" onclick="toggleOutsiderBlock(\'' + a.uid + '\', ' + (!a.blocked) + ')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">' + (a.blocked ? "🔓 Desbloquear" : "🔒 Bloquear") + '</button>' +
+            '<button type="button" onclick="deleteOutsider(\'' + a.uid + '\')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">🗑 Eliminar</button>' +
+          '</div>' : '') +
+        '</div>';
+      }).join("");
+    }
+
+    async function toggleOutsiderBlock(uid, blocked) {
+      const name = window.__outsiderNames[uid] || "este invitado";
+      const texto = blocked
+        ? "¿Bloquear a " + name + "? No va a poder ingresar hasta que lo desbloquees. Si está usando la app, se cierra su sesión."
+        : "¿Desbloquear a " + name + "? Podrá volver a ingresar con su clave.";
+      if (!window.confirm(texto)) return;
+      try {
+        const res = await window.__cloudBridge.teacherOutsiderBlock(uid, blocked);
+        if (!res || !res.ok) { window.alert("No se pudo cambiar el estado."); return; }
+        const a = outsidersCache.find(x => x.uid === uid);
+        if (a) a.blocked = blocked;
+        renderOutsidersList();
+      } catch (e) { window.alert("No se pudo cambiar el estado. Probá de nuevo."); }
+    }
+
+    async function deleteOutsider(uid) {
+      const name = window.__outsiderNames[uid] || "este invitado";
+      if (!window.confirm("¿Eliminar la cuenta de " + name + "? Se borra y no se puede deshacer. Sus puntajes y medallas quedan guardados.")) return;
+      try {
+        const res = await window.__cloudBridge.teacherOutsiderDelete(uid);
+        if (!res || !res.ok) { window.alert("No se pudo eliminar la cuenta."); return; }
+        outsidersCache = outsidersCache.filter(x => x.uid !== uid);
+        delete outsiderRowOpen[uid];
+        renderOutsidersList();
+      } catch (e) { window.alert("No se pudo eliminar la cuenta. Probá de nuevo."); }
+    }
+
+    function toggleOutsiderRow(uid) {
+      outsiderRowOpen[uid] = !outsiderRowOpen[uid];
+      renderOutsidersList();
+    }
+
+    function toggleAllOutsiderRows() {
+      const allOpen = outsidersCache.length > 0 && outsidersCache.every(a => outsiderRowOpen[a.uid]);
+      outsidersCache.forEach(a => { outsiderRowOpen[a.uid] = !allOpen; });
+      renderOutsidersList();
+    }
+
     async function resetOutsiderKey(uid) {
       const cloud = window.__cloudBridge;
       const name = window.__outsiderNames[uid] || "este invitado";
@@ -8178,6 +8264,13 @@
     }
 
     // ==================== ACCESO DOCENTE (VALIDADO EN EL SERVIDOR) ====================
+    window.addEventListener("cloud:teacher-claim", (ev) => {
+      const d = (ev && ev.detail) || {};
+      if (!d.ok || getStudentSession() || state.teacherUnlocked) return;
+      state.teacherUnlocked = true;
+      scheduleTeacherExpiry(d.until);
+    });
+
     function openTeacherModal(defaultTab = "live") {
       playSound("click");
       state.teacherActiveTab = defaultTab;
@@ -8601,6 +8694,27 @@
       }
     }
 
+    let studentRowOpen = {}; // uid -> true si la fila está desplegada
+
+    function visibleStudentRows() {
+      const select = document.getElementById("students-division-filter");
+      const filter = select ? select.value : "ALL";
+      return studentsCache.filter(s => filter === "ALL" || s.division === filter)
+        .sort((a, b) => a.division.localeCompare(b.division, "es") || a.name.localeCompare(b.name, "es"));
+    }
+
+    function toggleStudentRow(uid) {
+      studentRowOpen[uid] = !studentRowOpen[uid];
+      renderStudentsList();
+    }
+
+    function toggleAllStudentRows() {
+      const rows = visibleStudentRows();
+      const allOpen = rows.length > 0 && rows.every(r => studentRowOpen[r.uid]);
+      rows.forEach(r => { studentRowOpen[r.uid] = !allOpen; });
+      renderStudentsList();
+    }
+
     function renderStudentsList() {
       const list = document.getElementById("students-list");
       const select = document.getElementById("students-division-filter");
@@ -8611,27 +8725,36 @@
       select.innerHTML = '<option value="ALL">Todas las divisiones</option>' +
         divisions.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
       select.value = divisions.includes(prev) ? prev : "ALL";
-      const rows = studentsCache.filter(s => select.value === "ALL" || s.division === select.value)
-        .sort((a, b) => a.division.localeCompare(b.division, "es") || a.name.localeCompare(b.name, "es"));
+      const rows = visibleStudentRows();
       const active = rows.filter(r => r.claimed).length;
       summary.textContent = rows.length === 0
         ? "Todavía no cargaste ningún alumno."
-        : `${rows.length} alumnos · ${active} activados · ${rows.length - active} sin activar`;
+        : `${rows.length} alumnos · ${active} ya ingresaron por primera vez · ${rows.length - active} sin ingresar`;
       list.innerHTML = rows.map(r => {
         const shown = studentKeyShown[r.uid];
+        const open = studentRowOpen[r.uid] === true;
         const status = r.claimed
-          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold">Activado</span>'
-          : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 text-[11px] font-bold">Sin activar</span>';
-        const actions = r.claimed
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold whitespace-nowrap">Activado</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 border border-stone-300 text-[11px] font-bold whitespace-nowrap">Sin activar</span>';
+        const when = r.claimed
+          ? (r.claimedAt ? "Primer ingreso: " + new Date(r.claimedAt).toLocaleDateString("es-AR") : "Primer ingreso: fecha no registrada")
+          : "Todavía no ingresó por primera vez";
+        const actions = (r.claimed
           ? `<button type="button" onclick="showStudentKey('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">${shown ? "🙈 Ocultar" : "👁️ Ver clave"}</button>
-             <button type="button" onclick="logoutStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">⏏ Cerrar sesión</button>
-             <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar</button>`
-          : "";
-        return `<div class="flex flex-wrap items-center gap-2 p-2 rounded-lg bg-stone-50 border border-stone-200">
-          <div class="flex-1 min-w-[10rem] text-xs text-stone-900"><b>${escapeHtml(r.name)}</b> <span class="text-stone-600">· ${escapeHtml(r.division)}</span></div>
-          ${status}
-          ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
-          ${actions}
+             <button type="button" onclick="logoutStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">⏏ Cerrar sesión</button>`
+          : "") + `
+             <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar</button>`;
+        return `<div class="rounded-lg bg-stone-50 border border-stone-200">
+          <button type="button" onclick="toggleStudentRow('${r.uid}')" aria-expanded="${open}" class="w-full flex items-center gap-2 p-2 text-left cursor-pointer">
+            <span class="flex-1 min-w-0 text-xs text-stone-900"><b>${escapeHtml(r.name)}</b> <span class="text-stone-600">· ${escapeHtml(r.division)}</span></span>
+            ${status}
+            <span class="text-stone-500 text-xs" aria-hidden="true">${open ? "▴" : "▾"}</span>
+          </button>
+          ${open ? `<div class="px-2 pb-2 pt-2 flex flex-wrap items-center gap-2 border-t border-stone-200">
+            <span class="w-full text-[11px] text-stone-600">${when}</span>
+            ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
+            ${actions}
+          </div>` : ""}
         </div>`;
       }).join("");
     }
@@ -8660,7 +8783,8 @@
 
     async function resetStudentAccount(uid) {
       const s = studentsCache.find(x => x.uid === uid);
-      if (!s || !confirm(`¿Reiniciar la cuenta de ${s.name}? Va a perder la clave actual y tendrá que volver a ingresar con día y mes de nacimiento.`)) return;
+      const aviso = s && s.claimed ? "Va a perder la clave actual y " : "";
+      if (!s || !confirm(`¿Reiniciar la cuenta de ${s.name}? ${aviso}tendrá que volver a ingresar con día y mes de nacimiento.`)) return;
       try {
         const res = await window.__cloudBridge.teacherResetStudent(uid);
         if (res && res.ok) { delete studentKeyShown[uid]; loadStudentsList(); }
