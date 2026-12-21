@@ -1046,6 +1046,18 @@
     </div>
   </div>
 
+  <!-- VENTANA EMERGENTE: SUBIÓ DE NIVEL -->
+  <div id="levelup-popup" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-[70]">
+    <div class="card-archival rounded-2xl max-w-sm w-full p-6 text-center space-y-3 max-h-[90dvh] overflow-y-auto">
+      <div class="text-6xl leading-none">🎉</div>
+      <div id="levelup-sym" class="text-7xl leading-none"></div>
+      <div id="levelup-title" class="font-display text-2xl font-extrabold text-amber-900"></div>
+      <div id="levelup-text" class="text-sm font-bold text-stone-900"></div>
+      <div id="levelup-next" class="text-xs text-stone-700 leading-snug"></div>
+      <button type="button" onclick="closeLevelUpPopup()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">¡Seguí así!</button>
+    </div>
+  </div>
+
   <div id="image-lightbox" onclick="closeImageLightbox()" class="fixed inset-0 bg-black/85 hidden items-center justify-center p-3 z-[60] cursor-zoom-out">
     <img id="image-lightbox-img" alt="" class="max-w-full max-h-full object-contain rounded-lg" />
   </div>
@@ -3073,8 +3085,10 @@
     // Reparto de consignas: proporcional a lo que hay en el banco (≈ 50% elegir, 30% V/F, 10% ordenar, 10% completar),
     // con un máximo de 2 de "ordenar" y 2 de "completar" por partida.
     const MAX_PER_TYPE = { order: 2, fill: 2 };
-    function buildReviewQuestionSet(pool, requestedCount, selectedTypes) {
-      const types = selectedTypes && selectedTypes.length ? selectedTypes : ["vf", "mc", "order", "fill"];
+    function buildReviewQuestionSet(pool, requestedCount, selectedTypes, mode) {
+      // Contrarreloj no lleva preguntas de ordenar (los hechos se ordenan con mucho tiempo de lectura).
+      const modeTypes = mode === "blitz" ? ["vf", "mc", "fill"] : ["vf", "mc", "order", "fill"];
+      const types = selectedTypes && selectedTypes.length ? selectedTypes.filter(t => modeTypes.includes(t)) : modeTypes;
       const buckets = {};
       types.forEach(t => { buckets[t] = shuffleArray(pool.filter(q => q.type === t)); });
       const taken = {};
@@ -3093,11 +3107,11 @@
       return chosen;
     }
     // Para partidas normales, salas y duelos: mismo reparto; si el banco filtrado es chico, se completa con lo que haya.
-    function pickMixedQuestions(pool, count) {
-      const out = buildReviewQuestionSet(pool, count, null);
+    function pickMixedQuestions(pool, count, mode) {
+      const out = buildReviewQuestionSet(pool, count, null, mode);
       if (out.length < count) {
         const ids = new Set(out.map(q => q.id));
-        out.push(...shuffleArray(pool.filter(q => !ids.has(q.id))).slice(0, count - out.length));
+        out.push(...shuffleArray(pool.filter(q => !ids.has(q.id) && (mode !== "blitz" || q.type !== "order"))).slice(0, count - out.length));
       }
       return shuffleArray(out);
     }
@@ -6004,7 +6018,7 @@
 
       if (roomCfg) {
         state.selectedMode = MODE_META[roomCfg.mode] ? roomCfg.mode : "challenge";
-        state.questions = pickMixedQuestions(pool, Number(roomCfg.count) || 10);
+        state.questions = pickMixedQuestions(pool, Number(roomCfg.count) || 10, state.selectedMode);
       } else if (state.selectedMode === "review") {
         const requestedCount = Number(document.getElementById("review-question-count")?.value || 10);
         const selectedTypes = Array.from(document.querySelectorAll('[name="review-question-type"]:checked')).map(input => input.value);
@@ -6019,7 +6033,7 @@
         }
         state.questions = shuffleArray(selectedReviewQuestions);
       } else {
-        state.questions = pickMixedQuestions(pool, 10);
+        state.questions = pickMixedQuestions(pool, 10, state.selectedMode);
       }
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady()) {
@@ -6347,7 +6361,7 @@
         const result = await validateSecureCurrentAnswer({ words: selectedWords });
         state.validationPending = false;
         recordQuestionResponse(q, selectedWords.join(" · "), result.isCorrect, { selectedWords, scoreRatio: result.scoreRatio });
-        resolveAnswerOutcome(q, result.isCorrect, false, result);
+        resolveAnswerOutcome(q, result.isCorrect, Boolean(result.timedOut), result);
       } catch (error) {
         state.validationPending = false;
         state.answered = false;
@@ -6687,7 +6701,7 @@
           if (optionButton.dataset.justification === result.correctJustification) optionButton.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
           else if (optionButton === btn && !result.isCorrect) optionButton.classList.add("bg-red-100", "border-red-600", "text-red-950");
         });
-        const gainedPts = resolveAnswerOutcome(q, result.isCorrect, false, result);
+        const gainedPts = resolveAnswerOutcome(q, result.isCorrect, Boolean(result.timedOut), result);
         document.querySelectorAll("#options-container .option-btn").forEach(vfButton => {
           if (vfButton.dataset.option === state.vfChosenAnswer && vfButton.dataset.option === result.correctAnswer) tagAnswerButton(vfButton, "win", gainedPts);
         });
@@ -6720,7 +6734,7 @@
           if (button.dataset.option === result.correctOption) button.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
           else if (button === btn && !result.isCorrect) button.classList.add("bg-red-100", "border-red-600", "text-red-950");
         });
-        const gainedPts = resolveAnswerOutcome(q, result.isCorrect, false, result);
+        const gainedPts = resolveAnswerOutcome(q, result.isCorrect, Boolean(result.timedOut), result);
         document.querySelectorAll(".option-btn").forEach(button => {
           if (button === btn && result.isCorrect) tagAnswerButton(button, "win", gainedPts);
           else if (button === btn) tagAnswerButton(button, "lose");
@@ -6753,7 +6767,7 @@
           row.classList.remove("bg-white");
           row.classList.add(right ? "bg-emerald-100" : "bg-red-100", right ? "border-emerald-600" : "border-red-600");
         });
-        resolveAnswerOutcome(q, result.isCorrect, false, result);
+        resolveAnswerOutcome(q, result.isCorrect, Boolean(result.timedOut), result);
       } catch (error) {
         state.validationPending = false;
         state.answered = false;
@@ -7379,11 +7393,13 @@
       state.xpNote = "";
       if (!name || !prog || !prog.profile) return [];
       const store = loadMedalStore();
+      const prevLevel = levelInfo(profileXpRounded(getMedalProfile(store, name))).level;
       store.players[name] = JSON.parse(JSON.stringify(prog.profile));
       getMedalProfile(store, name);
       store.last = name;
       saveMedalStore(store);
       state.xpNote = prog.xpNote || "";
+      queueLevelUpIfNeeded(prevLevel, getMedalProfile(store, name), name);
       return medalsFromIds(prog.gained);
     }
 
@@ -7392,6 +7408,7 @@
       const name = medalPlayerName();
       if (!name || outcome === "tie") return [];
       const before = new Set(Object.keys(getMedalProfile(loadMedalStore(), name).earned));
+      const prevLevel = levelInfo(profileXpRounded(getMedalProfile(loadMedalStore(), name))).level;
       for (let attempt = 0; attempt < 4; attempt++) {
         await pullMedalProfile(name);
         const st = getMedalProfile(loadMedalStore(), name).stats;
@@ -7399,6 +7416,7 @@
         await new Promise(resolve => setTimeout(resolve, 2000));
       }
       const after = getMedalProfile(loadMedalStore(), name);
+      queueLevelUpIfNeeded(prevLevel, after, name);
       return medalsFromIds(Object.keys(after.earned).filter(id => !before.has(id)));
     }
 
@@ -7410,6 +7428,7 @@
       if (!append) list.innerHTML = "";
       if (!medals || medals.length === 0) {
         if (!append) box.classList.add("hidden");
+        flushLevelUp();
         return;
       }
       list.insertAdjacentHTML("beforeend", medals.map(m => `
@@ -7446,6 +7465,46 @@
       playSound("click");
       const popup = document.getElementById("medal-popup");
       if (popup) { popup.classList.add("hidden"); popup.classList.remove("flex"); }
+      flushLevelUp();
+    }
+
+    // ===== Subida de nivel: pop-up de felicitación =====
+    function firstNameOf(name) {
+      const txt = String(name || "").trim();
+      if (txt.includes(",")) return txt.split(",")[1].trim().split(/\s+/)[0] || txt;
+      return txt.split(/\s+/)[0] || txt;
+    }
+
+    function queueLevelUpIfNeeded(prevLevel, profile, name) {
+      if (!profile) return;
+      const info = levelInfo(profileXpRounded(profile));
+      if (info.level > prevLevel) state.pendingLevelUp = { info, first: firstNameOf(name) };
+    }
+
+    function flushLevelUp() {
+      const data = state.pendingLevelUp;
+      if (!data) return;
+      const medalPopup = document.getElementById("medal-popup");
+      if (medalPopup && !medalPopup.classList.contains("hidden")) return;
+      const pop = document.getElementById("levelup-popup");
+      if (!pop) return;
+      state.pendingLevelUp = null;
+      const info = data.info;
+      document.getElementById("levelup-sym").textContent = info.sym;
+      document.getElementById("levelup-title").textContent = "¡Subiste de nivel, " + data.first + "!";
+      document.getElementById("levelup-text").textContent = "Ahora sos nivel " + info.level + ": " + info.title + ".";
+      document.getElementById("levelup-next").textContent = info.next
+        ? "Te faltan " + info.toNext + " XP para llegar a " + info.nextTitle + "."
+        : "¡Llegaste al nivel más alto!";
+      pop.classList.remove("hidden");
+      pop.classList.add("flex");
+      playSound("lifeline");
+    }
+
+    function closeLevelUpPopup() {
+      playSound("click");
+      const pop = document.getElementById("levelup-popup");
+      if (pop) { pop.classList.add("hidden"); pop.classList.remove("flex"); }
     }
 
 
