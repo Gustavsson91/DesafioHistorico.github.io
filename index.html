@@ -492,7 +492,7 @@
       <div id="push-bar" class="max-w-2xl mx-auto mt-3 hidden"></div>
 
       <!-- Panel desplegable Outsider -->
-      <div id="outsider-panel" onclick="handleBackdropClose(event, toggleOutsiderForm)" class="fixed inset-0 bg-black/50 hidden justify-center p-3 sm:p-4 z-50 overflow-y-auto">
+      <div id="outsider-panel" class="fixed inset-0 bg-black/50 hidden justify-center p-3 sm:p-4 z-50 overflow-y-auto">
        <div class="card-archival rounded-2xl p-5 sm:p-6 max-w-lg w-full space-y-4 m-auto">
         <div class="flex items-center justify-between">
           <h3 class="font-display text-base font-bold text-stone-900">Acceso para invitados</h3>
@@ -1959,6 +1959,10 @@
         await signInWithCustomToken(firebaseAuth, res.token);
         return { ok: true };
       } catch (e) {
+        const code = String((e && e.code) || "");
+        if (code === "functions/not-found") return { ok: false, reason: "notdeployed" };
+        if (code === "functions/unavailable" || code === "functions/deadline-exceeded") return { ok: false, reason: "offline" };
+        console.error("Error en el ingreso por nombre:", e);
         return { ok: false, reason: "offline" };
       }
     }
@@ -3311,6 +3315,7 @@
       offline: "Sin conexión. Probá de nuevo en un momento.",
       locked: "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
       blocked: "Esta cuenta está bloqueada. Consultá con el docente.",
+      notdeployed: "El ingreso con nombre todavía no está activo. Ingresá con tu email.",
       invalid: "Email o contraseña incorrectos."
     };
     function outsiderSetMsg(text, ok) {
