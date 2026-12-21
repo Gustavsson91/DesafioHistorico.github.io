@@ -316,8 +316,8 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-theme" type="button" onclick="toggleTheme()" class="hit-44" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🌙</button>
-        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44" aria-label="Activar o silenciar el sonido" title="Sonido" class="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🔊</button>
+        <button id="btn-theme" type="button" onclick="toggleTheme()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">🌙</button>
+        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Activar o silenciar el sonido" title="Sonido">🔊</button>
         <button id="btn-top-teacher" type="button" onclick="openTeacherModal('live')" class="hit-44 flex items-center justify-center cursor-pointer" aria-label="Acceso docente" title="Acceso docente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="4.2" rx="0.9" /><path d="M10.9 0.8 V0 a1.1 1.1 0 0 1 2.2 0 V0.8" /><polygon points="12 8.5 21.5 12.5 12 16.5 2.5 12.5" /><path d="M7 14.2 V17.2 c0 1.3 2.2 2.4 5 2.4 s5 -1.1 5 -2.4 V14.2" /><path d="M21.5 12.5 V17" /></svg></button>
       </div>
     </div>
@@ -1240,7 +1240,6 @@
           <div class="flex flex-wrap justify-between items-center gap-2">
             <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (se publican a todos los dispositivos)</span>
             <button type="button" onclick="publishRostersNow()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">☁️ Publicar a todos</button>
-            <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
           </div>
           <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-white border border-stone-200">
             <select id="roster-add-division" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
@@ -2926,98 +2925,7 @@
       if (state.teacherUnlocked && state.teacherActiveTab === "settings") renderAvailabilityEditor();
     };
 
-    const DEFAULT_ROSTERS = {
-      "3° Humanidades": [
-        "AGUILERA GARBIN, JULIA",
-        "ARAYA CODEMO, Paulina",
-        "AVILA PASTRAN, Fabrizio Naim",
-        "BENAVIDES CUSILLAN, Emma Sofía",
-        "BERTI BOSIO, GONZALO",
-        "BESSEGA MOYA, Federico",
-        "CAMARGO DIAZ, Máximo Leonel",
-        "CELIS GIUNTA, Martín Sebastian",
-        "CIARDULLO SCHIAVONE, Santino",
-        "CISTERNA, AMPARO AILIN",
-        "CORDI FURLANO, Tiziano",
-        "CUELLO FIGUEROA, CANDELARIA",
-        "D'AMBROSIO, Valentino Nicolás",
-        "DELRE, Francesca",
-        "DIAZ HEREDIA, PIA NICOLE",
-        "DIAZ REDITAL, Victoria",
-        "DIAZ ROMANO, EMILIANO JOAQUIN",
-        "ECHENIQUE, Lautaro Uriel",
-        "FAJNER PORTELL, Pilar Micaela",
-        "FERREIRA ROLDAN, Máximo David",
-        "FLORES TAPIA, MARÍA LUZ",
-        "GONZÁLEZ, AGUSTÍN GABRIEL",
-        "GUTIERREZ AYALA, JULIETA MARTINA",
-        "MARIÑO, Bernardo",
-        "MARTINEZ ONTIVEROS, A. Victor",
-        "MOLINA RUSSO, MATÍAS VALENTÍN",
-        "MORENO DI SANTO, Lucía Alma",
-        "QUIROGA PITARO, Gabriel Benjamín",
-        "RETA RUSCELLI, Adriel Valentino",
-        "REZ MASUD, MATEO",
-        "RODRIGUEZ SPADARO, Joaquín Uriel",
-        "RUIZ MALDONADO, Gael",
-        "TEJADA QUIROGA, Ignacio Nicolás",
-        "VAZQUEZ ALVARADO, Rocio Melina",
-        "VELARDE MARTINEZ, ELUANA ANTONELLA",
-        "VICINO, Emiliano Valentín"
-      ],
-      "3° Informática": [
-        "ALTAMIRANDA, Thiago Lionel", "ANDRADA FLORES, Dylan Ciro Matías", "BARROSO AMARU, RAMIRO FABIÁN",
-        "BARRUETO HERRERA, SANTIAGO GIULIANNO", "BEJAR NAVEDA, BENJAMIN JOSUE", "BOLIONE CICCOLELLA, Michael Leonel",
-        "CABRAL JOFRE, Felipe Emanuel", "CHICALA TORRES, Ian Francisco", "CLEMENTI CAMPANELLO, Juan Bernardo",
-        "DE LUCIA ARNEDO, URBANO", "ESPINOSA PAVEZ, Santiago", "FLORES MARIN, Julián Bautista",
-        "FUNES BAZAN, Emiliano", "GERBAUDO OBREDOR, Stefano Donato", "GONZALEZ, Jeremías Nahuel",
-        "HERNANDEZ, JUAN IGNACIO", "LINALE, Rafaela Trinidad", "LLAVE MOGRO, Matías",
-        "LODI, Juan Ignacio", "MARCANO CABRERA, CRISTIAN EDUARDO", "MOLINA LO PRESTI, Santiago",
-        "MORALES GRISPO, Benicio", "MORICHETTI, LAUTARO", "OCCHIPINTI CEBALLOS, Lautaro Roman",
-        "OZAN, Valentino", "PAEZ HIDALGO, MORENA ANAHÍ", "PEÑA AZEGLIO, LUCIA DANIELA",
-        "POGGI, JOAQUIN CARLOS", "RILLI CABRERO, Bruno David", "SANCHEZ, Joaquín Ivan",
-        "SCHMITT COZZI, Ivan", "SCUTERI DELAUDE, LUCIANO EMANUEL", "SUAREZ, Ignacio",
-        "TELLO, OMAR DAVID", "TUDELA, FRANCO JOAQUÍN", "VEGA VILLAGRA, ROCÍO AILÉN"
-      ],
-      "4° Humanidades": [
-        "AGRAMONTT, GONZALO JEREMIAS", "ALEGRE MATEU, SANTIAGO", "Anci Capel, Facundo",
-        "BERTI BOSIO, MARIANO", "BODAR, FACUNDO TIZIANO", "CECCONATO MUÑOZ, TIZIANO",
-        "CRUZ, RENZO MAXIMILIANO", "FEMENÍA SEMIZ, MANUEL", "GALLARDO, LARA",
-        "GALLARDO, LUISIANA", "GOMEZ BIBILONI, OLIVIA MERCEDES", "GOMEZ, AARÓN LIONEL MAURICIO",
-        "GUILHOU ANIS, PAULINA ANTONELLA", "JACOBO, Angelina", "JIMENEZ BEJARANO, CAMILA",
-        "LEZCANO, NAHIARA NATALIA", "MARCO DEL PONT, MATIAS EZEQUIEL", "MERCADO, MARTINA",
-        "MEZZABOTTA RAMIREZ, JUAN MANUEL", "NUÑEZ BENITES, ADRIANA ALESSANDRA", "PACO LOPEZ, IVONNE MORELIA",
-        "PANTAS SANTANDER, ANA MILAGROS", "PERALTA GODOY, VALENTINA SOL", "PEREZ, VALENTINA",
-        "ROVER, MICAELA", "SAAVEDRA RODRIGUEZ, SANTINO", "VILLAGRA, MORA", "ZAPATA, KAREN NAOMI"
-      ],
-      "4° Economía": [
-        "ANGULO PIÑERO, CLAUDIA SOPHIA", "ARREGUI ARAYA, ENZO VALENTIN", "BARCELO LOMBARDO, TIAGO BENJAMIN",
-        "BARRIONUEVO GONZALEZ, UMA SOFIA", "BRESSANO GOMEZ, SANTIAGO ISMAEL", "CEBALLOS ROJO, JEREMÍAS ARIEL",
-        "CHARRA GUTIERREZ, EZEQUIEL", "GARBARINO LABANTI, SANTINA", "GIMENEZ, MATIAS GABRIEL",
-        "GOMEZ BIBILONI, PEDRO MARTIN", "GONZALEZ, CARLOS ANDRÉS", "GONZALEZ SUAREZ, DANA PILAR",
-        "HOULNÉ, CLARA", "KORDICH ALMONACID, JOSEFINA", "LIGORRIA NOGUEROL, JOAQUIN GAEL",
-        "LOPEZ VERDI, MATEO NICOLAS", "MARTINEZ GAUNA, IGNACIO GABRIEL ALEJANDRO", "OCA RODRIGUEZ, LAUTARO NICOLÁS",
-        "PARMA, MATEO", "PEDERNERA, THIAGO VALENTINO", "PEREYRA MARTINEZ, Catalina",
-        "PERRONI, LUCIANO FRANCISCO", "PIOTTANTE GRAU, LISANDRO", "QUIROGA ALVAREZ, JUAN SEBASTIAN",
-        "RUBIO, AUGUSTO VALENTIN", "SANCHEZ, MATIAS LEANDRO", "SPERA BARBAGALLO, FRANCISCO NICOLÁS",
-        "STANCAMPIANO CALA LESINA, LEONARDO ROMAN", "TARATETA AYBAR, PABLO SANTINO", "VALENCIA PARRA, JUAN JOSÉ",
-        "ZANELLA COLA, GIANELLA LUCÍA"
-      ],
-      "4° Informática": [
-        "ALFARO MENDOZA, JUAN LUIS", "BRUNO, LIONEL ALEXIS", "CÁCERES, ANA SOFÍA",
-        "CISNEROS MORON, IGNACIO AGUSTIN", "CROCE, JUAN MANUEL", "D'AMICO AGUILAR, TADEO RICARDO",
-        "DENIS QUIROGA, THIAGO NICOLAS", "FOLLIS BURGOS, TADEO ANDRES", "GARCIA GARAVANO, JOAQUIN",
-        "GATTA, MARTÍN FEDERICO", "GOMEZ, Magali", "GONZALEZ OLMO, LISANDRO",
-        "IBAÑEZ HUARAYO, JERONIMO FRANCO", "LAMPARTA, MAITENA DANIELA", "LIRA NUDO, LAUTARO MARTIN",
-        "LORENZO VIDAL, NAHUEL FACUNDO", "MARTINEZ GONZALEZ, MATIAS EDUARDO", "MAZZITELLI PAPAGNI, TOMAS ESTEBAN",
-        "MORENO, JOAQUÍN NICOLÁS", "PACO BEJARANO, NICOL JULIETA", "RIOS, TIZIANO DANIEL BENJAMÍN",
-        "RIVERA, MAXIMO PEDRO", "RODRIGUEZ, RAÚL AGUSTÍN", "RUIZ FIGEROA, JOAQUÍN GONZALO",
-        "RUIZ, VALENTINO", "SOLTI PELLEGRINUZZI, BENICIO", "SOSA MORENO, IGNACIO",
-        "SOSA, CARLOS BAUTISTA", "SUAREZ MUÑOZ, FRANCO EXEQUIEL", "VALDEZ ZAHZU, AXEL DYLAN",
-        "VALDEZ, AXEL THIAGO", "VILLA GONZALEZ, RAMIRO FRANCISCO", "VILLARRUEL QUIROGA, AGUSTIN EZEQUIEL",
-        "VITAL FRIAS, GIULIANNO"
-      ]
-    };
+    const DEFAULT_ROSTERS = { "3° Humanidades": [], "3° Informática": [], "4° Humanidades": [], "4° Economía": [], "4° Informática": [] };
 
     // Banco de preguntas: se carga desde questions.json en segundo plano (no frena la portada).
     let QUESTION_BANK = [];
@@ -3140,6 +3048,8 @@
         saveRosters(parsed, true);
         if (typeof renderRosterEditor === "function" && document.getElementById("roster-list-wrap")) renderRosterEditor();
         if (typeof populateDivisionFilter === "function") populateDivisionFilter();
+        // Si la ventana de ingreso está abierta, la lista se completa al llegar la nómina.
+        if (typeof fillLoginNames === "function" && document.getElementById("lm-name")) fillLoginNames();
       } catch (e) {}
     };
 
@@ -3569,7 +3479,6 @@
     }
 
     // ==================== MODO DUELO 1 VS 1 ====================
-    const DUEL_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const DUEL_QUESTION_COUNT = 10;
     const DUEL_STALE_MS = 25000;
 
@@ -4356,9 +4265,11 @@
       const sel = document.getElementById("lm-name");
       if (!sel) return;
       const names = (getRosters()[div] || []).slice().sort((a, b) => a.localeCompare(b, "es"));
+      const previous = sel.value;
       sel.innerHTML = div
         ? `<option value="">-- Elegí tu nombre (${names.length}) --</option>` + names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("")
         : '<option value="">-- Primero elegí tu división --</option>';
+      if (previous && names.includes(previous)) sel.value = previous;
       sel.disabled = !div;
     }
 
@@ -6543,7 +6454,6 @@
       window.addEventListener("pointercancel", onEnd);
     }
 
-    let selectedOrderRow = null;
 
 
 
@@ -9039,34 +8949,6 @@
       } catch (e) { exportMsg("Error al armar el Excel: " + (e && e.message || e), true); }
     }
 
-    function renderTeacherBenefits() {
-      const list = document.getElementById("teacher-benefits-list");
-      const select = document.getElementById("teacher-benefits-division");
-      const summary = document.getElementById("teacher-benefits-summary");
-      if (!list || !select || !summary) return;
-      const all = teacherBenefitRows();
-      const divisions = Array.from(new Set(all.map(r => r.division))).sort((a, b) => a.localeCompare(b, "es"));
-      const previous = select.value || "ALL";
-      select.innerHTML = '<option value="ALL">Todas las divisiones</option>' + divisions.map(d => `<option value="${escapeHtml(d)}" ${d === previous ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
-      const chosen = divisions.includes(previous) ? previous : "ALL";
-      select.value = chosen;
-      const rows = all.filter(r => chosen === "ALL" || r.division === chosen).sort((a, b) => b.level - a.level || a.name.localeCompare(b.name, "es"));
-      summary.textContent = rows.length === 0 ? "Todavía ningún alumno llegó al nivel " + BENEFIT_MIN_LEVEL + "." : rows.length + (rows.length === 1 ? " alumno" : " alumnos") + " con beneficios disponibles";
-      list.innerHTML = rows.map(r => {
-        const info = levelInfo(r.xp);
-        const items = BENEFITS.filter(b => r.level >= b.level || r.used[b.level]).map(b => {
-          const u = r.used[b.level];
-          const chosenMate = (u && u.companion) || r.companion[b.level] || "";
-          const friend = b.friend ? `<div class="text-[11px] text-stone-700">Compañero (${b.friend}): <b>${escapeHtml(chosenMate || "sin elegir")}</b></div>` : "";
-          const action = u
-            ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[11px] font-bold cursor-pointer">Deshacer</button>`
-            : `<button type="button" onclick="teacherMarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">Marcar como usado</button>`;
-          return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}${b.friend ? ` <span class="text-stone-600">· 👥 Compañero: ${escapeHtml(b.friend)}</span>` : ""}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
-        }).join("");
-        const suspicious = false;
-        return `<div class="p-3 rounded-xl bg-white border border-stone-200"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0"><div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(r.name)}</div><div class="text-[11px] text-stone-600">${escapeHtml(r.division)}</div></div><div class="text-right text-[11px]"><div class="font-extrabold" style="color:${info.ring}">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)} · ${r.xp} XP</div><div class="${suspicious ? "text-red-700 font-bold" : "text-stone-600"}">Partidas declaradas: ${r.games} · verificadas: ${r.verified}${suspicious ? " ⚠️" : ""}</div></div></div>${items}</div>`;
-      }).join("");
-    }
 
     function benefitExamKey(text) {
       return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -9144,43 +9026,6 @@
       } catch (e) {
         alert("No se pudo reiniciar: " + ((e && e.message) || "error"));
       }
-    }
-    function renderTeacherMedals() {
-      const list = document.getElementById("teacher-medals-list");
-      const select = document.getElementById("teacher-medals-division");
-      const summary = document.getElementById("teacher-medals-summary");
-      if (!list || !select || !summary) return;
-      const cloud = window.__cloudBridge;
-      const all = (cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [])
-        .filter(row => row && row.earned && Object.keys(row.earned).length > 0);
-      const divisions = Array.from(new Set(all.map(row => row.division || "Sin división"))).sort((a, b) => a.localeCompare(b, "es"));
-      const previous = select.value || "ALL";
-      select.innerHTML = '<option value="ALL">Todas las divisiones</option>' +
-        divisions.map(d => `<option value="${escapeHtml(d)}" ${d === previous ? "selected" : ""}>${escapeHtml(d)}</option>`).join("");
-      const chosen = divisions.includes(previous) ? previous : "ALL";
-      select.value = chosen;
-      const rows = all
-        .filter(row => chosen === "ALL" || (row.division || "Sin división") === chosen)
-        .map(row => ({ ...row, count: Object.keys(row.earned).length }))
-        .sort((a, b) => b.count - a.count || String(a.playerName).localeCompare(String(b.playerName), "es"));
-      const totalMedals = rows.reduce((sum, row) => sum + row.count, 0);
-      summary.textContent = rows.length === 0
-        ? "Todavía ningún alumno ganó medallas."
-        : rows.length + (rows.length === 1 ? " alumno con medallas" : " alumnos con medallas") + " · " + totalMedals + " medallas en total";
-      list.innerHTML = rows.map(row => {
-        const owned = MEDALS.filter(m => row.earned[m.id]);
-        return `<div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-stone-900 truncate">${escapeHtml(row.playerName || "Alumno")}</div>
-            <div class="text-[11px] text-stone-600">${escapeHtml(row.division || "Sin división")}</div>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            ${owned.map(m => `<button type="button" onclick="teacherRevokeMedal('${row.id}', '${m.id}')" title="Quitar «${escapeHtml(m.name)}»" class="px-1.5 py-0.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-red-50 hover:border-red-400 text-base leading-none cursor-pointer">${m.icon}<span class="ml-0.5 text-[11px] font-bold text-red-700">✕</span></button>`).join("")}
-            <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${row.count}/${MEDALS.length}</span>
-            <button type="button" onclick="teacherRevokeMedal('${row.id}', null)" class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 cursor-pointer">🗑️ Borrar todas</button>
-          </div>
-        </div>`;
-      }).join("");
     }
 
     async function teacherRevokeMedal(rowId, medalId) {
@@ -10159,12 +10004,6 @@
       populateDivisionFilter();
     }
 
-    function resetAllRosters() {
-      localStorage.removeItem(STORAGE_ROSTER_KEY);
-      pushRostersToCloud(JSON.parse(JSON.stringify(DEFAULT_ROSTERS)));
-      renderRosterEditor();
-      populateDivisionFilter();
-    }
 
     // Esc cierra la ventana abierta (no cierra login ni panel docente, para no perder lo escrito)
     document.addEventListener("keydown", function(e) {
@@ -10231,45 +10070,7 @@
       }
     }
 
-    async function saveCustomHeroImage() {
-      const input = document.getElementById("teacher-hero-url-input");
-      const url = (input?.value || "").trim();
-      try {
-        if (url) {
-          localStorage.setItem(STORAGE_HERO_IMG_KEY, url);
-        } else {
-          localStorage.removeItem(STORAGE_HERO_IMG_KEY);
-        }
-      } catch (e) {}
-      applyHeroImage(url);
-      const cloud = window.__cloudBridge;
-      const shared = Boolean(cloud && cloud.isReady() && await cloud.syncHeroImage(url));
-      playSound("correct");
-      const msg = document.getElementById("hero-image-action-msg");
-      if (msg) {
-        msg.textContent = shared
-          ? (url ? "Imagen de portada actualizada para todos los participantes." : "Ilustración histórica restaurada para todos los participantes.")
-          : "Imagen guardada en este navegador; no se pudo sincronizar con los demás participantes.";
-        msg.classList.remove("hidden");
-      }
-    }
 
-    async function resetCustomHeroImage() {
-      try {
-        localStorage.removeItem(STORAGE_HERO_IMG_KEY);
-      } catch (e) {}
-      applyHeroImage("");
-      const cloud = window.__cloudBridge;
-      const shared = Boolean(cloud && cloud.isReady() && await cloud.syncHeroImage(""));
-      playSound("click");
-      const msg = document.getElementById("hero-image-action-msg");
-      if (msg) {
-        msg.textContent = shared
-          ? "Ilustración histórica restaurada para todos los participantes."
-          : "Ilustración histórica restaurada en este navegador; no se pudo sincronizar con los demás participantes.";
-        msg.classList.remove("hidden");
-      }
-    }
 
     // Inicialización al cargar
     document.addEventListener("DOMContentLoaded", () => {
