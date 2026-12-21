@@ -6866,6 +6866,9 @@
       const isLast = state.currentIndex >= state.questions.length - 1;
       btnNext.textContent = (outOfLives || isLast) ? "Ver resultado final →" : "Siguiente consigna →";
       btnNext.classList.remove("hidden");
+      // Ya respondida: se ocultan los botones de comprobar y la pantalla baja sola hasta «Siguiente».
+      document.querySelectorAll("#btn-submit-fill, #btn-submit-order").forEach(b => b.classList.add("hidden"));
+      setTimeout(() => { try { btnNext.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 150);
       if (state.duel && !(outOfLives || isLast)) duelPushProgress(false);
       return gained;
     }
@@ -7212,25 +7215,25 @@
       "🎯", "🏆", "🥇", "🎖️", "📚", "🖋️", "🏟️", "🕌", "⛩️", "🗽", "🗼", "🛕"];
     const LEVELS = [
       { xp: 0, title: "Aprendiz", sym: "🌱", ring: "#a8a29e" },
-      { xp: 80, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
-      { xp: 200, title: "Escriba", sym: "✒️", ring: "#b45309" },
-      { xp: 350, title: "Lector", sym: "📖", ring: "#b45309" },
-      { xp: 520, title: "Narrador", sym: "📜", ring: "#b45309" },
-      { xp: 720, title: "Copista", sym: "🖋️", ring: "#94a3b8" },
-      { xp: 950, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
-      { xp: 1200, title: "Investigador", sym: "🔬", ring: "#94a3b8" },
-      { xp: 1500, title: "Viajero del tiempo", sym: "⏳", ring: "#d4a017" },
-      { xp: 1850, title: "Explorador", sym: "🧭", ring: "#d4a017" },
-      { xp: 2250, title: "Estratega", sym: "♟️", ring: "#d4a017" },
-      { xp: 2700, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
-      { xp: 3200, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
-      { xp: 3750, title: "Tribuno", sym: "📯", ring: "#0d9488" },
-      { xp: 4350, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
-      { xp: 6000, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
-      { xp: 6840, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
-      { xp: 7740, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
-      { xp: 8700, title: "Titán", sym: "⚡", ring: "#e11d48" },
-      { xp: 9720, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
+      { xp: 136, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
+      { xp: 340, title: "Escriba", sym: "✒️", ring: "#b45309" },
+      { xp: 595, title: "Lector", sym: "📖", ring: "#b45309" },
+      { xp: 832, title: "Narrador", sym: "📜", ring: "#b45309" },
+      { xp: 1152, title: "Copista", sym: "🖋️", ring: "#94a3b8" },
+      { xp: 1520, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
+      { xp: 1860, title: "Investigador", sym: "🔬", ring: "#94a3b8" },
+      { xp: 2325, title: "Viajero del tiempo", sym: "⏳", ring: "#d4a017" },
+      { xp: 2868, title: "Explorador", sym: "🧭", ring: "#d4a017" },
+      { xp: 3375, title: "Estratega", sym: "♟️", ring: "#d4a017" },
+      { xp: 4050, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
+      { xp: 4640, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
+      { xp: 5438, title: "Tribuno", sym: "📯", ring: "#0d9488" },
+      { xp: 6090, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
+      { xp: 8400, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
+      { xp: 9234, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
+      { xp: 10449, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
+      { xp: 11310, title: "Titán", sym: "⚡", ring: "#e11d48" },
+      { xp: 12636, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
     const DAILY_LIMITS = { challenge: 2, blitz: 1, review: 5, duel: 2 };
@@ -7553,6 +7556,7 @@
       const bm = st.byMode || {};
       const sum = keys => keys.reduce((a, k) => ({ c: a.c + ((bm[k] || {}).c || 0), t: a.t + ((bm[k] || {}).t || 0) }), { c: 0, t: 0 });
       const timed = sum(["challenge", "blitz"]), rev = sum(["review"]), all = sum(["challenge", "blitz", "review"]);
+      const allModes = Object.values(bm).reduce((a, e) => ({ c: a.c + (e.c || 0), t: a.t + (e.t || 0) }), { c: 0, t: 0 });
       const streak = schoolStreakClient(st.days);
       const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[11px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
       const pctAll = all.t ? Math.round(all.c / all.t * 100) : null;
@@ -7561,7 +7565,7 @@
       let html = `<div class="p-4 rounded-2xl text-center border-2 border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8]"><div class="text-5xl font-extrabold leading-none" style="color:${heroCol}">${pctAll === null ? "—" : pctAll + "%"}</div><div class="mt-1.5 text-xs font-bold text-stone-700">de aciertos en total</div></div>
       <div class="grid grid-cols-3 gap-2">
         ${tile(st.games, "partidas jugadas")}
-        ${tile(st.correctTotal, "respuestas correctas")}
+        ${tile(st.correctTotal + " – " + (allModes.t ? allModes.t - allModes.c : "—"), "respuestas correctas – incorrectas")}
         ${tile((streak.current || 0) + " 🔥", "días de clase seguidos")}
         ${tile(streak.best, "mejor racha de días")}
         <div class="col-span-2">${tile((st.duelWins || []).length + " – " + (st.duelLosses || []).length, "duelos ganados – perdidos")}</div>
