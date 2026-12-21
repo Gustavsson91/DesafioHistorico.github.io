@@ -508,8 +508,8 @@
         <div class="space-y-3">
           <p class="text-xs font-bold text-stone-900">Crear cuenta (tu progreso se guarda)</p>
           <div class="grid grid-cols-1 gap-2">
-            <input id="outsider-reg-name" type="text" placeholder="Tu nombre" autocomplete="name" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
-            <input id="outsider-reg-email" type="email" placeholder="Tu email" autocomplete="email" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <input id="outsider-reg-name" type="text" placeholder="Tu nombre" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <input id="outsider-reg-email" type="email" placeholder="Tu email" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <input id="outsider-reg-pass" type="password" placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
           </div>
           <button type="button" onclick="playSound('click'); outsiderRegisterSubmit()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Crear cuenta y entrar</button>
@@ -517,7 +517,7 @@
         <div class="space-y-2 border-t border-[#c8b288] pt-3">
           <p class="text-xs font-bold text-stone-900">Ya tengo cuenta</p>
           <div class="grid grid-cols-1 gap-2">
-            <input id="outsider-login-email" type="email" placeholder="Tu email" autocomplete="email" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <input id="outsider-login-email" type="text" placeholder="Tu email o tu nombre" autocomplete="username" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <input id="outsider-login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
           </div>
           <button type="button" onclick="playSound('click'); outsiderLoginSubmit()" class="w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer border border-[#b69c77] bg-white text-stone-900">Ingresar</button>
@@ -1930,16 +1930,29 @@
       if (!res || !res.ok) return { ok: false, reason: (res && res.reason) || "invalid" };
       return outsiderLoginCloud(res.email || email, password);
     }
-    async function outsiderLoginCloud(email, password) {
+    async function outsiderLoginCloud(identifier, password) {
       if (!cloudReady || !firebaseAuth) return { ok: false, reason: "offline" };
+      const id = String(identifier || "").trim();
+      const pw = String(password || "");
+      // Con @ es el email; si no, es el nombre (el servidor verifica la contraseña y devuelve la sesión).
+      if (id.includes("@")) {
+        try {
+          await signInWithEmailAndPassword(firebaseAuth, id.toLowerCase(), pw);
+          return { ok: true };
+        } catch (e) {
+          const code = String((e && e.code) || "");
+          if (code === "auth/network-request-failed") return { ok: false, reason: "offline" };
+          if (code === "auth/too-many-requests") return { ok: false, reason: "locked" };
+          return { ok: false, reason: "invalid" };
+        }
+      }
       try {
-        await signInWithEmailAndPassword(firebaseAuth, String(email || "").trim().toLowerCase(), String(password || ""));
+        const res = await callTeacherFunction("outsiderLoginByName", { name: id, password: pw });
+        if (!res || !res.ok) return { ok: false, reason: (res && res.reason) || "invalid" };
+        await signInWithCustomToken(firebaseAuth, res.token);
         return { ok: true };
       } catch (e) {
-        const code = String((e && e.code) || "");
-        if (code === "auth/network-request-failed") return { ok: false, reason: "offline" };
-        if (code === "auth/too-many-requests") return { ok: false, reason: "locked" };
-        return { ok: false, reason: "invalid" };
+        return { ok: false, reason: "offline" };
       }
     }
     async function teacherOutsiderListCloud() { return callTeacherFunction("teacherOutsiderList", {}); }
@@ -3282,6 +3295,7 @@
       track: "Elegí tu programa.",
       password: "La contraseña debe tener al menos 8 caracteres.",
       exists: "Ya existe una cuenta con ese email. Usá «Ingresar».",
+      ambiguous: "Hay más de una cuenta con ese nombre. Ingresá con tu email.",
       offline: "Sin conexión. Probá de nuevo en un momento.",
       locked: "Demasiados intentos. Esperá unos minutos y probá de nuevo.",
       invalid: "Email o contraseña incorrectos."
@@ -3296,6 +3310,10 @@
     function finishOutsiderLogin() {
       state.isOutsider = false;
       state.outsiderData = null;
+      ["outsider-reg-name", "outsider-reg-email", "outsider-reg-pass", "outsider-login-email", "outsider-login-pass"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
       toggleOutsiderForm();
       try { renderStudentLogin(); } catch (e) {}
       // Va directo a elegir modo (como un alumno), sin pasar por la elección de curso.
@@ -3324,7 +3342,7 @@
       const email = (document.getElementById("outsider-login-email")?.value || "").trim();
       const password = document.getElementById("outsider-login-pass")?.value || "";
       if (!cloud || typeof cloud.outsiderLogin !== "function") { outsiderSetMsg(OUTSIDER_REASON_TEXT.offline); return; }
-      if (!email || !password) { outsiderSetMsg("Escribí tu email y tu contraseña."); playSound("wrong"); return; }
+      if (!email || !password) { outsiderSetMsg("Escribí tu email o tu nombre, y tu contraseña."); playSound("wrong"); return; }
       outsiderSetMsg("Ingresando…", true);
       let res;
       try { res = await cloud.outsiderLogin(email, password); }
