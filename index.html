@@ -1189,7 +1189,7 @@
         <div class="border-b border-stone-200 pb-3 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 min-w-0 space-y-2">
-              <div class="grid grid-cols-4 gap-1">
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;">
                 <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>Aula</button>
                 <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
                 <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Reportes</button>
