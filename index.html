@@ -1189,36 +1189,17 @@
         <div class="border-b border-stone-200 pb-3 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div class="flex-1 min-w-0 space-y-2">
-              <div class="grid grid-cols-5 gap-1">
-                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>Hoy</button>
-                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Reportes</button>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" id="tgrp-live" onclick="switchTeacherGroup('live')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📡</span>Aula</button>
                 <button type="button" id="tgrp-people" onclick="switchTeacherGroup('people')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">👥</span>Alumnos</button>
+                <button type="button" id="tgrp-data" onclick="switchTeacherGroup('data')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">📊</span>Reportes</button>
                 <button type="button" id="tgrp-settings" onclick="switchTeacherGroup('settings')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">⚙️</span>Ajustes</button>
-                <button type="button" id="tgrp-security" onclick="switchTeacherGroup('security')" class="px-0 py-1.5 rounded-xl text-[10px] sm:text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer whitespace-nowrap leading-tight"><span class="block text-sm">🛡️</span>Peligro</button>
               </div>
-                            <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
+              <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[11px] font-bold">0</span></button>
                 <button type="button" id="tab-teacher-memotest" onclick="switchTeacherTab('memotest')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧩 Desafío diario</button>
                 <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
-              </div>
-              <div id="tsub-data" class="hidden flex-wrap items-center gap-1.5">
-                <button type="button" id="tab-teacher-history" onclick="switchTeacherTab('history')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📊 Estadísticas</button>
-                <button type="button" id="tab-teacher-export" onclick="switchTeacherTab('export')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📥 Exportar</button>
-              </div>
-              <div id="tsub-people" class="hidden flex-wrap items-center gap-1.5">
-                <button type="button" id="tab-teacher-students" onclick="switchTeacherTab('students')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔑 Accesos</button>
-                <button type="button" id="tab-teacher-roster" onclick="switchTeacherTab('roster')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">📋 Nóminas</button>
-                <button type="button" id="tab-teacher-medals" onclick="switchTeacherTab('medals')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🏅 Medallas</button>
-              </div>
-              <div id="tsub-settings" class="hidden flex-wrap items-center gap-1.5">
-                <button type="button" id="tab-teacher-availability" onclick="switchTeacherTab('availability')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚙️ Modos y ejes</button>
-                <button type="button" id="tab-teacher-benefits" onclick="switchTeacherTab('benefits')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎁 Beneficios</button>
-                <button type="button" id="tab-teacher-push" onclick="switchTeacherTab('push')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔔 Avisos</button>
-                <button type="button" id="tab-teacher-format" onclick="switchTeacherTab('format')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🎨 Formato</button>
-              </div>
-              <div id="tsub-security" class="hidden flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-integrity" onclick="switchTeacherTab('integrity')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🛡️ Alertas de alumnos</button>
-                <button type="button" id="tab-teacher-cleanup" onclick="switchTeacherTab('cleanup')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-100 text-red-900 border border-red-400 cursor-pointer">🧹 Borrar datos</button>
               </div>
             </div>
             <button type="button" onclick="lockTeacherPanel()" title="Bloquear panel" aria-label="Bloquear panel" class="shrink-0 w-9 h-9 rounded-lg border border-stone-300 bg-white hover:bg-stone-100 text-sm cursor-pointer">🔒</button>
@@ -1226,27 +1207,7 @@
         </div>
 
         <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
-        <div id="teacher-pane-students" class="hidden space-y-4">
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h3 class="font-display text-base font-bold text-stone-900">Invitados con cuenta</h3>
-            <p class="text-xs text-stone-700">Si un invitado olvida su contraseña, tocá «Nueva clave». La clave aparece una sola vez: anotala y pasásela.</p>
-            <button type="button" onclick="loadTeacherOutsiders()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-900 cursor-pointer">Ver lista</button>
-            <div id="teacher-outsiders-list" class="text-xs text-stone-700">Tocá «Ver lista» para cargarla.</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h3 class="font-display text-base font-bold text-stone-900">1 · Cargar las fechas de nacimiento</h3>
-            <p class="text-xs text-stone-700">Pegá una línea por alumno: <b>división;nombre;nacimiento</b> (podés copiar y pegar desde una planilla). La fecha puede ir como <b>05/03/2010</b> o como <b>0503</b>. Solo se usa el <b>día y mes</b> (4 números), cifrados; la fecha completa no sale de tu dispositivo ni queda en ningún lado.</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="downloadStudentTemplate()" class="px-3 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">⬇️ Descargar planilla con la nómina</button>
-            </div>
-            <textarea id="students-import-text" rows="5" placeholder="3°A;Pérez Juan;05/03/2010" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-mono"></textarea>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-students-import" onclick="importStudentsFromText()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Cargar alumnos</button>
-              <span id="students-import-msg" class="text-xs font-semibold text-stone-700"></span>
-            </div>
-            <div id="students-import-report" class="hidden text-[11px] text-stone-700 p-2 rounded-lg bg-stone-100 whitespace-pre-wrap"></div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+        <div id="teacher-pane-students" class="space-y-4"><div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-display text-base font-bold text-stone-900">2 · Estado de las cuentas</h3>
               <div class="flex items-center gap-2">
@@ -1257,8 +1218,215 @@
             </div>
             <p id="students-summary" class="text-xs text-stone-700"></p>
             <div id="students-list" class="space-y-1.5"></div>
+          </div><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">🔑 Invitados con cuenta</summary><div class="pt-3 space-y-3"><div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            
+            <p class="text-xs text-stone-700">Si un invitado olvida su contraseña, tocá «Nueva clave». La clave aparece una sola vez: anotala y pasásela.</p>
+            <button type="button" onclick="loadTeacherOutsiders()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-900 cursor-pointer">Ver lista</button>
+            <div id="teacher-outsiders-list" class="text-xs text-stone-700">Tocá «Ver lista» para cargarla.</div>
+          </div></div></details><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">📋 Nóminas y fechas de nacimiento</summary><div class="pt-3 space-y-3"><div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            
+            <p class="text-xs text-stone-700">Pegá una línea por alumno: <b>división;nombre;nacimiento</b> (podés copiar y pegar desde una planilla). La fecha puede ir como <b>05/03/2010</b> o como <b>0503</b>. Solo se usa el <b>día y mes</b> (4 números), cifrados; la fecha completa no sale de tu dispositivo ni queda en ningún lado.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadStudentTemplate()" class="px-3 py-2 rounded-xl bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">⬇️ Descargar planilla con la nómina</button>
+            </div>
+            <textarea id="students-import-text" rows="5" placeholder="3°A;Pérez Juan;05/03/2010" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-xs font-mono"></textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btn-students-import" onclick="importStudentsFromText()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Cargar alumnos</button>
+              <span id="students-import-msg" class="text-xs font-semibold text-stone-700"></span>
+            </div>
+            <div id="students-import-report" class="hidden text-[11px] text-stone-700 p-2 rounded-lg bg-stone-100 whitespace-pre-wrap"></div>
+          </div><div id="teacher-pane-roster" class="space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (se publican a todos los dispositivos)</span>
+            <button type="button" onclick="publishRostersNow()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">☁️ Publicar a todos</button>
+            <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
           </div>
-        </div>
+          <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-white border border-stone-200">
+            <select id="roster-add-division" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
+              <option value="3° Humanidades">3° Humanidades</option>
+              <option value="3° Informática">3° Informática</option>
+              <option value="4° Humanidades">4° Humanidades</option>
+              <option value="4° Economía">4° Economía</option>
+              <option value="4° Informática">4° Informática</option>
+            </select>
+            <input id="roster-add-name" type="text" placeholder="APELLIDO, Nombre del estudiante" onkeydown="if(event.key==='Enter') addStudentToRoster()" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" />
+            <button type="button" onclick="addStudentToRoster()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">+ Agregar</button>
+          </div>
+          <p id="roster-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
+          <div id="roster-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
+        </div></div></details></div><div id="teacher-pane-history" class="space-y-3">
+          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
+            <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div><h4 class="text-sm font-bold text-stone-900">📊 Resumen del curso</h4><p class="mt-0.5 text-[11px] text-stone-600">Aciertos generales, resultados por eje y consignas que requieren más atención.</p></div>
+              <label class="text-[11px] font-semibold text-stone-700">Curso
+                <select id="course-summary-division" onchange="renderCourseSummary()" class="ml-1 min-w-40 px-2.5 py-2 rounded-lg border border-[#b69c77] bg-white text-xs font-semibold">
+                  <option value="ALL">Todos los cursos</option>
+                  <option value="3° Humanidades">3° Humanidades</option><option value="3° Informática">3° Informática</option>
+                  <option value="4° Humanidades">4° Humanidades</option><option value="4° Economía">4° Economía</option><option value="4° Informática">4° Informática</option>
+                </select>
+              </label>
+            </div>
+            <div id="course-summary-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Rendimiento por eje</h5><div id="course-summary-topics" class="space-y-2 text-xs"></div></section>
+              <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Consignas con más errores</h5><div id="course-summary-hard-questions" class="space-y-2 text-xs"></div></section>
+            </div>
+            <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Justificaciones de V/F incorrectas más elegidas</h5><div id="course-summary-justifications" class="space-y-2 text-xs"></div></section>
+            <p class="text-[11px] leading-relaxed text-stone-600">El rendimiento general usa el resultado de cada partida. El desglose por eje y consigna se basa en las respuestas registradas; los historiales anteriores pueden tener datos parciales.</p>
+          </div>
+
+          <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2">
+            <div>
+              <h4 class="text-xs font-bold text-amber-950">Opciones incorrectas más elegidas</h4>
+              <p class="text-[11px] text-stone-600">Repeticiones por pregunta y eje, a partir de las respuestas guardadas en nuevas partidas.</p>
+            </div>
+            <div id="wrong-option-insights" class="space-y-2 text-xs"></div>
+          </div>
+          <div class="p-3 rounded-xl border border-red-200 bg-red-50/70 space-y-1">
+            <label class="flex items-center gap-2 text-xs font-bold text-red-900 cursor-pointer"><input type="checkbox" id="history-alerts-only" onchange="renderTeacherHistory()" class="w-4 h-4"> ⚠️ Mostrar solo partidas con alertas</label>
+            <p id="history-alerts-count" class="text-[11px] text-stone-700"></p>
+            <p class="text-[11px] text-stone-600">Alertas: <b>Salió de la app</b> (cambió de pantalla mientras respondía; más de 4 s anula los puntos de esa consigna), <b>Muy rápida</b> (90% o más de aciertos con mediana menor a 3,5 s) y <b>Tiempos parejos</b> (aciertos con tiempos casi idénticos). Son señales, no pruebas.</p>
+          </div>
+          <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
+          <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
+        <details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">📥 Exportar y respaldo</summary><div class="pt-3 space-y-3"><div id="teacher-pane-export" class="space-y-3">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">📥 Exportar y copia de seguridad</h4>
+              <p class="text-[11px] text-stone-600">Se descarga en tu dispositivo con los datos que ve el panel en este momento.</p>
+            </div>
+            <div id="export-status" class="text-[11px] text-stone-600">Cargando datos…</div>
+            <button type="button" onclick="exportExcel()" class="w-full px-4 py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold cursor-pointer">📊 Descargar Excel (.xlsx)</button>
+            <p class="text-[11px] text-stone-600">Hojas: Ranking · Historial de partidas · Niveles y medallas · Beneficios.</p>
+            <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-3 rounded-xl bg-stone-900 text-white text-sm font-bold cursor-pointer">💾 Copia de seguridad (.json)</button>
+            <p class="text-[11px] text-stone-600">Guarda todo (ranking, historial, medallas, niveles, beneficios y nóminas) en un único archivo. Guardalo en Drive o en tu compu.</p>
+            <div id="export-msg" class="text-xs font-bold text-stone-700"></div>
+          </div>
+        </div></div></details></div><div id="teacher-pane-settings" class="space-y-3"><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">⚙️ Modos, ejes y Datos Curiosos</summary><div class="pt-3 space-y-3"><div id="teacher-pane-availability" class="space-y-4">
+          <div class="space-y-1">
+            <h4 class="text-sm font-bold text-stone-900">Disponibilidad para los estudiantes</h4>
+            <p class="text-xs text-stone-600">Los cambios se comparten con todos cuando hay conexión. Podés bloquear todos los modos; mantené al menos un eje habilitado por curso.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Modos</h5>
+            <div id="availability-modes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Reglas del Desafío</h5>
+            <div id="availability-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">3° Año · Ejes temáticos</h5>
+              <div id="availability-topics-3" class="space-y-2"></div>
+            </div>
+            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">4° Año · Ejes temáticos</h5>
+              <div id="availability-topics-4" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">📚 Datos Curiosos · visibles para todos</h5>
+              <p class="text-[11px] text-stone-600">Marcá solo los ejes que ya tienen datos cargados. Los alumnos ven una pestaña por cada uno.</p>
+              <div id="availability-info" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+            </div>
+            <p id="availability-action-msg" class="text-xs font-semibold text-emerald-800 hidden"></p>
+            <button type="button" onclick="resetGameAvailability()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer">Restaurar todos los modos y ejes</button>
+          </div>
+        </div></div></details><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">🔔 Avisos a los alumnos</summary><div class="pt-3 space-y-3"><div id="teacher-pane-push" class="space-y-3">
+          <div>
+            <h4 class="text-sm font-bold text-stone-900">Avisos a los alumnos</h4>
+            <p class="text-xs text-stone-600">Les llega una notificación al celular o la computadora, solo a quienes activaron los avisos desde su inicio. La sala en vivo avisa sola al abrirse (se puede destildar en la configuración de la sala).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <label class="block text-xs font-semibold text-stone-800">Para quién
+              <select id="push-audience" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"></select>
+            </label>
+            <label class="block text-xs font-semibold text-stone-800">Título
+              <input id="push-title" maxlength="80" placeholder="Ej.: Recordatorio" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
+            </label>
+            <label class="block text-xs font-semibold text-stone-800">Mensaje
+              <textarea id="push-body" maxlength="200" rows="3" placeholder="Ej.: Mañana hay examen. ¡Repasá en la app!" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"></textarea>
+            </label>
+            <button type="button" onclick="sendManualPush()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">📣 Enviar aviso</button>
+            <p id="push-result" class="hidden text-xs font-semibold"></p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-bold text-stone-900">Alumnos con avisos activados</h4>
+                <p class="text-xs text-stone-600">Quienes tienen los avisos activos en al menos un dispositivo.</p>
+              </div>
+              <button type="button" onclick="loadPushSubscribers()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-900 cursor-pointer">🔄 Ver lista</button>
+            </div>
+            <div id="push-subs-list" class="text-xs text-stone-700">Tocá «Ver lista» para cargarla.</div>
+          </div>
+        </div></div></details><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">🎨 Formato y clave docente</summary><div class="pt-3 space-y-3"><div id="teacher-pane-format" class="space-y-3">
+          <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
+            <div>
+              <div class="text-xs font-bold text-stone-800">🔊 Sonido del juego</div>
+              <p class="text-[11px] text-stone-600">Elegí el perfil de sonido que se aplicará a todos los participantes.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
+                🔊 Sonido: Activado
+              </button>
+              <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
+                <option value="archive">Perfil: Archivo / Máquina</option>
+                <option value="classic">Perfil: Campanilla Clásica</option>
+                <option value="soft">Perfil: Suave / Aula</option>
+              </select>
+              <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-950 cursor-pointer">
+                ▶ Probar
+              </button>
+            </div>
+          </div>
+          
+
+          <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
+            <div>
+              <div class="text-xs font-bold text-stone-800">🔑 Clave docente</div>
+              <p class="text-[11px] text-stone-600">Cambiá la clave de acceso a este panel. Se guarda en el servidor y vale en todos tus dispositivos. Mínimo 6 caracteres; conviene usar 8 o más.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="pwd-current" type="password" autocomplete="off" placeholder="Clave actual" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
+              <input id="pwd-new" type="password" autocomplete="new-password" placeholder="Nueva clave" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
+              <input id="pwd-confirm" type="password" autocomplete="new-password" placeholder="Repetir nueva clave" onkeydown="if(event.key==='Enter') changeTeacherPassword()" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="changeTeacherPassword()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Cambiar clave</button>
+            </div>
+            <p id="pwd-change-msg" class="text-xs font-semibold hidden"></p>
+          </div>
+        </div></div></details><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">🧹 Zona de peligro: borrar datos</summary><div class="pt-3 space-y-3"><div id="teacher-pane-cleanup" class="space-y-4">
+          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">¿A quién se aplica?</h4>
+              <p class="text-[11px] text-stone-600">Dejá todo en «Todos» para borrar en general, o elegí un curso y un alumno para borrar solo lo suyo. Vale para las cuatro opciones de abajo.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="cl-division" onchange="cleanupFillStudents(); renderCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
+              <select id="cl-student" onchange="renderCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 min-w-48"></select>
+            </div>
+            <p id="cl-scope-text" class="text-xs font-semibold text-amber-900"></p>
+          </div>
+          <div id="cl-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2">
+            <span id="cl-confirm-text" class="text-xs font-semibold text-red-950"></span>
+            <span class="flex items-center gap-2">
+              <button id="cl-confirm-yes" type="button" onclick="confirmCleanup()" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-bold cursor-pointer">Sí, borrar</button>
+              <button type="button" onclick="cancelCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer">Cancelar</button>
+            </span>
+          </div>
+          <p id="cl-msg" class="hidden text-xs font-semibold"></p>
+          <div id="cl-cards" class="space-y-2"></div>
+          <p class="text-[11px] leading-relaxed text-stone-600">Los borrados no se pueden deshacer. Si un alumno tiene guardado algo viejo en su propio dispositivo, el sistema usa la versión reiniciada la próxima vez que ingresa.</p>
+        </div></div></details></div>
 
         <!-- SUBPESTAÑA: SALA EN VIVO / CONTROL PRESENCIAL EN CLASE -->
         <div id="teacher-pane-live" class="space-y-4">
@@ -1335,48 +1503,10 @@
         </div>
 
         <!-- SUBPESTAÑA: AVISOS (NOTIFICACIONES) -->
-        <div id="teacher-pane-push" class="hidden space-y-3">
-          <div>
-            <h4 class="text-sm font-bold text-stone-900">Avisos a los alumnos</h4>
-            <p class="text-xs text-stone-600">Les llega una notificación al celular o la computadora, solo a quienes activaron los avisos desde su inicio. La sala en vivo avisa sola al abrirse (se puede destildar en la configuración de la sala).</p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <label class="block text-xs font-semibold text-stone-800">Para quién
-              <select id="push-audience" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"></select>
-            </label>
-            <label class="block text-xs font-semibold text-stone-800">Título
-              <input id="push-title" maxlength="80" placeholder="Ej.: Recordatorio" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm" />
-            </label>
-            <label class="block text-xs font-semibold text-stone-800">Mensaje
-              <textarea id="push-body" maxlength="200" rows="3" placeholder="Ej.: Mañana hay examen. ¡Repasá en la app!" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm"></textarea>
-            </label>
-            <button type="button" onclick="sendManualPush()" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer">📣 Enviar aviso</button>
-            <p id="push-result" class="hidden text-xs font-semibold"></p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h4 class="text-sm font-bold text-stone-900">Alumnos con avisos activados</h4>
-                <p class="text-xs text-stone-600">Quienes tienen los avisos activos en al menos un dispositivo.</p>
-              </div>
-              <button type="button" onclick="loadPushSubscribers()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-900 cursor-pointer">🔄 Ver lista</button>
-            </div>
-            <div id="push-subs-list" class="text-xs text-stone-700">Tocá «Ver lista» para cargarla.</div>
-          </div>
-        </div>
+        
 
         <!-- SUBPESTAÑA: BENEFICIOS POR NIVEL -->
-        <div id="teacher-pane-benefits" class="hidden space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-bold text-stone-900">Beneficios por nivel (desde el nivel 11)</h4>
-              <p id="teacher-benefits-summary" class="text-xs text-stone-600"></p>
-            </div>
-            <select id="teacher-benefits-division" onchange="renderTeacherBenefits()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
-          </div>
-          <p class="text-[11px] text-stone-600">Cada beneficio se usa una sola vez y solo uno por examen. Marcalo como usado indicando el examen. «Verificadas» son las partidas que registró el servidor desde la v38 (las anteriores no cuentan). Si un alumno suma muchas «declaradas» sin que suban las «verificadas», sospechá.</p>
-          <div id="teacher-benefits-list" class="space-y-2"></div>
-        </div>
+        
 
         <!-- SUBPESTAÑA: MEDALLAS DE LOS ALUMNOS -->
         <div id="teacher-pane-memotest" class="hidden space-y-3">
@@ -1390,145 +1520,16 @@
           <p class="text-[11px] text-stone-600">Muestra quién jugó o empezó el desafío de hoy. Con «Reiniciar» se quita su resultado de hoy (y su XP) y puede volver a jugarlo.</p>
           <div id="teacher-memotest-list" class="space-y-2"></div>
         </div>
-        <div id="teacher-pane-medals" class="hidden space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-bold text-stone-900">Medallas de los alumnos</h4>
-              <p id="teacher-medals-summary" class="text-xs text-stone-600"></p>
-            </div>
-            <select id="teacher-medals-division" onchange="renderTeacherMedals()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
-          </div>
-          <div id="teacher-medals-list" class="space-y-2"></div>
-        </div>
+        
 
         <!-- SUBPESTAÑA: MODOS Y EJES TEMÁTICOS -->
-        <div id="teacher-pane-availability" class="hidden space-y-4">
-          <div class="space-y-1">
-            <h4 class="text-sm font-bold text-stone-900">Disponibilidad para los estudiantes</h4>
-            <p class="text-xs text-stone-600">Los cambios se comparten con todos cuando hay conexión. Podés bloquear todos los modos; mantené al menos un eje habilitado por curso.</p>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Modos</h5>
-            <div id="availability-modes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">Reglas del Desafío</h5>
-            <div id="availability-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          </div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">3° Año · Ejes temáticos</h5>
-              <div id="availability-topics-3" class="space-y-2"></div>
-            </div>
-            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">4° Año · Ejes temáticos</h5>
-              <div id="availability-topics-4" class="space-y-2"></div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-              <h5 class="text-xs font-bold uppercase tracking-wider text-amber-900">📚 Datos Curiosos · visibles para todos</h5>
-              <p class="text-[11px] text-stone-600">Marcá solo los ejes que ya tienen datos cargados. Los alumnos ven una pestaña por cada uno.</p>
-              <div id="availability-info" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
-            </div>
-            <p id="availability-action-msg" class="text-xs font-semibold text-emerald-800 hidden"></p>
-            <button type="button" onclick="resetGameAvailability()" class="px-3.5 py-2 rounded-xl border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-800 cursor-pointer">Restaurar todos los modos y ejes</button>
-          </div>
-        </div>
+        
 
         <!-- SUBPESTAÑA: FORMATO (SONIDO E IMAGEN) -->
-        <div id="teacher-pane-format" class="hidden space-y-3">
-          <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2">
-            <div>
-              <div class="text-xs font-bold text-stone-800">🔊 Sonido del juego</div>
-              <p class="text-[11px] text-stone-600">Elegí el perfil de sonido que se aplicará a todos los participantes.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
-                🔊 Sonido: Activado
-              </button>
-              <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
-                <option value="archive">Perfil: Archivo / Máquina</option>
-                <option value="classic">Perfil: Campanilla Clásica</option>
-                <option value="soft">Perfil: Suave / Aula</option>
-              </select>
-              <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-950 cursor-pointer">
-                ▶ Probar
-              </button>
-            </div>
-          </div>
-          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="space-y-0.5">
-              <div class="text-xs font-bold text-stone-800">🖼️ Imagen de portada del inicio</div>
-              <p class="text-[11px] text-stone-600">Pegá una URL de imagen institucional o dejá vacío para usar la ilustración histórica.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <input id="teacher-hero-url-input" type="url" placeholder="https://... (opcional)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs w-48 sm:w-56" />
-              <button type="button" onclick="saveCustomHeroImage()" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Aplicar</button>
-              <button type="button" onclick="resetCustomHeroImage()" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 cursor-pointer">Por defecto</button>
-            </div>
-          </div>
-          <p id="hero-image-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
-
-          <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-2.5">
-            <div>
-              <div class="text-xs font-bold text-stone-800">🔑 Clave docente</div>
-              <p class="text-[11px] text-stone-600">Cambiá la clave de acceso a este panel. Se guarda en el servidor y vale en todos tus dispositivos. Mínimo 6 caracteres; conviene usar 8 o más.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <input id="pwd-current" type="password" autocomplete="off" placeholder="Clave actual" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
-              <input id="pwd-new" type="password" autocomplete="new-password" placeholder="Nueva clave" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
-              <input id="pwd-confirm" type="password" autocomplete="new-password" placeholder="Repetir nueva clave" onkeydown="if(event.key==='Enter') changeTeacherPassword()" class="px-3 py-2 rounded-lg border border-stone-300 bg-white text-xs" />
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="changeTeacherPassword()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">Cambiar clave</button>
-            </div>
-            <p id="pwd-change-msg" class="text-xs font-semibold hidden"></p>
-          </div>
-        </div>
+        
 
         <!-- SUBPESTAÑA: HISTORIAL DE PARTIDAS -->
-        <div id="teacher-pane-history" class="hidden space-y-3">
-          <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
-            <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
-          </div>
-
-          <div class="p-4 rounded-2xl border border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] space-y-4">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div><h4 class="text-sm font-bold text-stone-900">📊 Resumen del curso</h4><p class="mt-0.5 text-[11px] text-stone-600">Aciertos generales, resultados por eje y consignas que requieren más atención.</p></div>
-              <label class="text-[11px] font-semibold text-stone-700">Curso
-                <select id="course-summary-division" onchange="renderCourseSummary()" class="ml-1 min-w-40 px-2.5 py-2 rounded-lg border border-[#b69c77] bg-white text-xs font-semibold">
-                  <option value="ALL">Todos los cursos</option>
-                  <option value="3° Humanidades">3° Humanidades</option><option value="3° Informática">3° Informática</option>
-                  <option value="4° Humanidades">4° Humanidades</option><option value="4° Economía">4° Economía</option><option value="4° Informática">4° Informática</option>
-                </select>
-              </label>
-            </div>
-            <div id="course-summary-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Rendimiento por eje</h5><div id="course-summary-topics" class="space-y-2 text-xs"></div></section>
-              <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Consignas con más errores</h5><div id="course-summary-hard-questions" class="space-y-2 text-xs"></div></section>
-            </div>
-            <section class="rounded-xl border border-[#e4d5bb] bg-white/85 p-3 space-y-2"><h5 class="text-xs font-bold text-stone-800">Justificaciones de V/F incorrectas más elegidas</h5><div id="course-summary-justifications" class="space-y-2 text-xs"></div></section>
-            <p class="text-[11px] leading-relaxed text-stone-600">El rendimiento general usa el resultado de cada partida. El desglose por eje y consigna se basa en las respuestas registradas; los historiales anteriores pueden tener datos parciales.</p>
-          </div>
-
-          <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/70 space-y-2">
-            <div>
-              <h4 class="text-xs font-bold text-amber-950">Opciones incorrectas más elegidas</h4>
-              <p class="text-[11px] text-stone-600">Repeticiones por pregunta y eje, a partir de las respuestas guardadas en nuevas partidas.</p>
-            </div>
-            <div id="wrong-option-insights" class="space-y-2 text-xs"></div>
-          </div>
-          <div class="p-3 rounded-xl border border-red-200 bg-red-50/70 space-y-1">
-            <label class="flex items-center gap-2 text-xs font-bold text-red-900 cursor-pointer"><input type="checkbox" id="history-alerts-only" onchange="renderTeacherHistory()" class="w-4 h-4"> ⚠️ Mostrar solo partidas con alertas</label>
-            <p id="history-alerts-count" class="text-[11px] text-stone-700"></p>
-            <p class="text-[11px] text-stone-600">Alertas: <b>Salió de la app</b> (cambió de pantalla mientras respondía; más de 4 s anula los puntos de esa consigna), <b>Muy rápida</b> (90% o más de aciertos con mediana menor a 3,5 s) y <b>Tiempos parejos</b> (aciertos con tiempos casi idénticos). Son señales, no pruebas.</p>
-          </div>
-          <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
-          <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
-        </div>
+        
 
         <!-- SUBPESTAÑA: BORRAR DATOS -->
         <div id="teacher-pane-integrity" class="hidden space-y-3">
@@ -1545,65 +1546,11 @@
             <p><b>🔄 Reiniciar XP y medallas:</b> deja su progreso en cero (conserva el historial).</p>
           </div>
         </div>
-        <div id="teacher-pane-export" class="hidden space-y-3">
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <div>
-              <h4 class="text-sm font-bold text-stone-900">📥 Exportar y copia de seguridad</h4>
-              <p class="text-[11px] text-stone-600">Se descarga en tu dispositivo con los datos que ve el panel en este momento.</p>
-            </div>
-            <div id="export-status" class="text-[11px] text-stone-600">Cargando datos…</div>
-            <button type="button" onclick="exportExcel()" class="w-full px-4 py-3 rounded-xl bg-emerald-700 text-white text-sm font-bold cursor-pointer">📊 Descargar Excel (.xlsx)</button>
-            <p class="text-[11px] text-stone-600">Hojas: Ranking · Historial de partidas · Niveles y medallas · Beneficios.</p>
-            <button type="button" onclick="exportBackupJson()" class="w-full px-4 py-3 rounded-xl bg-stone-900 text-white text-sm font-bold cursor-pointer">💾 Copia de seguridad (.json)</button>
-            <p class="text-[11px] text-stone-600">Guarda todo (ranking, historial, medallas, niveles, beneficios y nóminas) en un único archivo. Guardalo en Drive o en tu compu.</p>
-            <div id="export-msg" class="text-xs font-bold text-stone-700"></div>
-          </div>
-        </div>
-        <div id="teacher-pane-cleanup" class="hidden space-y-4">
-          <div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <div>
-              <h4 class="text-sm font-bold text-stone-900">¿A quién se aplica?</h4>
-              <p class="text-[11px] text-stone-600">Dejá todo en «Todos» para borrar en general, o elegí un curso y un alumno para borrar solo lo suyo. Vale para las cuatro opciones de abajo.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <select id="cl-division" onchange="cleanupFillStudents(); renderCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800"></select>
-              <select id="cl-student" onchange="renderCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 min-w-48"></select>
-            </div>
-            <p id="cl-scope-text" class="text-xs font-semibold text-amber-900"></p>
-          </div>
-          <div id="cl-confirm-box" class="hidden p-3.5 rounded-xl border border-red-400 bg-red-50 flex flex-wrap items-center justify-between gap-2">
-            <span id="cl-confirm-text" class="text-xs font-semibold text-red-950"></span>
-            <span class="flex items-center gap-2">
-              <button id="cl-confirm-yes" type="button" onclick="confirmCleanup()" class="px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-800 text-white text-xs font-bold cursor-pointer">Sí, borrar</button>
-              <button type="button" onclick="cancelCleanup()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800 cursor-pointer">Cancelar</button>
-            </span>
-          </div>
-          <p id="cl-msg" class="hidden text-xs font-semibold"></p>
-          <div id="cl-cards" class="space-y-2"></div>
-          <p class="text-[11px] leading-relaxed text-stone-600">Los borrados no se pueden deshacer. Si un alumno tiene guardado algo viejo en su propio dispositivo, el sistema usa la versión reiniciada la próxima vez que ingresa.</p>
-        </div>
+        
+        
 
         <!-- SUBPESTAÑA: NÓMINAS DE CURSOS -->
-        <div id="teacher-pane-roster" class="hidden space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <span class="text-xs font-semibold text-stone-600">Gestión de nóminas por división (se publican a todos los dispositivos)</span>
-            <button type="button" onclick="publishRostersNow()" class="px-3 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-900 cursor-pointer">☁️ Publicar a todos</button>
-            <button type="button" onclick="resetAllRosters()" class="px-3 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900 cursor-pointer">↺ Restaurar originales</button>
-          </div>
-          <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-white border border-stone-200">
-            <select id="roster-add-division" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
-              <option value="3° Humanidades">3° Humanidades</option>
-              <option value="3° Informática">3° Informática</option>
-              <option value="4° Humanidades">4° Humanidades</option>
-              <option value="4° Economía">4° Economía</option>
-              <option value="4° Informática">4° Informática</option>
-            </select>
-            <input id="roster-add-name" type="text" placeholder="APELLIDO, Nombre del estudiante" onkeydown="if(event.key==='Enter') addStudentToRoster()" class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-xs" />
-            <button type="button" onclick="addStudentToRoster()" class="btn-primary px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer">+ Agregar</button>
-          </div>
-          <p id="roster-action-msg" class="text-xs text-emerald-800 font-medium hidden"></p>
-          <div id="roster-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
-        </div>
+        
       </div>
     </div>
   </div>
@@ -1963,7 +1910,7 @@
         if (code === "functions/not-found") return { ok: false, reason: "notdeployed" };
         if (code === "functions/unavailable" || code === "functions/deadline-exceeded") return { ok: false, reason: "offline" };
         console.error("Error en el ingreso por nombre:", e);
-        return { ok: false, reason: "offline" };
+        return { ok: false, reason: "server", code: code || String((e && e.message) || "desconocido") };
       }
     }
     async function teacherOutsiderListCloud() { return callTeacherFunction("teacherOutsiderList", {}); }
@@ -2975,7 +2922,7 @@
       gameAvailability = normalizeGameAvailability(rawAvailability);
       try { localStorage.setItem(STORAGE_GAME_AVAILABILITY_KEY, JSON.stringify(gameAvailability)); } catch (e) {}
       applyGameAvailabilityToUI();
-      if (state.teacherUnlocked && state.teacherActiveTab === "availability") renderAvailabilityEditor();
+      if (state.teacherUnlocked && state.teacherActiveTab === "settings") renderAvailabilityEditor();
     };
 
     const DEFAULT_ROSTERS = {
@@ -3352,7 +3299,7 @@
       try { res = await cloud.outsiderRegister(name, email, track, password); }
       catch (e) { res = { ok: false, reason: "offline" }; }
       if (res && res.ok) { outsiderSetMsg(""); playSound("correct"); finishOutsiderLogin(); return; }
-      outsiderSetMsg(OUTSIDER_REASON_TEXT[res && res.reason] || OUTSIDER_REASON_TEXT.invalid);
+      outsiderSetMsg(res && res.reason === "server" ? "No se pudo ingresar con el nombre (error: " + res.code + "). Ingresá con tu email y avisame el código." : (OUTSIDER_REASON_TEXT[res && res.reason] || OUTSIDER_REASON_TEXT.invalid));
       playSound("wrong");
     }
     async function outsiderLoginSubmit() {
@@ -3366,7 +3313,7 @@
       try { res = await cloud.outsiderLogin(email, password); }
       catch (e) { res = { ok: false, reason: "offline" }; }
       if (res && res.ok) { outsiderSetMsg(""); playSound("correct"); finishOutsiderLogin(); return; }
-      outsiderSetMsg(OUTSIDER_REASON_TEXT[res && res.reason] || OUTSIDER_REASON_TEXT.invalid);
+      outsiderSetMsg(res && res.reason === "server" ? "No se pudo ingresar con el nombre (error: " + res.code + "). Ingresá con tu email y avisame el código." : (OUTSIDER_REASON_TEXT[res && res.reason] || OUTSIDER_REASON_TEXT.invalid));
       playSound("wrong");
     }
 
@@ -7959,8 +7906,9 @@
     window.onCloudAttemptsUpdated = function() {
       if (state.teacherUnlocked) {
         renderTeacherHistory();
-        if (state.teacherActiveTab === "cleanup") renderCleanup();
+        if (state.teacherActiveTab === "settings") renderCleanup();
         if (state.teacherActiveTab === "integrity") renderIntegrity();
+        if (state.teacherActiveTab === "students") renderStudentsList();
       }
     };
 
@@ -8461,9 +8409,9 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
-    const TEACHER_TABS = ["live", "history", "memotest", "medals", "benefits", "push", "duels", "students", "roster", "availability", "format", "export", "cleanup", "integrity"];
+    const TEACHER_TABS = ["live", "memotest", "duels", "integrity", "students", "history", "settings"];
 
-    const TEACHER_GROUPS = { live: ["live", "memotest", "duels"], data: ["history", "export"], people: ["students", "roster", "medals"], settings: ["availability", "benefits", "push", "format"], security: ["integrity", "cleanup"] };
+    const TEACHER_GROUPS = { live: ["live", "memotest", "duels", "integrity"], people: ["students"], data: ["history"], settings: ["settings"] };
     function switchTeacherGroup(group) {
       playSound("click");
       const tabs = TEACHER_GROUPS[group] || TEACHER_GROUPS.live;
@@ -8490,22 +8438,16 @@
       });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (tabName === "medals" || tabName === "memotest" || tabName === "cleanup" || tabName === "benefits" || tabName === "export" || tabName === "integrity") watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
-        if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "benefits" || tabName === "export") watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
-        if (tabName === "duels" || tabName === "cleanup") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
+        if (["students", "memotest", "integrity", "history", "settings"].includes(tabName)) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (typeof watcher.startBenefitsWatch === "function") { if (["students", "history"].includes(tabName)) watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
+        if (tabName === "duels" || tabName === "settings") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
       if (tabName === "live") syncRoomCodeUI();
-      else if (tabName === "history") renderTeacherHistory();
-      else if (tabName === "roster") renderRosterEditor();
-      else if (tabName === "availability") renderAvailabilityEditor();
-      else if (tabName === "medals") renderTeacherMedals();
+      else if (tabName === "history") { renderTeacherHistory(); renderExportStatus(); setTimeout(renderExportStatus, 1500); }
       else if (tabName === "memotest") renderTeacherMemotest();
-      else if (tabName === "benefits") renderTeacherBenefits();
-      else if (tabName === "push") renderTeacherPush();
       else if (tabName === "duels") renderTeacherDuels();
-      else if (tabName === "students") loadStudentsList();
-      else if (tabName === "cleanup") initCleanupTab();
-      else if (tabName === "export") { renderExportStatus(); setTimeout(renderExportStatus, 1500); }
+      else if (tabName === "students") { loadStudentsList(); renderRosterEditor(); }
+      else if (tabName === "settings") { renderAvailabilityEditor(); renderTeacherPush(); initCleanupTab(); }
       else if (tabName === "integrity") { loadIntegrityBlocks(); }
     }
 
@@ -8586,7 +8528,7 @@
 
     window.onCloudDuelsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "duels") renderTeacherDuels();
-      if (state.teacherUnlocked && state.teacherActiveTab === "cleanup") renderCleanup();
+      if (state.teacherUnlocked && state.teacherActiveTab === "settings") renderCleanup();
     };
 
 
@@ -8695,7 +8637,13 @@
         renderStudentsList();
       } catch (e) {
         console.error(e);
-        if (summary) summary.textContent = "No se pudo leer la lista (¿están desplegadas las funciones?).";
+        const code = String((e && e.code) || "");
+        if (!summary) return;
+        if (code === "functions/permission-denied" || code === "functions/unauthenticated") {
+          summary.textContent = "Tu sesión docente venció. Volvé a ingresar la clave docente y probá de nuevo.";
+        } else {
+          summary.textContent = "No se pudo leer la lista (error: " + (code || String((e && e.message) || "desconocido")) + "). Avisame este código.";
+        }
       }
     }
 
@@ -8718,6 +8666,57 @@
       const allOpen = rows.length > 0 && rows.every(r => studentRowOpen[r.uid]);
       rows.forEach(r => { studentRowOpen[r.uid] = !allOpen; });
       renderStudentsList();
+    }
+
+    // ---- Ficha del alumno: cuenta, progreso (medallas y beneficios) y control (suspender, anular, reiniciar XP)
+    function fichaNorm(t) {
+      return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function fichaFind(student) {
+      const cloud = window.__cloudBridge;
+      const medals = cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [];
+      const n = fichaNorm(student.name);
+      const medal = medals.find(m => m && m.id && fichaNorm(m.playerName) === n && (!m.division || !student.division || m.division === student.division))
+        || medals.find(m => m && m.id && fichaNorm(m.playerName) === n) || null;
+      const benefit = medal ? teacherBenefitRows().find(r => r.id === medal.id) || null : null;
+      const integ = integrityStudents().find(r => (student.uid && r.uid === student.uid) || fichaNorm(r.name) === n) || null;
+      return { medal, benefit, integ };
+    }
+
+    function fichaMedalsHtml(medal) {
+      if (!medal) return '<p class="text-[11px] text-stone-600">Todavía no ganó medallas.</p>';
+      const owned = MEDALS.filter(m => medal.earned && medal.earned[m.id]);
+      return `<div class="flex flex-wrap items-center gap-1.5">
+        ${owned.map(m => `<button type="button" onclick="teacherRevokeMedal('${medal.id}', '${m.id}')" title="Quitar «${escapeHtml(m.name)}»" class="px-1.5 py-0.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-red-50 hover:border-red-400 text-base leading-none cursor-pointer">${m.icon}<span class="ml-0.5 text-[11px] font-bold text-red-700">✕</span></button>`).join("")}
+        <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${owned.length}/${MEDALS.length}</span>
+        ${owned.length ? `<button type="button" onclick="teacherRevokeMedal('${medal.id}', null)" class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 cursor-pointer">🗑️ Borrar todas</button>` : ""}
+      </div>`;
+    }
+
+    function fichaBenefitsHtml(r) {
+      if (!r) return '<p class="text-[11px] text-stone-600">Todavía no llegó al nivel ' + BENEFIT_MIN_LEVEL + ' (desde ahí aparecen sus beneficios).</p>';
+      const items = BENEFITS.filter(b => r.level >= b.level || r.used[b.level]).map(b => {
+        const u = r.used[b.level];
+        const chosenMate = (u && u.companion) || r.companion[b.level] || "";
+        const friend = b.friend ? `<div class="text-[11px] text-stone-700">Compañero (${b.friend}): <b>${escapeHtml(chosenMate || "sin elegir")}</b></div>` : "";
+        const action = u
+          ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[11px] font-bold cursor-pointer">Deshacer</button>`
+          : `<button type="button" onclick="teacherMarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">Marcar como usado</button>`;
+        return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}${b.friend ? ` <span class="text-stone-600">· 👥 Compañero: ${escapeHtml(b.friend)}</span>` : ""}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
+      }).join("");
+      return items || '<p class="text-[11px] text-stone-600">Sin beneficios disponibles todavía.</p>';
+    }
+
+    function fichaControlHtml(integ) {
+      if (!integ) return '<p class="text-[11px] text-stone-600">Todavía no tiene partidas registradas.</p>';
+      const k = escapeHtml(integ.key).replace(/'/g, "&#39;");
+      const blocked = integ.uid && integrityBlocks[integ.uid];
+      return `<div class="flex flex-wrap gap-1.5">
+        ${integ.uid ? `<button type="button" onclick="integritySetBlock('${k}', ${blocked ? "false" : "true"})" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${blocked ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-red-100 border-red-300 text-red-900"}">${blocked ? "✅ Reactivar" : "🚫 Suspender"}</button>` : ""}
+        ${integ.flagged.length ? `<button type="button" onclick="integrityAnnul('${k}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 cursor-pointer">🗑 Anular partidas con alertas (${integ.flagged.length})</button>` : ""}
+        <button type="button" onclick="integrityResetXp('${k}')" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 text-[11px] font-bold text-stone-800 cursor-pointer">🔄 Reiniciar XP y medallas</button>
+      </div>`;
     }
 
     function renderStudentsList() {
@@ -8744,22 +8743,35 @@
         const when = r.claimed
           ? (r.claimedAt ? "Primer ingreso: " + new Date(r.claimedAt).toLocaleDateString("es-AR") : "Primer ingreso: fecha no registrada")
           : "Todavía no ingresó por primera vez";
-        const actions = (r.claimed
+        const f = open ? fichaFind(r) : { medal: null, benefit: null, integ: null };
+        const lvl = f.medal ? levelInfo(profileXpRounded({ earned: f.medal.earned || {}, stats: f.medal.stats || {} })) : null;
+        const xp = f.medal ? profileXpRounded({ earned: f.medal.earned || {}, stats: f.medal.stats || {} }) : 0;
+        const cuentaBtns = (r.claimed
           ? `<button type="button" onclick="showStudentKey('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">${shown ? "🙈 Ocultar" : "👁️ Ver clave"}</button>
              <button type="button" onclick="logoutStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">⏏ Cerrar sesión</button>`
           : "") + `
-             <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar</button>`;
+             <button type="button" onclick="resetStudentAccount('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Reiniciar cuenta</button>`;
+        const ficha = `
+          <div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide">Cuenta y acceso</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-full text-[11px] text-stone-600">${when}</span>
+            ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
+            ${cuentaBtns}
+          </div>
+          <div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide pt-1">Progreso y premios</div>
+          ${lvl ? `<div class="text-[11px] font-bold" style="color:${lvl.ring}">Nivel ${lvl.level} ${lvl.sym} · ${escapeHtml(lvl.title)} · ${xp} XP</div>` : ""}
+          ${f.medal ? `<div class="text-[11px] text-stone-600">Partidas declaradas: ${Number(f.medal.stats && f.medal.stats.games) || 0}${f.benefit ? " · verificadas: " + f.benefit.verified : ""}</div>` : ""}
+          ${fichaMedalsHtml(f.medal)}
+          ${fichaBenefitsHtml(f.benefit)}
+          <div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide pt-1">Control</div>
+          ${fichaControlHtml(f.integ)}`;
         return `<div class="rounded-lg bg-stone-50 border border-stone-200">
           <button type="button" onclick="toggleStudentRow('${r.uid}')" aria-expanded="${open}" class="w-full flex items-center gap-2 p-2 text-left cursor-pointer">
             <span class="flex-1 min-w-0 text-xs text-stone-900"><b>${escapeHtml(r.name)}</b> <span class="text-stone-600">· ${escapeHtml(r.division)}</span></span>
             ${status}
             <span class="text-stone-500 text-xs" aria-hidden="true">${open ? "▴" : "▾"}</span>
           </button>
-          ${open ? `<div class="px-2 pb-2 pt-2 flex flex-wrap items-center gap-2 border-t border-stone-200">
-            <span class="w-full text-[11px] text-stone-600">${when}</span>
-            ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
-            ${actions}
-          </div>` : ""}
+          ${open ? `<div class="px-2 pb-3 pt-2 border-t border-stone-200 space-y-2">${ficha}</div>` : ""}
         </div>`;
       }).join("");
     }
@@ -9070,7 +9082,7 @@
     }
 
     window.onCloudBenefitsUpdated = function() {
-      if (state.teacherUnlocked && state.teacherActiveTab === "benefits") renderTeacherBenefits();
+      if (state.teacherUnlocked && state.teacherActiveTab === "students") renderStudentsList();
     };
 
     // Fecha de Argentina (igual que el servidor) para ver quién jugó hoy.
@@ -9191,10 +9203,10 @@
     }
 
     window.onCloudMedalsUpdated = function() {
-      if (state.teacherUnlocked && state.teacherActiveTab === "medals") renderTeacherMedals();
+      if (state.teacherUnlocked && state.teacherActiveTab === "students") renderStudentsList();
       if (state.teacherUnlocked && state.teacherActiveTab === "memotest") renderTeacherMemotest();
-      if (state.teacherUnlocked && state.teacherActiveTab === "benefits") renderTeacherBenefits();
-      if (state.teacherUnlocked && state.teacherActiveTab === "cleanup") renderCleanup();
+      if (state.teacherUnlocked && state.teacherActiveTab === "students") renderStudentsList();
+      if (state.teacherUnlocked && state.teacherActiveTab === "settings") renderCleanup();
     };
 
     function renderAvailabilityEditor() {
@@ -9794,16 +9806,12 @@
             <div class="text-right text-[11px] text-stone-700"><b>${pct}%</b> de aciertos · ${r.games} partidas<br><b class="${ratio >= 40 ? "text-red-700" : ""}">${r.flagged.length} con alertas (${ratio}%)</b></div>
           </div>
           ${flagTxt ? `<div class="inline-block px-2 py-0.5 rounded-md bg-red-100 border border-red-300 text-[11px] font-bold text-red-900">${escapeHtml(flagTxt)}${r.awayMs ? " · " + Math.round(r.awayMs / 1000) + " s fuera de la app" : ""}</div>` : ""}
-          <div class="flex flex-wrap gap-1.5">
-            ${r.uid ? `<button type="button" onclick="integritySetBlock('${k}', ${blocked ? "false" : "true"})" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer ${blocked ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-red-100 border-red-300 text-red-900"}">${blocked ? "✅ Reactivar" : "🚫 Suspender"}</button>` : ""}
-            ${r.flagged.length ? `<button type="button" onclick="integrityAnnul('${k}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 cursor-pointer">🗑 Anular partidas con alertas</button>` : ""}
-            <button type="button" onclick="integrityResetXp('${k}')" class="px-2.5 py-1 rounded-lg border border-stone-300 bg-stone-100 text-[11px] font-bold text-stone-800 cursor-pointer">🔄 Reiniciar XP y medallas</button>
-          </div>
+          <p class="text-[11px] text-stone-600">Para suspender, anular partidas o reiniciar XP, abrí la ficha del alumno en 👥 Alumnos.</p>
         </div>`;
       }).join("");
     }
     function integrityFind(key) { return integrityStudents().find(r => r.key === key); }
-    function integrityNote(t, bad) { const m = document.getElementById("integrity-msg"); if (m) { m.textContent = t; m.className = "text-xs font-bold " + (bad ? "text-red-700" : "text-emerald-700"); } }
+    function integrityNote(t, bad) { const m = document.getElementById("integrity-msg"); if (m && m.offsetParent) { m.textContent = t; m.className = "text-xs font-bold " + (bad ? "text-red-700" : "text-emerald-700"); } else { window.alert(t); } }
     async function integritySetBlock(key, blocked) {
       const r = integrityFind(key); const cloud = window.__cloudBridge;
       if (!r || !r.uid || !cloud || typeof cloud.teacherSetBlock !== "function") return;
@@ -10186,7 +10194,7 @@
       const img = document.getElementById("home-hero-img");
       const svgBox = document.getElementById("home-hero-svg");
       const input = document.getElementById("teacher-hero-url-input");
-      const cleanUrl = (url || "").trim();
+      const cleanUrl = ""; // la portada queda fija desde el código (sin URL personalizada)
       if (input && input.value !== cleanUrl) {
         input.value = cleanUrl;
       }
