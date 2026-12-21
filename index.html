@@ -10194,7 +10194,7 @@
       const img = document.getElementById("home-hero-img");
       const svgBox = document.getElementById("home-hero-svg");
       const input = document.getElementById("teacher-hero-url-input");
-      const cleanUrl = ""; // la portada queda fija desde el código (sin URL personalizada)
+      const cleanUrl = (url || "").trim(); // se respeta la imagen guardada (sin campo para cambiarla)
       if (input && input.value !== cleanUrl) {
         input.value = cleanUrl;
       }
