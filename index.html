@@ -6867,7 +6867,8 @@
       btnNext.textContent = (outOfLives || isLast) ? "Ver resultado final →" : "Siguiente consigna →";
       btnNext.classList.remove("hidden");
       // Ya respondida: se ocultan los botones de comprobar y la pantalla baja sola hasta «Siguiente».
-      document.querySelectorAll("#btn-submit-fill, #btn-submit-order").forEach(b => b.classList.add("hidden"));
+      // Se quitan del todo (no solo se ocultan) para que no ocupen lugar aunque la app tenga una copia vieja en caché.
+      document.querySelectorAll("#btn-submit-fill, #btn-submit-order").forEach(b => b.remove());
       setTimeout(() => { try { btnNext.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 150);
       if (state.duel && !(outOfLives || isLast)) duelPushProgress(false);
       return gained;
@@ -6935,6 +6936,7 @@
         updateDuelResultUI();
       }
       // Muestra medallas nuevas y la nota de XP con lo que calculó el servidor.
+      state.xpGain = null;
       const presentProgress = result => {
         renderNewMedals(applyServerProgress(result), false);
         const cloudEl = document.getElementById("res-cloud");
@@ -6946,8 +6948,11 @@
           cloudEl.insertAdjacentElement("beforebegin", noteEl);
         }
         if (noteEl) {
-          noteEl.textContent = state.xpNote || "";
-          noteEl.style.color = /^−/.test(state.xpNote || "") ? (isDarkTheme() ? "#f87171" : "#b91c1c") : (isDarkTheme() ? "#fcd34d" : "#92400e");
+          const gain = typeof state.xpGain === "number" ? state.xpGain : null;
+          const headline = gain === null ? "" : gain > 0 ? "⭐ Ganaste +" + gain + " XP en esta partida" : gain < 0 ? "Perdiste " + (-gain) + " XP en esta partida" : "Esta partida no sumó XP";
+          noteEl.textContent = [headline, state.xpNote || ""].filter(Boolean).join(" · ");
+          const negative = (gain !== null && gain < 0) || /^−/.test(state.xpNote || "");
+          noteEl.style.color = negative ? (isDarkTheme() ? "#f87171" : "#b91c1c") : (isDarkTheme() ? "#fcd34d" : "#92400e");
         }
       };
       const closeSecureQuiz = async payload => {
@@ -7236,7 +7241,7 @@
       { xp: 12636, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
-    const DAILY_LIMITS = { challenge: 2, blitz: 1, review: 5, duel: 2 };
+    const DAILY_LIMITS = { challenge: 2, blitz: 1, review: 3, duel: 2 };
     const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
     // XP por medalla según dificultad (igual que en el servidor): fáciles 20, medias 40, el resto 60.
@@ -7396,11 +7401,13 @@
       state.xpNote = "";
       if (!name || !prog || !prog.profile) return [];
       const store = loadMedalStore();
-      const prevLevel = levelInfo(profileXpRounded(getMedalProfile(store, name))).level;
+      const prevXp = profileXpRounded(getMedalProfile(store, name));
+      const prevLevel = levelInfo(prevXp).level;
       store.players[name] = JSON.parse(JSON.stringify(prog.profile));
       getMedalProfile(store, name);
       store.last = name;
       saveMedalStore(store);
+      state.xpGain = profileXpRounded(getMedalProfile(store, name)) - prevXp;
       state.xpNote = prog.xpNote || "";
       queueLevelUpIfNeeded(prevLevel, getMedalProfile(store, name), name);
       return medalsFromIds(prog.gained);
