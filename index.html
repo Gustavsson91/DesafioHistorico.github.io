@@ -169,6 +169,12 @@
     html.dark .medal-tip::after { background: #2a2418; color: #f5ecd6; border-color: #d4b25c; }
     .antes-card { display:flex; align-items:center; gap:12px; width:100%; min-height:92px; padding:12px 14px; border-radius:14px; background:var(--card-bg); border:2px solid #c9a24a; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .2s, background .2s; }
     .antes-card:disabled { cursor:default; }
+    .antes-card.is-picked { border-color:#2563eb; box-shadow:0 0 0 3px rgba(37,99,235,.25); }
+    .antes-card.is-dim { opacity:.45; }
+    .antes-card .antes-wait { flex:none; display:none; font-size:.75rem; font-weight:800; padding:4px 8px; border-radius:8px; background:#dbeafe; color:#1e3a8a; }
+    .antes-card.is-picked .antes-wait { display:inline-block; }
+    html.dark .antes-card.is-picked { border-color:#60a5fa; }
+    html.dark .antes-card .antes-wait { background:rgba(59,130,246,.35); color:#eff6ff; }
     html.dark .antes-card { background:rgba(0,0,0,.28); border-color:#d4b25c; }
     html.dark .antes-card .antes-year { background:rgba(255,255,255,.1); }
     .antes-card .antes-emoji { font-size:2rem; line-height:1; flex:none; }
@@ -1345,6 +1351,10 @@
             <p id="history-alerts-count" class="text-[11px] text-stone-700"></p>
             <p class="text-[11px] text-stone-600">Alertas: <b>Salió de la app</b> (cambió de pantalla mientras respondía; más de 4 s anula los puntos de esa consigna), <b>Muy rápida</b> (90% o más de aciertos con mediana menor a 3,5 s) y <b>Tiempos parejos</b> (aciertos con tiempos casi idénticos). Son señales, no pruebas.</p>
           </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="loadAttemptsOnce(true)" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold cursor-pointer whitespace-nowrap">↻ Actualizar partidas</button>
+            <span class="text-[11px] text-stone-600">Se leen al abrir esta pantalla; usá este botón para traer lo último.</span>
+          </div>
           <p id="history-action-msg" class="text-xs text-emerald-800 font-semibold hidden"></p>
           <div id="history-table-wrap" class="space-y-2 text-xs max-h-80 overflow-y-auto pr-1"></div>
         <details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">📥 Exportar y respaldo</summary><div class="pt-3 space-y-3"><div id="teacher-pane-export" class="space-y-3">
@@ -1603,6 +1613,12 @@
             <h4 class="text-sm font-bold text-stone-900">🛡️ Integridad: alertas y medidas</h4>
             <p class="text-[11px] text-stone-600">Alumnos con partidas que dispararon alertas (📵 salió de la app · ⚡ muy rápida · 🤖 tiempos parejos · ⏱️ responde sobre el final). Son señales, no pruebas: mirá si es un patrón repetido antes de actuar.</p>
             <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer"><input type="checkbox" id="integrity-all" onchange="renderIntegrity()" class="w-4 h-4"> Mostrar también alumnos sin alertas</label>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200">
+              <span class="text-[11px] font-semibold text-stone-700">Revisar partidas más antiguas:</span>
+              <select id="integrity-long-days" class="px-2 py-1 rounded-lg border border-stone-300 text-xs bg-white"><option value="30">Últimos 30 días</option><option value="60">Últimos 60 días</option></select>
+              <button type="button" onclick="integrityLoadLong()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold cursor-pointer whitespace-nowrap">🔍 Cargar revisión</button>
+              <button type="button" id="integrity-long-back" onclick="integrityBackShort()" class="hidden px-3 py-1.5 rounded-xl bg-stone-200 text-stone-900 text-xs font-bold cursor-pointer whitespace-nowrap">Volver a 15 días</button>
+            </div>
             <p id="integrity-msg" class="text-xs font-bold text-stone-700"></p>
           </div>
           <div id="integrity-list" class="space-y-2"></div>
@@ -1787,28 +1803,64 @@
     }
 
     // Historial de partidas: solo lo puede leer un docente con sesión iniciada (lo exigen las reglas de Firestore).
-    function startAttemptsWatch() {
-      if (unsubAttempts || !firebaseDb || !currentUser) return;
-      // El panel carga solo las partidas de los últimos 50 días (las anteriores siguen guardadas en la base).
-      const attemptsSince = new Date(Date.now() - 50 * 24 * 60 * 60 * 1000).toISOString();
-      unsubAttempts = onSnapshot(
-        query(getPublicCollectionRef("attempts"), where("createdAt", ">=", attemptsSince)),
-        (snapshot) => {
+    // Antes: el docente tenía una escucha permanente de las partidas (15 días). Ahora se leen una vez al entrar a
+    // la pantalla que las necesita (historial, alumnos, integridad, ajustes, sala en vivo) y se reutilizan 60 s.
+    let attemptsLoadedAt = 0;
+    let attemptsLoading = null;
+    async function loadAttemptsOnce(force) {
+      if (!firebaseDb || !currentUser || !state.teacherUnlocked) return;
+      if (!force && Date.now() - attemptsLoadedAt < 60000) return;
+      if (attemptsLoading) return attemptsLoading;
+      attemptsLoading = (async () => {
+        try {
+          const since = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString();
+          const snap = await getDocs(query(getPublicCollectionRef("attempts"), where("createdAt", ">=", since)));
           const rows = [];
-          snapshot.forEach((snapDoc) => {
-            rows.push({ id: snapDoc.id, ...snapDoc.data() });
-          });
+          snap.forEach((snapDoc) => { rows.push({ id: snapDoc.id, ...snapDoc.data() }); });
           remoteAttempts = rows;
-          if (typeof window.onCloudAttemptsUpdated === "function") {
-            window.onCloudAttemptsUpdated(rows);
-          }
-        },
-        (err) => {
-          console.error("Error leyendo historial docente:", err);
+          attemptsLoadedAt = Date.now();
+          if (typeof window.onCloudAttemptsUpdated === "function") window.onCloudAttemptsUpdated(rows);
+        } catch (e) {
+          console.warn("No pude leer las partidas:", e);
+        } finally {
+          attemptsLoading = null;
         }
-      );
+      })();
+      return attemptsLoading;
     }
-
+    function startAttemptsWatch() { loadAttemptsOnce(); }
+    // Revisión de partidas más antiguas: solo al tocar el botón. No reemplaza el historial de 15 días y se descarta al volver.
+    let integrityLong = null;
+    async function integrityLoadLong() {
+      const msg = document.getElementById("integrity-msg");
+      if (!firebaseDb || !currentUser || !state.teacherUnlocked) return;
+      const days = Number(document.getElementById("integrity-long-days")?.value) || 30;
+      if (msg) { msg.textContent = "Leyendo partidas de los últimos " + days + " días…"; msg.className = "text-xs font-bold text-stone-700"; }
+      try {
+        const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+        const snap = await getDocs(query(getPublicCollectionRef("attempts"), where("createdAt", ">=", since)));
+        const byId = new Map();
+        if (typeof getLocalAttempts === "function") getLocalAttempts().forEach(a => { if (a && a.id) byId.set(a.id, a); });
+        snap.forEach((d) => { byId.set(d.id, { id: d.id, ...d.data() }); });
+        integrityLong = { days, rows: Array.from(byId.values()) };
+        document.getElementById("integrity-long-back")?.classList.remove("hidden");
+        if (msg) msg.textContent = "Revisión de " + days + " días cargada (" + integrityLong.rows.length + " partidas). No se guarda: al volver a 15 días o cambiar de pestaña se descarta.";
+        if (typeof window.renderIntegrity === "function") window.renderIntegrity();
+      } catch (e) {
+        if (msg) { msg.textContent = "No pude leer las partidas. Probá de nuevo."; msg.className = "text-xs font-bold text-red-700"; }
+      }
+    }
+    function integrityBackShort() {
+      integrityLong = null;
+      document.getElementById("integrity-long-back")?.classList.add("hidden");
+      const msg = document.getElementById("integrity-msg");
+      if (msg) { msg.textContent = ""; msg.className = "text-xs font-bold text-stone-700"; }
+      if (typeof window.renderIntegrity === "function") window.renderIntegrity();
+    }
+    window.getIntegrityLongRows = () => (integrityLong ? integrityLong.rows : null);
+    window.integrityLoadLong = integrityLoadLong;
+    window.integrityBackShort = integrityBackShort;
+    window.loadAttemptsOnce = loadAttemptsOnce;
     function stopAttemptsWatch() {
       if (unsubAttempts) unsubAttempts();
       unsubAttempts = null;
@@ -1826,7 +1878,6 @@
       const data = await callTeacherFunction("teacherLogin", { password });
       if (data && data.ok) {
         await currentUser.getIdToken(true); // trae el nuevo permiso de docente
-        startAttemptsWatch();
       }
       return data;
     }
@@ -5274,7 +5325,7 @@
       antesRenderEntry();
     }
     function antesCard(side, item) {
-      return `<button type="button" id="antes-${side}" class="antes-card" onclick="antesPick('${side}')"><span class="antes-emoji" aria-hidden="true">${escapeHtml(item.emoji || "")}</span><span class="antes-text">${escapeHtml(item.texto)}</span><span id="antes-${side}-year" class="antes-year"></span></button>`;
+      return `<button type="button" id="antes-${side}" class="antes-card" onclick="antesPick('${side}')"><span class="antes-emoji" aria-hidden="true">${escapeHtml(item.emoji || "")}</span><span class="antes-text">${escapeHtml(item.texto)}</span><span class="antes-wait" aria-hidden="true">Revisando…</span><span id="antes-${side}-year" class="antes-year"></span></button>`;
     }
     function antesStopTimer() {
       if (antesTimerId) clearInterval(antesTimerId);
@@ -5341,7 +5392,15 @@
       if (!g || g.busy) return;
       g.busy = true;
       antesStopTimer();
-      document.querySelectorAll(".antes-card").forEach(b => { b.disabled = true; });
+      // Respuesta visual inmediata: la tarjeta elegida queda marcada y el resto se atenúa mientras el servidor responde.
+      document.querySelectorAll(".antes-card").forEach(b => {
+        b.disabled = true;
+        const isPicked = b.id === "antes-" + side;
+        b.classList.toggle("is-picked", isPicked);
+        b.classList.toggle("is-dim", !isPicked);
+      });
+      const fbPending = document.getElementById("antes-feedback");
+      if (fbPending) { fbPending.textContent = "Recibimos tu respuesta, esperá un momento…"; fbPending.style.color = ""; }
       const cloud = window.__cloudBridge;
       try {
         const r = await cloud.antesAnswer({ round: g.idx, pick: side });
@@ -5370,7 +5429,7 @@
         antesRenderRound();
       } catch (e) {
         g.busy = false;
-        document.querySelectorAll(".antes-card").forEach(b => { b.disabled = false; });
+        document.querySelectorAll(".antes-card").forEach(b => { b.disabled = false; b.classList.remove("is-picked", "is-dim"); });
         alert("No se pudo registrar la respuesta: " + ((e && e.message) || "error") + ". Probá de nuevo.");
       }
     }
@@ -5512,6 +5571,7 @@
 
     async function showRoomResults() {
       if (!activeRoomCode) return;
+      await loadAttemptsOnce(true);
       const rows = computeRoomRanking(activeRoomCode);
       if (rows.length === 0) { setTeacherRoomMessage("Todavía no hay partidas terminadas en esta sala.", true); playSound("wrong"); return; }
       const cloud = window.__cloudBridge;
@@ -8239,6 +8299,7 @@
     window.onCloudAttemptsUpdated = function() {
       if (state.teacherUnlocked) {
         renderTeacherHistory();
+        renderExportStatus();
         if (state.teacherActiveTab === "settings") renderCleanup();
         if (state.teacherActiveTab === "integrity") renderIntegrity();
         if (state.teacherActiveTab === "students") renderStudentsList();
@@ -8462,12 +8523,14 @@
     }
 
     let levelsRankingToken = 0;
-    // Si el alumno está fuera del top 30, le muestra su posición debajo de la lista.
+    // Los alumnos ven el top 10; el docente ve el top 30.
+    function rankVisibleLimit() { return state.teacherUnlocked ? 30 : 10; }
+    // Si el alumno está fuera del top visible, le muestra su posición debajo de la lista.
     function myRankNote(rows, field) {
       const me = (getStudentSession() || {}).name;
       if (!me) return "";
       const idx = rows.findIndex(r => r && r[field] === me);
-      if (idx >= 0 && idx < 30) return "";
+      if (idx >= 0 && idx < rankVisibleLimit()) return "";
       const text = idx >= 0 ? "Tu posición: #" + (idx + 1) + " de " + rows.length : "Todavía no aparecés en esta categoría";
       return '<div class="mt-3 p-3 rounded-xl border-2 border-[#c8a04a] bg-[#fffdf8] text-sm font-bold text-stone-900">' + escapeHtml(text) + ' · ' + escapeHtml(me) + '</div>';
     }
@@ -8504,7 +8567,7 @@
         wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Todavía no hay alumnos con XP en esta categoría.</p>';
         return;
       }
-      wrap.innerHTML = rows.slice(0, 30).map((r, idx) => {
+      wrap.innerHTML = rows.slice(0, rankVisibleLimit()).map((r, idx) => {
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
         const info = levelInfo(Number(r.xp) || 0);
         const mine = me && me.name === r.playerName;
@@ -8549,7 +8612,7 @@
         return;
       }
 
-      wrap.innerHTML = rows.slice(0, 30).map((r, idx) => {
+      wrap.innerHTML = rows.slice(0, rankVisibleLimit()).map((r, idx) => {
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
         return `
           <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-[#d6c2a3]">
@@ -8797,6 +8860,8 @@
         if (typeof watcher.startBenefitsWatch === "function") { if (["students", "history"].includes(tabName)) watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "settings") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
+      if (["history", "integrity", "settings", "students"].includes(tabName)) loadAttemptsOnce();
+      if (tabName !== "integrity" && typeof window.integrityBackShort === "function" && window.getIntegrityLongRows && window.getIntegrityLongRows()) window.integrityBackShort();
       if (tabName === "live") syncRoomCodeUI();
       else if (tabName === "history") { renderTeacherHistory(); renderExportStatus(); setTimeout(renderExportStatus, 1500); }
       else if (tabName === "memotest") renderTeacherMemotest();
@@ -10099,9 +10164,9 @@
         renderIntegrity();
       } catch (e) { const m = document.getElementById("integrity-msg"); if (m) m.textContent = "No pude leer las suspensiones (¿están desplegadas las funciones?)."; }
     }
-    function integrityStudents() {
+    function integrityStudents(source) {
       const by = new Map();
-      getConsolidatedAttempts().forEach(r => {
+      (source || getConsolidatedAttempts()).forEach(r => {
         if (!r || r.isOutsider || r.isGroup || !r.playerName) return;
         const key = r.uid || r.playerName;
         if (!by.has(key)) by.set(key, { key, uid: r.uid || "", name: r.playerName, division: r.division || r.year || "", games: 0, correct: 0, total: 0, flagged: [], flags: {}, awayMs: 0, last: "" });
@@ -10121,7 +10186,8 @@
       const list = document.getElementById("integrity-list");
       if (!list) return;
       const showAll = Boolean(document.getElementById("integrity-all")?.checked);
-      let rows = integrityStudents();
+      const longRows = typeof window.getIntegrityLongRows === "function" ? window.getIntegrityLongRows() : null;
+      let rows = integrityStudents(longRows || null);
       if (!showAll) rows = rows.filter(r => r.flagged.length > 0);
       rows.sort((a, b) => b.flagged.length / b.games - a.flagged.length / a.games || b.flagged.length - a.flagged.length || a.name.localeCompare(b.name, "es"));
       if (!rows.length) { list.innerHTML = '<p class="text-xs text-stone-600 text-center py-4">' + (showAll ? "Todavía no hay partidas." : "Ningún alumno con alertas. 👍") + "</p>"; return; }
