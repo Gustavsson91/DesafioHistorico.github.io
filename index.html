@@ -1262,13 +1262,11 @@
 
         <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
         <div id="teacher-pane-students" class="space-y-4"><div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-display text-base font-bold text-stone-900">2 · Estado de las cuentas</h3>
-              <div class="flex items-center gap-2">
-                <select id="students-division-filter" onchange="renderStudentsList()" class="px-2.5 py-1.5 rounded-lg border border-[#b69c77] bg-white text-xs"></select>
-                <button type="button" onclick="toggleAllStudentRows()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">▾ Desplegar / plegar todos</button>
-                <button type="button" onclick="loadStudentsList()" class="px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">↻ Actualizar</button>
-              </div>
+            <h3 class="font-display text-base font-bold text-stone-900">2 · Estado de las cuentas</h3>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="students-division-filter" onchange="renderStudentsList()" class="min-w-0 max-w-full px-2.5 py-1.5 rounded-lg border border-[#b69c77] bg-white text-xs"></select>
+              <button type="button" onclick="toggleAllStudentRows()" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">▾ Desplegar / plegar todos</button>
+              <button type="button" onclick="loadStudentsList()" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">↻ Actualizar</button>
             </div>
             <p id="students-summary" class="text-xs text-stone-700"></p>
             <div id="students-list" class="space-y-1.5"></div>
@@ -1737,23 +1735,8 @@
       if (unsubSettings) unsubSettings();
       if (!firebaseDb || !uid) return;
 
-      // 1. Ranking general público
-      unsubLeaderboard = onSnapshot(
-        getPublicCollectionRef("leaderboard"),
-        (snapshot) => {
-          const rows = [];
-          snapshot.forEach((snapDoc) => {
-            rows.push({ id: snapDoc.id, ...snapDoc.data() });
-          });
-          remoteLeaderboard = rows;
-          if (typeof window.onCloudLeaderboardUpdated === "function") {
-            window.onCloudLeaderboardUpdated(rows);
-          }
-        },
-        (err) => {
-          console.error("Error leyendo ranking:", err);
-        }
-      );
+      // 1. Ranking general: los alumnos lo piden solo cuando abren la pantalla de ranking (ver refreshRemoteLeaderboard).
+      // El panel docente lo escucha en vivo mientras está abierto (ver startLeaderboardWatch).
 
       // 3. Sesiones activas en vivo para el monitor docente y el indicador del pie
       unsubLive = onSnapshot(
@@ -2315,6 +2298,37 @@
     }
 
     // Listas para el panel docente: solo se descargan mientras la pestaña está abierta.
+    // Escucha en vivo del ranking: solo para el panel docente.
+    function startLeaderboardWatch() {
+      if (unsubLeaderboard || !firebaseDb) return;
+      unsubLeaderboard = onSnapshot(
+        getPublicCollectionRef("leaderboard"),
+        (snapshot) => {
+          const rows = [];
+          snapshot.forEach((snapDoc) => { rows.push({ id: snapDoc.id, ...snapDoc.data() }); });
+          remoteLeaderboard = rows;
+          if (typeof window.onCloudLeaderboardUpdated === "function") window.onCloudLeaderboardUpdated(rows);
+        },
+        (err) => console.error("Error leyendo ranking:", err)
+      );
+    }
+    function stopLeaderboardWatch() {
+      if (unsubLeaderboard) { unsubLeaderboard(); unsubLeaderboard = null; }
+    }
+    // Una sola lectura del ranking (los alumnos la piden al abrir la pantalla de ranking).
+    async function refreshRemoteLeaderboard() {
+      if (!firebaseDb || !cloudReady) return;
+      try {
+        const snap = await getDocs(getPublicCollectionRef("leaderboard"));
+        const rows = [];
+        snap.forEach((snapDoc) => { rows.push({ id: snapDoc.id, ...snapDoc.data() }); });
+        remoteLeaderboard = rows;
+        if (typeof window.onCloudLeaderboardUpdated === "function") window.onCloudLeaderboardUpdated(rows);
+      } catch (err) {
+        console.error("Error leyendo ranking:", err);
+      }
+    }
+
     function startMedalsWatch() {
       if (unsubMedals || !cloudReady || !firebaseDb) return;
       unsubMedals = onSnapshot(getPublicCollectionRef("medals"), snapshot => {
@@ -2486,6 +2500,7 @@
       getRemoteMedals: () => remoteMedals.slice(),
       getRemoteDuels: () => remoteDuels.slice(),
       startMedalsWatch, stopMedalsWatch, startDuelsWatch, stopDuelsWatch,
+      startLeaderboardWatch, stopLeaderboardWatch, refreshRemoteLeaderboard,
       fetchMedalProfile,
       saveMedalProfile,
       fetchProfiles,
@@ -2627,7 +2642,7 @@
     const STORAGE_ROOM_SETTINGS_KEY = "desafio_historico_gnq_room_settings_v1";
     const STORAGE_HERO_IMG_KEY = "desafio_historico_gnq_hero_img_v1";
     const STORAGE_LAST_PLAYER_KEY = "desafio_historico_gnq_last_player_v1";
-    const LIVE_SESSION_TTL_MS = 14000;
+    const LIVE_SESSION_TTL_MS = 25000;
     const LOCAL_TAB_SESSION_ID = "tab_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
     let liveHeartbeatTimer = null;
     let activeRoomCode = "";
@@ -5775,7 +5790,7 @@
         }
       };
       pushBeat();
-      liveHeartbeatTimer = setInterval(pushBeat, 4000);
+      liveHeartbeatTimer = setInterval(pushBeat, 10000);
     }
 
     function stopLivePresence() {
@@ -8388,6 +8403,8 @@
       playSound("click");
       applyLeaderboardGuestView();
       renderLeaderboard();
+      const bridgeRef = window.__cloudBridge;
+      if (bridgeRef && typeof bridgeRef.refreshRemoteLeaderboard === "function") bridgeRef.refreshRemoteLeaderboard();
       const modal = document.getElementById("modal-leaderboard");
       if (modal) {
         modal.classList.remove("hidden");
@@ -8439,6 +8456,15 @@
     }
 
     let levelsRankingToken = 0;
+    // Si el alumno está fuera del top 30, le muestra su posición debajo de la lista.
+    function myRankNote(rows, field) {
+      const me = (getStudentSession() || {}).name;
+      if (!me) return "";
+      const idx = rows.findIndex(r => r && r[field] === me);
+      if (idx >= 0 && idx < 30) return "";
+      const text = idx >= 0 ? "Tu posición: #" + (idx + 1) + " de " + rows.length : "Todavía no aparecés en esta categoría";
+      return '<div class="mt-3 p-3 rounded-xl border-2 border-[#c8a04a] bg-[#fffdf8] text-sm font-bold text-stone-900">' + escapeHtml(text) + ' · ' + escapeHtml(me) + '</div>';
+    }
     async function renderLevelsRanking(wrap) {
       const token = ++levelsRankingToken;
       wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Cargando ranking de niveles…</p>';
@@ -8471,7 +8497,7 @@
         wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Todavía no hay alumnos con XP en esta categoría.</p>';
         return;
       }
-      wrap.innerHTML = rows.slice(0, 10).map((r, idx) => {
+      wrap.innerHTML = rows.slice(0, 30).map((r, idx) => {
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
         const info = levelInfo(Number(r.xp) || 0);
         const mine = me && me.name === r.playerName;
@@ -8488,6 +8514,8 @@
             <div class="text-right shrink-0 font-extrabold text-sm" style="color:${info.ring}">${Math.round(Number(r.xp) || 0)} XP</div>
           </div>`;
       }).join("");
+      wrap.insertAdjacentHTML("beforeend", myRankNote(rows, "playerName"));
+      wrap.insertAdjacentHTML("beforeend", myRankNote(rows, "playerName"));
     }
 
     function renderLeaderboard() {
@@ -8758,6 +8786,7 @@
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
         if (["students", "memotest", "antes", "integrity", "history", "settings"].includes(tabName)) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (typeof watcher.startLeaderboardWatch === "function") watcher.startLeaderboardWatch();
         if (typeof watcher.startBenefitsWatch === "function") { if (["students", "history"].includes(tabName)) watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "settings") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
