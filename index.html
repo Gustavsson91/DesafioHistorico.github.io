@@ -516,22 +516,22 @@
           <h3 class="font-display text-base font-bold text-stone-900">Acceso para invitados</h3>
           <button type="button" onclick="toggleOutsiderForm()" class="text-xs font-bold text-stone-600 hover:text-stone-900 cursor-pointer">✕ Cerrar</button>
         </div>
-        <div class="space-y-3">
-          <p class="text-xs font-bold text-stone-900">Crear cuenta (tu progreso se guarda)</p>
+        <div class="space-y-2 rounded-xl border-2 border-[#c0392b] p-3">
+          <p class="text-base font-extrabold" style="color:#e8786a">🔑 Ya tengo cuenta</p>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="outsider-login-email" type="text" placeholder="Tu email o tu nombre" autocomplete="username" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+            <input id="outsider-login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
+          </div>
+          <button type="button" onclick="playSound('click'); outsiderLoginSubmit()" class="btn-primary w-full px-5 py-3.5 rounded-xl text-base font-extrabold cursor-pointer">Ingresar</button>
+        </div>
+        <div class="space-y-2 rounded-xl border border-dashed border-[#b69c77] p-3">
+          <p class="text-sm font-bold text-stone-700">🆕 ¿Sos nuevo? Creá tu cuenta <span class="text-[11px] font-normal">(tu progreso se guarda)</span></p>
           <div class="grid grid-cols-1 gap-2">
             <input id="outsider-reg-name" type="text" placeholder="Tu nombre" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <input id="outsider-reg-email" type="email" placeholder="Tu email" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
             <input id="outsider-reg-pass" type="password" placeholder="Contraseña (mínimo 8 caracteres)" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
           </div>
-          <button type="button" onclick="playSound('click'); outsiderRegisterSubmit()" class="btn-primary w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer">Crear cuenta y entrar</button>
-        </div>
-        <div class="space-y-2 border-t border-[#c8b288] pt-3">
-          <p class="text-xs font-bold text-stone-900">Ya tengo cuenta</p>
-          <div class="grid grid-cols-1 gap-2">
-            <input id="outsider-login-email" type="text" placeholder="Tu email o tu nombre" autocomplete="username" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
-            <input id="outsider-login-pass" type="password" placeholder="Contraseña" autocomplete="current-password" class="w-full px-3 py-2 rounded-xl border border-[#b69c77] bg-white text-sm" />
-          </div>
-          <button type="button" onclick="playSound('click'); outsiderLoginSubmit()" class="w-full px-5 py-3 rounded-xl text-sm font-bold cursor-pointer border border-[#b69c77] bg-white text-stone-900">Ingresar</button>
+          <button type="button" onclick="playSound('click'); outsiderRegisterSubmit()" class="w-full px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer border border-[#b69c77] bg-[#f6efe0] text-stone-800">Crear cuenta y entrar</button>
         </div>
         <div class="space-y-2 border-t border-[#c8b288] pt-3">
           <p class="text-xs font-bold text-stone-900">Sin cuenta: entrar como invitado</p>
@@ -935,7 +935,7 @@
 
       <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 sm:gap-3">
         <button type="button" onclick="playSound('click'); goStep1()" class="btn-primary px-5 py-3 sm:py-2.5 rounded-xl text-sm font-bold cursor-pointer text-center">
-          Jugar de nuevo
+          Volver al menú
         </button>
         <button id="btn-results-mistakes" type="button" onclick="playSound('click'); openMistakesModal()" class="px-5 py-3 sm:py-2.5 rounded-xl border border-amber-400 bg-amber-50 hover:bg-amber-100 text-sm font-semibold text-amber-950 cursor-pointer hidden text-center">
           📕 Repasar mis errores (<span id="res-mistakes-count">0</span>)
@@ -1316,6 +1316,7 @@
           <div class="p-4 rounded-2xl border border-[#c8b288] bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] space-y-4">
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div><h4 class="text-sm font-bold text-stone-900">📊 Resumen del curso</h4><p class="mt-0.5 text-[11px] text-stone-600">Aciertos generales, resultados por eje y consignas que requieren más atención.</p></div>
+              <button type="button" onclick="playSound('click'); rebuildCourseCounters()" class="text-[11px] font-semibold text-stone-700 underline cursor-pointer">🔄 Recalcular con todo el historial</button>
               <label class="text-[11px] font-semibold text-stone-700">Curso
                 <select id="course-summary-division" onchange="renderCourseSummary()" class="ml-1 min-w-40 px-2.5 py-2 rounded-lg border border-[#b69c77] bg-white text-xs font-semibold">
                   <option value="ALL">Todos los cursos</option>
@@ -1805,8 +1806,10 @@
     // Historial de partidas: solo lo puede leer un docente con sesión iniciada (lo exigen las reglas de Firestore).
     function startAttemptsWatch() {
       if (unsubAttempts || !firebaseDb || !currentUser) return;
+      // El panel carga solo las partidas de los últimos 50 días (las anteriores siguen guardadas en la base).
+      const attemptsSince = new Date(Date.now() - 50 * 24 * 60 * 60 * 1000).toISOString();
       unsubAttempts = onSnapshot(
-        getPublicCollectionRef("attempts"),
+        query(getPublicCollectionRef("attempts"), where("createdAt", ">=", attemptsSince)),
         (snapshot) => {
           const rows = [];
           snapshot.forEach((snapDoc) => {
@@ -2514,6 +2517,8 @@
       teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
       teacherMemotestReset: payload => teacherStudentsCall("teacherMemotestReset", { ...payload, appId: getResolvedAppId() }),
       teacherAntesReset: payload => teacherStudentsCall("teacherAntesReset", { ...payload, appId: getResolvedAppId() }),
+      teacherCounters: () => teacherStudentsCall("teacherCounters", { appId: getResolvedAppId() }),
+      teacherRebuildCounters: () => teacherStudentsCall("teacherRebuildCounters", { appId: getResolvedAppId() }),
       teacherGetStudentKey: uid => teacherStudentsCall("teacherGetStudentKey", { uid }),
       teacherResetStudent: uid => teacherStudentsCall("teacherResetStudent", { uid }),
       teacherLogoutStudent: uid => teacherStudentsCall("teacherLogoutStudent", { uid }),
@@ -7197,7 +7202,13 @@
         if (noteEl) {
           const gain = typeof state.xpGain === "number" ? state.xpGain : null;
           const headline = gain === null ? "" : gain > 0 ? "⭐ Ganaste +" + gain + " XP en esta partida" : gain < 0 ? "Perdiste " + (-gain) + " XP en esta partida" : "Esta partida no sumó XP";
-          noteEl.textContent = [headline, state.xpNote || ""].filter(Boolean).join(" · ");
+          let noteText = [headline, state.xpNote || ""].filter(Boolean).join(" · ");
+          if (result && result.limited) {
+            noteText = "Llegaste al límite diario de este modo: esta partida no sumó XP. ¡Mañana vuelve a sumar!";
+          } else if (!result) {
+            noteText = "Todavía no suma XP: no hubo conexión con el servidor. Se va a guardar sola cuando vuelva la conexión.";
+          }
+          noteEl.textContent = noteText;
           const negative = (gain !== null && gain < 0) || /^−/.test(state.xpNote || "");
           noteEl.style.color = negative ? (isDarkTheme() ? "#f87171" : "#b91c1c") : (isDarkTheme() ? "#fcd34d" : "#92400e");
         }
@@ -7237,6 +7248,7 @@
 
       // El servidor calcula el puntaje final y es el único que guarda historial y ranking.
       const serverResult = await closeSecureQuiz(finishPayload);
+      if (!serverResult && finishPayload.sessionToken) savePendingFinish(finishPayload);
       presentProgress(serverResult);
       if (serverResult && typeof serverResult.score === "number") {
         state.score = serverResult.score;
@@ -7274,9 +7286,9 @@
         if (guestReview) cloudLabel.textContent = "Modo repaso: no suma al ranking";
         else if (serverResult && serverResult.savedCloud && state.isOutsider) cloudLabel.textContent = "Modo invitado: entra al ranking «Invitado» (sin XP ni medallas)";
         else if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Guardado en la nube y en este navegador";
-        else if (serverResult && serverResult.limited) cloudLabel.textContent = "Llegaste al límite diario: esta partida no suma al ranking";
+        else if (serverResult && serverResult.limited) cloudLabel.textContent = "Llegaste al límite diario de este modo: no suma XP ni ranking";
         else if (serverResult) cloudLabel.textContent = "✓ Guardado en este navegador";
-        else cloudLabel.textContent = "No se pudo guardar en la nube (sin conexión): quedó solo en este navegador";
+        else cloudLabel.textContent = "Sin conexión: la partida quedó en este navegador y se va a enviar sola al volver la conexión";
       }
     }
 
@@ -7663,6 +7675,35 @@
       queueLevelUpIfNeeded(prevLevel, getMedalProfile(store, name), name);
       return medalsFromIds(prog.gained);
     }
+
+    // Partida que no llegó al servidor (sin conexión): queda guardada y se reenvía sola cuando vuelve la conexión.
+    const PENDING_FINISH_KEY = "dh_pending_finish_v1";
+    function savePendingFinish(payload) {
+      try { localStorage.setItem(PENDING_FINISH_KEY, JSON.stringify({ payload, player: medalPlayerName() || "", at: Date.now() })); } catch (e) {}
+    }
+    async function retryPendingFinish() {
+      let item = null;
+      try { item = JSON.parse(localStorage.getItem(PENDING_FINISH_KEY) || "null"); } catch (e) { item = null; }
+      if (!item || !item.payload) return;
+      const bridge = window.__cloudBridge;
+      if (!bridge || typeof bridge.quizFinish !== "function" || typeof bridge.isReady !== "function" || !bridge.isReady()) return;
+      if (Date.now() - (item.at || 0) > 48 * 3600 * 1000 || item.player !== (medalPlayerName() || "")) { localStorage.removeItem(PENDING_FINISH_KEY); return; }
+      let result = null;
+      try { result = await bridge.quizFinish(item.payload); }
+      catch (error) {
+        const code = String((error && error.code) || "");
+        if (/permission|not-found|failed-precondition|unauthenticated|invalid-argument/.test(code)) localStorage.removeItem(PENDING_FINISH_KEY);
+        return;
+      }
+      localStorage.removeItem(PENDING_FINISH_KEY);
+      if (!result) return;
+      const medals = applyServerProgress(result);
+      if (medals && medals.length) renderNewMedals(medals, false);
+      const noteEl = document.getElementById("res-xp-note");
+      if (noteEl && result.progress) noteEl.textContent = "✓ Se guardó tu partida pendiente" + (typeof state.xpGain === "number" && state.xpGain > 0 ? ": +" + state.xpGain + " XP" : "");
+    }
+    window.addEventListener("online", () => setTimeout(retryPendingFinish, 1500));
+    setTimeout(retryPendingFinish, 5000);
 
     // El resultado de un duelo lo aplica el servidor cuando termina el segundo jugador: se espera un instante y se trae el perfil.
     async function registerDuelOutcomeForMedals(code, outcome) {
@@ -9898,96 +9939,99 @@
       await persistGameAvailability();
     }
 
-    function renderCourseSummary(rows = getConsolidatedAttempts()) {
-      const division = document.getElementById("course-summary-division")?.value || "ALL";
+    // Resumen del curso: lee los contadores del servidor (todo el año), no el historial de partidas.
+    let counterDocs = null, counterFetchAt = 0, counterBusy = null;
+    async function loadCounterDocs(force) {
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.teacherCounters !== "function") return null;
+      if (!force && counterDocs && Date.now() - counterFetchAt < 5000) return counterDocs;
+      if (counterBusy) return counterBusy;
+      counterBusy = (async () => {
+        try {
+          const res = await cloud.teacherCounters();
+          counterDocs = (res && Array.isArray(res.docs)) ? res.docs : [];
+          counterFetchAt = Date.now();
+          return counterDocs;
+        } catch (error) {
+          console.error("No se pudieron cargar las estadísticas del curso:", error);
+          return null;
+        } finally { counterBusy = null; }
+      })();
+      return counterBusy;
+    }
+    function counterOf(docs, group) { return (docs || []).find(d => d.group === group) || {}; }
+    function sortedValues(obj) { return Object.values(obj || {}); }
+
+    async function renderCourseSummary() {
       const kpis = document.getElementById("course-summary-kpis");
       const topicsWrap = document.getElementById("course-summary-topics");
       const hardWrap = document.getElementById("course-summary-hard-questions");
       const justificationsWrap = document.getElementById("course-summary-justifications");
       if (!kpis || !topicsWrap || !hardWrap || !justificationsWrap) return;
-      const validDivisions = Object.values(DIVISIONS_BY_YEAR).flat();
-      const guestView = division === "GUESTS";
-      const attempts = rows.filter(attempt => validDivisions.includes(attempt.division) && (division === "ALL" || (guestView ? Boolean(attempt.isOutsider) : attempt.division === division)) && (!guestView || Boolean(attempt.isOutsider)));
-      const totalCorrect = attempts.reduce((sum, attempt) => sum + (Number(attempt.correct) || 0), 0);
-      const totalQuestions = attempts.reduce((sum, attempt) => sum + (Number(attempt.total) || 0), 0);
-      const participants = new Set(attempts.filter(attempt => !attempt.isGroup && (guestView || !attempt.isOutsider) && attempt.playerName).map(attempt => attempt.playerName)).size;
-      const responses = attempts.flatMap(attempt => (Array.isArray(attempt.questionResponses) ? attempt.questionResponses : []).map(response => ({ ...response, attempt })));
-      const rate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
-      const kpi = (label, value, note) => '<div class="rounded-xl border border-[#e4d5bb] bg-white/90 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-stone-600">' + label + '</div><div class="mt-1 text-xl font-extrabold text-[#633b20]">' + value + '</div><div class="text-[11px] text-stone-600">' + note + '</div></div>';
-      kpis.innerHTML = kpi("Partidas", String(attempts.length), "registradas en el curso") + kpi("Acierto general", totalQuestions ? rate + "%" : "—", totalQuestions ? totalCorrect + " de " + totalQuestions + " consignas" : "sin resultados") + kpi(guestView ? "Invitados" : "Estudiantes", String(participants), guestView ? "con cuenta registrada" : "con participación individual") + kpi("Respuestas detalladas", String(responses.length), "registradas por consigna");
-
-      const topicMap = new Map();
-      const questionMap = new Map();
-      const justificationMap = new Map();
-      responses.forEach(response => {
-        const topic = response.topic || response.attempt.topic || "Eje sin identificar";
-        const year = response.year || response.attempt.year || "";
-        const topicKey = year + " · " + topic;
-        const topicRow = topicMap.get(topicKey) || { topic: topicKey, correct: 0, total: 0 };
-        topicRow.total += 1;
-        if (response.isCorrect) topicRow.correct += 1;
-        topicMap.set(topicKey, topicRow);
-        if (response.questionId) {
-          const question = questionMap.get(response.questionId) || { prompt: response.prompt || response.questionId, topic: topicKey, correct: 0, total: 0, wrong: 0 };
-          question.total += 1;
-          if (response.isCorrect) question.correct += 1; else question.wrong += 1;
-          questionMap.set(response.questionId, question);
-        }
-        if (response.type === "vf" && response.selectedJustification && response.justificationCorrect === false) {
-          const key = JSON.stringify([response.questionId, response.selectedJustification]);
-          const item = justificationMap.get(key) || { prompt: response.prompt || response.questionId, text: response.selectedJustification, topic: topicKey, count: 0 };
-          item.count += 1;
-          justificationMap.set(key, item);
-        }
-      });
-      const topicRows = Array.from(topicMap.values()).sort((a, b) => (a.correct / a.total) - (b.correct / b.total));
-      topicsWrap.innerHTML = topicRows.length ? topicRows.map(item => {
-        const percent = Math.round(item.correct / item.total * 100);
-        return '<div class="space-y-1"><div class="flex justify-between gap-2"><span class="font-medium text-stone-700">' + escapeHtml(item.topic) + '</span><span class="font-bold text-stone-800">' + percent + '% · ' + item.correct + '/' + item.total + '</span></div><div class="h-2 overflow-hidden rounded-full bg-stone-100"><div class="h-full rounded-full bg-emerald-600" style="width:' + percent + '%"></div></div></div>';
-      }).join("") : '<p class="text-stone-600">Todavía no hay respuestas por eje registradas para este curso.</p>';
-      const hardRows = Array.from(questionMap.values()).filter(item => item.wrong > 0).sort((a, b) => b.wrong - a.wrong || (a.correct / a.total) - (b.correct / b.total)).slice(0, 5);
-      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + ' de ' + item.total + '</span></div><p class="text-stone-800">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no aparecen consignas respondidas incorrectamente.</p>';
-      const justificationRows = Array.from(justificationMap.values()).sort((a, b) => b.count - a.count).slice(0, 5);
-      justificationsWrap.innerHTML = justificationRows.length ? justificationRows.map(item => '<div class="rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-amber-900"><span>' + escapeHtml(item.topic) + '</span><span>' + item.count + ' elección' + (item.count === 1 ? '' : 'es') + '</span></div><p class="font-medium text-stone-800">' + escapeHtml(item.prompt) + '</p><p class="text-stone-600">Justificación elegida: ' + escapeHtml(item.text) + '</p></div>').join("") : '<p class="text-stone-600">Las justificaciones incorrectas aparecerán cuando se registren nuevas partidas.</p>';
-    }
-
-    function renderWrongOptionInsights(rows) {
-      const wrap = document.getElementById("wrong-option-insights");
-      if (!wrap) return;
-      const counts = new Map();
-      let savedResponses = 0;
-      rows.forEach(attempt => {
-        const responses = Array.isArray(attempt.questionResponses) ? attempt.questionResponses : [];
-        savedResponses += responses.length;
-        responses.forEach(response => {
-          if (!response || response.isCorrect || !response.selectedOption || response.timedOut || !["mc", "vf"].includes(response.type)) return;
-          const key = JSON.stringify([response.questionId, response.selectedOption]);
-          const existing = counts.get(key) || {
-            prompt: response.prompt || response.questionId || "Consigna",
-            option: response.selectedOption,
-            year: response.year || attempt.year || "",
-            topic: response.topic || attempt.topic || "",
-            count: 0
-          };
-          existing.count += 1;
-          counts.set(key, existing);
-        });
-      });
-      if (savedResponses === 0) {
-        wrap.innerHTML = '<p class="text-stone-600">Las partidas anteriores no guardaron las opciones elegidas. Este informe se completará con las próximas partidas.</p>';
+      const docs = await loadCounterDocs(false);
+      if (!docs) {
+        kpis.innerHTML = '<p class="text-stone-600 col-span-2">No se pudieron cargar las estadísticas. Revisá la conexión y probá de nuevo.</p>';
+        topicsWrap.innerHTML = hardWrap.innerHTML = justificationsWrap.innerHTML = "";
         return;
       }
-      const top = Array.from(counts.values()).sort((a, b) => b.count - a.count || a.prompt.localeCompare(b.prompt, "es")).slice(0, 10);
+      const division = document.getElementById("course-summary-division")?.value || "ALL";
+      const guestView = division === "GUESTS";
+      const g = counterOf(docs, division);
+      const games = Number(g.games) || 0;
+      const totalCorrect = Number(g.correct) || 0;
+      const totalQuestions = Number(g.total) || 0;
+      const participants = Object.keys(g.players || {}).length;
+      const rate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
+      const kpi = (label, value, note) => '<div class="rounded-xl border border-[#e4d5bb] bg-white/90 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-stone-600">' + label + '</div><div class="mt-1 text-xl font-extrabold text-[#633b20]">' + value + '</div><div class="text-[11px] text-stone-600">' + note + '</div></div>';
+      kpis.innerHTML = kpi("Partidas", String(games), "registradas en el curso (todo el ciclo)")
+        + kpi("Acierto general", totalQuestions ? rate + "%" : "—", totalQuestions ? totalCorrect + " de " + totalQuestions + " consignas" : "sin resultados")
+        + kpi(guestView ? "Invitados" : "Estudiantes", String(participants), guestView ? "con cuenta registrada" : "con participación individual")
+        + kpi("Respuestas detalladas", String(totalQuestions), "registradas por consigna");
+
+      const topicRows = sortedValues(g.topics).filter(t => t.total > 0).sort((a, b) => (a.correct / a.total) - (b.correct / b.total));
+      topicsWrap.innerHTML = topicRows.length ? topicRows.map(item => {
+        const percent = Math.round(item.correct / item.total * 100);
+        return '<div class="space-y-1"><div class="flex justify-between gap-2"><span class="font-medium text-stone-700">' + escapeHtml(item.label) + '</span><span class="font-bold text-stone-800">' + percent + '% · ' + item.correct + '/' + item.total + '</span></div><div class="h-2 overflow-hidden rounded-full bg-stone-100"><div class="h-full rounded-full bg-[#8b261d]" style="width:' + percent + '%"></div></div></div>';
+      }).join("") : '<p class="text-stone-600">Todavía no hay respuestas por eje registradas para este curso.</p>';
+
+      const hardRows = sortedValues(g.questions).filter(q => q.wrong > 0).sort((a, b) => b.wrong - a.wrong || (a.correct / a.total) - (b.correct / b.total)).slice(0, 5);
+      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + '</span></div><p class="text-xs font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no aparecen consignas respondidas incorrectamente.</p>';
+
+      const justRows = sortedValues(g.justifications).sort((a, b) => b.count - a.count).slice(0, 5);
+      justificationsWrap.innerHTML = justRows.length ? justRows.map(item => '<div class="rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-amber-900"><span>' + escapeHtml(item.topic) + '</span><span>' + item.count + ' elección' + (item.count === 1 ? '' : 'es') + '</span></div><p class="text-xs font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p><p class="text-xs text-amber-950">Justificación elegida: ' + escapeHtml(item.text) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no hay justificaciones incorrectas elegidas.</p>';
+      renderWrongOptionInsights(docs);
+    }
+
+    function renderWrongOptionInsights(docs) {
+      const wrap = document.getElementById("wrong-option-insights");
+      if (!wrap) return;
+      const all = counterOf(docs || [], "ALL");
+      const top = sortedValues(all.picks).sort((a, b) => b.n - a.n || a.prompt.localeCompare(b.prompt, "es")).slice(0, 10);
+      if (!docs) { wrap.innerHTML = '<p class="text-stone-600">No se pudieron cargar las estadísticas.</p>'; return; }
       if (top.length === 0) {
         wrap.innerHTML = '<p class="text-stone-600">Todavía no se repitieron opciones incorrectas en las partidas registradas.</p>';
         return;
       }
       wrap.innerHTML = top.map(item =>
         '<div class="p-2.5 rounded-lg bg-white border border-amber-100 space-y-1">' +
-          '<div class="flex flex-wrap items-center justify-between gap-1"><span class="font-semibold text-stone-700">' + escapeHtml(item.year) + " · " + escapeHtml(item.topic) + '</span><span class="font-bold text-amber-900">Elegida ' + item.count + " " + (item.count === 1 ? "vez" : "veces") + '</span></div>' +
+          '<div class="flex flex-wrap items-center justify-between gap-1"><span class="font-semibold text-stone-700">' + escapeHtml(item.year) + " · " + escapeHtml(item.topic) + '</span><span class="font-bold text-amber-900">Elegida ' + item.n + " " + (item.n === 1 ? "vez" : "veces") + '</span></div>' +
           '<p class="font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p>' +
           '<p class="text-red-800">Opción: ' + escapeHtml(item.option) + '</p></div>'
       ).join("");
+    }
+
+    async function rebuildCourseCounters() {
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.teacherRebuildCounters !== "function") return;
+      integrityNote("Recalculando las estadísticas con todo el historial. Puede tardar un momento…");
+      try {
+        const res = await cloud.teacherRebuildCounters();
+        counterDocs = null;
+        integrityNote("Listo: se recalcularon " + (res && res.attempts || 0) + " partidas.");
+      } catch (error) {
+        integrityNote("No se pudo recalcular: " + (error && error.message ? error.message : "error de conexión"));
+      }
+      renderCourseSummary();
     }
 
     const INTEGRITY_LABELS = { salio_app: "📵 Salió de la app", muy_rapida: "⚡ Muy rápida", tiempos_parejos: "🤖 Tiempos parejos", sobre_el_tiempo: "⏱️ Responde sobre el final" };
@@ -10118,8 +10162,7 @@
       const wrap = document.getElementById("history-table-wrap");
       if (!wrap) return;
       const allRows = getConsolidatedAttempts();
-      renderCourseSummary(allRows);
-      renderWrongOptionInsights(allRows);
+      renderCourseSummary();
       const alerted = allRows.filter(r => r.integrity && r.integrity.flags && r.integrity.flags.length);
       const cntEl = document.getElementById("history-alerts-count");
       if (cntEl) cntEl.textContent = alerted.length ? alerted.length + " de " + allRows.length + " partidas tienen alertas." : "Ninguna partida con alertas.";
