@@ -48,6 +48,8 @@
     html.dark :focus-visible { outline-color: #93c5fd; }
     /* Pestañas del panel docente: contorno y contraste para distinguir las cajas inactivas */
     [id^="tgrp-"].bg-stone-200, [id^="tab-teacher-"].bg-stone-200 { box-shadow: inset 0 0 0 1.5px #b69c77; background-color:#f3ead7; }
+    #ptab-medals, #ptab-stats, #xp-track { box-shadow: inset 0 0 0 1.5px #c8b288; }
+    html.dark #ptab-medals, html.dark #ptab-stats, html.dark #xp-track { box-shadow: inset 0 0 0 1.5px #6b76c9; }
     html.dark [id^="tgrp-"].bg-stone-200, html.dark [id^="tab-teacher-"].bg-stone-200 { background-color:#262d63; box-shadow: inset 0 0 0 1.5px #6b76c9; color:#eceeff; }
     /* Paleta de archivo histórico en pergamino rayado con acentos sepia y carmesí */
     :root {
@@ -7694,9 +7696,9 @@
       }
       const info = levelInfo(profileXpRounded(profile));
       const earned = MEDALS.filter(m => profile.earned[m.id]);
-      const showcase = earned.length
-        ? earned.map(m => `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`).join("")
-        : '<span class="text-xs text-stone-600">Tu vitrina está vacía: jugá para ganar medallas.</span>';
+      const showcase = MEDALS.map(m => profile.earned[m.id]
+        ? `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`
+        : `<span class="text-2xl" title="Por ganar" style="filter:brightness(0);opacity:.2">${m.icon}</span>`).join("");
       const editable = canEditProfile(name);
       if (hero) hero.innerHTML = `<div class="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] shadow-md space-y-3.5">
         <button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="absolute top-2 right-2 w-9 h-9 flex items-center justify-center rounded-full text-stone-700 hover:bg-black/10 font-bold cursor-pointer z-10">✕</button>
@@ -7713,13 +7715,17 @@
             <span class="shrink-0">${info.xp} XP</span>
             <span class="text-right">${info.next ? "Faltan " + info.toNext + " XP para «" + escapeHtml(info.nextTitle) + "»" : "¡Nivel máximo!"}</span>
           </div>
-          <div class="h-3 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></div></div>
+          <div id="xp-track" class="h-3 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></div></div>
         </div>
         <div id="avatar-picker" class="hidden grid grid-cols-6 sm:grid-cols-8 gap-2 p-2 rounded-xl bg-white border border-stone-200 max-h-64 overflow-y-auto">
           ${AVATARS.map(a => `<button type="button" onclick="chooseAvatar('${a}')" class="text-2xl p-1.5 rounded-lg hover:bg-amber-100 cursor-pointer ${a === profile.avatar ? "bg-amber-200" : ""}">${a}</button>`).join("")}
         </div>
       </div>`;
       card.innerHTML = `<div class="p-4 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] space-y-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas (${earned.length}/${MEDALS.length})</div>
+          <div class="flex flex-wrap gap-1.5">${showcase}</div>
+        </div>
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">Niveles y XP necesario</summary>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-2 text-[11px] text-stone-800">
@@ -7727,10 +7733,6 @@
           </div>
         </details>
         <div id="profile-benefits">${editable ? profileBenefitsHtml(name, info, true) : ""}</div>
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas (${earned.length}/${MEDALS.length})</div>
-          <div class="flex flex-wrap gap-1.5">${showcase}</div>
-        </div>
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">¿Cómo se gana XP?</summary>
           <table class="w-full mt-2 text-[11px] text-stone-800">
