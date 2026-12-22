@@ -163,6 +163,10 @@
     .memo-chip { display:inline-flex; align-items:center; white-space:nowrap; font-size:.8rem; font-weight:800; padding:4px 10px; border-radius:999px; border:1.5px solid; background:#fbe3df; color:#7a1f17; border-color:#d9877d; }
     .memo-chip.is-done { background:#dff3e8; color:#1f5a3c; border-color:#6fb391; }
     .memo-chip.is-start { background:#fff1cf; color:#6b4a06; border-color:#d9b25a; }
+    .medal-tip { position: relative; cursor: default; }
+    .medal-tip::after { content: attr(data-tip); display: none; position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 230px; padding: 7px 10px; border-radius: 10px; background: #fffdf8; border: 1.5px solid #c8a04a; color: #3b2f1c; font-size: 12px; font-weight: 600; line-height: 1.3; text-align: left; white-space: normal; z-index: 50; box-shadow: 0 4px 12px rgba(0,0,0,.2); pointer-events: none; }
+    .medal-tip:hover::after { display: block; }
+    html.dark .medal-tip::after { background: #2a2418; color: #f5ecd6; border-color: #d4b25c; }
     .antes-card { display:flex; align-items:center; gap:12px; width:100%; min-height:92px; padding:12px 14px; border-radius:14px; background:var(--card-bg); border:2px solid #c9a24a; color:var(--ink); text-align:left; cursor:pointer; transition:border-color .2s, background .2s; }
     .antes-card:disabled { cursor:default; }
     html.dark .antes-card { background:rgba(0,0,0,.28); border-color:#d4b25c; }
@@ -7451,7 +7455,11 @@
         return [Math.min(n, 5), 5];
       } },
       { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && profile.earned[m.id]).length : 0, MEDALS.length - 1] },
-      { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] }
+            { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] },
+      { id: "memoFast", icon: "🎯", name: "Memoria veloz", desc: "Terminá el desafío de Banderas en menos de 25 intentos." },
+      { id: "memoGames10", icon: "🖼️", name: "Pintor de banderas", desc: "Completá 10 desafíos diarios de Banderas." },
+      { id: "antesPerfect", icon: "🔎", name: "Ojo de historiador", desc: "Acertá los 10 hechos del desafío ¿Qué ocurrió antes?." },
+      { id: "antesGames10", icon: "🕰️", name: "Cronólogo", desc: "Completá 10 desafíos diarios de ¿Qué ocurrió antes?." }
     ];
 
     // ----- Perfil: avatar, nivel y XP (el XP se calcula con las estadísticas que ya existen) -----
@@ -7938,7 +7946,7 @@
       const info = levelInfo(profileXpRounded(profile));
       const earned = MEDALS.filter(m => profile.earned[m.id]);
       const showcase = MEDALS.map(m => profile.earned[m.id]
-        ? `<span class="text-2xl" title="${escapeHtml(m.name)}">${m.icon}</span>`
+        ? `<span class="text-2xl medal-tip" data-tip="${escapeHtml(m.name)}">${m.icon}</span>`
         : `<span class="text-2xl" title="Por ganar" style="filter:brightness(0);opacity:.2">${m.icon}</span>`).join("");
       const editable = canEditProfile(name);
       if (hero) hero.innerHTML = `<div class="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] shadow-md space-y-3.5">
