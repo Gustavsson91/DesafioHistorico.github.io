@@ -811,6 +811,10 @@
         <span id="antes-score" class="text-xs font-bold" style="color:var(--ink)">0 aciertos</span>
       </div>
       <div class="h-2 rounded-full overflow-hidden" style="background:rgba(0,0,0,.08)"><div id="antes-bar" class="h-full" style="width:0%;background:#c9a24a;transition:width .3s"></div></div>
+      <div class="flex items-center gap-2">
+        <div class="h-2.5 flex-1 rounded-full overflow-hidden" style="background:rgba(0,0,0,.08)"><div id="antes-timer" class="h-full" style="width:100%;background:#b91c1c"></div></div>
+        <span id="antes-seconds" class="text-sm font-extrabold" style="color:var(--ink);min-width:1.5ch;text-align:right">7</span>
+      </div>
       <h2 class="font-display text-lg font-bold text-center" style="color:var(--ink)">¿Qué ocurrió antes?</h2>
       <div id="antes-cards" class="space-y-2.5"></div>
       <p id="antes-feedback" aria-live="polite" class="text-sm text-center font-bold min-h-[1.5rem]"></p>
@@ -5187,10 +5191,15 @@
     }
 
     // ----- ¿Qué ocurrió antes? (desafío diario, uno por día y por alumno) -----
-    // Los años y el XP los calcula el servidor; acá solo se muestran los hechos y el resultado.
+    // El año, el tiempo y el XP los controla el servidor; acá solo se muestran los hechos y el resultado.
     const ANTES_TOTAL = 10;
+    const ANTES_TIME_MS = 7000;
     let antesGame = null;
     let antesStatusCache = null;
+    let antesTimerId = null;
+    let antesDeadline = 0;
+    let antesLastSec = null;
+    let antesTickFlip = false;
     function antesRenderEntry() {
       const el = document.getElementById("antes-entry");
       if (!el) return;
@@ -5216,7 +5225,38 @@
     function antesCard(side, item) {
       return `<button type="button" id="antes-${side}" class="antes-card" onclick="antesPick('${side}')"><span class="antes-emoji" aria-hidden="true">${escapeHtml(item.emoji || "")}</span><span class="antes-text">${escapeHtml(item.texto)}</span><span id="antes-${side}-year" class="antes-year"></span></button>`;
     }
-    function antesRenderRound() {
+    function antesStopTimer() {
+      if (antesTimerId) clearInterval(antesTimerId);
+      antesTimerId = null;
+    }
+    // Cuenta regresiva de 7 segundos. Cada segundo suena el reloj (tic / tac). Al llegar a cero, cuenta como error.
+    function antesStartTimer(ms) {
+      antesStopTimer();
+      antesDeadline = Date.now() + Math.max(0, Math.min(ANTES_TIME_MS, Number(ms) || 0));
+      antesLastSec = null;
+      const bar = document.getElementById("antes-timer");
+      const sec = document.getElementById("antes-seconds");
+      const tick = () => {
+        const left = Math.max(0, antesDeadline - Date.now());
+        const secs = Math.ceil(left / 1000);
+        if (bar) bar.style.width = (left / ANTES_TIME_MS * 100).toFixed(1) + "%";
+        if (sec) sec.textContent = String(secs);
+        if (secs !== antesLastSec) {
+          if (antesLastSec !== null && secs > 0 && antesGame && !antesGame.busy) {
+            antesTickFlip = !antesTickFlip;
+            playSound(antesTickFlip ? "tic" : "tac");
+          }
+          antesLastSec = secs;
+        }
+        if (left <= 0) {
+          antesStopTimer();
+          if (antesGame && !antesGame.busy) antesPick("timeout");
+        }
+      };
+      tick();
+      antesTimerId = setInterval(tick, 100);
+    }
+    function antesRenderRound(remainingMs) {
       const g = antesGame;
       if (!g) return;
       const round = g.rounds[g.idx];
@@ -5224,10 +5264,13 @@
       document.getElementById("antes-score").textContent = g.score + (g.score === 1 ? " acierto" : " aciertos");
       document.getElementById("antes-bar").style.width = Math.round(g.idx / ANTES_TOTAL * 100) + "%";
       document.getElementById("antes-cards").innerHTML = antesCard("top", round.top) + antesCard("bottom", round.bottom);
-      document.getElementById("antes-done").classList.add("hidden");
+      const box = document.getElementById("antes-done");
+      box.className = "hidden";
+      box.innerHTML = "";
       const fb = document.getElementById("antes-feedback");
-      fb.textContent = "Tocá el hecho que ocurrió antes.";
+      fb.textContent = "Tocá el hecho que ocurrió antes. Tenés 7 segundos.";
       fb.style.color = "";
+      antesStartTimer(remainingMs === undefined ? ANTES_TIME_MS : remainingMs);
     }
     function openAntes() {
       playSound("click");
@@ -5239,13 +5282,14 @@
         antesGame = { rounds: r.rounds, idx: r.answered, score: r.score, busy: false };
         antesStatusCache = { played: false, started: true, record: null };
         showOnlyView("view-antes");
-        antesRenderRound();
+        antesRenderRound(r.remainingMs);
       }).catch(e => alert("No se pudo empezar: " + ((e && e.message) || "error")));
     }
     async function antesPick(side) {
       const g = antesGame;
       if (!g || g.busy) return;
       g.busy = true;
+      antesStopTimer();
       document.querySelectorAll(".antes-card").forEach(b => { b.disabled = true; });
       const cloud = window.__cloudBridge;
       try {
@@ -5263,11 +5307,12 @@
         });
         const fb = document.getElementById("antes-feedback");
         const okItem = g.rounds[g.idx][r.correctSide];
-        fb.textContent = r.correct ? "¡Correcto!" : "Ocurrió antes: " + okItem.texto;
-        fb.style.color = r.correct ? "#15803d" : "#b91c1c";
+        if (r.timedOut) { fb.textContent = "¡Se acabó el tiempo! Ocurrió antes: " + okItem.texto; fb.style.color = "#b91c1c"; }
+        else if (r.correct) { fb.textContent = "¡Correcto!"; fb.style.color = "#15803d"; }
+        else { fb.textContent = "Ocurrió antes: " + okItem.texto; fb.style.color = "#b91c1c"; }
         playSound(r.correct ? "correct" : "wrong");
         document.getElementById("antes-score").textContent = g.score + (g.score === 1 ? " acierto" : " aciertos");
-        await new Promise(res => setTimeout(res, 1400));
+        await new Promise(res => setTimeout(res, 1500));
         if (r.done) { antesShowDone(r.record); return; }
         g.idx += 1;
         g.busy = false;
@@ -5279,33 +5324,41 @@
       }
     }
     function antesShowDone(record) {
+      antesStopTimer();
       antesGame = null;
       showOnlyView("view-antes");
       document.getElementById("antes-cards").innerHTML = "";
       document.getElementById("antes-feedback").textContent = "";
       document.getElementById("antes-progress-label").textContent = "Listo";
       document.getElementById("antes-bar").style.width = "100%";
+      document.getElementById("antes-timer").style.width = "0%";
+      document.getElementById("antes-seconds").textContent = "";
       const box = document.getElementById("antes-done");
+      box.className = "memo-done";
+      box.style.display = "flex";
       if (!record) {
-        box.innerHTML = '<p class="font-display text-lg font-bold">Ya jugaste hoy</p><p class="text-xs" style="opacity:.8">Volvé mañana para otra partida.</p><button type="button" onclick="closeAntes()" class="px-4 py-2 rounded-xl text-sm font-bold cursor-pointer" style="background:var(--card-bg);border:1.5px solid var(--border-sepia);color:var(--ink)">Volver al inicio</button>';
+        box.innerHTML = '<h3>Ya jugaste hoy</h3><p>Volvé mañana para otra partida.</p><button type="button" class="memo-btn" onclick="closeAntes()">Volver a la app</button>';
       } else {
         antesStatusCache = { played: true, started: false, record };
-        box.innerHTML = `<p class="font-display text-xl font-bold">${record.score}/10 aciertos</p>
-          <p class="text-sm font-bold">Ganaste +${record.xp} XP hoy${record.perfect ? " · ¡Diez de diez! Bonus de +5 XP" : ""}</p>
-          <p class="text-xs" style="opacity:.8">Volvé mañana para otra partida.</p>
-          <button type="button" onclick="closeAntes()" class="px-4 py-2 rounded-xl text-sm font-bold cursor-pointer" style="background:var(--card-bg);border:1.5px solid var(--border-sepia);color:var(--ink)">Volver al inicio</button>`;
+        const title = record.perfect ? "¡Diez de diez!" : record.score >= 7 ? "¡Muy bien!" : record.score >= 4 ? "¡Buen intento!" : "Seguí practicando";
+        box.innerHTML = `<h3>${title}</h3>
+          <p style="font-size:1.6rem;font-weight:800;color:var(--ink)">${record.score} / 10 aciertos</p>
+          <div class="memo-xp">+${record.xp} XP</div>
+          <p>${record.perfect ? "Partida perfecta." : "Puntaje de hoy: +" + record.xp + " XP."}</p>
+          <p>Volvé mañana para un nuevo desafío.</p>
+          <button type="button" class="memo-btn" onclick="closeAntes()">Volver a la app</button>`;
         playSound(record.perfect ? "finish" : "correct");
         Promise.resolve(refreshInfoProfile()).catch(() => {});
       }
-      box.classList.remove("hidden");
       antesRenderEntry();
     }
     function closeAntes() {
       if (antesGame && antesGame.idx > 0 && antesGame.idx < ANTES_TOTAL && !antesGame.busy) {
         if (!confirm("Si salís ahora, podés volver hoy y seguir desde donde quedaste. ¿Salir?")) return;
       }
+      antesStopTimer();
       antesGame = null;
-      document.getElementById("antes-done").classList.add("hidden");
+      document.getElementById("antes-done").className = "hidden";
       showOnlyView("view-step2");
       renderMemoEntry();
     }
@@ -7915,7 +7968,7 @@
             <li class="flex justify-between gap-3 py-1"><span>Medalla fácil · media · difícil</span><b class="whitespace-nowrap">20 · 40 · ${XP_RULES.medal} XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Duelo ganado</span><b class="whitespace-nowrap">${XP_RULES.duelWin} XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Duelo perdido</span><b class="whitespace-nowrap text-red-700">−${XP_RULES.duelLoss} XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>¿Qué ocurrió antes? (1 vez por día)</span><b class="whitespace-nowrap">2 XP por acierto (máx. 20) · +5 si 10/10</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>¿Qué ocurrió antes? (1 vez por día)</span><b class="whitespace-nowrap">1 XP por acierto (máx. 10)</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Duelos por día</span><b class="whitespace-nowrap">hasta ${DAILY_LIMITS.duel}</b></li>
           </ul>
         </details>
