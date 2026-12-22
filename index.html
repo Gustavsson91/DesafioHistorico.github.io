@@ -1303,7 +1303,7 @@
           <div id="roster-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
         </div></div></details></div><div id="teacher-pane-history" class="space-y-3">
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
+            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. <b>Se conservan los últimos 5 días</b> (lo anterior se borra solo cada noche). Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
             <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
           </div>
 
@@ -1313,6 +1313,7 @@
               <label class="text-[11px] font-semibold text-stone-700">Curso
                 <select id="course-summary-division" onchange="renderCourseSummary()" class="ml-1 min-w-40 px-2.5 py-2 rounded-lg border border-[#b69c77] bg-white text-xs font-semibold">
                   <option value="ALL">Todos los cursos</option>
+                  <option value="GUESTS">Invitados registrados</option>
                   <option value="3° Humanidades">3° Humanidades</option><option value="3° Informática">3° Informática</option>
                   <option value="4° Humanidades">4° Humanidades</option><option value="4° Economía">4° Economía</option><option value="4° Informática">4° Informática</option>
                 </select>
@@ -9883,14 +9884,15 @@
       const justificationsWrap = document.getElementById("course-summary-justifications");
       if (!kpis || !topicsWrap || !hardWrap || !justificationsWrap) return;
       const validDivisions = Object.values(DIVISIONS_BY_YEAR).flat();
-      const attempts = rows.filter(attempt => validDivisions.includes(attempt.division) && (division === "ALL" || attempt.division === division));
+      const guestView = division === "GUESTS";
+      const attempts = rows.filter(attempt => validDivisions.includes(attempt.division) && (division === "ALL" || (guestView ? Boolean(attempt.isOutsider) : attempt.division === division)) && (!guestView || Boolean(attempt.isOutsider)));
       const totalCorrect = attempts.reduce((sum, attempt) => sum + (Number(attempt.correct) || 0), 0);
       const totalQuestions = attempts.reduce((sum, attempt) => sum + (Number(attempt.total) || 0), 0);
-      const participants = new Set(attempts.filter(attempt => !attempt.isGroup && !attempt.isOutsider && attempt.playerName).map(attempt => attempt.playerName)).size;
+      const participants = new Set(attempts.filter(attempt => !attempt.isGroup && (guestView || !attempt.isOutsider) && attempt.playerName).map(attempt => attempt.playerName)).size;
       const responses = attempts.flatMap(attempt => (Array.isArray(attempt.questionResponses) ? attempt.questionResponses : []).map(response => ({ ...response, attempt })));
       const rate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
       const kpi = (label, value, note) => '<div class="rounded-xl border border-[#e4d5bb] bg-white/90 p-3"><div class="text-[11px] font-semibold uppercase tracking-wide text-stone-600">' + label + '</div><div class="mt-1 text-xl font-extrabold text-[#633b20]">' + value + '</div><div class="text-[11px] text-stone-600">' + note + '</div></div>';
-      kpis.innerHTML = kpi("Partidas", String(attempts.length), "registradas en el curso") + kpi("Acierto general", totalQuestions ? rate + "%" : "—", totalQuestions ? totalCorrect + " de " + totalQuestions + " consignas" : "sin resultados") + kpi("Estudiantes", String(participants), "con participación individual") + kpi("Respuestas detalladas", String(responses.length), "registradas por consigna");
+      kpis.innerHTML = kpi("Partidas", String(attempts.length), "registradas en el curso") + kpi("Acierto general", totalQuestions ? rate + "%" : "—", totalQuestions ? totalCorrect + " de " + totalQuestions + " consignas" : "sin resultados") + kpi(guestView ? "Invitados" : "Estudiantes", String(participants), guestView ? "con cuenta registrada" : "con participación individual") + kpi("Respuestas detalladas", String(responses.length), "registradas por consigna");
 
       const topicMap = new Map();
       const questionMap = new Map();
