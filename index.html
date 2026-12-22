@@ -1245,6 +1245,7 @@
               <div id="tsub-live" class="flex flex-wrap items-center gap-1.5">
                 <button type="button" id="tab-teacher-live" onclick="switchTeacherTab('live')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer inline-flex items-center gap-1.5"><span>📡 Sala en vivo</span><span id="teacher-live-tab-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[11px] font-bold">0</span></button>
                 <button type="button" id="tab-teacher-memotest" onclick="switchTeacherTab('memotest')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🧩 Desafío diario</button>
+                <button type="button" id="tab-teacher-antes" onclick="switchTeacherTab('antes')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⏳ Antes o Después</button>
                 <button type="button" id="tab-teacher-duels" onclick="switchTeacherTab('duels')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🤺 Duelos</button>
                 <button type="button" id="tab-teacher-integrity" onclick="switchTeacherTab('integrity')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🛡️ Alertas de alumnos</button>
               </div>
@@ -1565,7 +1566,18 @@
           </div>
           <p class="text-[11px] text-stone-600">Muestra quién jugó o empezó el desafío de hoy. Con «Reiniciar» se quita su resultado de hoy (y su XP) y puede volver a jugarlo.</p>
           <div id="teacher-memotest-list" class="space-y-2"></div>
-          <p id="teacher-antes-summary" class="text-xs text-stone-600 mt-3"></p>
+        </div>
+
+        <!-- SUBPESTAÑA: ¿QUÉ OCURRIÓ ANTES? (desafío diario) -->
+        <div id="teacher-pane-antes" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-stone-900">Desafío diario: ¿Qué ocurrió antes?</h4>
+              <p id="teacher-antes-summary" class="text-xs text-stone-600"></p>
+            </div>
+            <span id="teacher-antes-date" class="text-[11px] font-bold text-stone-600"></span>
+          </div>
+          <p class="text-[11px] text-stone-600">Muestra quién jugó o empezó el desafío de hoy y cuántos aciertos tuvo. Con «Reiniciar» se quita su resultado de hoy (y su XP) y puede volver a jugarlo.</p>
           <div id="teacher-antes-list" class="space-y-2"></div>
         </div>
         
@@ -8652,9 +8664,9 @@
       document.getElementById("teacher-pin-box")?.classList.remove("hidden");
     }
 
-    const TEACHER_TABS = ["live", "memotest", "duels", "integrity", "students", "history", "settings"];
+    const TEACHER_TABS = ["live", "memotest", "antes", "duels", "integrity", "students", "history", "settings"];
 
-    const TEACHER_GROUPS = { live: ["live", "memotest", "duels", "integrity"], people: ["students"], data: ["history"], settings: ["settings"] };
+    const TEACHER_GROUPS = { live: ["live", "memotest", "antes", "duels", "integrity"], people: ["students"], data: ["history"], settings: ["settings"] };
     function switchTeacherGroup(group) {
       playSound("click");
       const tabs = TEACHER_GROUPS[group] || TEACHER_GROUPS.live;
@@ -8681,13 +8693,14 @@
       });
       const watcher = window.__cloudBridge;
       if (watcher && typeof watcher.startMedalsWatch === "function") {
-        if (["students", "memotest", "integrity", "history", "settings"].includes(tabName)) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
+        if (["students", "memotest", "antes", "integrity", "history", "settings"].includes(tabName)) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
         if (typeof watcher.startBenefitsWatch === "function") { if (["students", "history"].includes(tabName)) watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "settings") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
       if (tabName === "live") syncRoomCodeUI();
       else if (tabName === "history") { renderTeacherHistory(); renderExportStatus(); setTimeout(renderExportStatus, 1500); }
       else if (tabName === "memotest") renderTeacherMemotest();
+      else if (tabName === "antes") renderTeacherAntes();
       else if (tabName === "duels") renderTeacherDuels();
       else if (tabName === "students") { loadStudentsList(); renderRosterEditor(); }
       else if (tabName === "settings") { renderAvailabilityEditor(); renderTeacherPush(); initCleanupTab(); }
@@ -9308,12 +9321,15 @@
       const summary = document.getElementById("teacher-antes-summary");
       if (!list || !summary) return;
       const today = teacherArgentinaToday();
+      const dateEl = document.getElementById("teacher-antes-date");
+      if (dateEl) dateEl.textContent = today;
       const cloud = window.__cloudBridge;
       const all = cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [];
       const rows = all.filter(r => r && ((r.ultimoAntes === today && r.antesRecord) || (r.antesStart === today && r.ultimoAntes !== today)))
         .sort((a, b) => String(a.division || "").localeCompare(String(b.division || ""), "es") || String(a.playerName || "").localeCompare(String(b.playerName || ""), "es"));
       const played = rows.filter(r => r.ultimoAntes === today && r.antesRecord).length;
-      summary.textContent = rows.length === 0 ? "¿Qué ocurrió antes?: nadie jugó ni empezó hoy." : `¿Qué ocurrió antes?: ${played} jugaron · ${rows.length - played} en curso`;
+      const avg = played ? (rows.filter(r => r.ultimoAntes === today && r.antesRecord).reduce((a, r) => a + (Number(r.antesRecord.score) || 0), 0) / played) : 0;
+      summary.textContent = rows.length === 0 ? "Nadie jugó ni empezó hoy." : `${played} jugaron · ${rows.length - played} en curso${played ? " · promedio " + avg.toFixed(1) + "/10" : ""}`;
       list.innerHTML = rows.map(r => {
         const done = r.ultimoAntes === today && r.antesRecord;
         const info = done ? `Jugado · ${r.antesRecord.score}/10 · +${r.antesRecord.xp} XP` : "En curso (empezó y no terminó)";
@@ -9339,7 +9355,6 @@
       }
     }
     function renderTeacherMemotest() {
-      try { renderTeacherAntes(); } catch (e) {}
       const list = document.getElementById("teacher-memotest-list");
       const summary = document.getElementById("teacher-memotest-summary");
       const dateEl = document.getElementById("teacher-memotest-date");
@@ -9419,6 +9434,7 @@
     window.onCloudMedalsUpdated = function() {
       if (state.teacherUnlocked && state.teacherActiveTab === "students") renderStudentsList();
       if (state.teacherUnlocked && state.teacherActiveTab === "memotest") renderTeacherMemotest();
+      if (state.teacherUnlocked && state.teacherActiveTab === "antes") renderTeacherAntes();
       if (state.teacherUnlocked && state.teacherActiveTab === "students") renderStudentsList();
       if (state.teacherUnlocked && state.teacherActiveTab === "settings") renderCleanup();
     };
