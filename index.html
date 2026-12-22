@@ -1303,7 +1303,7 @@
           <div id="roster-list-wrap" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"></div>
         </div></div></details></div><div id="teacher-pane-history" class="space-y-3">
           <div class="p-3 rounded-xl bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. <b>Se conservan los últimos 5 días</b> (lo anterior se borra solo cada noche). Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
+            <div class="text-[11px] text-stone-600">Resumen del curso y registro de partidas. El listado muestra <b>solo los últimos 5 días</b>; las estadísticas del curso usan todas las partidas. Para borrar datos usá la pestaña <b>🧹 Borrar datos</b>.</div>
             <button type="button" onclick="exportHistoryCSV()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer">📥 Exportar CSV</button>
           </div>
 
@@ -10102,7 +10102,8 @@
       const cntEl = document.getElementById("history-alerts-count");
       if (cntEl) cntEl.textContent = alerted.length ? alerted.length + " de " + allRows.length + " partidas tienen alertas." : "Ninguna partida con alertas.";
       const onlyAlerts = Boolean(document.getElementById("history-alerts-only")?.checked);
-      const rows = onlyAlerts ? alerted : allRows;
+      const cutoffMs = Date.now() - 5 * 24 * 60 * 60 * 1000;
+      const rows = (onlyAlerts ? alerted : allRows).filter(r => (Date.parse(r.createdAt || r.date || "") || 0) >= cutoffMs);
       if (rows.length === 0) {
         wrap.innerHTML = `<p class="text-stone-600 py-4 text-center">${onlyAlerts ? "No hay partidas con alertas." : "No hay partidas registradas aún."}</p>`;
         return;
