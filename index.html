@@ -8385,15 +8385,21 @@
     // ==================== RANKING ====================
     // Invitado (sin cuenta de alumno): solo ve el ranking «Invitado» de Desafío y Contrarreloj.
     // No ve puntajes de alumnos por curso, ni niveles XP de alumnos.
+    // Filas de invitados en el ranking: se muestra solo el año y la fecha de la partida.
+    function isGuestRankRow(r) { return String((r && r.division) || "").startsWith("Invitado"); }
+    function guestYearOf(r) { return ((String((r && r.division) || "")).match(/3° Año|4° Año/) || [])[0] || (r && r.year) || ""; }
+    function dateLabelOf(iso) {
+      const d = iso ? new Date(iso) : null;
+      return d && !isNaN(d) ? d.toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+    }
     function applyLeaderboardGuestView() {
       const guest = !isRegisteredStudentUI();
       // style.display: las funciones que pintan los botones reescriben su className y borrarían una clase "hidden".
-      ["tab-lb-kind-levels", "tab-lb-all", "tab-lb-3", "tab-lb-4"].forEach(id => {
+      ["tab-lb-all", "tab-lb-3", "tab-lb-4"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = guest ? "none" : "";
       });
       if (guest) {
-        state.leaderboardKind = "scores";
         if (state.leaderboardTab !== "Invitado") setLeaderboardTab("Invitado");
         if (state.leaderboardModeTab !== "challenge" && state.leaderboardModeTab !== "blitz") state.leaderboardModeTab = "challenge";
       }
@@ -8492,6 +8498,7 @@
         divSel.value = options.includes(prev) ? prev : "ALL";
         if (divSel.value !== "ALL") rows = rows.filter(r => r.division === divSel.value);
       }
+      if (!isRegisteredStudentUI()) rows = rows.filter(r => isGuestRankRow(r));
       rows.sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0) || String(a.playerName).localeCompare(String(b.playerName), "es"));
       if (rows.length === 0) {
         wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Todavía no hay alumnos con XP en esta categoría.</p>';
@@ -8508,7 +8515,7 @@
               ${avatarBadgeHtml(r.avatar, info, "w-10 h-10 text-xl")}
               <div class="truncate">
                 <div class="font-bold text-stone-900 truncate">${escapeHtml(r.playerName)}${mine ? " (vos)" : ""}</div>
-                <div class="text-[11px] text-stone-600">${escapeHtml(r.division || r.year || "")} · Nivel ${info.level} ${info.sym} ${escapeHtml(info.title)}</div>
+                <div class="text-[11px] text-stone-600">${escapeHtml(isGuestRankRow(r) ? guestYearOf(r) : (r.division || r.year || ""))} · Nivel ${info.level} ${info.sym} ${escapeHtml(info.title)}</div>
               </div>
             </div>
             <div class="text-right shrink-0 font-extrabold text-sm" style="color:${info.ring}">${Math.round(Number(r.xp) || 0)} XP</div>
@@ -8521,7 +8528,7 @@
     function renderLeaderboard() {
       const wrap = document.getElementById("leaderboard-list");
       if (!wrap) return;
-      const levels = state.leaderboardKind === "levels" && isRegisteredStudentUI();
+      const levels = state.leaderboardKind === "levels";
       document.getElementById("lb-mode-tabs")?.classList.toggle("hidden", levels);
       document.getElementById("lb-division-wrap")?.classList.toggle("hidden", !levels);
       [["scores", "tab-lb-kind-scores"], ["levels", "tab-lb-kind-levels"]].forEach(([k, id]) => {
@@ -8551,7 +8558,7 @@
               ${miniBadgeHtml(r.avatar, r.level)}
               <div class="truncate">
                 <div class="font-bold text-stone-900 truncate">${escapeHtml(r.playerName)}</div>
-                <div class="text-[11px] text-stone-600">${escapeHtml(r.division || r.year)} · ${escapeHtml(r.topic || "General")}</div>
+                <div class="text-[11px] text-stone-600">${isGuestRankRow(r) ? escapeHtml(guestYearOf(r)) + " · " + escapeHtml(dateLabelOf(r.createdAt)) : escapeHtml(r.division || r.year) + " · " + escapeHtml(r.topic || "General")}</div>
               </div>
             </div>
             <div class="text-right shrink-0">
