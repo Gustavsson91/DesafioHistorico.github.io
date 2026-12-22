@@ -7727,6 +7727,10 @@
           </div>
         </details>
         <div id="profile-benefits">${editable ? profileBenefitsHtml(name, info, true) : ""}</div>
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas (${earned.length}/${MEDALS.length})</div>
+          <div class="flex flex-wrap gap-1.5">${showcase}</div>
+        </div>
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">¿Cómo se gana XP?</summary>
           <table class="w-full mt-2 text-[11px] text-stone-800">
@@ -7751,10 +7755,6 @@
             <li class="flex justify-between gap-3 py-1"><span>Duelos por día</span><b class="whitespace-nowrap">hasta ${DAILY_LIMITS.duel}</b></li>
           </ul>
         </details>
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas</div>
-          <div class="flex flex-wrap gap-1.5">${showcase}</div>
-        </div>
       </div>`;
       card.classList.remove("hidden");
       if (editable && getStudentSession()) ensureMyBenefitsWatch(name);
