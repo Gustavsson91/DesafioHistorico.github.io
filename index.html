@@ -178,7 +178,24 @@
     html.dark .antes-card { background:rgba(0,0,0,.28); border-color:#d4b25c; }
     html.dark .antes-card .antes-year { background:rgba(255,255,255,.1); }
     .antes-card .antes-emoji { font-size:2rem; line-height:1; flex:none; }
-    .antes-card .antes-text { flex:1; font-size:.95rem; font-weight:700; line-height:1.25; }
+    .antes-card .antes-text { flex:1 1 140px; min-width:0; font-size:.95rem; font-weight:700; line-height:1.25; overflow-wrap:anywhere; }
+    .antes-card { flex-wrap:wrap; overflow:hidden; }
+    .antes-card .antes-wait, .antes-card .antes-year { margin-left:auto; white-space:nowrap; }
+    /* Pantalla de resultado: en celulares de poca altura se compacta para que quepan los botones sin deslizar. */
+    @media (max-width:640px) and (max-height:900px) {
+      #view-results { padding-top:.75rem !important; padding-bottom:.75rem !important; }
+      #view-results > * + * { margin-top:.6rem !important; }
+      #view-results h2 { font-size:1.1rem !important; }
+      #res-hero { padding:.6rem !important; }
+      #res-hero-emoji { font-size:1.6rem !important; }
+      #res-hero-title { font-size:1.35rem !important; margin-top:.25rem !important; }
+      #res-hero-pct { font-size:2.6rem !important; margin-top:.25rem !important; }
+      #res-hero-sub { margin-top:.25rem !important; }
+      #view-results .grid > div { padding:.5rem .75rem !important; }
+      #view-results .grid > div > div:last-child { font-size:.95rem !important; margin-top:.15rem !important; }
+      #view-results button { padding-top:.6rem !important; padding-bottom:.6rem !important; }
+    }
+    @media (max-width:420px) { .antes-card .antes-emoji { font-size:1.6rem; } .antes-card { gap:8px; padding:10px 12px; } }
     .antes-card .antes-year { flex:none; display:none; font-size:.95rem; font-weight:800; padding:4px 8px; border-radius:8px; background:rgba(0,0,0,.08); }
     .antes-card .antes-year.show { display:inline-block; }
     .antes-card.is-ok { background:#d1fae5; border-color:#059669; color:#022c22; }
@@ -1203,7 +1220,7 @@
       </div>
 
       <div class="flex gap-1.5">
-        <button type="button" id="tab-lb-kind-scores" onclick="setLeaderboardKind('scores')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">🏆 Puntajes</button>
+        <button type="button" id="tab-lb-kind-scores" onclick="setLeaderboardKind('scores')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-900 text-white cursor-pointer">🏆 Récords</button>
         <button type="button" id="tab-lb-kind-levels" onclick="setLeaderboardKind('levels')" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⭐ Niveles (XP)</button>
       </div>
 
@@ -2572,6 +2589,7 @@
       getStudent: () => currentStudent,
       studentLogin: studentLoginCloud,
       isStudentSignedIn: () => isRegisteredStudentNow(),
+      hasAccountSignedIn: () => Boolean(currentUser && !currentUser.isAnonymous),
       outsiderRegister: outsiderRegisterCloud,
       outsiderLogin: outsiderLoginCloud,
       teacherOutsiderList: teacherOutsiderListCloud,
@@ -8448,6 +8466,8 @@
     // No ve puntajes de alumnos por curso, ni niveles XP de alumnos.
     // Filas de invitados en el ranking: se muestra solo el año y la fecha de la partida.
     function isGuestRankRow(r) { return String((r && r.division) || "").startsWith("Invitado"); }
+    // Fila de un invitado (con o sin cuenta). Los alumnos ven solo alumnos; los invitados, solo invitados.
+    function isGuestRow(r) { return Boolean(r && (r.isOutsider || r.year === "Invitado" || String(r.division || "").startsWith("Invitado"))); }
     function guestYearOf(r) { return ((String((r && r.division) || "")).match(/3° Año|4° Año/) || [])[0] || (r && r.year) || ""; }
     function dateLabelOf(iso) {
       const d = iso ? new Date(iso) : null;
@@ -8460,6 +8480,9 @@
         const el = document.getElementById(id);
         if (el) el.style.display = guest ? "none" : "";
       });
+      const guestTab = document.getElementById("tab-lb-guest");
+      if (guestTab) guestTab.style.display = guest ? "" : "none";
+      if (!guest && state.leaderboardTab === "Invitado") setLeaderboardTab("all");
       if (guest) {
         if (state.leaderboardTab !== "Invitado") setLeaderboardTab("Invitado");
         if (state.leaderboardModeTab !== "challenge" && state.leaderboardModeTab !== "blitz") state.leaderboardModeTab = "challenge";
@@ -8516,9 +8539,14 @@
       renderLeaderboard();
     }
 
+    // Niveles (XP) lo ven los alumnos y los invitados con cuenta (correo y contraseña). Los invitados sin cuenta no suman XP.
+    function hasAccountUI() {
+      const c = window.__cloudBridge;
+      return Boolean(c && typeof c.hasAccountSignedIn === "function" && c.hasAccountSignedIn());
+    }
     function setLeaderboardKind(kind) {
       playSound("click");
-      state.leaderboardKind = kind === "levels" && isRegisteredStudentUI() ? "levels" : "scores";
+      state.leaderboardKind = kind === "levels" && (isRegisteredStudentUI() || hasAccountUI()) ? "levels" : "scores";
       renderLeaderboard();
     }
 
@@ -8561,7 +8589,7 @@
         divSel.value = options.includes(prev) ? prev : "ALL";
         if (divSel.value !== "ALL") rows = rows.filter(r => r.division === divSel.value);
       }
-      if (!isRegisteredStudentUI()) rows = rows.filter(r => isGuestRankRow(r));
+      rows = isRegisteredStudentUI() ? rows.filter(r => !isGuestRow(r)) : rows.filter(r => isGuestRow(r));
       rows.sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0) || String(a.playerName).localeCompare(String(b.playerName), "es"));
       if (rows.length === 0) {
         wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Todavía no hay alumnos con XP en esta categoría.</p>';
@@ -8601,6 +8629,7 @@
       if (levels) { renderLevelsRanking(wrap); return; }
 
       let rows = getConsolidatedLeaderboard().filter(r => r.mode === state.leaderboardModeTab);
+      rows = isRegisteredStudentUI() ? rows.filter(r => !isGuestRow(r)) : rows.filter(r => isGuestRow(r));
       if (state.leaderboardTab !== "all") {
         rows = rows.filter(r => r.year === state.leaderboardTab);
       }
