@@ -1632,7 +1632,7 @@
             <label class="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer"><input type="checkbox" id="integrity-all" onchange="renderIntegrity()" class="w-4 h-4"> Mostrar también alumnos sin alertas</label>
             <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-stone-200">
               <span class="text-[11px] font-semibold text-stone-700">Revisar partidas más antiguas:</span>
-              <select id="integrity-long-days" class="px-2 py-1 rounded-lg border border-stone-300 text-xs bg-white"><option value="30">Últimos 30 días</option><option value="60">Últimos 60 días</option></select>
+              <select id="integrity-long-days" class="px-2 py-1 rounded-lg border border-stone-300 text-xs bg-white"><option value="15" selected>Últimos 15 días</option><option value="30">Últimos 30 días</option><option value="60">Últimos 60 días</option></select>
               <button type="button" onclick="integrityLoadLong()" class="px-3 py-1.5 rounded-xl bg-stone-900 text-white text-xs font-bold cursor-pointer whitespace-nowrap">🔍 Cargar revisión</button>
               <button type="button" id="integrity-long-back" onclick="integrityBackShort()" class="hidden px-3 py-1.5 rounded-xl bg-stone-200 text-stone-900 text-xs font-bold cursor-pointer whitespace-nowrap">Volver a 15 días</button>
             </div>
@@ -1851,7 +1851,7 @@
     async function integrityLoadLong() {
       const msg = document.getElementById("integrity-msg");
       if (!firebaseDb || !currentUser || !state.teacherUnlocked) return;
-      const days = Number(document.getElementById("integrity-long-days")?.value) || 30;
+      const days = Number(document.getElementById("integrity-long-days")?.value) || 15;
       if (msg) { msg.textContent = "Leyendo partidas de los últimos " + days + " días…"; msg.className = "text-xs font-bold text-stone-700"; }
       try {
         const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -3439,15 +3439,35 @@
               : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-bold whitespace-nowrap">Con cuenta</span>') +
             '<span class="text-stone-500 text-xs" aria-hidden="true">' + (open ? "▴" : "▾") + '</span>' +
           '</button>' +
-          (open ? '<div class="px-2 pb-2 pt-2 flex flex-wrap items-center gap-2 border-t border-stone-200">' +
-            '<span class="w-full text-[11px] text-stone-600">' + when + '</span>' +
-            '<span class="w-full text-[11px] text-stone-500 break-all">' + escapeHtml(a.email) + '</span>' +
-            '<button type="button" onclick="resetOutsiderKey(\'' + a.uid + '\')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Nueva clave</button>' +
-            '<button type="button" onclick="toggleOutsiderBlock(\'' + a.uid + '\', ' + (!a.blocked) + ')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">' + (a.blocked ? "🔓 Desbloquear" : "🔒 Bloquear") + '</button>' +
-            '<button type="button" onclick="deleteOutsider(\'' + a.uid + '\')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">🗑 Eliminar</button>' +
-          '</div>' : '') +
+          (open ? '<div class="px-2 pb-3 pt-2 border-t border-stone-200 space-y-2">' + guestFichaHtml(a) + '</div>' : '') +
         '</div>';
       }).join("");
+    }
+
+    function guestFichaHtml(a) {
+      const cloud = window.__cloudBridge;
+      const medals = cloud && typeof cloud.getRemoteMedals === "function" ? cloud.getRemoteMedals() : [];
+      const medal = medals.find(m => m && m.id && (m.id === a.medalKey || m.medalKey === a.medalKey)) || null;
+      const benefit = medal ? teacherBenefitRows().find(r => r.id === medal.id) || null : null;
+      const xp = medal ? profileXpRounded({ earned: medal.earned || {}, stats: medal.stats || {} }) : 0;
+      const lvl = medal ? levelInfo(xp) : null;
+      const when = a.createdAt ? "Primer ingreso: " + new Date(a.createdAt).toLocaleDateString("es-AR") : "Primer ingreso: fecha no registrada";
+      const uid = escapeHtml(a.uid);
+      return '<div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide">Cuenta y acceso</div>' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          '<span class="w-full text-[11px] text-stone-600">' + when + '</span>' +
+          '<span class="w-full text-[11px] text-stone-500 break-all">' + escapeHtml(a.email) + '</span>' +
+          '<button type="button" onclick="resetOutsiderKey(\'' + uid + '\')" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-800 text-[11px] font-bold cursor-pointer">↺ Nueva clave</button>' +
+          '<button type="button" onclick="toggleOutsiderBlock(\'' + uid + '\', ' + (!a.blocked) + ')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-[11px] font-bold cursor-pointer">' + (a.blocked ? "🔓 Desbloquear" : "🔒 Bloquear") + '</button>' +
+          '<button type="button" onclick="deleteOutsider(\'' + uid + '\')" class="px-2.5 py-1 rounded-lg bg-stone-200 text-stone-800 text-[11px] font-bold cursor-pointer">🗑 Eliminar</button>' +
+        '</div>' +
+        '<div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide pt-1">Progreso y premios</div>' +
+        (lvl ? '<div class="text-[11px] font-bold" style="color:' + lvl.ring + '">Nivel ' + lvl.level + ' ' + lvl.sym + ' · ' + escapeHtml(lvl.title) + ' · ' + xp + ' XP</div>' : '') +
+        (medal ? '<div class="text-[11px] text-stone-600">Partidas declaradas: ' + (Number(medal.stats && medal.stats.games) || 0) + (benefit ? ' · verificadas: ' + benefit.verified : '') + '</div>' : '') +
+        fichaMedalsHtml(medal) +
+        fichaBenefitsHtml(benefit) +
+        '<div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide pt-1">Control</div>' +
+        '<p class="text-[11px] text-stone-600">Los invitados no tienen control de integridad.</p>';
     }
 
     async function toggleOutsiderBlock(uid, blocked) {
@@ -10128,8 +10148,8 @@
         return '<div class="space-y-1"><div class="flex justify-between gap-2"><span class="font-medium text-stone-700">' + escapeHtml(item.label) + '</span><span class="font-bold text-stone-800">' + percent + '% · ' + item.correct + '/' + item.total + '</span></div><div class="h-2 overflow-hidden rounded-full bg-stone-100"><div class="h-full rounded-full bg-[#8b261d]" style="width:' + percent + '%"></div></div></div>';
       }).join("") : '<p class="text-stone-600">Todavía no hay respuestas por eje registradas para este curso.</p>';
 
-      const hardRows = sortedValues(g.questions).filter(q => q.wrong > 0).sort((a, b) => b.wrong - a.wrong || (a.correct / a.total) - (b.correct / b.total)).slice(0, 5);
-      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + '</span></div><p class="text-xs font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no aparecen consignas respondidas incorrectamente.</p>';
+      const hardRows = sortedValues(g.questions).filter(q => q.wrong >= 2).sort((a, b) => b.wrong - a.wrong || (a.correct / a.total) - (b.correct / b.total)).slice(0, 5);
+      hardWrap.innerHTML = hardRows.length ? hardRows.map(item => '<div class="rounded-lg border border-red-100 bg-red-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-red-800"><span>' + escapeHtml(item.topic) + '</span><span>' + item.wrong + ' error' + (item.wrong === 1 ? '' : 'es') + '</span></div><p class="text-xs font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no hay consignas con 2 o más errores.</p>';
 
       const justRows = sortedValues(g.justifications).sort((a, b) => b.count - a.count).slice(0, 5);
       justificationsWrap.innerHTML = justRows.length ? justRows.map(item => '<div class="rounded-lg border border-amber-100 bg-amber-50/70 p-2.5 space-y-1"><div class="flex justify-between gap-2 text-[11px] font-semibold text-amber-900"><span>' + escapeHtml(item.topic) + '</span><span>' + item.count + ' elección' + (item.count === 1 ? '' : 'es') + '</span></div><p class="text-xs font-medium text-stone-900">' + escapeHtml(item.prompt) + '</p><p class="text-xs text-amber-950">Justificación elegida: ' + escapeHtml(item.text) + '</p></div>').join("") : '<p class="text-stone-600">Todavía no hay justificaciones incorrectas elegidas.</p>';
@@ -10140,10 +10160,10 @@
       const wrap = document.getElementById("wrong-option-insights");
       if (!wrap) return;
       const all = counterOf(docs || [], "ALL");
-      const top = sortedValues(all.picks).sort((a, b) => b.n - a.n || a.prompt.localeCompare(b.prompt, "es")).slice(0, 10);
+      const top = sortedValues(all.picks).filter(item => item.n >= 2).sort((a, b) => b.n - a.n || a.prompt.localeCompare(b.prompt, "es")).slice(0, 10);
       if (!docs) { wrap.innerHTML = '<p class="text-stone-600">No se pudieron cargar las estadísticas.</p>'; return; }
       if (top.length === 0) {
-        wrap.innerHTML = '<p class="text-stone-600">Todavía no se repitieron opciones incorrectas en las partidas registradas.</p>';
+        wrap.innerHTML = '<p class="text-stone-600">Todavía no hay opciones incorrectas repetidas (de 2 veces o más) en las partidas registradas.</p>';
         return;
       }
       wrap.innerHTML = top.map(item =>
@@ -10223,7 +10243,7 @@
       let rows = integrityStudents(longRows || null);
       if (!showAll) rows = rows.filter(r => r.flagged.length > 0);
       rows.sort((a, b) => b.flagged.length / b.games - a.flagged.length / a.games || b.flagged.length - a.flagged.length || a.name.localeCompare(b.name, "es"));
-      if (!rows.length) { list.innerHTML = '<p class="text-xs text-stone-600 text-center py-4">' + (showAll ? "Todavía no hay partidas." : "Ningún alumno con alertas. 👍") + "</p>"; return; }
+      if (!rows.length) { list.innerHTML = '<p class="text-xs text-stone-600 text-center py-4">' + (showAll ? "Todavía no hay partidas." : (integrityLong && integrityLong.days ? "Sin alertas en los últimos " + integrityLong.days + " días. 👍" : "Sin alertas en los últimos 15 días. Para revisar partidas más antiguas, elegí el período y tocá Cargar revisión.")) + "</p>"; return; }
       list.innerHTML = rows.map(r => {
         const pct = r.total ? Math.round(r.correct / r.total * 100) : 0;
         const ratio = Math.round(r.flagged.length / r.games * 100);
