@@ -5352,7 +5352,7 @@
     let antesDeadline = 0;
     let antesLastSec = null;
     let antesTickFlip = false;
-    function antesRenderEntry() {
+    function antesRenderEntry(pending) {
       const el = document.getElementById("antes-entry");
       if (!el) return;
       const student = getStudentSession();
@@ -5363,14 +5363,15 @@
       const st = student ? antesStatusCache : null;
       if (st && st.played) { chip.textContent = "✓ Jugado" + (st.record && st.record.xp ? " · +" + st.record.xp + " XP" : ""); chip.classList.add("is-done"); }
       else if (st && st.started) { chip.textContent = "En curso"; chip.classList.add("is-start"); }
+      else if (pending) { chip.textContent = "Verificando…"; }
       else { chip.textContent = "Disponible"; }
     }
     async function antesRefreshEntry() {
       const student = getStudentSession();
       const cloud = window.__cloudBridge;
       if (!student) { antesStatusCache = null; antesRenderEntry(); return; }
-      // Mostrar el botón enseguida, igual que Banderas; después se actualiza con el estado del servidor.
-      antesRenderEntry();
+      // Mientras se consulta el servidor no se muestra "Disponible": eso podía ser un dato viejo.
+      antesRenderEntry(true);
       if (cloud && cloud.isReady && cloud.isReady() && typeof cloud.antesStatus === "function") {
         try { antesStatusCache = await cloud.antesStatus({}); } catch (e) {}
       }
