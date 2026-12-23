@@ -8732,7 +8732,8 @@
     }
     function setLeaderboardKind(kind) {
       playSound("click");
-      state.leaderboardKind = kind === "levels" && (isRegisteredStudentUI() || hasAccountUI()) ? "levels" : "scores";
+      // El ranking de XP se ve también sin ingresar (solo muestra invitados, igual que Récords).
+      state.leaderboardKind = kind === "levels" ? "levels" : "scores";
       renderLeaderboard();
     }
 
