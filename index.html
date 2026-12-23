@@ -6475,6 +6475,9 @@
 
       if (meta.hasLifelines) {
         lifelinesBar.classList.remove("hidden");
+        // En ordenar no hay 50/50: el botón de ayuda es "Revelar" y muestra el lugar de un hecho.
+        btn5050.classList.toggle("hidden", q.type === "order");
+        btnHint.textContent = q.type === "order" ? "🔎 Revelar" : "💡 Pista";
         btn5050.disabled = state.used5050 || q.type !== "mc";
         btn5050.classList.toggle("opacity-40", btn5050.disabled);
         btnHint.disabled = state.usedHint || q.type === "mc";
@@ -6849,7 +6852,7 @@
         const result = await window.__cloudBridge.quizHint({ sessionToken: state.secureQuizToken, index: state.currentIndex });
         state.usedHint = true;
         const hintBox = document.getElementById("hint-box");
-        if (hintBox) hintBox.textContent = "Pista: " + result.hint;
+        if (hintBox) hintBox.textContent = ((state.questions[state.currentIndex] || {}).type === "order" ? "Revelado: " : "Pista: ") + result.hint;
         if (btnHint) btnHint.classList.add("opacity-40");
         playSound("lifeline");
       } catch (error) {
@@ -7186,7 +7189,9 @@
         state.correctCount += 1;
         if (state.isMistakePractice) removeMistakeById(q.id);
         feedbackBox.className = "p-4 rounded-xl border border-emerald-400 bg-emerald-50 text-emerald-950 text-sm";
-        feedbackBox.innerHTML = "<strong>✓ ¡Correcto! +" + gained + " pts</strong>" + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(explanation) + "</p>" : "");
+        // Solo se muestra cuando el servidor manda una explicación (las que realmente explican).
+        feedbackBox.innerHTML = "<strong>✓ ¡Correcto! +" + gained + " pts</strong>"
+          + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(String(explanation)) + "</p>" : "");
       } else {
         playSound("wrong");
         if (modeHasLives(meta)) {
