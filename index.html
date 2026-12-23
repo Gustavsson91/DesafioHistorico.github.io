@@ -5037,7 +5037,7 @@
     async function memoStatusCached(cloud) {
       const today = memoTodayKey();
       const c = state.memoStatusCache;
-      if (c && c.date === today && Date.now() - c.at < 600000 && !c.st.played) return c.st;
+      if (c && c.date === today && Date.now() - c.at < 30000 && !c.st.played) return c.st;
       const st = await cloud.memotestStatus({});
       state.memoStatusCache = { date: today, st, at: Date.now() };
       return st;
@@ -5070,6 +5070,20 @@
       status.style.color = ""; status.className = "memo-chip";
       if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.classList.add("is-done"); }
       else if (loc.date === today && loc.started) { status.textContent = "En curso"; status.classList.add("is-start"); }
+      else { status.textContent = "Disponible"; }
+      memoRefreshChip();
+    }
+    // Lee el estado real del servidor: sirve si jugó en otro dispositivo o si el dispositivo guardó otra cosa.
+    async function memoRefreshChip() {
+      const cloud = memoCloud();
+      if (!cloud || !cloud.isReady || !cloud.isReady() || !getStudentSession()) return;
+      let st;
+      try { st = await memoStatusCached(cloud); } catch (e) { return; }
+      const status = document.getElementById("memo-entry-status");
+      if (!status) return;
+      status.style.color = ""; status.className = "memo-chip";
+      if (st.played) { status.textContent = "Jugado" + (st.record && st.record.xp ? " · +" + st.record.xp + " XP" : ""); status.classList.add("is-done"); }
+      else if (st.started) { status.textContent = "En curso"; status.classList.add("is-start"); }
       else { status.textContent = "Disponible"; }
     }
 
@@ -5298,7 +5312,7 @@
           c2.classList.remove("flipped");
           memoGame.flipped = [];
           memoGame.lock = false;
-        }, 700);
+        }, 1500);
       }
     }
 
@@ -5347,7 +5361,7 @@
       if (!chip) return;
       chip.className = "memo-chip";
       const st = student ? antesStatusCache : null;
-      if (st && st.played && st.record) { chip.textContent = "✓ Jugado · +" + st.record.xp + " XP"; chip.classList.add("is-done"); }
+      if (st && st.played) { chip.textContent = "✓ Jugado" + (st.record && st.record.xp ? " · +" + st.record.xp + " XP" : ""); chip.classList.add("is-done"); }
       else if (st && st.started) { chip.textContent = "En curso"; chip.classList.add("is-start"); }
       else { chip.textContent = "Disponible"; }
     }
@@ -6916,6 +6930,7 @@
       el._t = setTimeout(() => { el.style.display = "none"; }, 6000);
     }
     document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && getStudentSession()) { try { renderMemoEntry(); } catch (e) {} }
       const a = state.away;
       if (!a || !a.open) return;
       if (document.hidden) { a.since = Date.now(); return; }
