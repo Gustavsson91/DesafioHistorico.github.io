@@ -358,7 +358,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-theme" type="button" onclick="toggleTheme()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">🌙</button>
-        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Activar o silenciar el sonido" title="Sonido">🔊</button>
+        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Activar o silenciar el sonido" title="Sonido">🔊</button><button id="btn-top-music" type="button" onclick="toggleMusic()" aria-label="Música de fondo" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🎵</button>
         <button id="btn-top-teacher" type="button" onclick="openTeacherModal('live')" class="hit-44 flex items-center justify-center cursor-pointer" aria-label="Acceso docente" title="Acceso docente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="4.2" rx="0.9" /><path d="M10.9 0.8 V0 a1.1 1.1 0 0 1 2.2 0 V0.8" /><polygon points="12 8.5 21.5 12.5 12 16.5 2.5 12.5" /><path d="M7 14.2 V17.2 c0 1.3 2.2 2.4 5 2.4 s5 -1.1 5 -2.4 V14.2" /><path d="M21.5 12.5 V17" /></svg></button>
       </div>
     </div>
@@ -1457,7 +1457,11 @@
               <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
                 🔊 Sonido: Activado
               </button>
-              <button id="btn-music-toggle" type="button" onclick="toggleMusic()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">🎵 Música: Activada</button>
+              <label class="flex items-center gap-2 text-xs font-semibold text-stone-800">🔉 Volumen de la música:
+                <input id="music-volume" type="range" min="0" max="100" step="5" value="35" oninput="document.getElementById('music-volume-label').textContent = this.value + ' %'" onchange="setMusicVolumeForStudents(this.value)" class="w-32 accent-[#8b261d]">
+                <span id="music-volume-label" class="w-10 tabular-nums">35 %</span>
+              </label>
+              <button id="btn-music-toggle" type="button" onclick="toggleMusicForStudents()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">🎵 Música para alumnos: Activada</button>
               <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
                 <option value="archive">Perfil: Archivo / Máquina</option>
                 <option value="classic">Perfil: Campanilla Clásica</option>
@@ -1797,6 +1801,12 @@
         (snapDoc) => {
           if (snapDoc.exists()) {
             const data = snapDoc.data();
+            if (data && typeof data.musicVolume === "number" && typeof window.onCloudMusicVolumeUpdated === "function") {
+              window.onCloudMusicVolumeUpdated(data.musicVolume);
+            }
+            if (data && typeof data.musicEnabled === "boolean" && typeof window.onCloudMusicUpdated === "function") {
+              window.onCloudMusicUpdated(data.musicEnabled);
+            }
             if (data && data.soundProfile && typeof window.onCloudSoundProfileUpdated === "function") {
               window.onCloudSoundProfileUpdated(data.soundProfile);
             }
@@ -2072,6 +2082,30 @@
       } catch (err) {
         console.error("Error guardando código de sala en nube:", err);
         window.__roomSyncError = String((err && err.code) || (err && err.message) || "error");
+        return false;
+      }
+    }
+
+    async function syncMusicEnabledToCloud(on) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
+        await setDoc(settingsRef, { musicEnabled: Boolean(on), updatedBy: currentUser.uid, updatedAt: new Date().toISOString() }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando música de fondo en nube:", err);
+        return false;
+      }
+    }
+
+    async function syncMusicVolumeToCloud(volume) {
+      if (!cloudReady || !currentUser || !firebaseDb) return false;
+      try {
+        const settingsRef = doc(firebaseDb, "artifacts", getResolvedAppId(), "public", "data", "settings", "global");
+        await setDoc(settingsRef, { musicVolume: Number(volume), updatedBy: currentUser.uid, updatedAt: new Date().toISOString() }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("Error guardando volumen de música en nube:", err);
         return false;
       }
     }
@@ -2615,6 +2649,8 @@
       requestNameCorrection: requestNameCorrectionFromCloud,
       removeLiveSession: removeLiveSessionFromCloud,
       syncSoundProfile: syncSoundProfileToCloud,
+      syncMusicEnabled: syncMusicEnabledToCloud,
+      syncMusicVolume: syncMusicVolumeToCloud,
       syncHeroImage: syncHeroImageToCloud,
       syncGameAvailability: syncGameAvailabilityToCloud,
       syncRosters: syncRostersToCloud,
@@ -2880,17 +2916,45 @@
     const BG_MUSIC_SRC = "musica/ambiente.mp3";
     let musicMuted = false;
     try { musicMuted = localStorage.getItem(MUSIC_MUTED_KEY) === "1"; } catch (e) {}
-    let bgMusic = null;
     let musicStarted = false; // el navegador exige un toque del alumno antes de reproducir audio
-    function bgMusicEl() {
-      if (!bgMusic) {
-        bgMusic = new Audio(BG_MUSIC_SRC);
-        bgMusic.loop = true;
-        bgMusic.volume = 0.35;
-        bgMusic.preload = "auto";
-        bgMusic.onerror = () => {}; // si el archivo no está, la app sigue sin música
-      }
-      return bgMusic;
+    let musicGlobalOn = true; // interruptor del docente, para todos los alumnos
+    window.onCloudMusicUpdated = (on) => { musicGlobalOn = Boolean(on); try { bgMusicSync(currentVisibleView()); } catch (e) {} };
+    let musicVolume = 35; // porcentaje, lo fija el docente (por defecto 35 %)
+    window.onCloudMusicVolumeUpdated = (v) => {
+      musicVolume = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+      if (musicGain) musicGain.gain.value = musicVolume / 100;
+      const slider = document.getElementById("music-volume");
+      if (slider && document.activeElement !== slider) slider.value = String(musicVolume);
+      const label = document.getElementById("music-volume-label");
+      if (label) label.textContent = musicVolume + " %";
+    };
+    async function setMusicVolumeForStudents(value) {
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.syncMusicVolume !== "function") { window.alert("Sin conexión: no se pudo cambiar el volumen."); return; }
+      const ok = await cloud.syncMusicVolume(Number(value));
+      if (!ok) { window.alert("No se pudo guardar el volumen. Probá de nuevo."); return; }
+      window.onCloudMusicVolumeUpdated(Number(value));
+    }
+    // La música se reproduce con Web Audio (no con un reproductor de audio): así no aparece en el panel de medios del celular ni se puede pausar desde ahí.
+    let musicCtx = null, musicGain = null, musicSrc = null, musicBuf = null, musicLoading = null;
+    function musicEnsure() {
+      if (musicCtx && musicBuf) return Promise.resolve(true);
+      if (musicLoading) return musicLoading;
+      musicLoading = (async () => {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!musicCtx) {
+          musicCtx = new AC();
+          musicGain = musicCtx.createGain();
+          musicGain.gain.value = musicVolume / 100;
+          musicGain.connect(musicCtx.destination);
+        }
+        const res = await fetch(BG_MUSIC_SRC);
+        if (!res.ok) return false;
+        musicBuf = await musicCtx.decodeAudioData(await res.arrayBuffer());
+        return true;
+      })().catch(() => false);
+      return musicLoading;
     }
     function musicAllowedIn(viewId) {
       if (viewId === "view-step1" || viewId === "view-step2" || viewId === "view-antes") return true; // ¿Qué pasó antes? también suena
@@ -2898,11 +2962,25 @@
       if (viewId === "view-game") return state.selectedMode === "review";
       return false;
     }
-    function bgMusicSync(viewId) {
-      const a = bgMusicEl();
-      const want = musicStarted && !musicMuted && soundEnabled && musicAllowedIn(viewId);
-      if (want) { if (a.paused) a.play().catch(() => {}); }
-      else if (!a.paused) a.pause();
+    function musicShouldPlay() {
+      return musicStarted && musicGlobalOn && !musicMuted && soundEnabled && musicAllowedIn(currentVisibleView());
+    }
+    function bgMusicSync() {
+      if (musicShouldPlay()) {
+        musicEnsure().then(ok => {
+          if (!ok || !musicShouldPlay()) return;
+          if (!musicSrc) {
+            musicSrc = musicCtx.createBufferSource();
+            musicSrc.buffer = musicBuf;
+            musicSrc.loop = true;
+            musicSrc.connect(musicGain);
+            musicSrc.start();
+          }
+          if (musicCtx.state !== "running") musicCtx.resume().catch(() => {});
+        });
+      } else if (musicCtx && musicCtx.state === "running") {
+        musicCtx.suspend().catch(() => {});
+      }
       syncMusicButtonUI();
     }
     function toggleMusic() {
@@ -2915,11 +2993,28 @@
       return ["view-step1", "view-step2", "view-step3", "view-lobby", "view-duel-lobby", "view-game", "view-results", "view-antes"]
         .find(id => { const el = document.getElementById(id); return el && !el.classList.contains("hidden"); }) || "";
     }
+    async function toggleMusicForStudents() {
+      const next = !musicGlobalOn;
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.syncMusicEnabled !== "function") { window.alert("Sin conexión: no se pudo cambiar la música."); return; }
+      const ok = await cloud.syncMusicEnabled(next);
+      if (!ok) { window.alert("No se pudo guardar. Probá de nuevo."); return; }
+      musicGlobalOn = next;
+      bgMusicSync(currentVisibleView());
+    }
     function syncMusicButtonUI() {
-      const btn = document.getElementById("btn-music-toggle");
-      if (btn) btn.textContent = (musicMuted || !soundEnabled) ? "🎵 Música: Silenciada" : "🎵 Música: Activada";
+      const teacherBtn = document.getElementById("btn-music-toggle");
+      if (teacherBtn) teacherBtn.textContent = musicGlobalOn ? "🎵 Música para alumnos: Activada" : "🎵 Música para alumnos: Desactivada";
+      const topBtn = document.getElementById("btn-top-music");
+      if (topBtn) { topBtn.textContent = "🎵"; topBtn.title = (musicMuted || !soundEnabled) ? "Música silenciada (tocá para activarla)" : "Música activada (tocá para silenciarla)"; topBtn.style.opacity = (musicMuted || !soundEnabled || !musicGlobalOn) ? "0.45" : "1"; }
     }
     document.addEventListener("pointerdown", () => { if (!musicStarted) { musicStarted = true; bgMusicSync(currentVisibleView()); } }, { passive: true });
+    // Al bloquear el celular o cambiar de app, la música se calla; al volver, sigue si corresponde.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (musicCtx && musicCtx.state === "running") musicCtx.suspend().catch(() => {}); }
+      else { bgMusicSync(); }
+    });
+    window.addEventListener("pagehide", () => { if (musicCtx && musicCtx.state === "running") musicCtx.suspend().catch(() => {}); });
 
     function toggleSound() {
       soundEnabled = !soundEnabled;
