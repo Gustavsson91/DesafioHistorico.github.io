@@ -1470,6 +1470,7 @@
               <button type="button" onclick="previewSoundProfile()" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-950 cursor-pointer">
                 ▶ Probar
               </button>
+              <button type="button" onclick="playVictorySound(true); celebrateStars(30)" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-950 cursor-pointer">🏅 Sonido de medalla</button>
             </div>
           </div>
           
@@ -2909,6 +2910,55 @@
 
     function previewSoundProfile() {
       playSound("start");
+    }
+
+    // ----- Efectos de premio: sonido de victoria (medalla) y destello (subida de nivel), con estrellas que caen. -----
+    function synthTone(ctx, freq, start, dur, type, vol) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, start + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(start); o.stop(start + dur + 0.05);
+    }
+    // Fanfarria corta: tres notas que suben y un acorde final. "force" permite escucharla desde el panel docente.
+    function playVictorySound(force) {
+      if (!soundEnabled && !force) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + 0.02;
+      [523.25, 659.25, 783.99].forEach((f, i) => synthTone(ctx, f, t0 + i * 0.12, 0.22, "triangle", 0.13));
+      [523.25, 659.25, 783.99, 1046.5].forEach(f => synthTone(ctx, f, t0 + 0.4, 1.1, "triangle", 0.09));
+    }
+    // Destello agudo tipo campanitas para subir de nivel.
+    function playSparkleSound() {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + 0.02;
+      for (let i = 0; i < 9; i++) synthTone(ctx, 1200 + Math.random() * 1800, t0 + i * 0.07, 0.25, "sine", 0.06);
+    }
+    // Estrellas que caen por la pantalla. No bloquea nada y desaparece sola.
+    function celebrateStars(count) {
+      if (!document.getElementById("star-fx-style")) {
+        const st = document.createElement("style");
+        st.id = "star-fx-style";
+        st.textContent = "@keyframes starFall{to{transform:translateY(105vh) rotate(540deg);opacity:0}} .star-fx{position:fixed;top:-40px;z-index:90;pointer-events:none;animation:starFall linear forwards;font-size:20px}";
+        document.head.appendChild(st);
+      }
+      const icons = ["⭐", "✨", "🌟"];
+      for (let i = 0; i < (count || 36); i++) {
+        const el = document.createElement("span");
+        el.className = "star-fx";
+        el.textContent = icons[i % icons.length];
+        el.style.left = (Math.random() * 100) + "vw";
+        el.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+        el.style.animationDelay = (Math.random() * 0.6) + "s";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 4800);
+      }
     }
 
     // ----- Música de fondo (ambiental, baja): menú, elección de modos y repaso. No en desafío ni duelo. -----
@@ -8021,7 +8071,8 @@
       title.textContent = count === 1 ? "🏅 ¡Ganaste una medalla!" : "🏅 ¡Ganaste " + count + " medallas!";
       box.classList.remove("hidden");
       showMedalPopup(medals, append);
-      playSound("lifeline");
+      playVictorySound();
+      celebrateStars(36);
     }
 
     function showMedalPopup(medals, append) {
@@ -8079,7 +8130,8 @@
         : "¡Llegaste al nivel más alto!";
       pop.classList.remove("hidden");
       pop.classList.add("flex");
-      playSound("lifeline");
+      playSparkleSound();
+      celebrateStars(24);
     }
 
     function closeLevelUpPopup() {
@@ -8653,7 +8705,8 @@
     // Filas de invitados en el ranking: se muestra solo el año y la fecha de la partida.
     function isGuestRankRow(r) { return String((r && r.division) || "").startsWith("Invitado"); }
     // Fila de un invitado (con o sin cuenta). Los alumnos ven solo alumnos; los invitados, solo invitados.
-    function isGuestRow(r) { return Boolean(r && (r.isOutsider || r.year === "Invitado" || String(r.division || "").startsWith("Invitado"))); }
+    // Invitado con cuenta: su clave de medallas empieza con "inv_" y su uid con "o_" (así se generan en el servidor).
+    function isGuestRow(r) { return Boolean(r && (r.isOutsider || r.year === "Invitado" || String(r.division || "").startsWith("Invitado") || String(r.id || "").startsWith("inv_") || String(r.uid || "").startsWith("o_"))); }
     function guestYearOf(r) { return ((String((r && r.division) || "")).match(/3° Año|4° Año/) || [])[0] || (r && r.year) || ""; }
     function dateLabelOf(iso) {
       const d = iso ? new Date(iso) : null;
@@ -8765,10 +8818,12 @@
         if (i >= 0) rows[i] = { ...rows[i], ...ownRow }; else rows.push(ownRow);
       }
       rows = rows.filter(r => (Number(r.xp) || 0) > 0);
-      if (state.leaderboardTab !== "all") rows = rows.filter(r => (r.year || studentYearOf(r.division)) === state.leaderboardTab);
+      // Los invitados ven el XP de todos los invitados juntos: sin filtro por curso.
+      if (isRegisteredStudentUI() && state.leaderboardTab !== "all") rows = rows.filter(r => (r.year || studentYearOf(r.division)) === state.leaderboardTab);
       const divWrap = document.getElementById("lb-division-wrap");
       const divSel = document.getElementById("lb-division");
-      if (divWrap && divSel) {
+      if (divWrap && !isRegisteredStudentUI()) divWrap.classList.add("hidden");
+      if (divWrap && divSel && isRegisteredStudentUI()) {
         divWrap.classList.remove("hidden");
         const prev = divSel.value || "ALL";
         const options = (state.leaderboardTab === "all" ? Object.values(DIVISIONS_BY_YEAR).flat() : (DIVISIONS_BY_YEAR[state.leaderboardTab] || []));
@@ -8779,7 +8834,7 @@
       rows = isRegisteredStudentUI() ? rows.filter(r => !isGuestRow(r)) : rows.filter(r => isGuestRow(r));
       rows.sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0) || String(a.playerName).localeCompare(String(b.playerName), "es"));
       if (rows.length === 0) {
-        wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">Todavía no hay alumnos con XP en esta categoría.</p>';
+        wrap.innerHTML = '<p class="text-stone-600 py-6 text-center">' + (isRegisteredStudentUI() ? "Todavía no hay alumnos con XP en esta categoría." : "Todavía no hay invitados con XP.") + '</p>';
         return;
       }
       wrap.innerHTML = rows.slice(0, rankVisibleLimit()).map((r, idx) => {
@@ -8808,7 +8863,7 @@
       if (!wrap) return;
       const levels = state.leaderboardKind === "levels";
       document.getElementById("lb-mode-tabs")?.classList.toggle("hidden", levels);
-      document.getElementById("lb-division-wrap")?.classList.toggle("hidden", !levels);
+      document.getElementById("lb-division-wrap")?.classList.toggle("hidden", !levels || !isRegisteredStudentUI());
       [["scores", "tab-lb-kind-scores"], ["levels", "tab-lb-kind-levels"]].forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) el.className = "flex-1 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer " + ((levels ? "levels" : "scores") === k ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800");
