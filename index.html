@@ -7627,9 +7627,9 @@
       document.getElementById("btn-results-ranking")?.classList.toggle("hidden", guestReview);
       if (cloudLabel) {
         if (serverResult && serverResult.savedCloud && state.isOutsider) cloudLabel.textContent = "Modo invitado: entra al ranking «Invitado» (sin XP ni medallas)";
-        else if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Guardado en la nube y en este navegador";
+        else if (serverResult && serverResult.savedCloud) cloudLabel.textContent = "✓ Partida guardada";
         else if (serverResult && serverResult.limited) cloudLabel.textContent = "Llegaste al límite diario de este modo: no suma XP ni ranking";
-        else if (serverResult) cloudLabel.textContent = "✓ Guardado en este navegador";
+        else if (serverResult) cloudLabel.textContent = "✓ Partida guardada";
         else cloudLabel.textContent = "Sin conexión: la partida quedó en este navegador y se va a enviar sola al volver la conexión";
       }
     }
