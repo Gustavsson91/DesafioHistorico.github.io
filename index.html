@@ -3487,6 +3487,8 @@
     }
 
     function goStep1() {
+      // Si quedó un campo de texto con foco de la pantalla anterior, lo soltamos para que no muestre el cursor.
+      if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();
       clearInterval(state.timerId);
       stopLivePresence();
       if (enterStudentCourse()) return;
@@ -3771,6 +3773,8 @@
     }
 
     function goStep2() {
+      // Si quedó un campo de texto con foco de la pantalla anterior, lo soltamos para que no muestre el cursor.
+      if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();
       clearInterval(state.timerId);
       stopLivePresence();
       const label = document.getElementById("step2-course-label");
@@ -5262,10 +5266,18 @@
       if (!status) return;
       const loc = memoLocal();
       const today = memoTodayKey();
+      const cached = state.memoStatusCache;
       status.style.color = ""; status.className = "memo-chip";
-      if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.classList.add("is-done"); }
+      if (cached && cached.date === today && cached.st) {
+        // Ya sabemos el estado real de hoy: lo mostramos directo, sin pasar por "Disponible".
+        const st = cached.st;
+        if (st.played) { status.textContent = "Jugado" + (st.record && st.record.xp ? " · +" + st.record.xp + " XP" : ""); status.classList.add("is-done"); }
+        else if (st.started) { status.textContent = "En curso"; status.classList.add("is-start"); }
+        else { status.textContent = "Disponible"; }
+      }
+      else if (loc.date === today && loc.record) { status.textContent = `Jugado · +${loc.record.xp} XP`; status.classList.add("is-done"); }
       else if (loc.date === today && loc.started) { status.textContent = "En curso"; status.classList.add("is-start"); }
-      else { status.textContent = "Disponible"; }
+      else { status.textContent = memoCloud() ? "Verificando…" : "Disponible"; }
       memoRefreshChip();
     }
     // Lee el estado real del servidor: sirve si jugó en otro dispositivo o si el dispositivo guardó otra cosa.
@@ -5273,8 +5285,8 @@
       const cloud = memoCloud();
       if (!cloud || !cloud.isReady || !cloud.isReady() || !getStudentSession()) return;
       let st;
-      try { st = await memoStatusCached(cloud); } catch (e) { return; }
       const status = document.getElementById("memo-entry-status");
+      try { st = await memoStatusCached(cloud); } catch (e) { if (status && status.textContent === "Verificando…") status.textContent = "Disponible"; return; }
       if (!status) return;
       status.style.color = ""; status.className = "memo-chip";
       if (st.played) { status.textContent = "Jugado" + (st.record && st.record.xp ? " · +" + st.record.xp + " XP" : ""); status.classList.add("is-done"); }
