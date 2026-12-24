@@ -3523,8 +3523,9 @@
       panel.classList.toggle("hidden");
       panel.classList.toggle("flex", !panel.classList.contains("hidden"));
       if (!panel.classList.contains("hidden")) {
-        const nameInput = document.getElementById("outsider-name");
-        if (nameInput) nameInput.focus();
+        // Por defecto el cursor va a "Ya tengo cuenta".
+        const loginInput = document.getElementById("outsider-login-email");
+        if (loginInput) loginInput.focus();
       }
     }
 
@@ -5507,7 +5508,7 @@
           c2.classList.remove("flipped");
           memoGame.flipped = [];
           memoGame.lock = false;
-        }, 1500);
+        }, 1100);
       }
     }
 
