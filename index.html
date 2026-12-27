@@ -636,9 +636,20 @@
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase whitespace-nowrap">Velocidad</span>
           </div>
           <p class="text-xs text-stone-700 leading-relaxed">
-            15 segundos por consigna, sin comodines y con bonificación extra por respuestas rápidas.
+            90 segundos en total. Cada acierto suma, cada error resta la mitad. En verdadero o falso alcanza con elegir V o F. Sin comodines.
           </p>
           <div id="mode-action-blitz" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5"></div>
+        </button>
+
+        <button type="button" onclick="playSound('click'); chooseMode('racha')" id="mode-card-racha" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">🔥</span>Racha</h3>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-[11px] font-bold text-orange-950 uppercase whitespace-nowrap">15 s por consigna</span>
+          </div>
+          <p class="text-xs text-stone-700 leading-relaxed">
+            Cada consigna tiene 15 segundos (20 para completar). Si se acaba el tiempo, cuenta como error. Cada acierto suma 100 puntos. El primer error termina la racha. En verdadero o falso alcanza con elegir V o F. Hasta 25 preguntas, sin comodines.
+          </p>
+          <div id="mode-action-racha" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5"></div>
         </button>
 
         <button type="button" onclick="playSound('click'); chooseDuel()" id="mode-card-duel" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
@@ -952,7 +963,7 @@
         </div>
         <div class="p-3.5 sm:p-4 rounded-xl bg-white border border-[#d6c2a3]">
           <div class="text-[11px] sm:text-xs text-stone-600">Estado registro</div>
-          <div id="res-cloud" class="text-[11px] sm:text-xs font-semibold text-emerald-800 mt-1.5">Sincronizando...</div>
+          <div id="res-cloud" class="text-[10px] sm:text-[11px] font-medium text-emerald-800 opacity-75 mt-1">Sincronizando...</div>
         </div>
       </div>
 
@@ -1228,6 +1239,7 @@
         <div id="lb-mode-tabs" class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="tab-lb-mode-challenge" onclick="setLeaderboardModeTab('challenge')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-800 text-white cursor-pointer">⚔️ Desafío</button>
           <button type="button" id="tab-lb-mode-blitz" onclick="setLeaderboardModeTab('blitz')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">⚡ Contrarreloj</button>
+          <button type="button" id="tab-lb-mode-racha" onclick="setLeaderboardModeTab('racha')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-stone-200 text-stone-800 cursor-pointer">🔥 Racha</button>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" id="tab-lb-all" onclick="setLeaderboardTab('all')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-900 text-white cursor-pointer">Todos</button>
@@ -1549,10 +1561,10 @@
             </label>
             <div class="grid grid-cols-2 gap-3">
               <label class="text-xs font-semibold text-stone-800">Modo
-                <select id="room-cfg-mode" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option value="challenge">Desafío (40 s, vidas si están activas)</option><option value="blitz">Contrarreloj (15 s)</option></select>
+                <select id="room-cfg-mode" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option value="challenge">Desafío (40 s, vidas si están activas)</option><option value="blitz">Contrarreloj (90 s en total)</option><option value="racha">Racha (hasta el primer error)</option></select>
               </label>
               <label class="text-xs font-semibold text-stone-800">Cantidad de preguntas
-                <select id="room-cfg-count" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option></select>
+                <select id="room-cfg-count" class="mt-1 w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold"><option>5</option><option>8</option><option selected>10</option><option>12</option><option>15</option><option>25</option></select>
               </label>
             </div>
             <label class="flex items-center gap-2 text-xs font-semibold text-stone-800"><input id="room-cfg-push" type="checkbox" checked /> 🔔 Avisar con notificación a los alumnos de ese año</label>
@@ -2641,6 +2653,7 @@
       teacherRebuildCounters: () => teacherStudentsCall("teacherRebuildCounters", { appId: getResolvedAppId() }),
       teacherGetStudentKey: uid => teacherStudentsCall("teacherGetStudentKey", { uid }),
       teacherResetStudent: uid => teacherStudentsCall("teacherResetStudent", { uid }),
+      teacherStudentDelete: uid => teacherStudentsCall("teacherStudentDelete", { uid }),
       teacherLogoutStudent: uid => teacherStudentsCall("teacherLogoutStudent", { uid }),
       teacherSetBlock: (uid, blocked, reason, name) => teacherStudentsCall("teacherSetBlock", { uid, blocked, reason, name }),
       teacherListBlocks: () => teacherStudentsCall("teacherListBlocks", {}),
@@ -3125,12 +3138,12 @@
     ];
 
     const STORAGE_GAME_AVAILABILITY_KEY = "desafio_historico_gnq_game_availability_v1";
-    const AVAILABILITY_MODE_KEYS = ["challenge", "review", "blitz", "duel"];
-    const AVAILABILITY_MODE_LABELS = { challenge: "Modo Desafío", review: "Modo Repaso", blitz: "Contrarreloj", duel: "Duelo 1 vs 1" };
+    const AVAILABILITY_MODE_KEYS = ["challenge", "review", "blitz", "racha", "duel"];
+    const AVAILABILITY_MODE_LABELS = { challenge: "Modo Desafío", review: "Modo Repaso", blitz: "Contrarreloj", racha: "Racha", duel: "Duelo 1 vs 1" };
 
     function createDefaultGameAvailability() {
       return {
-        modes: { challenge: true, review: true, blitz: true, duel: true },
+        modes: { challenge: true, review: true, blitz: true, racha: true, duel: true },
         options: { lives: false },
         topics: { "3° Año": TOPICS_3_ANIO.slice(), "4° Año": TOPICS_4_ANIO.slice() },
         info: { "3° Año": [], "4° Año": [] },
@@ -3345,11 +3358,12 @@
     const MODE_META = {
       challenge: { label: "Modo Desafío", hasLives: true, duration: 40, hasLifelines: true, maxBonus: 125 },
       review: { label: "Modo Repaso", hasLives: false, duration: 0, hasLifelines: true, maxBonus: 0 },
-      blitz: { label: "Contrarreloj", hasLives: false, duration: 15, hasLifelines: false, maxBonus: 150 }
+      blitz: { label: "Contrarreloj", hasLives: false, duration: 0, totalSeconds: 90, hasLifelines: false, maxBonus: 0, noJustify: true },
+      racha: { label: "Racha", hasLives: false, duration: 15, fillDuration: 20, hasLifelines: false, maxBonus: 0, endOnWrong: true, noJustify: true }
     };
 
     function isLiveEligibleMode(modeKey = state.selectedMode) {
-      return modeKey === "challenge" || modeKey === "blitz";
+      return modeKey === "challenge" || modeKey === "blitz" || modeKey === "racha";
     }
 
     function getRosters() {
@@ -3428,7 +3442,7 @@
     const MAX_PER_TYPE = { order: 2, fill: 2 };
     function buildReviewQuestionSet(pool, requestedCount, selectedTypes, mode) {
       // Contrarreloj no lleva preguntas de ordenar (los hechos se ordenan con mucho tiempo de lectura).
-      const modeTypes = mode === "blitz" ? ["vf", "mc", "fill"] : ["vf", "mc", "order", "fill"];
+      const modeTypes = mode === "blitz" || mode === "racha" ? ["vf", "mc", "fill"] : ["vf", "mc", "order", "fill"];
       const types = selectedTypes && selectedTypes.length ? selectedTypes.filter(t => modeTypes.includes(t)) : modeTypes;
       const buckets = {};
       types.forEach(t => { buckets[t] = shuffleArray(pool.filter(q => q.type === t)); });
@@ -3452,7 +3466,7 @@
       const out = buildReviewQuestionSet(pool, count, null, mode);
       if (out.length < count) {
         const ids = new Set(out.map(q => q.id));
-        out.push(...shuffleArray(pool.filter(q => !ids.has(q.id) && (mode !== "blitz" || q.type !== "order"))).slice(0, count - out.length));
+        out.push(...shuffleArray(pool.filter(q => !ids.has(q.id) && (!(mode === "blitz" || mode === "racha") || q.type !== "order"))).slice(0, count - out.length));
       }
       return shuffleArray(out);
     }
@@ -4108,7 +4122,7 @@
       if (cloud) cloud.duelUpdateMine(d.code, o.role, { seen: true });
       try {
         const medals = await registerDuelOutcomeForMedals(d.code, o.outcome);
-        if (medals && medals.length) renderNewMedals(medals, true);
+        if (medals && medals.length) renderNewMedals(medals, true); else flushLevelUp();
       } catch (e) { console.error("Error con las medallas:", e); }
     }
 
@@ -4264,6 +4278,7 @@
         state.questionResponses = [];
         state.topicLabel = duel.data.topic || state.topicLabel || "Todos los ejes";
         state.currentIndex = 0;
+        state.blitzEndsAt = 0; state.blitzTimeUp = false;
         state.score = 0;
         state.correctCount = 0;
         state.lives = 3;
@@ -5553,7 +5568,7 @@
     // ----- ¿Qué ocurrió antes? (desafío diario, uno por día y por alumno) -----
     // El año, el tiempo y el XP los controla el servidor; acá solo se muestran los hechos y el resultado.
     const ANTES_TOTAL = 10;
-    const ANTES_TIME_MS = 7000;
+    const ANTES_TIME_MS = 9000;
     let antesGame = null;
     let antesStatusCache = null;
     let antesTimerId = null;
@@ -5592,7 +5607,7 @@
       if (antesTimerId) clearInterval(antesTimerId);
       antesTimerId = null;
     }
-    // Cuenta regresiva de 7 segundos. Cada segundo suena el reloj (tic / tac). Al llegar a cero, cuenta como error.
+    // Cuenta regresiva de 9 segundos. Cada segundo suena el reloj (tic / tac). Al llegar a cero, cuenta como error.
     function antesStartTimer(ms) {
       antesStopTimer();
       antesDeadline = Date.now() + Math.max(0, Math.min(ANTES_TIME_MS, Number(ms) || 0));
@@ -5631,7 +5646,7 @@
       box.className = "hidden";
       box.innerHTML = "";
       const fb = document.getElementById("antes-feedback");
-      fb.textContent = "Tocá el hecho que ocurrió antes. Tenés 7 segundos.";
+      fb.textContent = "Tocá el hecho que ocurrió antes. Tenés 9 segundos.";
       fb.style.color = "";
       antesStartTimer(remainingMs === undefined ? ANTES_TIME_MS : remainingMs);
     }
@@ -5762,7 +5777,7 @@
       const sel = document.getElementById("push-audience");
       if (!sel || sel.dataset.built === "1") return;
       sel.dataset.built = "1";
-      sel.innerHTML = '<option value="">Todos los alumnos</option>' + Object.keys(DIVISIONS_BY_YEAR).map(y => `<option value="year|${escapeHtml(y)}">${escapeHtml(y)} (todo el año)</option>`).join("") +
+      sel.innerHTML = '<option value="audience|students">Todos los alumnos registrados</option><option value="audience|guests">Todos los invitados</option>' + Object.keys(DIVISIONS_BY_YEAR).map(y => `<option value="year|${escapeHtml(y)}">${escapeHtml(y)} (todo el año)</option>`).join("") +
         Object.entries(DIVISIONS_BY_YEAR).map(([y, divs]) => divs.map(d => `<option value="div|${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("")).join("");
     }
 
@@ -5805,8 +5820,8 @@
       const [kind, value] = audience.split("|");
       say("Enviando…", true);
       try {
-        const res = await cloud.pushBroadcast({ title, body, year: kind === "year" ? value : "", division: kind === "div" ? value : "" });
-        say(res.recipients === 0 ? "Nadie tiene los avisos activados todavía en ese grupo." : "Enviado a " + res.sent + " dispositivo(s) de " + res.recipients + " alumno(s).", true);
+        const res = await cloud.pushBroadcast({ title, body, year: kind === "year" ? value : "", division: kind === "div" ? value : "", audience: kind === "audience" ? value : "" });
+        say(res.recipients === 0 ? "Nadie tiene los avisos activados todavía en ese grupo." : "Enviado a " + res.sent + " dispositivo(s) de " + res.recipients + " persona(s).", true);
         playSound("correct");
       } catch (error) {
         console.error(error);
@@ -5935,8 +5950,10 @@
     }
 
     function readRoomConfigFromUI() {
-      const mode = document.getElementById("room-cfg-mode")?.value === "blitz" ? "blitz" : "challenge";
-      const count = Math.max(3, Math.min(15, Number(document.getElementById("room-cfg-count")?.value) || 10));
+      const rawMode = document.getElementById("room-cfg-mode")?.value;
+      const mode = rawMode === "blitz" || rawMode === "racha" ? rawMode : "challenge";
+      const maxCount = mode === "challenge" ? 15 : 25;
+      const count = Math.max(3, Math.min(maxCount, Number(document.getElementById("room-cfg-count")?.value) || 10));
       const year = document.getElementById("room-cfg-year")?.value === "4° Año" ? "4° Año" : "3° Año";
       const all = Array.from(document.querySelectorAll('.room-cfg-topic')).filter(el => el.dataset.year === year);
       const picked = all.filter(el => el.checked).map(el => el.value);
@@ -6622,7 +6639,7 @@
         }
         state.questions = shuffleArray(selectedReviewQuestions);
       } else {
-        state.questions = pickMixedQuestions(pool, 10, state.selectedMode);
+        state.questions = pickMixedQuestions(pool, state.selectedMode === "blitz" || state.selectedMode === "racha" ? 25 : 10, state.selectedMode);
       }
       const cloud = window.__cloudBridge;
       if (!cloud || !cloud.isReady()) {
@@ -6654,6 +6671,7 @@
       state.questionResponses = [];
       state.topicLabel = chosenTopic === "ALL" ? (roomTopics ? roomTopics.length + " ejes elegidos" : "Todos los ejes") : chosenTopic;
       state.currentIndex = 0;
+      state.blitzEndsAt = 0; state.blitzTimeUp = false;
       state.score = 0;
       state.correctCount = 0;
       state.lives = 3;
@@ -6764,8 +6782,15 @@
       const barWrap = document.getElementById("timer-bar-wrap");
       const bar = document.getElementById("timer-bar");
 
+      // Contrarreloj: un solo reloj de 90 s para toda la partida (no por consigna).
+      if (meta.totalSeconds) {
+        state.questionDuration = 0;
+        startBlitzClock(meta);
+        return;
+      }
+
       // Las consignas de completar el texto necesitan más tiempo (50 s) en los modos con reloj.
-      state.questionDuration = (q.type === "fill" && meta.duration > 0) ? FILL_QUESTION_DURATION : meta.duration;
+      state.questionDuration = (q.type === "fill" && meta.duration > 0) ? (meta.fillDuration || FILL_QUESTION_DURATION) : meta.duration;
       if (state.questionDuration > 0) {
         state.timeLeft = state.questionDuration;
         timerEl.classList.remove("hidden");
@@ -6792,6 +6817,40 @@
         timerEl.textContent = "∞ Sin reloj";
         barWrap.classList.add("hidden");
       }
+    }
+
+    function startBlitzClock(meta) {
+      const timerEl = document.getElementById("hud-timer");
+      const barWrap = document.getElementById("timer-bar-wrap");
+      const bar = document.getElementById("timer-bar");
+      const totalMs = meta.totalSeconds * 1000;
+      if (timerEl) timerEl.classList.remove("hidden");
+      if (barWrap) barWrap.classList.remove("hidden");
+      if (!state.blitzEndsAt) state.blitzEndsAt = Date.now() + totalMs;
+      const paint = () => {
+        const leftMs = Math.max(0, state.blitzEndsAt - Date.now());
+        const left = Math.ceil(leftMs / 1000);
+        if (timerEl) timerEl.textContent = `⏱️ ${left}s`;
+        if (bar) bar.style.width = `${Math.max(0, leftMs / totalMs * 100)}%`;
+        return left;
+      };
+      clearInterval(state.timerId);
+      paint();
+      state.timerId = setInterval(() => {
+        const left = paint();
+        if (left > 0 && left <= 5) playSound("tick");
+        if (left <= 0) {
+          clearInterval(state.timerId);
+          state.blitzTimeUp = true;
+          finishBlitzWhenIdle();
+        }
+      }, 1000);
+    }
+
+    // Si se acabó el tiempo mientras se verifica una respuesta, espera a que termine y recién cierra.
+    function finishBlitzWhenIdle() {
+      if (state.validationPending) { setTimeout(finishBlitzWhenIdle, 300); return; }
+      finishGame();
     }
 
     function renderMultipleChoiceQuestion(q) {
@@ -7222,7 +7281,7 @@
       }
       let result;
       try {
-        // Primero se valida solo el Verdadero/Falso.
+        // Primero se valida solo el Verdadero/Falso (en Contrarreloj y Racha es la respuesta final: no hay justificación).
         result = await validateSecureCurrentAnswer({ answer: chosen, step: "answer" });
       } catch (error) {
         state.validationPending = false;
@@ -7233,6 +7292,20 @@
       }
       state.validationPending = false;
       if (result.pending && vfBox) vfBox.classList.add("hidden");
+
+      // Contrarreloj y Racha: elegir Verdadero o Falso ya es la respuesta final.
+      if (!result.pending && (MODE_META[state.selectedMode] || {}).noJustify) {
+        state.answered = true;
+        clearInterval(state.timerId);
+        recordQuestionResponse(q, chosen, result.isCorrect, { selectedAnswer: chosen, answerCorrect: result.isCorrect, scoreRatio: result.scoreRatio });
+        container.querySelectorAll(".option-btn").forEach(button => {
+          button.classList.remove("border-amber-700", "bg-amber-50", "ring-2", "ring-amber-600", "opacity-50");
+          if (button.dataset.option === result.correctAnswer) button.classList.add("bg-emerald-100", "border-emerald-600", "text-emerald-950");
+          else if (button.dataset.option === chosen && !result.isCorrect) button.classList.add("bg-red-100", "border-red-600", "text-red-950");
+        });
+        resolveAnswerOutcome(q, result.isCorrect, false, result);
+        return;
+      }
 
       if (!result.pending) {
         // Verdadero/Falso incorrecto: la consigna termina acá, sin pedir justificación.
@@ -7439,6 +7512,8 @@
           + (explanation ? '<p class="text-xs mt-1"><strong>Explicación:</strong> ' + escapeHtml(String(explanation)) + "</p>" : "");
       } else {
         playSound("wrong");
+        // Racha: el primer error termina la partida. Se corta la lista para que «Siguiente» muestre los resultados.
+        if (meta.endOnWrong) state.questions = state.questions.slice(0, state.currentIndex + 1);
         if (modeHasLives(meta)) {
           state.lives = typeof secureResult.lives === "number" ? secureResult.lives : state.lives - 1;
           document.getElementById("hud-lives").textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, 3 - state.lives));
@@ -7456,6 +7531,7 @@
         }
       }
       document.getElementById("hud-score").textContent = state.score + " pts";
+      if (meta.endOnWrong && !isCorrect) feedbackBox.insertAdjacentHTML("beforeend", '<p class="text-xs mt-2 font-bold">🔥 Se terminó la racha. Tocá «Siguiente» para ver tu resultado.</p>');
       feedbackBox.classList.remove("hidden");
       const outOfLives = modeHasLives(meta) && state.lives <= 0;
       const isLast = state.currentIndex >= state.questions.length - 1;
@@ -7499,7 +7575,9 @@
       // Si se perdieron las 3 vidas, solo cuentan las consignas que se llegaron a responder.
       const answeredN = Math.max(1, Math.min(state.questions.length, state.currentIndex + 1));
       const lostLives = modeHasLives(meta) && state.lives <= 0 && answeredN < state.questions.length;
-      const totShown = lostLives ? answeredN : state.questions.length;
+      // Contrarreloj con el tiempo cumplido: cuenta solo lo respondido (la consigna en pantalla no cuenta).
+      const blitzN = state.blitzTimeUp ? (state.answered ? state.currentIndex + 1 : state.currentIndex) : null;
+      const totShown = blitzN !== null ? blitzN : (lostLives ? answeredN : state.questions.length);
       document.getElementById("res-correct").textContent = `${state.correctCount}/${totShown}`;
       document.getElementById("res-mode").textContent = meta.label;
       (function () {
@@ -7539,7 +7617,7 @@
         if (!noteEl && cloudEl) {
           noteEl = document.createElement("div");
           noteEl.id = "res-xp-note";
-          noteEl.className = "text-[11px] sm:text-xs font-bold mt-1.5";
+          noteEl.className = "text-sm sm:text-base font-bold leading-snug mt-1.5";
           cloudEl.insertAdjacentElement("beforebegin", noteEl);
         }
         if (noteEl) {
@@ -7554,6 +7632,21 @@
           noteEl.textContent = noteText;
           const negative = (gain !== null && gain < 0) || /^−/.test(state.xpNote || "");
           noteEl.style.color = negative ? (isDarkTheme() ? "#f87171" : "#b91c1c") : (isDarkTheme() ? "#fcd34d" : "#92400e");
+          // Desglose: de dónde salió cada parte del XP de esta partida.
+          let detailEl = document.getElementById("res-xp-detail");
+          if (!detailEl) {
+            detailEl = document.createElement("div");
+            detailEl.id = "res-xp-detail";
+            detailEl.className = "text-[11px] sm:text-xs text-stone-700 leading-snug mt-1 space-y-0.5";
+            noteEl.insertAdjacentElement("afterend", detailEl);
+          }
+          detailEl.innerHTML = (state.xpItems || []).map(it => {
+            const medal = it.t === "Medalla" && it.id ? (MEDALS.find(m => m.id === it.id) || {}) : null;
+            const label = medal ? "🏅 Medalla: " + (medal.name || it.id) : it.t;
+            const xp = Math.round(Number(it.xp) || 0);
+            const sign = xp > 0 ? "+" : xp < 0 ? "−" : "";
+            return `<div class="flex justify-between gap-3"><span>${escapeHtml(label)}</span><span class="font-bold whitespace-nowrap">${sign}${Math.abs(xp)} XP</span></div>`;
+          }).join("");
         }
       };
       const closeSecureQuiz = async payload => {
@@ -7790,8 +7883,9 @@
       { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
       { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
       { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
+      { id: "antimedal", icon: "🙃", name: "AntiMedalla", secret: true, desc: "10 respuestas incorrectas seguidas en una misma partida (cualquier modo). Resta 100 XP, una sola vez." },
       { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
-      { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los tres modos: Repaso, Desafío y Contrarreloj.", prog: st => [st.modesPlayed.length, 3] },
+      { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los cuatro modos: Repaso, Desafío, Contrarreloj y Racha.", prog: st => [st.modesPlayed.length, 4] },
       { id: "fixer50", icon: "🩹", name: "Corrector", desc: "Corregí 50 errores en la práctica de errores (respuestas correctas).", prog: st => [st.mistakesFixed, 50] },
       { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
       { id: "review5", icon: "📖", name: "Estudioso", desc: "Completá 5 partidas de Repaso.", prog: st => [st.reviewGames || 0, 5] },
@@ -7801,6 +7895,9 @@
       { id: "reviewstreak5", icon: "🔂", name: "Racha de repaso", desc: "Encadená 5 aciertos seguidos en una partida de Repaso." },
       { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
       { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
+      { id: "racha5", icon: "🔥", name: "Primera llama", desc: "Lográ una racha de 5 aciertos seguidos en el modo Racha." },
+      { id: "racha10", icon: "🚀", name: "Imparable", desc: "Lográ una racha de 10 aciertos seguidos en el modo Racha." },
+      { id: "rachaGames10", icon: "🧗", name: "Sin miedo", desc: "Jugá 10 rachas en el modo Racha.", prog: st => [Math.min(st.rachaGames || 0, 10), 10] },
       { id: "infoEje", icon: "📚", name: "Lector de un eje", desc: "Respondé bien los 10 datos curiosos de un mismo eje (+10 XP de bono).", prog: (st, profile) => [profile && profile.earned && profile.earned.infoEje ? 1 : 0, 1] },
       { id: "infoSiete", icon: "🗺️", name: "Lector de los 5", desc: "Respondé bien los datos curiosos de 5 ejes completos de tu año (todas las respuestas correctas en cada eje).", prog: (st, profile) => {
         const me = getStudentSession();
@@ -7808,7 +7905,7 @@
         const n = profile && profile.info ? Object.keys(profile.info).filter(k => k.endsWith("|*") && k.startsWith(year + "|")).length : 0;
         return [Math.min(n, 5), 5];
       } },
-      { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && profile.earned[m.id]).length : 0, MEDALS.length - 1] },
+      { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && m.id !== "antimedal" && profile.earned[m.id]).length : 0, MEDALS.length - 2] },
             { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] },
       { id: "memoFast", icon: "🎯", name: "Memoria veloz", desc: "Terminá el desafío de Banderas en menos de 25 intentos." },
       { id: "memoGames10", icon: "🖼️", name: "Pintor de banderas", desc: "Completá 10 desafíos diarios de Banderas." },
@@ -7846,13 +7943,13 @@
       { xp: 12636, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
-    const DAILY_LIMITS = { challenge: 2, blitz: 1, review: 3, duel: 2 };
+    const DAILY_LIMITS = { challenge: 2, blitz: 1, racha: 1, review: 3, duel: 2 };
     const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
     // XP por medalla según dificultad (igual que en el servidor): fáciles 20, medias 40, el resto 60.
-    const MEDAL_XP_EASY = ["first", "allround", "duelist", "reviewstreak5", "review5"];
-    const MEDAL_XP_MID = ["perfect", "streak5", "lightning", "blitzer", "survivor", "expert", "explorer", "duelwin", "reviewperfect", "constant3", "games10", "reviewdays5", "chronicler", "fixer50"];
-    function medalXp(id) { return MEDAL_XP_EASY.includes(id) ? 20 : MEDAL_XP_MID.includes(id) ? 40 : XP_RULES.medal; }
+    const MEDAL_XP_EASY = ["first", "allround", "duelist", "reviewstreak5", "review5", "racha5"];
+    const MEDAL_XP_MID = ["perfect", "streak5", "lightning", "blitzer", "survivor", "expert", "explorer", "duelwin", "reviewperfect", "constant3", "games10", "reviewdays5", "chronicler", "fixer50", "racha10", "rachaGames10"];
+    function medalXp(id) { if (id === "antimedal") return -100; return MEDAL_XP_EASY.includes(id) ? 20 : MEDAL_XP_MID.includes(id) ? 40 : XP_RULES.medal; }
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
       const medalsPts = profile && profile.earned ? Object.keys(profile.earned).reduce((a, id) => a + medalXp(id), 0) : 0;
@@ -8004,6 +8101,7 @@
       const name = medalPlayerName();
       const prog = result && result.progress;
       state.xpNote = "";
+      state.xpItems = [];
       if (!name || !prog || !prog.profile) return [];
       const store = loadMedalStore();
       const prevXp = profileXpRounded(getMedalProfile(store, name));
@@ -8014,6 +8112,7 @@
       saveMedalStore(store);
       state.xpGain = profileXpRounded(getMedalProfile(store, name)) - prevXp;
       state.xpNote = prog.xpNote || "";
+      state.xpItems = Array.isArray(prog.items) ? prog.items : [];
       queueLevelUpIfNeeded(prevLevel, getMedalProfile(store, name), name);
       return medalsFromIds(prog.gained);
     }
@@ -8040,12 +8139,14 @@
       localStorage.removeItem(PENDING_FINISH_KEY);
       if (!result) return;
       const medals = applyServerProgress(result);
-      if (medals && medals.length) renderNewMedals(medals, false);
+      if (medals && medals.length) renderNewMedals(medals, false); else flushLevelUp();
       const noteEl = document.getElementById("res-xp-note");
       if (noteEl && result.progress) noteEl.textContent = "✓ Se guardó tu partida pendiente" + (typeof state.xpGain === "number" && state.xpGain > 0 ? ": +" + state.xpGain + " XP" : "");
     }
     window.addEventListener("online", () => setTimeout(retryPendingFinish, 1500));
     setTimeout(retryPendingFinish, 5000);
+    // Si quedó un subida de nivel sin mostrar (por ejemplo, se cerró la app), se muestra al abrir.
+    setTimeout(() => flushLevelUp(), 4000);
 
     // El resultado de un duelo lo aplica el servidor cuando termina el segundo jugador: se espera un instante y se trae el perfil.
     async function registerDuelOutcomeForMedals(code, outcome) {
@@ -8062,6 +8163,11 @@
       const after = getMedalProfile(loadMedalStore(), name);
       queueLevelUpIfNeeded(prevLevel, after, name);
       return medalsFromIds(Object.keys(after.earned).filter(id => !before.has(id)));
+    }
+
+    // Vibración para medallas y subidas de nivel. Solo funciona en Android (en iPhone el navegador no lo permite).
+    function vibrateFeedback(pattern) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
     }
 
     function renderNewMedals(medals, append) {
@@ -8085,6 +8191,7 @@
       box.classList.remove("hidden");
       showMedalPopup(medals, append);
       playVictorySound();
+      vibrateFeedback([120, 80, 120, 80, 200]);
       celebrateStars(36);
     }
 
@@ -8120,20 +8227,28 @@
       return txt.split(/\s+/)[0] || txt;
     }
 
+    const PENDING_LEVELUP_KEY = "dh_pending_levelup_v1";
     function queueLevelUpIfNeeded(prevLevel, profile, name) {
       if (!profile) return;
       const info = levelInfo(profileXpRounded(profile));
-      if (info.level > prevLevel) state.pendingLevelUp = { info, first: firstNameOf(name) };
+      if (info.level > prevLevel) {
+        state.pendingLevelUp = { info, first: firstNameOf(name), player: name };
+        // Se guarda por si la app se cierra o se recarga antes de mostrarlo.
+        try { localStorage.setItem(PENDING_LEVELUP_KEY, JSON.stringify(state.pendingLevelUp)); } catch (e) {}
+      }
     }
 
     function flushLevelUp() {
-      const data = state.pendingLevelUp;
-      if (!data) return;
+      let data = state.pendingLevelUp;
+      if (!data) { try { data = JSON.parse(localStorage.getItem(PENDING_LEVELUP_KEY) || "null"); } catch (e) { data = null; } }
+      if (!data || !data.info) return;
+      if (data.player && data.player !== (medalPlayerName() || "")) return;
       const medalPopup = document.getElementById("medal-popup");
       if (medalPopup && !medalPopup.classList.contains("hidden")) return;
       const pop = document.getElementById("levelup-popup");
       if (!pop) return;
       state.pendingLevelUp = null;
+      try { localStorage.removeItem(PENDING_LEVELUP_KEY); } catch (e) {}
       const info = data.info;
       document.getElementById("levelup-sym").textContent = info.sym;
       document.getElementById("levelup-title").textContent = "¡Subiste de nivel, " + data.first + "!";
@@ -8144,6 +8259,7 @@
       pop.classList.remove("hidden");
       pop.classList.add("flex");
       playSparkleSound();
+      vibrateFeedback([200, 100, 200]);
       celebrateStars(24);
     }
 
@@ -8198,7 +8314,7 @@
       const info = levelInfo(xp);
       const bm = st.byMode || {};
       const sum = keys => keys.reduce((a, k) => ({ c: a.c + ((bm[k] || {}).c || 0), t: a.t + ((bm[k] || {}).t || 0) }), { c: 0, t: 0 });
-      const timed = sum(["challenge", "blitz"]), rev = sum(["review"]), all = sum(["challenge", "blitz", "review"]);
+      const timed = sum(["challenge", "blitz"]), rev = sum(["review"]), all = sum(["challenge", "blitz", "racha", "review"]);
       const allModes = Object.values(bm).reduce((a, e) => ({ c: a.c + (e.c || 0), t: a.t + (e.t || 0) }), { c: 0, t: 0 });
       const streak = schoolStreakClient(st.days);
       const tile = (v, l) => `<div class="p-2.5 rounded-xl bg-[#fbf3e2] border border-[#e0d4ba] text-center"><div class="text-xl font-extrabold text-stone-900">${v}</div><div class="text-[11px] font-semibold text-stone-600 leading-tight">${l}</div></div>`;
@@ -8217,6 +8333,7 @@
       html += msSection("🎯 Por modo",
         msBar("Desafío", (bm.challenge || {}).c || 0, (bm.challenge || {}).t || 0) +
         msBar("Contrarreloj", (bm.blitz || {}).c || 0, (bm.blitz || {}).t || 0) +
+        msBar("Racha", (bm.racha || {}).c || 0, (bm.racha || {}).t || 0) +
         msBar("Repaso", rev.c, rev.t) +
         (timed.t ? `<p class="text-[11px] text-stone-600">Con reloj (Desafío y Contrarreloj): ${Math.round(timed.c / timed.t * 100)}%. Repaso va aparte porque es práctica sin tiempo.</p>` : ""));
       const topics = Object.entries(st.byTopic || {}).map(([k, v]) => ({ k, c: v.c, t: v.t })).sort((a, b) => (a.t >= 5 ? a.c / a.t : 2) - (b.t >= 5 ? b.c / b.t : 2) || b.t - a.t);
@@ -8226,7 +8343,7 @@
       if (types.length) html += msSection("🧩 Por tipo de consigna", types.map(k => msBar(TYPE_NAMES[k], st.byType[k].c, st.byType[k].t, { min: 5 })).join(""));
       const recent = (st.recent || []).slice(-10);
       if (recent.length) {
-        const MI = { challenge: "D", blitz: "C", review: "R" };
+        const MI = { challenge: "D", blitz: "C", review: "R", racha: "F" };
         html += msSection("📈 Últimas partidas", `<div class="flex items-end gap-1.5 h-24">${recent.map(r => {
           const pct = r.t ? Math.round(r.c / r.t * 100) : 0;
           const col = r.m === "review" ? "#a8a29e" : pct >= 80 ? "#15803d" : pct >= 60 ? "#d97706" : "#b91c1c";
@@ -8332,7 +8449,7 @@
       const earned = MEDALS.filter(m => profile.earned[m.id]);
       const showcase = MEDALS.map(m => profile.earned[m.id]
         ? `<span class="text-2xl medal-tip" data-tip="${escapeHtml(m.name)}">${m.icon}</span>`
-        : `<span class="text-2xl" title="Por ganar" style="filter:brightness(0);opacity:.2">${m.icon}</span>`).join("");
+        : `<span class="text-2xl" title="${m.secret ? "Medalla secreta" : "Por ganar"}" style="filter:brightness(0);opacity:.2">${m.secret ? "❔" : m.icon}</span>`).join("");
       const editable = canEditProfile(name);
       if (hero) hero.innerHTML = `<div class="relative p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] shadow-md space-y-3.5">
         <button type="button" aria-label="Cerrar" onclick="closeMedalsModal()" class="absolute top-2 right-2 w-9 h-9 flex items-center justify-center rounded-full text-stone-700 hover:bg-black/10 font-bold cursor-pointer z-10">✕</button>
@@ -8376,7 +8493,7 @@
               <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
               <tr><td class="py-1">⭐ Bonus: ${Math.round(XP_RULES.bonusRatio * 100)}% o más del máximo (1 vez por día)</td><td class="text-right font-bold">+${XP_RULES.bonus} XP</td><td class="text-right text-stone-500">—</td></tr>
               <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del máximo</td><td class="text-right font-bold text-red-700">−${XP_RULES.lowPenalty} XP</td><td class="text-right text-stone-500">—</td></tr>
-              <tr><td class="py-1">Tope diario</td><td class="text-right font-bold">${DAILY_LIMITS.challenge} Desafíos · ${DAILY_LIMITS.blitz} Contrarreloj</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP · ${DAILY_LIMITS.review} Repasos</td></tr>
+              <tr><td class="py-1">Tope diario</td><td class="text-right font-bold">${DAILY_LIMITS.challenge} Desafíos · ${DAILY_LIMITS.blitz} Contrarreloj · ${DAILY_LIMITS.racha} Racha</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP · ${DAILY_LIMITS.review} Repasos</td></tr>
             </tbody>
           </table>
           <p class="text-xs font-bold text-stone-800 mt-3 mb-1">Generales</p>
@@ -8469,6 +8586,9 @@
             <span class="text-3xl">${m.icon}</span>
             <div><div class="text-sm font-extrabold text-stone-900">${escapeHtml(m.name)}</div><div class="text-[11px] text-stone-600 leading-snug">${escapeHtml(m.desc)}</div><div class="text-[11px] font-semibold text-amber-900 mt-0.5">Conseguida el ${escapeHtml(date)}</div></div>
           </div>`;
+        }
+        if (m.secret) {
+          return `<div class="flex items-center gap-3 p-3 rounded-xl bg-stone-100 border border-stone-300 opacity-70"><span class="text-3xl">❔</span><div><div class="text-sm font-extrabold text-stone-700">Medalla secreta</div><div class="text-[11px] text-stone-500 leading-snug">Seguí jugando y vas a descubrirla.</div></div></div>`;
         }
         let progress = "";
         if (m.prog) {
@@ -8699,6 +8819,7 @@
         state.sessionLivesOn = typeof secureGame.livesOn === "boolean" ? secureGame.livesOn : null;
       state.questionResponses = [];
       state.currentIndex = 0;
+      state.blitzEndsAt = 0; state.blitzTimeUp = false;
       state.score = 0;
       state.correctCount = 0;
       state.lives = 3;
@@ -8737,7 +8858,7 @@
       if (!guest && state.leaderboardTab === "Invitado") setLeaderboardTab("all");
       if (guest) {
         if (state.leaderboardTab !== "Invitado") setLeaderboardTab("Invitado");
-        if (state.leaderboardModeTab !== "challenge" && state.leaderboardModeTab !== "blitz") state.leaderboardModeTab = "challenge";
+        if (!["challenge", "blitz", "racha"].includes(state.leaderboardModeTab)) state.leaderboardModeTab = "challenge";
       }
     }
 
@@ -8765,7 +8886,7 @@
     function setLeaderboardModeTab(modeKey) {
       playSound("click");
       state.leaderboardModeTab = modeKey;
-      ["challenge", "review", "blitz"].forEach(m => {
+      ["challenge", "blitz", "racha"].forEach(m => {
         const btn = document.getElementById(`tab-lb-mode-${m}`);
         if (!btn) return;
         const active = m === modeKey;
@@ -9462,6 +9583,7 @@
             <span class="w-full text-[11px] text-stone-600">${when}</span>
             ${shown ? `<code class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-xs font-bold">${escapeHtml(shown)}</code>` : ""}
             ${cuentaBtns}
+            <button type="button" onclick="deleteStudentEntry('${r.uid}')" class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer">🗑 Eliminar alumno</button>
           </div>
           <div class="text-[11px] font-bold uppercase text-stone-700 tracking-wide pt-1">Progreso y premios</div>
           ${lvl ? `<div class="text-[11px] font-bold" style="color:${lvl.ring}">Nivel ${lvl.level} ${lvl.sym} · ${escapeHtml(lvl.title)} · ${xp} XP</div>` : ""}
@@ -9512,6 +9634,55 @@
         if (res && res.ok) { delete studentKeyShown[uid]; loadStudentsList(); }
       } catch (e) { console.error(e); }
     }
+
+    // Elimina al alumno de la lista (con o sin cuenta). Sus partidas y medallas no se borran.
+    async function deleteStudentEntry(uid) {
+      const s = studentsCache.find(x => x.uid === uid);
+      if (!s || !confirm(`¿Eliminar a ${s.name} (${s.division}) de la lista? Se borra su acceso a la app. Sus partidas y medallas no se borran. Esta acción no se puede deshacer.`)) return;
+      try {
+        const res = await window.__cloudBridge.teacherStudentDelete(uid);
+        if (res && res.ok) {
+          delete studentKeyShown[uid];
+          delete studentRowOpen[uid];
+          loadStudentsList();
+        } else {
+          alert("No se pudo eliminar a " + s.name + ".");
+        }
+      } catch (e) { console.error(e); alert("No se pudo eliminar a " + s.name + "."); }
+    }
+
+    // Ojito para ver/ocultar la contraseña en todos los campos de clave (ingreso, registro, clave docente).
+    function addPasswordToggles() {
+      document.querySelectorAll('input[type="password"]').forEach(input => {
+        if (input.dataset.eyeOn) return;
+        input.dataset.eyeOn = "1";
+        const wrap = document.createElement("span");
+        wrap.style.position = "relative";
+        wrap.style.display = "block";
+        wrap.style.width = "100%";
+        if (input.classList.contains("flex-1")) { wrap.style.flex = "1 1 0%"; wrap.style.minWidth = "0"; }
+        input.parentNode.insertBefore(wrap, input);
+        wrap.appendChild(input);
+        input.style.width = "100%";
+        input.style.paddingRight = "40px";
+        input.style.boxSizing = "border-box";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "👁️";
+        btn.title = "Mostrar / ocultar la contraseña";
+        btn.setAttribute("aria-label", "Mostrar contraseña");
+        btn.style.cssText = "position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;line-height:1;padding:2px;opacity:0.75;";
+        btn.onclick = () => {
+          const mostrar = input.type === "password";
+          input.type = mostrar ? "text" : "password";
+          btn.textContent = mostrar ? "🙈" : "👁️";
+          btn.setAttribute("aria-label", mostrar ? "Ocultar contraseña" : "Mostrar contraseña");
+          input.focus();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+    document.addEventListener("DOMContentLoaded", addPasswordToggles);
 
     function stopTeacherWatches() {
       const watcher = window.__cloudBridge;
