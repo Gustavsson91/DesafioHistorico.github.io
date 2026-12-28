@@ -7976,7 +7976,7 @@
     ];
 
     const DAILY_LIMITS = { challenge: 1, blitz: 1, racha: 1, review: 2, duel: 2 };
-    const XP_RULES = { lowPenalty: 10, duelLoss: 10, lowRatio: 0.15, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
+    const XP_RULES = { lowPenalty: 10, duelLoss: 10, lowRatio: 0.15, correct: 6, game: 10, day: 25, duelWin: 30, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
     // XP por medalla según dificultad (igual que en el servidor): fáciles 20, medias 40, el resto 60.
     const MEDAL_XP_EASY = ["first", "allround", "duelist", "reviewstreak5", "review5", "racha5"];
@@ -7998,6 +7998,7 @@
         + medalsPts
         + (Number(profile && profile.infoXp) || 0)
         + (Number(profile && profile.memotestXp) || 0)
+        - (Number(st.duelGames) || 0) * XP_RULES.game - (Number(st.duelCorrect) || 0) * XP_RULES.correct
         - (Number(st.lowGames) || 0) * XP_RULES.lowPenalty
         - (Array.isArray(st.duelLosses) ? st.duelLosses.length : 0) * XP_RULES.duelLoss);
     }
@@ -8532,7 +8533,7 @@
           <ul class="text-[11px] text-stone-800 divide-y divide-stone-100">
             <li class="flex justify-between gap-3 py-1"><span>Primer juego de cada día</span><b class="whitespace-nowrap">${XP_RULES.day} XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Desafío diario de banderas (1 vez por día)</span><b class="whitespace-nowrap">2 a 15 XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: respuesta correcta</span><b class="whitespace-nowrap">2 XP <span class="text-red-700">(−2 si errás)</span></b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: respuesta correcta</span><b class="whitespace-nowrap">3 XP <span class="text-red-700">(−3 si errás)</span></b></li>
             <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: eje completo</span><b class="whitespace-nowrap">+10 XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Medalla fácil · media · difícil</span><b class="whitespace-nowrap">20 · 40 · ${XP_RULES.medal} XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Duelo ganado</span><b class="whitespace-nowrap">${XP_RULES.duelWin} XP</b></li>
@@ -10318,8 +10319,8 @@
         const r = await cloud.infoAnswer({ key: infoActive.key, id: infoActive.id, answer });
         const word = r.correctAnswer ? "Verdadero" : "Falso";
         infoNote = r.correct
-          ? `¡Correcto! +2 XP. La respuesta era ${word}.`
-          : `Incorrecto. −2 XP. La respuesta era ${word}.`;
+          ? `¡Correcto! +3 XP. La respuesta era ${word}.`
+          : `Incorrecto. −3 XP. La respuesta era ${word}.`;
         if (r.bonus) infoNote += ` ¡Completaste el eje con todas bien! +${r.bonus} XP de bono.`;
         if (Array.isArray(r.medals) && r.medals.includes("infoEje")) infoNote += " 🏅 Medalla nueva: Lector de un eje.";
         if (Array.isArray(r.medals) && r.medals.includes("infoSiete")) infoNote += " 🏅 Medalla nueva: Lector curioso.";
@@ -10425,7 +10426,7 @@
       const key = `${year}|${topic}`;
       const student = getStudentSession();
       const answered = items.filter(d => infoStatusFor(key, d.id)).length;
-      const head = `<p class="text-xs font-semibold text-stone-700">${student ? `Respondidos: ${answered} de ${items.length} · cada uno suma 2 XP` : "Iniciá sesión como alumno para sumar 2 XP por dato."}</p>`;
+      const head = `<p class="text-xs font-semibold text-stone-700">${student ? `Respondidos: ${answered} de ${items.length} · cada uno suma 3 XP` : "Iniciá sesión como alumno para sumar 3 XP por dato."}</p>`;
       const cardList = items.map((d, i) => {
         const id = Number(d.id);
         const entry = infoStatusFor(key, id);
@@ -10433,11 +10434,11 @@
         let action = "";
         if (!student) action = "";
         else if (entry) action = entry.correct
-          ? `<span class="inline-flex items-center rounded-lg px-2 py-1 text-[11px] font-bold bg-emerald-100 text-emerald-900">✓ Leído · +2 XP</span>`
-          : `<span class="inline-flex items-center rounded-lg px-2 py-1 text-[11px] font-bold bg-red-100 text-red-900">✗ Leído · −2 XP</span>`;
+          ? `<span class="inline-flex items-center rounded-lg px-2 py-1 text-[11px] font-bold bg-emerald-100 text-emerald-900">✓ Leído · +3 XP</span>`
+          : `<span class="inline-flex items-center rounded-lg px-2 py-1 text-[11px] font-bold bg-red-100 text-red-900">✗ Leído · −3 XP</span>`;
         else if (isActive) action = "";
         else if (!d.pregunta) action = "";
-        else action = `<button type="button" data-info-ask="${escapeHtml(key)}" data-info-id="${id}" ${infoBusy ? "disabled" : ""} class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold btn-primary cursor-pointer disabled:opacity-60">Marcar como leído · 2 XP</button>`;
+        else action = `<button type="button" data-info-ask="${escapeHtml(key)}" data-info-id="${id}" ${infoBusy ? "disabled" : ""} class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold btn-primary cursor-pointer disabled:opacity-60">Marcar como leído · 3 XP</button>`;
         const question = isActive ? `
           <div class="p-3 rounded-xl border border-[#b69c77] bg-white space-y-2">
             <p class="text-sm font-semibold text-stone-900">Pregunta sobre este dato:</p>
