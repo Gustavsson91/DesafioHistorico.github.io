@@ -7898,6 +7898,10 @@
       { id: "racha5", icon: "🔥", name: "Primera llama", desc: "Lográ una racha de 5 aciertos seguidos en el modo Racha." },
       { id: "racha10", icon: "🚀", name: "Imparable", desc: "Lográ una racha de 10 aciertos seguidos en el modo Racha." },
       { id: "rachaGames10", icon: "🧗", name: "Sin miedo", desc: "Jugá 10 rachas en el modo Racha.", prog: st => [Math.min(st.rachaGames || 0, 10), 10] },
+      { id: "desafio67", icon: "🔢", name: "67", desc: "Acertá 67 consignas en el modo Desafío (no cuenta Repaso ni Contrarreloj).", prog: st => [Math.min((st.byMode && st.byMode.challenge && st.byMode.challenge.c) || 0, 67), 67] },
+      { id: "weekendStudy", icon: "🏖️", name: "Fin de semana de estudio", desc: "Jugá en 3 sábados o domingos distintos." },
+      { id: "sinAyudas", icon: "🧠", name: "Sin ayudas", desc: "Terminá una partida de Desafío sin usar pistas ni el 50/50." },
+      { id: "vueltaClase", icon: "👋", name: "Vuelta a clase", desc: "Volvé a jugar después de 7 días o más sin hacerlo." },
       { id: "infoEje", icon: "📚", name: "Lector de un eje", desc: "Respondé bien los 10 datos curiosos de un mismo eje (+10 XP de bono).", prog: (st, profile) => [profile && profile.earned && profile.earned.infoEje ? 1 : 0, 1] },
       { id: "infoSiete", icon: "🗺️", name: "Lector de los 5", desc: "Respondé bien los datos curiosos de 5 ejes completos de tu año (todas las respuestas correctas en cada eje).", prog: (st, profile) => {
         const me = getStudentSession();
@@ -7922,25 +7926,35 @@
       "🎯", "🏆", "🥇", "🎖️", "📚", "🖋️", "🏟️", "🕌", "⛩️", "🗽", "🗼", "🛕"];
     const LEVELS = [
       { xp: 0, title: "Aprendiz", sym: "🌱", ring: "#a8a29e" },
-      { xp: 136, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
-      { xp: 340, title: "Escriba", sym: "✒️", ring: "#b45309" },
-      { xp: 595, title: "Lector", sym: "📖", ring: "#b45309" },
-      { xp: 832, title: "Narrador", sym: "📜", ring: "#b45309" },
-      { xp: 1152, title: "Copista", sym: "🖋️", ring: "#94a3b8" },
-      { xp: 1520, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
-      { xp: 1860, title: "Investigador", sym: "🔬", ring: "#94a3b8" },
-      { xp: 2325, title: "Viajero del tiempo", sym: "⏳", ring: "#d4a017" },
-      { xp: 2868, title: "Explorador", sym: "🧭", ring: "#d4a017" },
-      { xp: 3375, title: "Estratega", sym: "♟️", ring: "#d4a017" },
-      { xp: 4050, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
-      { xp: 4640, title: "Cónsul", sym: "🏛️", ring: "#0d9488" },
-      { xp: 5438, title: "Tribuno", sym: "📯", ring: "#0d9488" },
-      { xp: 6090, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
-      { xp: 8400, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
-      { xp: 9234, title: "Sabio", sym: "🦉", ring: "#8b5cf6" },
-      { xp: 10449, title: "Leyenda", sym: "🌟", ring: "#e11d48" },
-      { xp: 11310, title: "Titán", sym: "⚡", ring: "#e11d48" },
-      { xp: 12636, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
+      { xp: 250, title: "Curioso", sym: "🔎", ring: "#a8a29e" },
+      { xp: 520, title: "Escriba", sym: "✍️", ring: "#b45309" },
+      { xp: 810, title: "Lector", sym: "📖", ring: "#b45309" },
+      { xp: 1110, title: "Narrador", sym: "📜", ring: "#b45309" },
+      { xp: 1440, title: "Copista", sym: "🪶", ring: "#94a3b8" },
+      { xp: 1790, title: "Archivista", sym: "🗂️", ring: "#94a3b8" },
+      { xp: 2150, title: "Investigador", sym: "🕵️", ring: "#94a3b8" },
+      { xp: 2530, title: "Viajero del tiempo", sym: "⌛", ring: "#d4a017" },
+      { xp: 2940, title: "Explorador", sym: "🧭", ring: "#d4a017" },
+      { xp: 3360, title: "Cartógrafo", sym: "🗺️", ring: "#0d9488" },
+      { xp: 3800, title: "Cronista", sym: "⏳", ring: "#0d9488" },
+      { xp: 4260, title: "Arqueólogo", sym: "🏺", ring: "#0d9488" },
+      { xp: 4740, title: "Estratega", sym: "⚔️", ring: "#0d9488" },
+      { xp: 5240, title: "Embajador", sym: "🕊️", ring: "#0d9488" },
+      { xp: 5750, title: "Cónsul", sym: "🏛️", ring: "#8b5cf6" },
+      { xp: 6290, title: "Tribuno", sym: "⚖️", ring: "#8b5cf6" },
+      { xp: 6850, title: "Oráculo", sym: "🔮", ring: "#8b5cf6" },
+      { xp: 7420, title: "Prefecto", sym: "🎖️", ring: "#8b5cf6" },
+      { xp: 8010, title: "Catedrático", sym: "🎓", ring: "#8b5cf6" },
+      { xp: 8630, title: "Historiador", sym: "🦉", ring: "#e11d48" },
+      { xp: 9260, title: "Erudito", sym: "📚", ring: "#e11d48" },
+      { xp: 9910, title: "Senador", sym: "⚜️", ring: "#e11d48" },
+      { xp: 10580, title: "Sabio", sym: "🧠", ring: "#e11d48" },
+      { xp: 11270, title: "Prometeo", sym: "🔥", ring: "#e11d48" },
+      { xp: 11980, title: "Guardián del Tiempo", sym: "🗝️", ring: "#f59e0b" },
+      { xp: 12700, title: "Leyenda", sym: "🌟", ring: "#f59e0b" },
+      { xp: 13450, title: "Titán", sym: "⚡", ring: "#f59e0b" },
+      { xp: 14220, title: "Arquitecto de la Historia", sym: "👁️", ring: "#f59e0b" },
+      { xp: 15000, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
     const DAILY_LIMITS = { challenge: 2, blitz: 1, racha: 1, review: 3, duel: 2 };
@@ -9695,18 +9709,19 @@
 
     // ==================== BENEFICIOS POR NIVEL ====================
     const BENEFITS = [
-      { level: 11, icon: "♟️", name: "Estratega", text: "Prioridad para elegir grupo o tema", friend: "" },
-      { level: 12, icon: "🕊️", name: "Embajador", text: "Prórroga de entrega de Guía/Trabajo", friend: "" },
-      { level: 13, icon: "🏛️", name: "Cónsul", text: "+1 punto extra en TP / Guía", friend: "" },
-      { level: 14, icon: "📯", name: "Tribuno", text: "Pista en examen", friend: "" },
-      { level: 15, icon: "🔮", name: "Oráculo", text: "Doble pista en examen", friend: "" },
-      { level: 16, icon: "🎓", name: "Catedrático", text: "+0,50 puntos en el examen escrito", friend: "" },
-      { level: 17, icon: "🦉", name: "Sabio", text: "+1,00 punto en el examen escrito", friend: "" },
-      { level: 18, icon: "🌟", name: "Leyenda", text: "+1,00 punto en el examen escrito", friend: "+0,50 puntos" },
-      { level: 19, icon: "⚡", name: "Titán", text: "+1,50 puntos en el examen escrito", friend: "+1,00 punto" },
-      { level: 20, icon: "👑", name: "Inmortal", text: "+2,00 puntos en el examen escrito + Cuadro de Honor", friend: "+1,50 puntos" }
+      { level: 10, icon: "🧭", name: "Explorador", text: "Prioridad para elegir grupo o tema", friend: "" },
+      { level: 12, icon: "⏳", name: "Cronista", text: "Prórroga de entrega de Guía/Trabajo", friend: "" },
+      { level: 14, icon: "⚔️", name: "Estratega", text: "+1 punto extra en TP / Guía", friend: "" },
+      { level: 16, icon: "🏛️", name: "Cónsul", text: "Pista en examen", friend: "" },
+      { level: 18, icon: "🔮", name: "Oráculo", text: "Doble pista en examen", friend: "" },
+      { level: 20, icon: "🎓", name: "Catedrático", text: "+0,50 puntos en el examen escrito", friend: "" },
+      { level: 22, icon: "📚", name: "Erudito", text: "+1,00 punto en el examen escrito", friend: "" },
+      { level: 24, icon: "🧠", name: "Sabio", text: "+1,00 punto en el examen escrito", friend: "+0,50 puntos" },
+      { level: 26, icon: "🗝️", name: "Guardián del Tiempo", text: "+1,50 puntos en el examen escrito", friend: "+1,00 punto" },
+      { level: 28, icon: "⚡", name: "Titán", text: "+2,00 puntos en el examen escrito", friend: "+1,50 puntos" },
+      { level: 30, icon: "👑", name: "Inmortal", text: "+3,00 puntos en el examen escrito + Cuadro de Honor", friend: "+2,00 puntos" }
     ];
-    const BENEFIT_MIN_LEVEL = 11;
+    const BENEFIT_MIN_LEVEL = 10;
 
     function benefitFormatDate(iso) {
       const d = new Date(iso);
