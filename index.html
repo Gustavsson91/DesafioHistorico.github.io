@@ -10454,7 +10454,7 @@
             <h4 class="font-display text-base font-bold text-stone-900">${i + 1}. ${escapeHtml(d.titulo || "")}</h4>
           </div>
           <p class="text-sm text-stone-800 leading-relaxed">${escapeHtml(d.texto || "")}</p>
-          ${d.imagen ? `<img src="${escapeHtml(d.imagen)}" alt="${escapeHtml(d.alt || d.titulo || "")}" loading="lazy" class="w-full rounded-xl border border-[#c8b288]" />` : ""}
+          ${d.imagen ? `<img src="${escapeHtml(d.imagen)}" alt="${escapeHtml(d.alt || d.titulo || "")}" loading="lazy" style="display:block;margin:0 auto;width:auto;max-width:100%;max-height:200px;object-fit:contain;border-radius:12px;border:1px solid #c8b288" />` : ""}
           ${d.fuente ? `<p class="text-[11px] text-stone-600">Fuente: ${escapeHtml(d.fuente)}</p>` : ""}`}
           ${action ? `<div class="flex justify-end">${action}</div>` : ""}
           ${question}
