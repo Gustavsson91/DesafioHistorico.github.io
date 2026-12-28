@@ -358,7 +358,7 @@
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="btn-theme" type="button" onclick="toggleTheme()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro / oscuro">🌙</button>
-        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Activar o silenciar el sonido" title="Sonido">🔊</button><button id="btn-top-music" type="button" onclick="toggleMusic()" aria-label="Música de fondo" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🎵</button>
+        <button id="btn-top-sound" type="button" onclick="toggleSound()" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer" aria-label="Activar o silenciar el sonido" title="Sonido">🔊</button><button id="btn-top-music" type="button" hidden onclick="toggleMusic()" aria-label="Música de fondo" class="hit-44 shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#b69c77] bg-white/80 text-base sm:text-lg flex items-center justify-center cursor-pointer">🎵</button>
         <button id="btn-top-teacher" type="button" onclick="openTeacherModal('live')" class="hit-44 flex items-center justify-center cursor-pointer" aria-label="Acceso docente" title="Acceso docente"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9.5" y="0.8" width="5" height="4.2" rx="0.9" /><path d="M10.9 0.8 V0 a1.1 1.1 0 0 1 2.2 0 V0.8" /><polygon points="12 8.5 21.5 12.5 12 16.5 2.5 12.5" /><path d="M7 14.2 V17.2 c0 1.3 2.2 2.4 5 2.4 s5 -1.1 5 -2.4 V14.2" /><path d="M21.5 12.5 V17" /></svg></button>
       </div>
     </div>
@@ -1469,11 +1469,11 @@
               <button id="btn-sound-toggle" type="button" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">
                 🔊 Sonido: Activado
               </button>
-              <label class="flex items-center gap-2 text-xs font-semibold text-stone-800">🔉 Volumen de la música:
+              <label hidden class="flex items-center gap-2 text-xs font-semibold text-stone-800">🔉 Volumen de la música:
                 <input id="music-volume" type="range" min="0" max="100" step="5" value="35" oninput="document.getElementById('music-volume-label').textContent = this.value + ' %'" onchange="setMusicVolumeForStudents(this.value)" class="w-32 accent-[#8b261d]">
                 <span id="music-volume-label" class="w-10 tabular-nums">35 %</span>
               </label>
-              <button id="btn-music-toggle" type="button" onclick="toggleMusicForStudents()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">🎵 Música para alumnos: Activada</button>
+              <button id="btn-music-toggle" type="button" hidden onclick="toggleMusicForStudents()" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-semibold text-stone-800 cursor-pointer">🎵 Música para alumnos: Activada</button>
               <select id="sound-profile-select" onchange="setSoundProfile(this.value)" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-semibold text-stone-800">
                 <option value="archive">Perfil: Archivo / Máquina</option>
                 <option value="classic">Perfil: Campanilla Clásica</option>
@@ -2975,6 +2975,8 @@
     }
 
     // ----- Música de fondo (ambiental, baja): menú, elección de modos y repaso. No en desafío ni duelo. -----
+    // Música de fondo desactivada. Para volver a habilitarla, poner en true (y quitar los atributos hidden de los botones de música).
+    const MUSIC_ENABLED = false;
     const MUSIC_MUTED_KEY = "desafio_historico_gnq_music_muted";
     const BG_MUSIC_SRC = "musica/ambiente.mp3";
     let musicMuted = false;
@@ -3029,6 +3031,7 @@
       return musicStarted && musicGlobalOn && !musicMuted && soundEnabled && musicAllowedIn(currentVisibleView());
     }
     function bgMusicSync() {
+      if (!MUSIC_ENABLED) return;
       if (musicShouldPlay()) {
         musicEnsure().then(ok => {
           if (!ok || !musicShouldPlay()) return;
