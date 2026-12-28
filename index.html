@@ -636,7 +636,7 @@
             <span class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-100 border border-amber-300 text-[11px] font-bold text-amber-950 uppercase whitespace-nowrap">Velocidad</span>
           </div>
           <p class="text-xs text-stone-700 leading-relaxed">
-            90 segundos en total. Cada acierto suma, cada error resta la mitad. En verdadero o falso alcanza con elegir V o F. Sin comodines.
+            90 segundos en total. Cada acierto suma, cada error resta la mitad. Sin comodines.
           </p>
           <div id="mode-action-blitz" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5"></div>
         </button>
@@ -644,10 +644,10 @@
         <button type="button" onclick="playSound('click'); chooseMode('racha')" id="mode-card-racha" class="course-card rounded-2xl px-3 py-2.5 sm:p-5 text-left space-y-1 sm:space-y-2 cursor-pointer">
           <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <h3 class="font-display text-base sm:text-xl font-extrabold text-stone-900 min-w-0"><span class="mr-1.5">🔥</span>Racha</h3>
-            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-[11px] font-bold text-orange-950 uppercase whitespace-nowrap">15 s por consigna</span>
+            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-orange-100 border border-orange-300 text-[11px] font-bold text-orange-950 uppercase whitespace-nowrap">Perfección</span>
           </div>
           <p class="text-xs text-stone-700 leading-relaxed">
-            Cada consigna tiene 15 segundos (20 para completar). Si se acaba el tiempo, cuenta como error. Cada acierto suma 100 puntos. El primer error termina la racha. En verdadero o falso alcanza con elegir V o F. Hasta 25 preguntas, sin comodines.
+            Un error y se acaba la racha. Hasta 25 preguntas, sin comodines.
           </p>
           <div id="mode-action-racha" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs font-bold text-[#8b261d] pt-0.5"></div>
         </button>
@@ -752,7 +752,7 @@
             
           </div>
           <select id="review-question-count" onchange="rememberReviewQuestionCount()" class="w-40 px-3 py-2 rounded-xl border border-[#b69c77] bg-[#fffdf8] text-sm font-semibold text-stone-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#c8a878]">
-            <option value="5">5 preguntas</option><option value="10" selected>10 preguntas</option><option value="15">15 preguntas</option>
+            <option value="5">5 preguntas</option><option value="10" selected>10 preguntas</option>
           </select>
         </div>
         <div>
@@ -3490,7 +3490,9 @@
     function enterStudentCourse() {
       const student = getStudentSession();
       // Invitado con cuenta: su curso es el programa que eligió al registrarse (3° o 4° Año).
-      const year = !student ? "" : (student.outsider ? (student.track === "3° Año" || student.track === "4° Año" ? student.track : "") : studentYearOf(student.division));
+      let year = !student ? "" : (student.outsider ? (student.track === "3° Año" || student.track === "4° Año" ? student.track : "") : studentYearOf(student.division));
+      // Invitado con cuenta: si ya había elegido otro año, se recuerda ese.
+      if (student && student.outsider && student.uid) year = savedOutsiderYear(student.uid) || year;
       if (!year) return false;
       state.selectedYear = year;
       state.isOutsider = false;
@@ -3776,10 +3778,28 @@
         btn.setAttribute("aria-pressed", on ? "true" : "false");
       });
     }
+    // Último año elegido por cada invitado con cuenta (se guarda en este celular).
+    const OUTSIDER_YEAR_KEY = "dh_outsider_year_v1";
+    function savedOutsiderYear(uid) {
+      try {
+        const map = JSON.parse(localStorage.getItem(OUTSIDER_YEAR_KEY) || "{}");
+        const y = map && map[uid];
+        return (y === "3° Año" || y === "4° Año") ? y : "";
+      } catch (e) { return ""; }
+    }
+    function rememberOutsiderYear(uid, year) {
+      try {
+        const map = JSON.parse(localStorage.getItem(OUTSIDER_YEAR_KEY) || "{}") || {};
+        map[uid] = year;
+        localStorage.setItem(OUTSIDER_YEAR_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
     function setOutsiderYear(year) {
       if (year !== "3° Año" && year !== "4° Año") return;
       playSound("click");
       state.selectedYear = year;
+      const who = getStudentSession();
+      if (who && who.outsider && who.uid) rememberOutsiderYear(who.uid, year);
       const label = document.getElementById("step2-course-label");
       if (label) label.textContent = year;
       outsiderYearSwitchRefresh();
@@ -3846,7 +3866,7 @@
       if (fixedCount !== null) {
         select.value = String(fixedCount);
       } else {
-        const preferred = [5, 10, 15].includes(state.reviewQuestionCountPreference) ? state.reviewQuestionCountPreference : 10;
+        const preferred = [5, 10].includes(state.reviewQuestionCountPreference) ? state.reviewQuestionCountPreference : 10;
         select.value = String(preferred);
       }
     }
@@ -7866,55 +7886,55 @@
     const MEDALS_STORAGE_KEY = "desafio_historico_gnq_medals_v1";
     const MEDALS = [
       { id: "first", icon: "🎓", name: "Aprendiz", desc: "Completá tu primera partida." },
+      { id: "duelist", icon: "🤺", name: "Duelista", desc: "Jugá tu primer duelo 1 vs 1." },
+      { id: "review5", icon: "📖", name: "Estudioso", desc: "Completá 5 partidas de Repaso.", prog: st => [st.reviewGames || 0, 5] },
+      { id: "weekendStudy", icon: "🏖️", name: "Fin de semana de estudio", desc: "Jugá en 3 sábados o domingos distintos." },
+      { id: "vueltaClase", icon: "👋", name: "Vuelta a clase", desc: "Volvé a jugar después de 7 días o más sin hacerlo." },
+      { id: "constant3", icon: "📅", name: "Constante", desc: "Jugá en 3 días distintos.", prog: st => [st.days.length, 3] },
+      { id: "games10", icon: "🎮", name: "Habitual", desc: "Completá 10 partidas.", prog: st => [st.games, 10] },
+      { id: "reviewstreak5", icon: "🔂", name: "Racha de repaso", desc: "Encadená 5 aciertos seguidos en una partida de Repaso." },
+      { id: "racha5", icon: "🔥", name: "Primera llama", desc: "Lográ una racha de 5 aciertos seguidos en el modo Racha." },
+      { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los cuatro modos: Repaso, Desafío, Contrarreloj y Racha.", prog: st => [st.modesPlayed.length, 4] },
+      { id: "reviewperfect", icon: "✨", name: "Repaso impecable", desc: "Respondé bien todas las consignas de un Repaso de 10 o más." },
       { id: "perfect", icon: "💯", name: "Partida perfecta", desc: "Respondé bien todas las consignas de una partida (no vale Repaso)." },
       { id: "streak5", icon: "🔥", name: "Racha de fuego", desc: "Encadená 5 aciertos seguidos en una partida (no vale Repaso)." },
       { id: "lightning", icon: "⚡", name: "Relámpago", desc: "Acertá 3 consignas en los primeros 5 segundos, en una misma partida." },
       { id: "survivor", icon: "❤️", name: "Sobreviviente", desc: "Terminá una partida de Desafío sin perder ninguna vida." },
       { id: "chronicler", icon: "📜", name: "Cronista", desc: "Ordená bien 10 consignas de orden cronológico.", prog: st => [st.orderCorrect, 10] },
-      { id: "historian", icon: "🏛️", name: "Historiador", desc: "Sumá 100 respuestas correctas.", prog: st => [st.correctTotal, 100] },
-      { id: "constant3", icon: "📅", name: "Constante", desc: "Jugá en 3 días distintos.", prog: st => [st.days.length, 3] },
-      { id: "constant7", icon: "🗓️", name: "Perseverante", desc: "Jugá en 7 días distintos.", prog: st => [st.days.length, 7] },
-      { id: "expert", icon: "🧭", name: "Experto en un eje", desc: "Lográ 80% o más en 3 partidas del mismo eje temático.", prog: st => [Math.max(0, ...Object.values(st.topicGood)), 3] },
-      { id: "duelist", icon: "🤺", name: "Duelista", desc: "Jugá tu primer duelo 1 vs 1." },
-      { id: "duelwin", icon: "🏆", name: "Campeón del duelo", desc: "Ganá un duelo." },
-      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] },
-      { id: "games10", icon: "🎮", name: "Habitual", desc: "Completá 10 partidas.", prog: st => [st.games, 10] },
-      { id: "games25", icon: "🎖️", name: "Veterano", desc: "Completá 25 partidas.", prog: st => [st.games, 25] },
-      { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
-      { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
-      { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
-      { id: "antimedal", icon: "🙃", name: "AntiMedalla", secret: true, desc: "10 respuestas incorrectas seguidas en una misma partida (cualquier modo). Resta 100 XP, una sola vez." },
-      { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
-      { id: "allround", icon: "🎲", name: "Todo terreno", desc: "Jugá en los cuatro modos: Repaso, Desafío, Contrarreloj y Racha.", prog: st => [st.modesPlayed.length, 4] },
-      { id: "fixer50", icon: "🩹", name: "Corrector", desc: "Corregí 50 errores en la práctica de errores (respuestas correctas).", prog: st => [st.mistakesFixed, 50] },
-      { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
-      { id: "review5", icon: "📖", name: "Estudioso", desc: "Completá 5 partidas de Repaso.", prog: st => [st.reviewGames || 0, 5] },
-      { id: "review100", icon: "🧠", name: "Memoria de hierro", desc: "Sumá 100 respuestas correctas en Repaso.", prog: st => [st.reviewCorrect || 0, 100] },
+      { id: "infoEje", icon: "📚", name: "Lector de un eje", desc: "Respondé bien los 10 datos curiosos de un mismo eje (+10 XP de bono).", prog: (st, profile) => [profile && profile.earned && profile.earned.infoEje ? 1 : 0, 1] },
       { id: "reviewdays5", icon: "🔁", name: "Repasador constante", desc: "Practicá en Repaso en 5 días distintos.", prog: st => [(st.reviewDays || []).length, 5] },
-      { id: "reviewperfect", icon: "✨", name: "Repaso impecable", desc: "Respondé bien todas las consignas de un Repaso de 10 o más." },
-      { id: "reviewstreak5", icon: "🔂", name: "Racha de repaso", desc: "Encadená 5 aciertos seguidos en una partida de Repaso." },
-      { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
-      { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
-      { id: "racha5", icon: "🔥", name: "Primera llama", desc: "Lográ una racha de 5 aciertos seguidos en el modo Racha." },
+      { id: "fixer50", icon: "🩹", name: "Corrector", desc: "Corregí 50 errores en la práctica de errores (respuestas correctas).", prog: st => [st.mistakesFixed, 50] },
+      { id: "expert", icon: "🧭", name: "Experto en un eje", desc: "Lográ 80% o más en 3 partidas del mismo eje temático.", prog: st => [Math.max(0, ...Object.values(st.topicGood)), 3] },
+            { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] },
+      { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
+      { id: "duelwin", icon: "🏆", name: "Campeón del duelo", desc: "Ganá un duelo." },
+      { id: "sinAyudas", icon: "🧠", name: "Sin ayudas", desc: "Terminá una partida de Desafío sin usar pistas ni el 50/50." },
       { id: "racha10", icon: "🚀", name: "Imparable", desc: "Lográ una racha de 10 aciertos seguidos en el modo Racha." },
       { id: "rachaGames10", icon: "🧗", name: "Sin miedo", desc: "Jugá 10 rachas en el modo Racha.", prog: st => [Math.min(st.rachaGames || 0, 10), 10] },
+      { id: "memoFast", icon: "🎯", name: "Memoria veloz", desc: "Terminá el desafío de Banderas en menos de 25 intentos." },
+      { id: "memoGames10", icon: "🖼️", name: "Pintor de banderas", desc: "Completá 10 desafíos diarios de Banderas." },
+      { id: "antesGames10", icon: "🕰️", name: "Cronólogo", desc: "Completá 10 desafíos diarios de ¿Qué ocurrió antes?." },
+      { id: "antesPerfect", icon: "🔎", name: "Ojo de historiador", desc: "Acertá los 10 hechos del desafío ¿Qué ocurrió antes?." },
+      { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
+      { id: "review100", icon: "🧠", name: "Memoria de hierro", desc: "Sumá 100 respuestas correctas en Repaso.", prog: st => [st.reviewCorrect || 0, 100] },
       { id: "desafio67", icon: "🔢", name: "67", desc: "Acertá 67 consignas en el modo Desafío (no cuenta Repaso ni Contrarreloj).", prog: st => [Math.min((st.byMode && st.byMode.challenge && st.byMode.challenge.c) || 0, 67), 67] },
-      { id: "weekendStudy", icon: "🏖️", name: "Fin de semana de estudio", desc: "Jugá en 3 sábados o domingos distintos." },
-      { id: "sinAyudas", icon: "🧠", name: "Sin ayudas", desc: "Terminá una partida de Desafío sin usar pistas ni el 50/50." },
-      { id: "vueltaClase", icon: "👋", name: "Vuelta a clase", desc: "Volvé a jugar después de 7 días o más sin hacerlo." },
-      { id: "infoEje", icon: "📚", name: "Lector de un eje", desc: "Respondé bien los 10 datos curiosos de un mismo eje (+10 XP de bono).", prog: (st, profile) => [profile && profile.earned && profile.earned.infoEje ? 1 : 0, 1] },
+      { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
+      { id: "games25", icon: "🎖️", name: "Veterano", desc: "Completá 25 partidas.", prog: st => [st.games, 25] },
+      { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
+      { id: "constant7", icon: "🗓️", name: "Perseverante", desc: "Jugá en 7 días distintos.", prog: st => [st.days.length, 7] },
+      { id: "historian", icon: "🏛️", name: "Historiador", desc: "Sumá 100 respuestas correctas.", prog: st => [st.correctTotal, 100] },
+      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] },
+      { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
+      { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
+      { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
       { id: "infoSiete", icon: "🗺️", name: "Lector de los 5", desc: "Respondé bien los datos curiosos de 5 ejes completos de tu año (todas las respuestas correctas en cada eje).", prog: (st, profile) => {
         const me = getStudentSession();
         const year = me ? studentYearOf(me.division) : "";
         const n = profile && profile.info ? Object.keys(profile.info).filter(k => k.endsWith("|*") && k.startsWith(year + "|")).length : 0;
         return [Math.min(n, 5), 5];
       } },
+      { id: "antimedal", icon: "🙃", name: "AntiMedalla", secret: true, secretHint: "Cuidado con los errores seguidos. Esta no es para presumir.", desc: "10 respuestas incorrectas seguidas en una misma partida (cualquier modo). Resta 100 XP, una sola vez." },
       { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && m.id !== "antimedal" && profile.earned[m.id]).length : 0, MEDALS.length - 2] },
-            { id: "explorer", icon: "🧩", name: "Explorador de ejes", desc: "Jugá partidas de 5 ejes temáticos distintos.", prog: st => [st.topicsPlayed.length, 5] },
-      { id: "memoFast", icon: "🎯", name: "Memoria veloz", desc: "Terminá el desafío de Banderas en menos de 25 intentos." },
-      { id: "memoGames10", icon: "🖼️", name: "Pintor de banderas", desc: "Completá 10 desafíos diarios de Banderas." },
-      { id: "antesPerfect", icon: "🔎", name: "Ojo de historiador", desc: "Acertá los 10 hechos del desafío ¿Qué ocurrió antes?." },
-      { id: "antesGames10", icon: "🕰️", name: "Cronólogo", desc: "Completá 10 desafíos diarios de ¿Qué ocurrió antes?." }
     ];
 
     // ----- Perfil: avatar, nivel y XP (el XP se calcula con las estadísticas que ya existen) -----
@@ -8494,7 +8514,7 @@
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">Niveles y XP necesario</summary>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 mt-2 text-[11px] text-stone-800">
-            ${LEVELS.map((lv, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-stone-100 ${i + 1 === info.level ? "font-extrabold bg-amber-50 rounded px-1" : ""}"><span class="min-w-0 truncate"><span class="inline-block w-5 text-center">${lv.sym}</span> <b>${i + 1}</b> · ${escapeHtml(lv.title)}${i + 1 === info.level ? " ← vos" : ""}</span><span class="shrink-0 font-bold" style="color:${lv.ring}">${lv.xp} XP</span></div>`).join("")}
+            ${LEVELS.map((lv, i) => `<div class="flex items-center justify-between gap-2 py-1 border-b border-stone-100 ${i + 1 === info.level ? "font-extrabold bg-amber-50 rounded px-1" : ""}"><span class="min-w-0 truncate"><span class="inline-block w-5 text-center">${lv.sym}</span> <b>${i + 1}</b> · ${escapeHtml(lv.title)}${BENEFITS.some(b => b.level === i + 1) ? " 🎁" : ""}${i + 1 === info.level ? " ← vos" : ""}</span><span class="shrink-0 font-bold" style="color:${lv.ring}">${lv.xp} XP</span></div>`).join("")}
           </div>
         </details>
         <div id="profile-benefits">${editable ? profileBenefitsHtml(name, info, true) : ""}</div>
@@ -8602,7 +8622,7 @@
           </div>`;
         }
         if (m.secret) {
-          return `<div class="flex items-center gap-3 p-3 rounded-xl bg-stone-100 border border-stone-300 opacity-70"><span class="text-3xl">❔</span><div><div class="text-sm font-extrabold text-stone-700">Medalla secreta</div><div class="text-[11px] text-stone-500 leading-snug">Seguí jugando y vas a descubrirla.</div></div></div>`;
+          return `<div class="flex items-center gap-3 p-3 rounded-xl bg-stone-100 border border-stone-300 opacity-70"><span class="text-3xl">❔</span><div><div class="text-sm font-extrabold text-stone-700">Medalla secreta</div><div class="text-[11px] text-stone-500 leading-snug">${escapeHtml(m.secretHint || "Seguí jugando y vas a descubrirla.")}</div></div></div>`;
         }
         let progress = "";
         if (m.prog) {
