@@ -10257,6 +10257,7 @@
     let infoActive = null;   // { key, id, statement } cuando hay una pregunta abierta
     let infoBusy = false;
     let infoNote = "";       // mensaje corto debajo de la lista (resultado o error)
+    let infoIndex = 0;       // dato que se muestra (prueba: uno por vez con flechas)
 
     // Datos habilitados que el alumno todavía no marcó como leídos (para el punto de "nuevo").
     function infoUnreadCount(key) {
@@ -10408,7 +10409,7 @@
       const student = getStudentSession();
       const answered = items.filter(d => infoStatusFor(key, d.id)).length;
       const head = `<p class="text-xs font-semibold text-stone-700">${student ? `Respondidos: ${answered} de ${items.length} · cada uno suma 2 XP` : "Iniciá sesión como alumno para sumar 2 XP por dato."}</p>`;
-      const cards = items.map((d, i) => {
+      const cardList = items.map((d, i) => {
         const id = Number(d.id);
         const entry = infoStatusFor(key, id);
         const isActive = infoActive && infoActive.key === key && infoActive.id === id;
@@ -10431,25 +10432,36 @@
           </div>` : "";
         return `
         <article class="p-4 rounded-2xl border border-[#c8b288] bg-[#fffdf8] space-y-2">
+          ${isActive ? `<p class="text-sm font-semibold text-amber-900">📝 Respondé la pregunta para volver a ver este dato.</p>` : `
           <div class="flex items-start justify-between gap-2">
             <h4 class="font-display text-base font-bold text-stone-900">${i + 1}. ${escapeHtml(d.titulo || "")}</h4>
           </div>
           <p class="text-sm text-stone-800 leading-relaxed">${escapeHtml(d.texto || "")}</p>
           ${d.imagen ? `<img src="${escapeHtml(d.imagen)}" alt="${escapeHtml(d.alt || d.titulo || "")}" loading="lazy" class="w-full rounded-xl border border-[#c8b288]" />` : ""}
-          ${d.fuente ? `<p class="text-[11px] text-stone-600">Fuente: ${escapeHtml(d.fuente)}</p>` : ""}
+          ${d.fuente ? `<p class="text-[11px] text-stone-600">Fuente: ${escapeHtml(d.fuente)}</p>` : ""}`}
           ${action ? `<div class="flex justify-end">${action}</div>` : ""}
           ${question}
         </article>`;
-      }).join("");
-      listWrap.innerHTML = head + (infoNote ? `<p class="text-xs font-semibold text-amber-900">${escapeHtml(infoNote)}</p>` : "") + cards;
+      });
+      // Prueba: un dato por vez, con flechas a los costados (en vez de bajar por la lista).
+      infoIndex = Math.max(0, Math.min(infoIndex, cardList.length - 1));
+      const cards = cardList[infoIndex] || "";
+      const nav = cardList.length > 1 ? `<div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" data-info-nav="-1" ${infoIndex === 0 ? "disabled" : ""} class="px-3 py-2 rounded-lg text-sm font-bold bg-stone-200 text-stone-900 cursor-pointer disabled:opacity-40">← Anterior</button>
+          <span class="text-xs font-semibold text-stone-700">${infoIndex + 1} de ${cardList.length}</span>
+          <button type="button" data-info-nav="1" ${infoIndex === cardList.length - 1 ? "disabled" : ""} class="px-3 py-2 rounded-lg text-sm font-bold bg-stone-200 text-stone-900 cursor-pointer disabled:opacity-40">Siguiente →</button>
+        </div>` : "";
+      listWrap.innerHTML = head + (infoNote ? `<p class="text-xs font-semibold text-amber-900">${escapeHtml(infoNote)}</p>` : "") + cards + nav;
     }
 
     // Delegación: pestañas de Datos y casillas del panel docente
     document.addEventListener("click", function(e) {
       const tab = e.target.closest && e.target.closest("[data-info-key]");
-      if (tab && tab.closest("#info-tabs")) { infoSelected = tab.getAttribute("data-info-key"); renderInfoModal(); }
+      if (tab && tab.closest("#info-tabs")) { infoSelected = tab.getAttribute("data-info-key"); infoIndex = 0; renderInfoModal(); }
     });
     document.addEventListener("click", function(e) {
+      const nav = e.target.closest && e.target.closest("[data-info-nav]");
+      if (nav) { infoIndex += Number(nav.getAttribute("data-info-nav")); renderInfoModal(); return; }
       const ask = e.target.closest && e.target.closest("[data-info-ask]");
       if (ask) { askInfoQuestion(ask.getAttribute("data-info-ask"), Number(ask.getAttribute("data-info-id"))); return; }
       const aviso = e.target.closest && e.target.closest("[data-info-aviso-key]");
