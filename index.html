@@ -7975,7 +7975,7 @@
       { xp: 15000, title: "Inmortal", sym: "👑", ring: "#f59e0b" }
     ];
 
-    const DAILY_LIMITS = { challenge: 2, blitz: 1, racha: 1, review: 3, duel: 2 };
+    const DAILY_LIMITS = { challenge: 1, blitz: 1, racha: 1, review: 2, duel: 2 };
     const XP_RULES = { lowPenalty: 20, duelLoss: 10, lowRatio: 0.2, correct: 4, game: 10, day: 25, duelWin: 40, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
 
     // XP por medalla según dificultad (igual que en el servidor): fáciles 20, medias 40, el resto 60.
@@ -10253,6 +10253,24 @@
 
     // Datos curiosos: el XP y las marcas viven en el servidor (perfil del alumno). Acá solo se muestra el estado.
     let infoActive = null;   // { key, id, statement } cuando hay una pregunta abierta
+    // La pregunta abierta se guarda en el celular: si recarga la página, el dato sigue oculto hasta responder.
+    const INFO_ACTIVE_KEY = "dh_info_active_v1";
+    function setInfoActive(v) {
+      infoActive = v;
+      try {
+        if (v) localStorage.setItem(INFO_ACTIVE_KEY, JSON.stringify({ ...v, player: medalPlayerName() || "" }));
+        else localStorage.removeItem(INFO_ACTIVE_KEY);
+      } catch (e) {}
+    }
+    function restoreInfoActive() {
+      if (infoActive || !getStudentSession()) return;
+      try {
+        const raw = JSON.parse(localStorage.getItem(INFO_ACTIVE_KEY) || "null");
+        if (!raw) return;
+        if (raw.player === (medalPlayerName() || "")) infoActive = { key: raw.key, id: raw.id, statement: raw.statement };
+        else localStorage.removeItem(INFO_ACTIVE_KEY);
+      } catch (e) {}
+    }
     let infoBusy = false;
     let infoNote = "";       // mensaje corto debajo de la lista (resultado o error)
     let infoIndex = 0;       // dato que se muestra (prueba: uno por vez con flechas)
@@ -10284,8 +10302,8 @@
       infoBusy = true; infoNote = ""; renderInfoModal();
       try {
         const r = await cloud.infoQuestion({ key, id });
-        if (r && r.done) { applyInfoResultLocal(key, id, r, r.infoXp); infoActive = null; await refreshInfoProfile(); }
-        else infoActive = { key, id, statement: r.statement };
+        if (r && r.done) { applyInfoResultLocal(key, id, r, r.infoXp); setInfoActive(null); await refreshInfoProfile(); }
+        else setInfoActive({ key, id, statement: r.statement });
       } catch (err) {
         console.error("No se pudo pedir la pregunta:", err);
         infoNote = "No se pudo cargar la pregunta. Revisá la conexión y volvé a intentar.";
@@ -10306,7 +10324,7 @@
         if (Array.isArray(r.medals) && r.medals.includes("infoEje")) infoNote += " 🏅 Medalla nueva: Lector de un eje.";
         if (Array.isArray(r.medals) && r.medals.includes("infoSiete")) infoNote += " 🏅 Medalla nueva: Lector curioso.";
         applyInfoResultLocal(infoActive.key, infoActive.id, r, r.infoXp);
-        infoActive = null;
+        setInfoActive(null);
         await refreshInfoProfile();
       } catch (err) {
         console.error("No se pudo guardar la respuesta:", err);
@@ -10357,6 +10375,7 @@
 
     function openInfoModal() {
       if (!getStudentSession()) return;
+      restoreInfoActive();
       playSound("click");
       lockPageScroll();
       const list = enabledInfoList();

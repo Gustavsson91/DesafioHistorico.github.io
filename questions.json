@@ -1474,8 +1474,8 @@
     "prompt": "Ordená cronológicamente los siguientes hechos.",
     "items": [
       "Inicio de la guerra anglo-bóer",
-      "Guerra ruso-japonesa por Manchuria y Corea",
-      "Inicio de la Primera Guerra Mundial"
+      "Inicio de la Primera Guerra Mundial",
+      "Guerra ruso-japonesa por Manchuria y Corea"
     ]
   },
   {
@@ -1485,9 +1485,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la expansión en Asia.",
     "items": [
-      "Guerra del Opio",
       "Guerra chino-japonesa por Formosa",
-      "Guerra de los Bóxers"
+      "Guerra de los Bóxers",
+      "Guerra del Opio"
     ]
   },
   {
@@ -1509,9 +1509,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la expansión norteamericana y japonesa.",
     "items": [
-      "Guerra con México",
       "Restauración Meiji",
-      "Guerra hispano-estadounidense"
+      "Guerra hispano-estadounidense",
+      "Guerra con México"
     ]
   },
   {
@@ -1521,8 +1521,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la expansión en Asia.",
     "items": [
-      "Guerra del Opio",
       "Guerra chino-japonesa por Formosa",
+      "Guerra del Opio",
       "Guerra de los Bóxers"
     ]
   },
@@ -1546,8 +1546,8 @@
     "prompt": "Ordená cronológicamente los siguientes hechos de la expansión europea.",
     "items": [
       "Guerra del Opio",
-      "Conferencia de Berlín",
-      "Creación de la Unión Indochina"
+      "Creación de la Unión Indochina",
+      "Conferencia de Berlín"
     ]
   },
   {
@@ -3348,8 +3348,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la Rusia de 1917.",
     "items": [
-      "Abdicación del zar Nicolás II",
       "Revolución bolchevique de octubre",
+      "Abdicación del zar Nicolás II",
       "Armisticio entre Rusia y los Imperios centrales"
     ]
   },
@@ -3385,8 +3385,8 @@
     "prompt": "Ordená cronológicamente los siguientes hechos de los años previos a la guerra.",
     "items": [
       "Firma de la Triple Alianza",
-      "Triple Entente",
-      "Guerras balcánicas"
+      "Guerras balcánicas",
+      "Triple Entente"
     ]
   },
   {
@@ -5103,9 +5103,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la Rusia de 1917.",
     "items": [
+      "Decretos del II Congreso Panruso",
       "Abdicación del zar Nicolás II",
-      "Toma del Palacio de Invierno",
-      "Decretos del II Congreso Panruso"
+      "Toma del Palacio de Invierno"
     ]
   },
   {
@@ -5163,9 +5163,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la Paz Armada y la política europea.",
     "items": [
-      "Paz Armada",
       "Acta de Algeciras",
-      "Crisis de Agadir"
+      "Crisis de Agadir",
+      "Paz Armada"
     ]
   },
   {
@@ -5211,9 +5211,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos de la política rusa.",
     "items": [
-      "Partido Socialdemócrata se divide",
       "Creación de la Duma",
-      "Gobierno Provisional tras la abdicación del zar"
+      "Gobierno Provisional tras la abdicación del zar",
+      "Partido Socialdemócrata se divide"
     ]
   },
   {
@@ -5235,9 +5235,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los siguientes hechos.",
     "items": [
-      "Paz Armada",
       "Guerra civil rusa",
-      "Muerte de Lenin"
+      "Muerte de Lenin",
+      "Paz Armada"
     ]
   },
   {
@@ -6858,8 +6858,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los pasos de la crisis económica estadounidense.",
     "items": [
-      "Excedentes agrícolas y caída de precios",
       "Quiebra de bancos y empresas",
+      "Excedentes agrícolas y caída de precios",
       "Desempleo masivo"
     ]
   },
@@ -6942,9 +6942,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de la Guerra Civil Española y de la etapa previa.",
     "items": [
-      "Gobierno de la CEDA anula reformas",
+      "Tropas de Franco toman Madrid",
       "Insurrección militar en Melilla",
-      "Tropas de Franco toman Madrid"
+      "Gobierno de la CEDA anula reformas"
     ]
   },
   {
@@ -8637,9 +8637,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de la ofensiva del Eje entre 1940 y 1941.",
     "items": [
+      "Grecia cae conquistada por los nazis",
       "Caída de París",
-      "Batalla aérea sobre Gran Bretaña",
-      "Grecia cae conquistada por los nazis"
+      "Batalla aérea sobre Gran Bretaña"
     ]
   },
   {
@@ -10356,8 +10356,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los pasos de la crisis de Berlín.",
     "items": [
-      "Creación de la República Federal Alemana",
       "Puente aéreo de Truman",
+      "Creación de la República Federal Alemana",
       "Construcción del Muro de Berlín"
     ]
   },
@@ -10368,8 +10368,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la construcción de alianzas militares del bloque occidental y oriental.",
     "items": [
-      "Plan Marshall",
       "Acuerdo bilateral con Corea del Sur",
+      "Plan Marshall",
       "Creación del Pacto de Varsovia"
     ]
   },
@@ -10429,8 +10429,8 @@
     "prompt": "Ordená cronológicamente la división de Alemania.",
     "items": [
       "División en cuatro zonas de ocupación",
-      "Creación de la República Federal Alemana",
-      "Proclamación de la República Democrática Alemana"
+      "Proclamación de la República Democrática Alemana",
+      "Creación de la República Federal Alemana"
     ]
   },
   {
@@ -12111,9 +12111,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de la UCR en el poder.",
     "items": [
+      "Segunda presidencia de Yrigoyen",
       "Llegada de Yrigoyen a la presidencia",
-      "División de la UCR entre personalistas y antipersonalistas",
-      "Segunda presidencia de Yrigoyen"
+      "División de la UCR entre personalistas y antipersonalistas"
     ]
   },
   {
@@ -12123,8 +12123,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los conflictos de la posguerra argentina.",
     "items": [
-      "Reforma Universitaria en Córdoba",
       "Huelgas de Río Gallegos",
+      "Reforma Universitaria en Córdoba",
       "Llegada de Alvear a la presidencia"
     ]
   },
@@ -12171,9 +12171,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los pasos de la crisis económica y del golpe contra Yrigoyen.",
     "items": [
-      "Crisis mundial de la economía",
+      "Golpe militar contra Yrigoyen",
       "Quiebra de bancos y empresas",
-      "Golpe militar contra Yrigoyen"
+      "Crisis mundial de la economía"
     ]
   },
   {
@@ -12183,9 +12183,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la sucesión de hechos de la política de la UCR.",
     "items": [
-      "División de la UCR",
       "Golpe de Estado contra Yrigoyen",
-      "Elecciones que consagran a Justo"
+      "Elecciones que consagran a Justo",
+      "División de la UCR"
     ]
   },
   {
@@ -12207,9 +12207,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de los gobiernos radicales.",
     "items": [
-      "Primera elección de Yrigoyen como presidente",
+      "Golpe militar contra Yrigoyen",
       "Segunda elección de Yrigoyen como presidente",
-      "Golpe militar contra Yrigoyen"
+      "Primera elección de Yrigoyen como presidente"
     ]
   },
   {
@@ -14022,9 +14022,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos del movimiento obrero entre 1946 y 1955.",
     "items": [
+      "Integración de la CGT al Movimiento Peronista",
       "Huelgas y paros de la primera etapa de Perón",
-      "Destitución del secretario general de la CGT",
-      "Integración de la CGT al Movimiento Peronista"
+      "Destitución del secretario general de la CGT"
     ]
   },
   {
@@ -15717,8 +15717,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la división de la UCR y sus elecciones.",
     "items": [
-      "Creación de la UCRI y la UCRP",
       "Elecciones presidenciales con triunfo de Frondizi",
+      "Creación de la UCRI y la UCRP",
       "Asunción de Frondizi como presidente"
     ]
   },
@@ -15777,9 +15777,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la formación de la resistencia peronista.",
     "items": [
-      "Decreto Ley 4161 de prohibición de propaganda peronista",
       "Reorganización sindical con la Comisión Intersindical",
-      "Surgimiento de las 62 Organizaciones"
+      "Surgimiento de las 62 Organizaciones",
+      "Decreto Ley 4161 de prohibición de propaganda peronista"
     ]
   },
   {
@@ -19144,8 +19144,8 @@
     "prompt": "Ordená cronológicamente las etapas de la política económica de la dictadura.",
     "items": [
       "Reforma Financiera",
-      "Crisis de la bicicleta financiera",
-      "Estatización de la deuda privada"
+      "Estatización de la deuda privada",
+      "Crisis de la bicicleta financiera"
     ]
   },
   {
@@ -19167,9 +19167,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la visita de la CIDH y los reconocimientos internacionales.",
     "items": [
-      "Visita de la CIDH al país",
       "Marcha por la Vida",
-      "Creación del Banco Nacional de Datos Genéticos"
+      "Creación del Banco Nacional de Datos Genéticos",
+      "Visita de la CIDH al país"
     ]
   },
   {
@@ -19191,8 +19191,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de la guerra de Malvinas.",
     "items": [
-      "Manifestación de la CGT Brasil",
       "Rendición de las tropas argentinas",
+      "Manifestación de la CGT Brasil",
       "Galtieri es desplazado de su cargo"
     ]
   },
@@ -19227,9 +19227,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de denuncia y propaganda durante el Proceso.",
     "items": [
+      "Mundial de fútbol en la Argentina",
       "Carta abierta de Rodolfo Walsh a la Junta",
-      "Declaración de Videla sobre el concepto de terrorista",
-      "Mundial de fútbol en la Argentina"
+      "Declaración de Videla sobre el concepto de terrorista"
     ]
   },
   {
@@ -19299,8 +19299,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la reacción de la sociedad frente a la dictadura.",
     "items": [
-      "Carta abierta de Rodolfo Walsh a la Junta",
       "Visita de la CIDH al país",
+      "Carta abierta de Rodolfo Walsh a la Junta",
       "Marcha por la Vida"
     ]
   },
@@ -20935,8 +20935,8 @@
     "prompt": "Ordená cronológicamente los planes económicos y la salida de Grinspun.",
     "items": [
       "Plan Alimentario Nacional",
-      "Lanzamiento del Plan Austral",
-      "Plan Primavera de Sourrouille"
+      "Plan Primavera de Sourrouille",
+      "Lanzamiento del Plan Austral"
     ]
   },
   {
@@ -21054,9 +21054,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente la presidencia de Alfonsín, desde el inicio hasta el Plan Austral.",
     "items": [
-      "Asunción de Alfonsín",
       "Plan Austral",
-      "Ley de Punto Final sancionada"
+      "Ley de Punto Final sancionada",
+      "Asunción de Alfonsín"
     ]
   },
   {
@@ -22653,9 +22653,9 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los hechos de las fuerzas armadas bajo Menem.",
     "items": [
-      "Indulto de octubre",
       "Martín Balza al frente del Ejército",
-      "Eliminación del servicio militar obligatorio"
+      "Eliminación del servicio militar obligatorio",
+      "Indulto de octubre"
     ]
   },
   {
@@ -22677,8 +22677,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente los episodios de protesta obrera y piquetera.",
     "items": [
-      "Huelgas de telefónicos y ferroviarios",
       "Puebladas en Cutral-Có y Plaza Huincul",
+      "Huelgas de telefónicos y ferroviarios",
       "Carpa Blanca de docentes"
     ]
   },
@@ -22797,8 +22797,8 @@
     "type": "order",
     "prompt": "Ordená cronológicamente el indulto y la eliminación del servicio militar.",
     "items": [
-      "Indulto de octubre a militares y civiles",
       "Asesinato del conscripto Omar Carrasco en Zapala",
+      "Indulto de octubre a militares y civiles",
       "Eliminación del servicio militar obligatorio"
     ]
   },
@@ -24397,8 +24397,8 @@
     "prompt": "Ordená cronológicamente la gestión inicial de la Alianza.",
     "items": [
       "Triunfo de De la Rúa y Álvarez",
-      "Reforma laboral sancionada",
-      "Renuncia de Chacho Álvarez"
+      "Renuncia de Chacho Álvarez",
+      "Reforma laboral sancionada"
     ]
   },
   {
