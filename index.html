@@ -7927,11 +7927,9 @@
       { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
       { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
       { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
-      { id: "infoSiete", icon: "🗺️", name: "Lector de los 5", desc: "Respondé bien los datos curiosos de 5 ejes completos de tu año (todas las respuestas correctas en cada eje).", prog: (st, profile) => {
-        const me = getStudentSession();
-        const year = me ? studentYearOf(me.division) : "";
-        const n = profile && profile.info ? Object.keys(profile.info).filter(k => k.endsWith("|*") && k.startsWith(year + "|")).length : 0;
-        return [Math.min(n, 5), 5];
+      { id: "infoSiete", icon: "🗺️", name: "Lector curioso", desc: "Respondé bien 50 datos curiosos (de cualquier eje).", prog: (st, profile) => {
+        const n = profile && profile.info ? Object.keys(profile.info).filter(k => !k.endsWith("|*") && profile.info[k].status === "done" && profile.info[k].correct === true).length : 0;
+        return [Math.min(n, 50), 50];
       } },
       { id: "antimedal", icon: "🙃", name: "AntiMedalla", secret: true, secretHint: "Cuidado con los errores seguidos. Esta no es para presumir.", desc: "10 respuestas incorrectas seguidas en una misma partida (cualquier modo). Resta 100 XP, una sola vez." },
       { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && m.id !== "antimedal" && profile.earned[m.id]).length : 0, MEDALS.length - 2] },
@@ -10306,7 +10304,7 @@
           : `Incorrecto. −2 XP. La respuesta era ${word}.`;
         if (r.bonus) infoNote += ` ¡Completaste el eje con todas bien! +${r.bonus} XP de bono.`;
         if (Array.isArray(r.medals) && r.medals.includes("infoEje")) infoNote += " 🏅 Medalla nueva: Lector de un eje.";
-        if (Array.isArray(r.medals) && r.medals.includes("infoSiete")) infoNote += " 🏅 Medalla nueva: Lector de los 5.";
+        if (Array.isArray(r.medals) && r.medals.includes("infoSiete")) infoNote += " 🏅 Medalla nueva: Lector curioso.";
         applyInfoResultLocal(infoActive.key, infoActive.id, r, r.infoXp);
         infoActive = null;
         await refreshInfoProfile();
