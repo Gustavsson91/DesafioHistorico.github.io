@@ -189,61 +189,91 @@
         "id": 1,
         "titulo": "Billetes de juguete",
         "texto": "El valor del marco cayó tan rápido que resultaba más barato empapelar una pared o encender la estufa con fajos de billetes que comprar papel tapiz o leña. En el pico de la crisis, un simple pan llegó a costar miles de millones de marcos, y los salarios se pagaban dos veces al día para que la gente saliera corriendo a comprar antes de que el dinero dejara de valer.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/01.webp",
+        "alt": "Niños apilando billetes de marcos alemanes durante la hiperinflación de 1923.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 2,
         "titulo": "El origen de la NASCAR",
         "texto": "Durante la Ley Seca (1920-1933), los contrabandistas modificaban los motores y la suspensión de sus autos para escapar de la policía en rutas rurales cargando barriles de licor. Cuando la prohibición terminó, esos pilotos siguieron compitiendo entre sí y dieron origen a la famosa NASCAR.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/02.webp",
+        "alt": "Manifestantes con carteles que dicen \"We want beer\" durante la Ley Seca.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 3,
         "titulo": "El Monopoly",
         "texto": "El Monopoly (lanzado comercialmente en 1935 durante la Gran Depresión) se basó en The Landlord's Game, creado por Elizabeth Magie para demostrar lo injusto que era que un solo dueño concentrara todas las propiedades. Paradójicamente, el juego se volvió un éxito mundial porque dejaba a la gente fantasear con hacerse millonaria cuando muchos no tenían trabajo.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/03.webp",
+        "alt": "Walt Disney junto a una niña, con un Oscar grande y varias estatuillas pequeñas sobre una mesa.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 4,
         "titulo": "Maratones de baile",
         "texto": "Durante los \"locos años veinte\" y la Gran Depresión se pusieron de moda las maratones de baile en EE. UU.: parejas que bailaban sin parar durante días o incluso semanas enteras por un premio en efectivo (y comida gratis mientras durara el concurso). Algunos participantes llegaron a desmayarse de agotamiento en la pista.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/04.webp",
+        "alt": "Parejas bailando en una sala de baile de los años veinte.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 5,
         "titulo": "El Oscar de Disney",
         "texto": "En 1937, en plena crisis económica de los años treinta, Disney estrenó Blancanieves y los siete enanitos, el primer largometraje animado de la historia. La película fue un éxito tan descomunal que en 1939 la Academia le entregó un Oscar honorífico especial: una estatuilla de tamaño normal junto a siete pequeñitas.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/05.webp",
+        "alt": "Tablero y billetes de un juego de Monopoly sobre una mesa.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 6,
         "titulo": "Los Juegos de Berlín por TV",
         "texto": "En 1936, el régimen nazi transmitió en vivo parte de los Juegos Olímpicos de Berlín en unas 25 salas públicas de la ciudad. Aunque la imagen era borrosa y en blanco y negro, fue la primera vez que un evento deportivo mundial se vio por televisión.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/06.webp",
+        "alt": "Estadio olímpico de Berlín lleno de público durante los Juegos de 1936, con banderas olímpicas y nazis.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 7,
         "titulo": "Casas Sears por correo",
         "texto": "Durante el auge del consumo en EE. UU., la empresa Sears vendía kits completos de casas prefabricadas por catálogo. Llegaban en vagones de tren con miles de piezas numeradas y un manual de instrucciones para que la familia la armara como si fuera un mueble moderno.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/07.webp",
+        "alt": "Etiqueta de envío de una casa prefabricada de Sears, con piezas numeradas despachadas desde Chicago.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 8,
         "titulo": "Cócteles de la Ley Seca",
         "texto": "Como el alcohol ilegal de la época tenía un sabor terrible (a veces hecho en bañeras), los bares clandestinos (speakeasies) empezaron a mezclarlo con jugos de fruta, azúcar, jarabes y agua con gas para disimular el gusto. Así se popularizaron tragos clásicos que se siguen pidiendo hoy en todo el mundo.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/08.webp",
+        "alt": "Clientes brindando con cócteles en un bar clandestino durante la Ley Seca.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 9,
         "titulo": "El letrero de Hollywood",
         "texto": "En 1923, en pleno boom económico de los años veinte, se instalaron las letras gigantes en la colina de Los Ángeles para promocionar un barrio privado llamado Hollywoodland. Tenía que durar solo un año y medio, pero el crecimiento explosivo del cine sonoro (que arrancó en 1927) lo convirtió en un ícono mundial y en 1949 se quedó definitivamente sin la palabra \"land\".",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/09.webp",
+        "alt": "Letrero HOLLYWOODLAND en la colina de Los Ángeles, con un auto antiguo en primer plano.",
+        "fuente": "Wikimedia Commons"
       },
       {
         "id": 10,
         "titulo": "La guerra de los mundos",
         "texto": "En la víspera de Halloween, un joven Orson Welles adaptó La guerra de los mundos en formato de noticiero en vivo. Quienes sintonizaron la radio tarde creyeron que la invasión extraterrestre era real; aunque la prensa exageró el nivel de pánico al día siguiente, el episodio demostró el inmenso poder de la radio como medio de masas en la entreguerra.",
-        "pregunta": true
+        "pregunta": true,
+        "imagen": "datos/3/eje4/10.webp",
+        "alt": "Orson Welles rodeado de periodistas y micrófonos en una conferencia de prensa.",
+        "fuente": "Wikimedia Commons"
       }
     ]
   }
