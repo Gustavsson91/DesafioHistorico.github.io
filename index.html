@@ -4344,6 +4344,7 @@
       const duel = state.duel;
       if (!duel || duel.starting) return;
       duel.starting = true;
+      state.selectedMode = "challenge";
       updateDuelLobbyUI();
       const cloud = window.__cloudBridge;
       try {
