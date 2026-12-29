@@ -4375,7 +4375,7 @@
         showOnlyView("view-step3");
         const err = document.getElementById("step3-error");
         if (err) {
-          err.textContent = "No se pudo preparar el duelo. Revisá tu conexión e intentá de nuevo.";
+          err.textContent = "No se pudo preparar el duelo: " + ((error && error.message) || "revisá tu conexión e intentá de nuevo.");
           err.classList.remove("hidden");
         }
       }
