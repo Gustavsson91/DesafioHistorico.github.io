@@ -783,9 +783,17 @@
       <div id="duel-panel" class="hidden p-4 rounded-2xl border-2 border-indigo-300 bg-indigo-50/60 space-y-3">
         <div class="text-xs font-bold text-indigo-950 uppercase tracking-wide">⚔️ Retar a un compañero</div>
         <p class="text-xs text-stone-700">Elegí a quién retar (de tu año, de cualquier curso) y el eje. Jugás vos ahora; a tu rival le aparece que fue retado y juega cuando quiera, no hace falta que sea al mismo tiempo. Gana quien sume más puntos.</p>
-        <div>
+        <div id="duel-student-box">
           <label for="duel-opponent" class="block text-xs font-semibold text-indigo-950 mb-1">🤺 Rival</label>
           <select id="duel-opponent" class="w-full px-3.5 py-3 sm:py-2.5 rounded-xl border border-indigo-300 bg-white text-sm"></select>
+        </div>
+        <div id="duel-guest-box" class="hidden space-y-2">
+          <label for="duel-guest-query" class="block text-xs font-semibold text-indigo-950">🤺 Invitado a retar (usuario o email)</label>
+          <div class="flex gap-2">
+            <input id="duel-guest-query" type="text" autocomplete="off" placeholder="Usuario o email" oninput="state.guestRival = null; document.getElementById(duel-guest-result)?.classList.add(hidden)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-sm">
+            <button id="btn-duel-guest-search" type="button" onclick="duelGuestSearch()" class="shrink-0 px-3.5 rounded-xl border border-indigo-400 bg-white text-xs font-bold text-indigo-950 cursor-pointer">Buscar</button>
+          </div>
+          <p id="duel-guest-result" class="text-xs font-semibold hidden"></p>
         </div>
         <div id="duel-my-list" class="space-y-2"></div>
       </div>
@@ -2316,7 +2324,18 @@
       }
     }
 
-    // Un duelo es solo entre alumnos registrados o solo entre invitados (regla igual en Firestore).
+    function isRegisteredGuestNow() {
+      return Boolean(currentUser && /^o_/.test(String(currentUser.uid || "")));
+    }
+    function isDuelPlayerNow() {
+      return isRegisteredStudentNow() || isRegisteredGuestNow();
+    }
+    // Grupo de jugadores: "s" alumnos, "o" invitados con cuenta. Un duelo es solo dentro del mismo grupo.
+    function duelPoolOf(uid) {
+      const u = String(uid || "");
+      return /^s_/.test(u) ? "s" : /^o_/.test(u) ? "o" : "";
+    }
+    // Un duelo es solo entre alumnos registrados o solo entre invitados registrados.
     function isRegisteredStudentNow() {
       return Boolean(currentUser && /^s_[a-f0-9]{24}$/.test(String(currentUser.uid || "")));
     }
@@ -2330,7 +2349,7 @@
           if (!snap.exists()) return { ok: false, reason: "notfound" };
           const data = snap.data();
           if (data.host && data.host.uid === currentUser.uid) return { ok: false, reason: "self" };
-          if (data.host && /^s_[a-f0-9]{24}$/.test(String(data.host.uid || "")) !== isRegisteredStudentNow()) return { ok: false, reason: "pool" };
+          if (data.host && duelPoolOf(data.host.uid) !== duelPoolOf(currentUser.uid)) return { ok: false, reason: "pool" };
           if (data.guest && data.guest.uid !== currentUser.uid) return { ok: false, reason: "full" };
           if (data.status !== "waiting" && !(data.guest && data.guest.uid === currentUser.uid)) return { ok: false, reason: "started" };
           if (!data.guest) {
@@ -2347,9 +2366,10 @@
     // Reto asincrónico: el retador crea el duelo con el rival ya asignado (sin código) y el rival juega cuando quiera.
     async function duelCreateChallenge(info, opponent, meta, specs) {
       if (!cloudReady || !currentUser || !firebaseDb) return { ok: false, reason: "offline" };
-      if (!isRegisteredStudentNow()) return { ok: false, reason: "pool" };
+      if (!isDuelPlayerNow()) return { ok: false, reason: "pool" };
       try {
-        const opponentUid = await studentUidFor(opponent.name, opponent.division);
+        const opponentUid = opponent.uid || await studentUidFor(opponent.name, opponent.division);
+        if (duelPoolOf(opponentUid) !== duelPoolOf(currentUser.uid)) return { ok: false, reason: "pool" };
         const code = "R" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
         const guest = {
           uid: opponentUid, name: String(opponent.name), division: String(opponent.division || ""),
@@ -2637,6 +2657,7 @@
       getStudent: () => currentStudent,
       studentLogin: studentLoginCloud,
       isStudentSignedIn: () => isRegisteredStudentNow(),
+      isRegisteredGuestSignedIn: () => isRegisteredGuestNow(),
       hasAccountSignedIn: () => Boolean(currentUser && !currentUser.isAnonymous),
       outsiderRegister: outsiderRegisterCloud,
       outsiderLogin: outsiderLoginCloud,
@@ -2676,6 +2697,7 @@
       pushUnregister: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushUnregister")(payload)).data,
       pushNotifyRoom: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushNotifyRoom")(payload)).data,
       pushNotifyDuel: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushNotifyDuel")({ ...payload, appId: getResolvedAppId() })).data,
+      outsiderFindRival: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "outsiderFindRival")(payload)).data,
       pushBroadcast: async payload => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushBroadcast")(payload)).data,
       pushSubscribers: async () => (await httpsCallable(getFunctions(firebaseApp, "us-central1"), "pushSubscribers")({})).data,
       infoQuestion: async payload => callWithRetry("infoQuestion", { ...payload, appId: getResolvedAppId() }),
@@ -3080,6 +3102,7 @@
       if (document.hidden) { if (musicCtx && musicCtx.state === "running") musicCtx.suspend().catch(() => {}); }
       else { bgMusicSync(); }
     });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshFromServerNow(); });
     window.addEventListener("pagehide", () => { if (musicCtx && musicCtx.state === "running") musicCtx.suspend().catch(() => {}); });
 
     function toggleSound() {
@@ -3254,7 +3277,7 @@
 
     function applyGameAvailabilityToUI() {
       // Los invitados (sin cuenta de alumno) no ven el modo duelo ni sus banners.
-      const hideDuels = !isRegisteredStudentUI();
+      const hideDuels = !isDuelPlayerUI();
       document.getElementById("mode-card-duel")?.classList.toggle("hidden", hideDuels);
       document.getElementById("duel-banner-1")?.classList.toggle("hidden", hideDuels || !document.getElementById("duel-banner-1")?.innerHTML.trim());
       document.getElementById("duel-banner-2")?.classList.toggle("hidden", hideDuels || !document.getElementById("duel-banner-2")?.innerHTML.trim());
@@ -3553,6 +3576,13 @@
     function isRegisteredStudentUI() {
       const c = window.__cloudBridge;
       return Boolean(c && typeof c.isStudentSignedIn === "function" && c.isStudentSignedIn());
+    }
+    function isRegisteredGuestUI() {
+      const c = window.__cloudBridge;
+      return Boolean(c && typeof c.isRegisteredGuestSignedIn === "function" && c.isRegisteredGuestSignedIn());
+    }
+    function isDuelPlayerUI() {
+      return isRegisteredStudentUI() || isRegisteredGuestUI();
     }
     const OUTSIDER_REASON_TEXT = {
       name: "Escribí tu nombre (mínimo 2 letras).",
@@ -3901,7 +3931,7 @@
     const DUEL_STALE_MS = 25000;
 
     function chooseDuel() {
-      if (!isRegisteredStudentUI()) return;
+      if (!isDuelPlayerUI()) return;
       state.roomIntent = false;
       if (dailyLimitReached("duel")) {
         const m = document.getElementById("availability-mode-msg");
@@ -3939,6 +3969,9 @@
         document.getElementById("room-code-step3-wrap")?.classList.add("hidden");
         document.getElementById("topic-col-wrap")?.classList.remove("hidden");
         fillDuelOpponents();
+        const guestMode = isRegisteredGuestUI();
+        document.getElementById("duel-student-box")?.classList.toggle("hidden", guestMode);
+        document.getElementById("duel-guest-box")?.classList.toggle("hidden", !guestMode);
         renderMyDuelsList();
         const btn = document.getElementById("btn-start-game");
         if (btn) btn.textContent = "Retar y jugar →";
@@ -3950,9 +3983,26 @@
     }
 
     // Rivales posibles: todos los alumnos del mismo año (cualquier curso), menos uno mismo.
+    async function duelGuestSearch() {
+      const out = document.getElementById("duel-guest-result");
+      const q = (document.getElementById("duel-guest-query")?.value || "").trim();
+      state.guestRival = null;
+      const show = (text, ok) => { if (!out) return; out.textContent = text; out.className = "text-xs font-semibold " + (ok ? "text-emerald-800" : "text-red-700"); };
+      if (q.length < 2) { show("Escribí el usuario o el email del invitado.", false); return; }
+      const cloud = window.__cloudBridge;
+      if (!cloud || typeof cloud.outsiderFindRival !== "function") { show("Necesitás conexión para buscar.", false); return; }
+      show("Buscando…", true);
+      try {
+        const res = await cloud.outsiderFindRival({ query: q });
+        if (res && res.ok) { state.guestRival = { uid: res.uid, name: res.name, division: res.division }; show("✅ " + res.name + " está disponible para retar.", true); }
+        else if (res && res.status === "ambiguous") show("Hay más de un invitado con ese nombre. Escribí su email.", false);
+        else show("No encontramos un invitado registrado con ese usuario o email. Revisá que esté bien escrito.", false);
+      } catch (e) { show("No se pudo buscar. Intentá de nuevo.", false); }
+    }
+
     function fillDuelOpponents() {
       const sel = document.getElementById("duel-opponent");
-      if (!sel) return;
+      if (!sel || isRegisteredGuestUI()) return;
       const me = getStudentSession();
       if (!isRegisteredStudentUI()) {
         sel.innerHTML = '<option value="">Los invitados no pueden retar a alumnos registrados</option>';
@@ -4011,14 +4061,21 @@
         return;
       }
       if (dailyLimitReached("duel")) { fail("Llegaste al límite de " + DAILY_LIMITS.duel + " duelos por día. ¡Volvé mañana!"); return; }
-      if (!isRegisteredStudentUI()) { fail("Los invitados no pueden retar a alumnos registrados."); return; }
-      const picked = document.getElementById("duel-opponent")?.value || "";
-      if (!picked) { fail("Elegí a quién querés retar."); return; }
-      const sep = picked.indexOf("|");
-      const opponent = { division: picked.slice(0, sep), name: picked.slice(sep + 1) };
+      if (!isDuelPlayerUI()) { fail("Para retar tenés que tener cuenta."); return; }
+      let opponent;
+      if (isRegisteredGuestUI()) {
+        if (!state.guestRival) { fail("Buscá a otro invitado registrado por usuario o email antes de retar."); return; }
+        opponent = { uid: state.guestRival.uid, name: state.guestRival.name, division: state.guestRival.division };
+      } else {
+        if (!isRegisteredStudentUI()) { fail("Los invitados no pueden retar a alumnos registrados."); return; }
+        const picked = document.getElementById("duel-opponent")?.value || "";
+        if (!picked) { fail("Elegí a quién querés retar."); return; }
+        const sep = picked.indexOf("|");
+        opponent = { division: picked.slice(0, sep), name: picked.slice(sep + 1) };
+      }
       const open = sentPendingDuels();
       if (open.length >= 3) { fail("Ya tenés 3 retos esperando respuesta. Esperá a que te jueguen alguno."); return; }
-      if (open.some(d => idTokens(d.guest.name) === idTokens(opponent.name))) { fail("Ya retaste a " + opponent.name + " y todavía no jugó."); return; }
+      if (open.some(d => (opponent.uid && d.guest && d.guest.uid === opponent.uid) || idTokens(d.guest.name) === idTokens(opponent.name))) { fail("Ya retaste a " + opponent.name + " y todavía no jugó."); return; }
 
       const btn = document.getElementById("btn-start-game");
       if (btn) btn.disabled = true;
@@ -4104,7 +4161,7 @@
     function renderDuelBanners() {
       const b1 = document.getElementById("duel-banner-1");
       const b2 = document.getElementById("duel-banner-2");
-      if (!isRegisteredStudentUI()) {
+      if (!isDuelPlayerUI()) {
         if (b1) { b1.innerHTML = ""; b1.classList.add("hidden"); }
         if (b2) { b2.innerHTML = ""; b2.classList.add("hidden"); }
         return;
@@ -7979,7 +8036,7 @@
     ];
 
     const DAILY_LIMITS = { challenge: 1, blitz: 1, racha: 1, review: 2, duel: 2 };
-    const XP_RULES = { lowPenalty: 10, duelLoss: 10, lowRatio: 0.15, correct: 6, game: 10, day: 25, duelWin: 30, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40 };
+    const XP_RULES = { lowPenalty: 10, duelLoss: 10, lowRatio: 0.15, correct: 6, game: 10, day: 25, duelWin: 30, medal: 60, bonus: 50, reviewFactor: 0.5, bonusRatio: 0.85, reviewDailyCap: 40, blitzCorrect: 3, blitzWrong: 3 };
 
     // XP por medalla según dificultad (igual que en el servidor): fáciles 20, medias 40, el resto 60.
     const MEDAL_XP_EASY = ["first", "allround", "duelist", "reviewstreak5", "review5", "racha5"];
@@ -8113,6 +8170,24 @@
         saveMedalStore(store);
       } catch (e) {
         console.error("No se pudieron traer las medallas de la nube:", e);
+      }
+    }
+
+    // Al volver a la app (o al cambiar de dispositivo) se pide primero el perfil del servidor, así no se muestran
+    // niveles, medallas ni partidas de hoy viejos. Como máximo una vez cada 15 segundos.
+    let lastServerRefresh = 0;
+    async function refreshFromServerNow() {
+      if (document.hidden) return;
+      const student = getStudentSession();
+      if (!student || !student.name) return;
+      if (Date.now() - lastServerRefresh < 15000) return;
+      lastServerRefresh = Date.now();
+      try {
+        await pullMedalProfile(student.name);
+        renderSessionProfile();
+        applyDailyQuotaToUI();
+      } catch (e) {
+        console.error("No se pudo actualizar desde el servidor:", e);
       }
     }
 
@@ -8523,26 +8598,39 @@
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
           <summary class="text-xs font-bold text-stone-800 cursor-pointer">¿Cómo se gana XP?</summary>
           <table class="w-full mt-2 text-[11px] text-stone-800">
-            <thead><tr class="text-left text-stone-600"><th class="py-1">Por partida</th><th class="py-1 text-right">Desafío / Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
+            <thead><tr class="text-left text-stone-600"><th class="py-1">Por partida</th><th class="py-1 text-right">Desafío</th><th class="py-1 text-right">Contrarreloj</th><th class="py-1 text-right">Repaso</th></tr></thead>
             <tbody class="divide-y divide-stone-100">
-              <tr><td class="py-1">Respuesta correcta</td><td class="text-right font-bold">${XP_RULES.correct} XP</td><td class="text-right font-bold">${XP_RULES.correct * XP_RULES.reviewFactor} XP</td></tr>
-              <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">${XP_RULES.game} XP</td><td class="text-right font-bold">${XP_RULES.game * XP_RULES.reviewFactor} XP</td></tr>
-              <tr><td class="py-1">⭐ Bonus: ${Math.round(XP_RULES.bonusRatio * 100)}% o más del máximo (1 vez por día)</td><td class="text-right font-bold">+${XP_RULES.bonus} XP</td><td class="text-right text-stone-500">—</td></tr>
-              <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del máximo</td><td class="text-right font-bold text-red-700">−${XP_RULES.lowPenalty} XP</td><td class="text-right text-stone-500">—</td></tr>
-              <tr><td class="py-1">Tope diario</td><td class="text-right font-bold">${DAILY_LIMITS.challenge} Desafíos · ${DAILY_LIMITS.blitz} Contrarreloj · ${DAILY_LIMITS.racha} Racha</td><td class="text-right font-bold">${XP_RULES.reviewDailyCap} XP · ${DAILY_LIMITS.review} Repasos</td></tr>
+              <tr><td class="py-1">Respuesta correcta</td><td class="text-right font-bold">+${XP_RULES.correct}</td><td class="text-right font-bold">+${XP_RULES.blitzCorrect}</td><td class="text-right font-bold">+${XP_RULES.correct * XP_RULES.reviewFactor}</td></tr>
+              <tr><td class="py-1">Respuesta incorrecta</td><td class="text-right text-stone-500">—</td><td class="text-right font-bold text-red-700">−${XP_RULES.blitzWrong}</td><td class="text-right text-stone-500">—</td></tr>
+              <tr><td class="py-1">Partida completada</td><td class="text-right font-bold">+${XP_RULES.game}</td><td class="text-right text-stone-500">—</td><td class="text-right font-bold">+${XP_RULES.game * XP_RULES.reviewFactor}</td></tr>
+              <tr><td class="py-1">⭐ Bonus: ${Math.round(XP_RULES.bonusRatio * 100)}% o más del máximo (1 vez por día)</td><td class="text-right font-bold">+${XP_RULES.bonus}</td><td class="text-right text-stone-500">—</td><td class="text-right text-stone-500">—</td></tr>
+              <tr><td class="py-1">Partida con menos del ${Math.round(XP_RULES.lowRatio * 100)}% del máximo</td><td class="text-right font-bold text-red-700">−${XP_RULES.lowPenalty}</td><td class="text-right text-stone-500">—</td><td class="text-right text-stone-500">—</td></tr>
+              <tr><td class="py-1">Partidas por día</td><td class="text-right font-bold">${DAILY_LIMITS.challenge}</td><td class="text-right font-bold">${DAILY_LIMITS.blitz}</td><td class="text-right font-bold">${DAILY_LIMITS.review}</td></tr>
             </tbody>
           </table>
-          <p class="text-xs font-bold text-stone-800 mt-3 mb-1">Generales</p>
+          <p class="text-xs font-bold text-stone-800 mt-3 mb-1">🔥 Racha (1 partida por día)</p>
           <ul class="text-[11px] text-stone-800 divide-y divide-stone-100">
-            <li class="flex justify-between gap-3 py-1"><span>Primer juego de cada día</span><b class="whitespace-nowrap">${XP_RULES.day} XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Desafío diario de banderas (1 vez por día)</span><b class="whitespace-nowrap">2 a 15 XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: respuesta correcta</span><b class="whitespace-nowrap">3 XP <span class="text-red-700">(−3 si errás)</span></b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Datos Curiosos: eje completo</span><b class="whitespace-nowrap">+10 XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Medalla fácil · media · difícil</span><b class="whitespace-nowrap">20 · 40 · ${XP_RULES.medal} XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Duelo ganado</span><b class="whitespace-nowrap">${XP_RULES.duelWin} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Cada acierto seguido suma más: 1, 2, 3…</span><b class="whitespace-nowrap">tope 100 por partida</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Un error corta la racha y resta el número de esa pregunta</span><b class="whitespace-nowrap text-red-700">−N XP</b></li>
+          </ul>
+          <p class="text-xs font-bold text-stone-800 mt-3 mb-1">📅 Minijuegos diarios</p>
+          <ul class="text-[11px] text-stone-800 divide-y divide-stone-100">
+            <li class="flex justify-between gap-3 py-1"><span>Primer juego del día (cualquier modo, también duelo)</span><b class="whitespace-nowrap">+${XP_RULES.day} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Desafío diario de banderas (1 vez por día)</span><b class="whitespace-nowrap">+2 a +15 XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>¿Qué ocurrió antes? (1 vez por día)</span><b class="whitespace-nowrap">+1 por acierto (máx. 10)</b></li>
+          </ul>
+          <p class="text-xs font-bold text-stone-800 mt-3 mb-1">⚔️ Duelos (hasta ${DAILY_LIMITS.duel} por día)</p>
+          <ul class="text-[11px] text-stone-800 divide-y divide-stone-100">
+            <li class="flex justify-between gap-3 py-1"><span>Duelo ganado</span><b class="whitespace-nowrap">+${XP_RULES.duelWin} XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Duelo perdido</span><b class="whitespace-nowrap text-red-700">−${XP_RULES.duelLoss} XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>¿Qué ocurrió antes? (1 vez por día)</span><b class="whitespace-nowrap">1 XP por acierto (máx. 10)</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>Duelos por día</span><b class="whitespace-nowrap">hasta ${DAILY_LIMITS.duel}</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Los aciertos y la partida base no suman</span><b class="whitespace-nowrap">—</b></li>
+          </ul>
+          <p class="text-xs font-bold text-stone-800 mt-3 mb-1">🏅 Extras y logros</p>
+          <ul class="text-[11px] text-stone-800 divide-y divide-stone-100">
+            <li class="flex justify-between gap-3 py-1"><span>Datos curiosos: respuesta correcta</span><b class="whitespace-nowrap">+3 XP <span class="text-red-700">(−3 si errás)</span></b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Datos curiosos: eje completo</span><b class="whitespace-nowrap">+10 XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>Medallas: fácil · media · difícil</span><b class="whitespace-nowrap">+20 · +40 · +${XP_RULES.medal} XP</b></li>
+            <li class="flex justify-between gap-3 py-1"><span>AntiMedalla</span><b class="whitespace-nowrap text-red-700">−100 XP</b></li>
           </ul>
         </details>
       </div>`;
