@@ -7978,7 +7978,7 @@
       { id: "antesPerfect", icon: "🔎", name: "Ojo de historiador", desc: "Acertá los 10 hechos del desafío ¿Qué ocurrió antes?." },
       { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
       { id: "review100", icon: "🧠", name: "Memoria de hierro", desc: "Sumá 100 respuestas correctas en Repaso.", prog: st => [st.reviewCorrect || 0, 100] },
-      { id: "desafio67", icon: "🔢", name: "Six Seven", desc: "Acertá 67 consignas en cada uno de los cuatro modos: Repaso, Desafío, Contrarreloj y Racha.", prog: st => [Math.min(...["challenge", "review", "blitz", "racha"].map(m => (st.byMode && st.byMode[m] && st.byMode[m].c) || 0)), 67] },
+      { id: "desafio67", icon: "6️⃣7️⃣", name: "Six Seven", desc: "Acertá 67 consignas en cada uno de los cuatro modos: Repaso, Desafío, Contrarreloj y Racha.", prog: st => [Math.min(...["challenge", "review", "blitz", "racha"].map(m => (st.byMode && st.byMode[m] && st.byMode[m].c) || 0)), 67] },
       { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
       { id: "games25", icon: "🎖️", name: "Veterano", desc: "Completá 25 partidas.", prog: st => [st.games, 25] },
       { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
@@ -8049,6 +8049,9 @@
     const MEDAL_XP_EASY = ["first", "allround", "duelist", "reviewstreak5", "review5", "racha5"];
     const MEDAL_XP_MID = ["perfect", "streak5", "lightning", "blitzer", "survivor", "expert", "explorer", "duelwin", "reviewperfect", "constant3", "games10", "reviewdays5", "chronicler", "fixer50", "racha10", "rachaGames10"];
     function medalXp(id) { if (id === "antimedal") return -100; return MEDAL_XP_EASY.includes(id) ? 20 : MEDAL_XP_MID.includes(id) ? 40 : XP_RULES.medal; }
+    // Orden por dificultad, de menor a mayor: fácil, media, difícil; después la Antimedalla y el Gran Maestro.
+    const medalRank = m => m.id === "grandmaster" ? 9 : m.id === "antimedal" ? 8 : medalXp(m.id);
+    MEDALS.sort((a, b) => medalRank(a) - medalRank(b));
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
       const medalsPts = profile && profile.earned ? Object.keys(profile.earned).reduce((a, id) => a + medalXp(id), 0) : 0;
