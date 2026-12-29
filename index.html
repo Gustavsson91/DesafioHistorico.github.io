@@ -4792,7 +4792,7 @@
       return `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-3xl shrink-0", true)}
         <span class="min-w-0 flex-1">
           <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 leading-tight truncate">${escapeHtml(student.name)}</span>
-          <span class="flex items-center justify-between gap-2 text-xs font-bold" style="color:${info.ring}"><span class="truncate">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</span><span class="shrink-0">${xpTxt}</span></span>
+          <span class="flex items-center justify-between gap-2 text-xs font-bold" style="color:${info.ring}"><span class="min-w-0 leading-tight">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</span><span class="shrink-0 whitespace-nowrap">${xpTxt}</span></span>
           <span class="block h-2.5 mt-1.5 rounded-full bg-stone-300 ring-1 ring-stone-400/70 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
         </span>`;
     }
@@ -7960,7 +7960,7 @@
       { id: "perfect", icon: "💯", name: "Partida perfecta", desc: "Respondé bien todas las consignas de una partida (no vale Repaso)." },
       { id: "streak5", icon: "🔥", name: "Racha de fuego", desc: "Encadená 5 aciertos seguidos en una partida (no vale Repaso)." },
       { id: "lightning", icon: "⚡", name: "Relámpago", desc: "Acertá 3 consignas en los primeros 5 segundos, en una misma partida." },
-      { id: "survivor", icon: "❤️", name: "Sobreviviente", desc: "Terminá una partida de Desafío sin perder ninguna vida." },
+      { id: "survivor", icon: "⛵", name: "Odiseo", desc: "Terminá una partida de Desafío sin perder ninguna vida." },
       { id: "chronicler", icon: "📜", name: "Cronista", desc: "Ordená bien 10 consignas de orden cronológico.", prog: st => [st.orderCorrect, 10] },
       { id: "infoEje", icon: "📚", name: "Lector de un eje", desc: "Respondé bien los 10 datos curiosos de un mismo eje (+10 XP de bono).", prog: (st, profile) => [profile && profile.earned && profile.earned.infoEje ? 1 : 0, 1] },
       { id: "reviewdays5", icon: "🔁", name: "Repasador constante", desc: "Practicá en Repaso en 5 días distintos.", prog: st => [(st.reviewDays || []).length, 5] },
@@ -7982,13 +7982,19 @@
       { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
       { id: "games25", icon: "🎖️", name: "Veterano", desc: "Completá 25 partidas.", prog: st => [st.games, 25] },
       { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
+      { id: "scholar2", icon: "📜", name: "Erudito II", desc: "Sumá 1.000 respuestas correctas.", prog: st => [st.correctTotal, 1000] },
       { id: "constant7", icon: "🗓️", name: "Perseverante", desc: "Jugá en 7 días distintos.", prog: st => [st.days.length, 7] },
       { id: "historian", icon: "🏛️", name: "Historiador", desc: "Sumá 100 respuestas correctas.", prog: st => [st.correctTotal, 100] },
       { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] },
       { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
+      { id: "centenario", icon: "🏁", name: "Centenario", desc: "Completá 100 partidas.", prog: st => [st.games, 100] },
+      { id: "blitz10", icon: "🕵️", name: "Misión imposible", desc: "Completá 10 partidas de Contrarreloj.", prog: st => [Number(st.blitzGames) || 0, 10] },
+      { id: "napoleon", icon: "🦅", name: "Napoleón", desc: "Ganá 10 duelos.", prog: st => [(st.duelWins || []).length, 10] },
+      { id: "alejandro", icon: "🗡️", name: "Alejandro Magno", desc: "Acertá 100 consignas en Contrarreloj.", prog: st => [Number(st.blitzCorrect) || 0, 100] },
+      { id: "sanmartin", icon: "🐎", name: "San Martín", desc: "Completá 30 partidas de Repaso.", prog: st => [Number(st.reviewGames) || 0, 30] },
       { id: "constant14", icon: "🌟", name: "Incansable", desc: "Jugá en 14 días distintos.", prog: st => [st.days.length, 14] },
       { id: "streakdays14", icon: "🏅", name: "Quincena imparable", desc: "Jugá 14 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 14), 14] },
-      { id: "infoSiete", icon: "🗺️", name: "Lector curioso", desc: "Respondé bien 50 datos curiosos (de cualquier eje).", prog: (st, profile) => {
+      { id: "infoSiete", icon: "🎨", name: "Leonardo da Vinci", desc: "Respondé bien 50 datos curiosos (de cualquier eje).", prog: (st, profile) => {
         const n = profile && profile.info ? Object.keys(profile.info).filter(k => !k.endsWith("|*") && profile.info[k].status === "done" && profile.info[k].correct === true).length : 0;
         return [Math.min(n, 50), 50];
       } },
@@ -8222,9 +8228,13 @@
       getMedalProfile(store, name);
       store.last = name;
       saveMedalStore(store);
-      state.xpGain = profileXpRounded(getMedalProfile(store, name)) - prevXp;
-      state.xpNote = prog.xpNote || "";
       state.xpItems = Array.isArray(prog.items) ? prog.items : [];
+      // La ganancia de esta partida es la suma de sus conceptos (lo mismo que se ve en el historial).
+      // Solo si el servidor no mandó conceptos se usa la diferencia de totales, que puede incluir XP de otras partidas.
+      state.xpGain = state.xpItems.length
+        ? Math.round(state.xpItems.reduce((a, it) => a + (Number(it.xp) || 0), 0))
+        : profileXpRounded(getMedalProfile(store, name)) - prevXp;
+      state.xpNote = prog.xpNote || "";
       queueLevelUpIfNeeded(prevLevel, getMedalProfile(store, name), name);
       return medalsFromIds(prog.gained);
     }
@@ -8586,7 +8596,7 @@
       </div>`;
       card.innerHTML = `<div class="p-4 rounded-2xl bg-gradient-to-br from-[#fffdf8] to-[#f6ecd8] border-2 border-[#c8b288] space-y-3">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas (${earned.length}/${MEDALS.length})</div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-stone-600 mb-1">Vitrina de medallas (${earned.filter(m => m.id !== "antimedal").length}/${MEDALS.filter(m => m.id !== "antimedal").length})</div>
           <div class="flex flex-wrap gap-1.5">${showcase}</div>
         </div>
         <details class="rounded-xl bg-white border border-stone-200 p-2.5">
@@ -8695,9 +8705,9 @@
       select.innerHTML = names.map(n => `<option value="${escapeHtml(n)}" ${n === current ? "selected" : ""}>${escapeHtml(n)}</option>`).join("");
       select.classList.toggle("hidden", names.length < 2);
       const profile = current ? getMedalProfile(store, current) : { earned: {}, stats: getMedalProfile({ players: {} }, "x").stats };
-      const earnedCount = MEDALS.filter(m => profile.earned[m.id]).length;
+      const earnedCount = MEDALS.filter(m => m.id !== "antimedal" && profile.earned[m.id]).length;
       summary.textContent = current
-        ? (names.length === 1 ? "" : current + " · ") + earnedCount + " de " + MEDALS.length + " medallas"
+        ? (names.length === 1 ? "" : current + " · ") + earnedCount + " de " + MEDALS.filter(m => m.id !== "antimedal").length + " medallas"
         : (mustLogin
           ? "Ingresá con tu clave para ver tu perfil y tus medallas."
           : "Todavía no hay medallas en este dispositivo. Elegí tu nombre al empezar una partida y se cargan tus medallas.");
@@ -9640,7 +9650,7 @@
       const owned = MEDALS.filter(m => medal.earned && medal.earned[m.id]);
       return `<div class="flex flex-wrap items-center gap-1.5">
         ${owned.map(m => `<button type="button" onclick="teacherRevokeMedal('${medal.id}', '${m.id}')" title="Quitar «${escapeHtml(m.name)}»" class="px-1.5 py-0.5 rounded-lg border border-stone-300 bg-stone-50 hover:bg-red-50 hover:border-red-400 text-base leading-none cursor-pointer">${m.icon}<span class="ml-0.5 text-[11px] font-bold text-red-700">✕</span></button>`).join("")}
-        <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${owned.length}/${MEDALS.length}</span>
+        <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-extrabold text-amber-950">${owned.filter(m => m.id !== "antimedal").length}/${MEDALS.filter(m => m.id !== "antimedal").length}</span>
         ${owned.length ? `<button type="button" onclick="teacherRevokeMedal('${medal.id}', null)" class="px-2.5 py-1 rounded-lg bg-red-100 border border-red-300 text-[11px] font-bold text-red-900 cursor-pointer">🗑️ Borrar todas</button>` : ""}
       </div>`;
     }

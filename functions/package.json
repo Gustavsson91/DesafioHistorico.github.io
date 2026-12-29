@@ -1,0 +1,13 @@
+{
+  "name": "desafio-historico-docente",
+  "description": "Acceso docente validado en el servidor",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.3.0",
+    "web-push": "^3.6.7"
+  }
+}
