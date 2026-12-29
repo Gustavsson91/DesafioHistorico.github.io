@@ -100,7 +100,7 @@
         "imagen": "datos/3/eje2/01.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Soldados de distintos bandos compartiendo un momento juntos en tierra de nadie durante la Navidad de 1914.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 2,
@@ -109,7 +109,7 @@
         "imagen": "datos/3/eje2/02.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Osa negra en un zoológico, la osa Winnie que inspiró al personaje de Winnie the Pooh.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 3,
@@ -118,7 +118,7 @@
         "imagen": "datos/3/eje2/03.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Taxis parisinos alineados que trasladaban soldados al frente durante la Batalla del Marne.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 4,
@@ -127,7 +127,7 @@
         "imagen": "datos/3/eje2/04.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Paloma mensajera de guerra posada, con una pata protegida y la cabeza en alto.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 5,
@@ -136,7 +136,7 @@
         "imagen": "datos/3/eje2/05.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Buque de guerra pintado con un patrón geométrico de franjas y bloques de colores contrastantes.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 6,
@@ -145,7 +145,7 @@
         "imagen": "datos/3/eje2/06.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Soldado con un reloj de pulsera en la muñeca, durante la Primera Guerra Mundial.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 7,
@@ -154,7 +154,7 @@
         "imagen": "datos/3/eje2/07.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Perro de guerra con un equipo de primeros auxilios sujeto al lomo.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 8,
@@ -163,7 +163,7 @@
         "imagen": "datos/3/eje2/08.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Rollo de material absorbente de pulpa de madera, usado como vendaje durante la guerra.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 9,
@@ -172,7 +172,7 @@
         "imagen": "datos/3/eje2/09.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Soldado con heridas faciales tras un combate, atendido en un hospital militar.",
-        "pregunta": false
+        "pregunta": true
       },
       {
         "id": 10,
@@ -181,7 +181,7 @@
         "imagen": "datos/3/eje2/10.webp",
         "fuente": "Wikimedia Commons",
         "alt": "Mapa de París de la época, con calles, estaciones y vías ferroviarias marcadas.",
-        "pregunta": false
+        "pregunta": true
       }
     ]
   }
