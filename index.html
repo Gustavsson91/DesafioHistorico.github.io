@@ -7950,7 +7950,7 @@
       { id: "duelist", icon: "🤺", name: "Duelista", desc: "Jugá tu primer duelo 1 vs 1." },
       { id: "review5", icon: "📖", name: "Estudioso", desc: "Completá 5 partidas de Repaso.", prog: st => [st.reviewGames || 0, 5] },
       { id: "weekendStudy", icon: "🏖️", name: "Fin de semana de estudio", desc: "Jugá en 3 sábados o domingos distintos." },
-      { id: "vueltaClase", icon: "👋", name: "Vuelta a clase", desc: "Volvé a jugar después de 7 días o más sin hacerlo." },
+      { id: "mandela", icon: "✊", name: "Nelson Mandela", desc: "Corregí 300 errores en la práctica de errores.", prog: st => [st.mistakesFixed || 0, 300] },
       { id: "constant3", icon: "📅", name: "Constante", desc: "Jugá en 3 días distintos.", prog: st => [st.days.length, 3] },
       { id: "games10", icon: "🎮", name: "Habitual", desc: "Completá 10 partidas.", prog: st => [st.games, 10] },
       { id: "reviewstreak5", icon: "🔂", name: "Racha de repaso", desc: "Encadená 5 aciertos seguidos en una partida de Repaso." },
@@ -7978,14 +7978,14 @@
       { id: "antesPerfect", icon: "🔎", name: "Ojo de historiador", desc: "Acertá los 10 hechos del desafío ¿Qué ocurrió antes?." },
       { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
       { id: "review100", icon: "🧠", name: "Memoria de hierro", desc: "Sumá 100 respuestas correctas en Repaso.", prog: st => [st.reviewCorrect || 0, 100] },
-      { id: "desafio67", icon: "🔢", name: "67", desc: "Acertá 67 consignas en el modo Desafío (no cuenta Repaso ni Contrarreloj).", prog: st => [Math.min((st.byMode && st.byMode.challenge && st.byMode.challenge.c) || 0, 67), 67] },
+      { id: "desafio67", icon: "🔢", name: "Six Seven", desc: "Acertá 67 consignas en cada uno de los cuatro modos: Repaso, Desafío, Contrarreloj y Racha.", prog: st => [Math.min(...["challenge", "review", "blitz", "racha"].map(m => (st.byMode && st.byMode[m] && st.byMode[m].c) || 0)), 67] },
       { id: "fixer100", icon: "🛠️", name: "Corrector implacable", desc: "Corregí 100 errores en la práctica de errores.", prog: st => [st.mistakesFixed, 100] },
       { id: "games25", icon: "🎖️", name: "Veterano", desc: "Completá 25 partidas.", prog: st => [st.games, 25] },
       { id: "scholar", icon: "📚", name: "Erudito", desc: "Sumá 500 respuestas correctas.", prog: st => [st.correctTotal, 500] },
       { id: "scholar2", icon: "📜", name: "Erudito II", desc: "Sumá 1.000 respuestas correctas.", prog: st => [st.correctTotal, 1000] },
       { id: "constant7", icon: "🗓️", name: "Perseverante", desc: "Jugá en 7 días distintos.", prog: st => [st.days.length, 7] },
       { id: "historian", icon: "🏛️", name: "Historiador", desc: "Sumá 100 respuestas correctas.", prog: st => [st.correctTotal, 100] },
-      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 3 duelos.", prog: st => [st.duelWins.length, 3] },
+      { id: "duelwin3", icon: "👑", name: "Rey del duelo", desc: "Ganá 5 duelos.", prog: st => [st.duelWins.length, 5] },
       { id: "marathon", icon: "🏃", name: "Maratonista", desc: "Completá 50 partidas.", prog: st => [st.games, 50] },
       { id: "centenario", icon: "🏁", name: "Centenario", desc: "Completá 100 partidas.", prog: st => [st.games, 100] },
       { id: "blitz10", icon: "🕵️", name: "Misión imposible", desc: "Completá 10 partidas de Contrarreloj.", prog: st => [Number(st.blitzGames) || 0, 10] },
@@ -7998,7 +7998,7 @@
         const n = profile && profile.info ? Object.keys(profile.info).filter(k => !k.endsWith("|*") && profile.info[k].status === "done" && profile.info[k].correct === true).length : 0;
         return [Math.min(n, 50), 50];
       } },
-      { id: "antimedal", icon: "🙃", name: "AntiMedalla", secret: true, secretHint: "Cuidado con los errores seguidos. Esta no es para presumir.", desc: "10 respuestas incorrectas seguidas en una misma partida (cualquier modo). Resta 100 XP, una sola vez." },
+      { id: "antimedal", icon: "🙃", name: "AntiMedalla", secret: true, secretHint: "Cuidado con los errores seguidos. Esta no es para presumir.", desc: "10 respuestas incorrectas seguidas en una misma partida (cualquier modo)." },
       { id: "grandmaster", icon: "🏆", name: "Gran Maestro de la Historia", desc: "Conseguí todas las demás medallas.", prog: (st, profile) => [profile ? MEDALS.filter(m => m.id !== "grandmaster" && m.id !== "antimedal" && profile.earned[m.id]).length : 0, MEDALS.length - 2] },
     ];
 
@@ -8641,7 +8641,6 @@
             <li class="flex justify-between gap-3 py-1"><span>Datos curiosos: respuesta correcta</span><b class="whitespace-nowrap">+3 XP <span class="text-red-700">(−3 si errás)</span></b></li>
             <li class="flex justify-between gap-3 py-1"><span>Datos curiosos: eje completo</span><b class="whitespace-nowrap">+10 XP</b></li>
             <li class="flex justify-between gap-3 py-1"><span>Medallas: fácil · media · difícil</span><b class="whitespace-nowrap">+20 · +40 · +${XP_RULES.medal} XP</b></li>
-            <li class="flex justify-between gap-3 py-1"><span>AntiMedalla</span><b class="whitespace-nowrap text-red-700">−100 XP</b></li>
           </ul>
         </details>
       </div>`;
