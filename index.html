@@ -4805,11 +4805,27 @@
 
     // Barra de inicio (botón de ingreso o ficha del alumno) y habilitación de cursos según la sesión.
     // Contenido de la tarjeta del alumno (pantalla de inicio y de modalidad): avatar, nombre, nivel, XP exacto y barra.
+    // Cuenta regresiva del boost: "quedan 4 d 3 h", "quedan 5 h 20 min" o "menos de 1 min".
+    function boostLeftText(ms) {
+      const mins = Math.max(0, Math.floor(ms / 60000));
+      const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+      if (mins < 1) return "queda menos de 1 min";
+      if (d > 0) return "quedan " + d + " d " + h + " h";
+      if (h > 0) return "quedan " + h + " h " + m + " min";
+      return "quedan " + m + " min";
+    }
+
+    function boostBadgeHtml(profile) {
+      if (!(Number(profile && profile.boostUntil) > Date.now())) return "";
+      return '<span class="inline-flex items-center gap-1 mt-1 mb-0.5 px-3 py-1 rounded-full text-xs font-black tracking-widest text-amber-950 ring-2 ring-amber-100 shadow-lg shadow-amber-500/40 whitespace-nowrap" style="background:linear-gradient(135deg,#fde68a,#f59e0b,#fbbf24,#b45309);">⚡ BOOST 2X <span class="text-[10px] font-bold tracking-normal">⏳ ' + boostLeftText(Number(profile.boostUntil) - Date.now()) + '</span></span>';
+    }
+
     function studentBarInner(student, profile, info) {
       const xpTxt = info.next ? info.xp + " / " + (info.xp + info.toNext) + " XP" : info.xp + " XP";
       return `${avatarBadgeHtml(profile.avatar, info, "w-12 h-12 text-3xl shrink-0", true)}
         <span class="min-w-0 flex-1">
           <span class="block font-display text-sm sm:text-base font-extrabold text-stone-900 leading-tight truncate">${escapeHtml(student.name)}</span>
+          ${boostBadgeHtml(profile)}
           <span class="flex items-center justify-between gap-2 text-xs font-bold" style="color:${info.ring}"><span class="min-w-0 leading-tight">Nivel ${info.level} ${info.sym} · ${escapeHtml(info.title)}</span><span class="shrink-0 whitespace-nowrap">${xpTxt}</span></span>
           <span class="block h-2.5 mt-1.5 rounded-full bg-stone-300 ring-1 ring-stone-400/70 overflow-hidden"><span class="block h-full rounded-full" style="width:${info.pct}%; background:${info.ring}"></span></span>
         </span>`;
@@ -8496,7 +8512,7 @@
       }
       // Próximo nivel y medalla más cercana
       let next = "";
-      if (Number(profile.boostUntil) > Date.now()) next += '<div class="text-xs font-bold text-amber-800 mb-1">⚡ Boost de XP ×2 hasta el ' + new Date(profile.boostUntil).toLocaleDateString("es-AR") + "</div>";
+      if (Number(profile.boostUntil) > Date.now()) next += '<div class="mb-2">' + boostBadgeHtml(profile) + "</div>";
       const upcoming = MEDALS.filter(m => !profile.earned[m.id] && m.prog && m.id !== "grandmaster").map(m => { const [c, g] = m.prog(st, profile); return { m, c, g, r: g ? c / g : 0 }; }).filter(x => x.r < 1).sort((a, b) => b.r - a.r)[0];
       next += info.next ? `<div class="text-xs font-semibold text-stone-800">Nivel ${info.level} ${info.sym} ${escapeHtml(info.title)} → te faltan <b>${info.toNext} XP</b> para ${escapeHtml(info.nextTitle)}.</div><div class="h-2.5 rounded-full bg-stone-200 overflow-hidden"><div class="h-full rounded-full" style="width:${info.pct}%;background:${info.ring}"></div></div>` : '<div class="text-xs font-semibold text-stone-800">¡Llegaste al nivel máximo! 👑</div>';
       if (upcoming) next += `<div class="text-xs text-stone-700 mt-1">Medalla más cercana: ${upcoming.m.icon} <b>${escapeHtml(upcoming.m.name)}</b> (${Math.min(upcoming.c, upcoming.g)}/${upcoming.g}).</div>`;
