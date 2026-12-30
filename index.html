@@ -8083,7 +8083,7 @@
     const MEDAL_XP_MID = ["perfect", "streak5", "lightning", "blitzer", "survivor", "expert", "explorer", "duelwin", "reviewperfect", "constant3", "games10", "reviewdays5", "chronicler", "fixer50", "racha10", "rachaGames10"];
     function medalXp(id) { if (id === "antimedal") return -100; return MEDAL_XP_EASY.includes(id) ? 20 : MEDAL_XP_MID.includes(id) ? 40 : XP_RULES.medal; }
     // Orden por dificultad, de menor a mayor: fácil, media, difícil; después la Antimedalla y el Gran Maestro.
-    const medalRank = m => m.id === "grandmaster" ? 9 : m.id === "antimedal" ? 8 : medalXp(m.id);
+    const medalRank = m => m.id === "grandmaster" ? 90 : m.id === "antimedal" ? 80 : medalXp(m.id);
     MEDALS.sort((a, b) => medalRank(a) - medalRank(b));
     function profileXp(profile) {
       const st = (profile && profile.stats) || {};
