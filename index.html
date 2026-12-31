@@ -1625,6 +1625,10 @@
             <div>
               <h4 class="text-sm font-bold text-stone-900">Desafío diario: Banderas</h4>
               <p id="teacher-memotest-summary" class="text-xs text-stone-600"></p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" onclick="teacherMemotestFreeSet(true)" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">♾️ Activar sin límite</button>
+                <button type="button" onclick="teacherMemotestFreeSet(false)" class="px-2.5 py-1 rounded-lg bg-stone-200 border border-stone-400 text-[11px] font-bold text-stone-900 cursor-pointer">Volver al límite de una vez por día</button>
+              </div>
             </div>
             <span id="teacher-memotest-date" class="text-[11px] font-bold text-stone-600"></span>
           </div>
@@ -2702,6 +2706,7 @@
       teacherImportStudents: students => teacherStudentsCall("teacherImportStudents", { students }),
       teacherListStudents: () => teacherStudentsCall("teacherListStudents"),
       teacherMemotestReset: payload => teacherStudentsCall("teacherMemotestReset", { ...payload, appId: getResolvedAppId() }),
+      teacherMemotestFree: payload => teacherStudentsCall("teacherMemotestFree", { ...payload, appId: getResolvedAppId() }),
       teacherAntesReset: payload => teacherStudentsCall("teacherAntesReset", { ...payload, appId: getResolvedAppId() }),
       teacherCounters: () => teacherStudentsCall("teacherCounters", { appId: getResolvedAppId() }),
       teacherRebuildCounters: () => teacherStudentsCall("teacherRebuildCounters", { appId: getResolvedAppId() }),
@@ -10234,6 +10239,17 @@
         alert("No se pudo reiniciar: " + ((e && e.message) || "error"));
       }
     }
+    async function teacherMemotestFreeSet(on) {
+      const cloud = window.__cloudBridge;
+      try {
+        if (!cloud || typeof cloud.teacherMemotestFree !== "function") throw new Error("sin conexión con el servidor");
+        await cloud.teacherMemotestFree({ on });
+        alert(on ? "Banderas sin límite activado: los alumnos pueden jugar varias veces por día." : "Banderas volvió a una partida por día.");
+      } catch (e) {
+        alert("No se pudo cambiar: " + ((e && e.message) || "error"));
+      }
+    }
+
     function renderTeacherMemotest() {
       const list = document.getElementById("teacher-memotest-list");
       const summary = document.getElementById("teacher-memotest-summary");
