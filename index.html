@@ -1306,7 +1306,9 @@
 
         <!-- SUBPESTAÑA: CUENTAS DE ALUMNOS -->
         <div id="teacher-pane-students" class="space-y-4"><div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
-            <h3 class="font-display text-base font-bold text-stone-900">2 · Estado de las cuentas</h3>
+            <details id="students-accounts-box" ontoggle="onStudentsBoxToggle(this)">
+            <summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">2 · Estado de las cuentas</summary>
+            <div class="pt-3 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
               <select id="students-division-filter" onchange="renderStudentsList()" class="min-w-0 max-w-full px-2.5 py-1.5 rounded-lg border border-[#b69c77] bg-white text-xs"></select>
               <button type="button" onclick="toggleAllStudentRows()" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-stone-200 text-stone-800 text-xs font-bold cursor-pointer">▾ Desplegar / plegar todos</button>
@@ -1314,6 +1316,8 @@
             </div>
             <p id="students-summary" class="text-xs text-stone-700"></p>
             <div id="students-list" class="space-y-1.5"></div>
+            </div>
+            </details>
           </div><details class="p-3 rounded-2xl bg-white border border-[#c8b288] mb-1"><summary class="cursor-pointer font-display text-base font-bold text-stone-900 py-1 list-none">🔑 Invitados con cuenta</summary><div class="pt-3 space-y-3"><div class="p-4 rounded-2xl bg-white border border-[#c8b288] space-y-3">
             
             <p class="text-xs text-stone-700">Si un invitado olvida su contraseña, tocá «Nueva clave». La clave aparece una sola vez: anotala y pasásela.</p>
@@ -9489,17 +9493,17 @@
       if (watcher && typeof watcher.startMedalsWatch === "function") {
         if (["students", "memotest", "antes", "integrity", "history", "settings"].includes(tabName)) watcher.startMedalsWatch(); else watcher.stopMedalsWatch();
         if (typeof watcher.startLeaderboardWatch === "function") watcher.startLeaderboardWatch();
-        if (typeof watcher.startBenefitsWatch === "function") { if (["students", "history"].includes(tabName)) watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
+        if (typeof watcher.startBenefitsWatch === "function") { if (tabName === "history" || (tabName === "students" && studentsBoxIsOpen())) watcher.startBenefitsWatch(); else watcher.stopBenefitsWatch(); }
         if (tabName === "duels" || tabName === "settings") watcher.startDuelsWatch(); else watcher.stopDuelsWatch();
       }
-      if (["history", "integrity", "settings", "students"].includes(tabName)) loadAttemptsOnce();
+      if (["history", "integrity", "settings"].includes(tabName) || (tabName === "students" && studentsBoxIsOpen())) loadAttemptsOnce();
       if (tabName !== "integrity" && typeof window.integrityBackShort === "function" && window.getIntegrityLongRows && window.getIntegrityLongRows()) window.integrityBackShort();
       if (tabName === "live") syncRoomCodeUI();
       else if (tabName === "history") { renderTeacherHistory(); renderExportStatus(); setTimeout(renderExportStatus, 1500); }
       else if (tabName === "memotest") renderTeacherMemotest();
       else if (tabName === "antes") renderTeacherAntes();
       else if (tabName === "duels") renderTeacherDuels();
-      else if (tabName === "students") { loadStudentsList(); renderRosterEditor(); }
+      else if (tabName === "students") { if (studentsBoxIsOpen()) loadStudentsList(); renderRosterEditor(); }
       else if (tabName === "settings") { renderAvailabilityEditor(); renderTeacherPush(); initCleanupTab(); }
       else if (tabName === "integrity") { loadIntegrityBlocks(); }
     }
@@ -9714,6 +9718,21 @@
       renderStudentsList();
     }
 
+    // "Estado de las cuentas" arranca plegado: la lista (y sus datos) se cargan recién al desplegarlo.
+    function studentsBoxIsOpen() {
+      const box = document.getElementById("students-accounts-box");
+      return !!(box && box.open);
+    }
+    function onStudentsBoxToggle(el) {
+      if (!el.open) return;
+      if (state.teacherUnlocked && state.teacherActiveTab === "students") {
+        const cloud = window.__cloudBridge;
+        if (cloud && typeof cloud.startBenefitsWatch === "function") cloud.startBenefitsWatch();
+        loadAttemptsOnce();
+        loadStudentsList();
+      }
+    }
+
     function toggleAllStudentRows() {
       const rows = visibleStudentRows();
       const allOpen = rows.length > 0 && rows.every(r => studentRowOpen[r.uid]);
@@ -9756,7 +9775,7 @@
         const action = u
           ? `<span class="text-[11px] font-bold text-stone-600">✅ Usado el ${escapeHtml(benefitFormatDate(u.at))}${u.exam ? " · " + escapeHtml(u.exam) : ""}</span> <button type="button" onclick="teacherUnmarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="ml-1 px-2 py-0.5 rounded-lg bg-stone-100 border border-stone-300 text-[11px] font-bold cursor-pointer">Deshacer</button>`
           : `<button type="button" onclick="teacherMarkBenefit('${escapeHtml(r.id)}', ${b.level})" class="px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-400 text-[11px] font-bold text-emerald-900 cursor-pointer">Marcar como usado</button>`;
-        return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}${b.friend ? ` <span class="text-stone-600">· 👥 Compañero: ${escapeHtml(b.friend)}</span>` : ""}</div><div class="shrink-0">${action}</div></div>${friend}</div>`;
+        return `<div class="py-1.5 border-t border-stone-100"><div class="flex flex-wrap items-center justify-between gap-2"><div class="min-w-0 flex-1 text-xs"><b>${b.icon} Nv ${b.level} · ${escapeHtml(b.name)}</b> — ${escapeHtml(b.text)}${b.friend ? ` <span class="text-stone-600">· 👥 Compañero: ${escapeHtml(b.friend)}</span>` : ""}</div><div class="min-w-0 max-w-full flex flex-wrap items-center gap-1 text-[11px]">${action}</div></div>${friend}</div>`;
       }).join("");
       return items || '<p class="text-[11px] text-stone-600">Sin beneficios disponibles todavía.</p>';
     }
@@ -10137,6 +10156,11 @@
       return "No se pudo guardar. Revisá la conexión e intentá de nuevo.";
     }
 
+    // Vuelve a dibujar la lista de alumnos (con sus beneficios) apenas se guarda un cambio.
+    function benefitRefreshView() {
+      if (state.teacherUnlocked && state.teacherActiveTab === "students") renderStudentsList();
+    }
+
     async function teacherMarkBenefit(rowId, level) {
       const cloud = window.__cloudBridge;
       const row = teacherBenefitRows().find(r => r.id === rowId);
@@ -10150,7 +10174,7 @@
       const used = { ...row.used, [level]: { at: new Date().toISOString(), exam, companion: String(row.companion[level] || "") } };
       const ok = await cloud.teacherSaveBenefits(rowId, { playerName: row.name, division: row.division, companion: row.companion, used });
       if (!ok) window.alert(await benefitSaveFailMessage(cloud));
-      else playSound("click");
+      else { playSound("click"); benefitRefreshView(); }
     }
 
     async function teacherUnmarkBenefit(rowId, level) {
@@ -10162,6 +10186,7 @@
       delete used[level];
       const ok = await cloud.teacherSaveBenefits(rowId, { playerName: row.name, division: row.division, companion: row.companion, used });
       if (!ok) window.alert(await benefitSaveFailMessage(cloud));
+      else benefitRefreshView();
     }
 
     window.onCloudBenefitsUpdated = function() {
