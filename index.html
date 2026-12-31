@@ -2613,13 +2613,25 @@
         return false;
       }
     }
+    // Solo el docente puede escribir beneficios directamente en la base. Su permiso vence a las 8 horas:
+    // si venció, la base rechaza la escritura, y por eso se avisa al docente que vuelva a ingresar.
+    async function teacherSessionValid() {
+      if (!currentUser) return false;
+      try {
+        const r = await currentUser.getIdTokenResult(true);
+        return r.claims.teacher === true && (Number(r.claims.teacherUntil) || 0) > Date.now();
+      } catch (e) {
+        return false;
+      }
+    }
     async function teacherSaveBenefits(key, data) {
       if (!cloudReady || !currentUser || !firebaseDb || !key) return false;
+      const payload = JSON.parse(JSON.stringify({ ...data, updatedAt: new Date().toISOString() }));
       try {
-        await setDoc(benefitRef(key), { ...data, updatedAt: new Date().toISOString() });
+        await setDoc(benefitRef(key), payload);
         return true;
       } catch (err) {
-        console.error("Error guardando beneficios:", err);
+        console.error("Error guardando beneficios:", err && err.code, err);
         return false;
       }
     }
@@ -2647,7 +2659,7 @@
 
     window.__cloudBridge = {
       getRemoteBenefits: () => remoteBenefits.slice(),
-      startBenefitsWatch, stopBenefitsWatch, watchMyBenefits, saveCompanion, teacherSaveBenefits,
+      startBenefitsWatch, stopBenefitsWatch, watchMyBenefits, saveCompanion, teacherSaveBenefits, teacherSessionValid,
       getRemoteMedals: () => remoteMedals.slice(),
       getRemoteDuels: () => remoteDuels.slice(),
       startMedalsWatch, stopMedalsWatch, startDuelsWatch, stopDuelsWatch,
@@ -7982,7 +7994,7 @@
       { id: "first", icon: "🎓", name: "Aprendiz", desc: "Completá tu primera partida." },
       { id: "duelist", icon: "🤺", name: "Duelista", desc: "Jugá tu primer duelo 1 vs 1." },
       { id: "review5", icon: "📖", name: "Estudioso", desc: "Completá 5 partidas de Repaso.", prog: st => [st.reviewGames || 0, 5] },
-      { id: "weekendStudy", icon: "🏖️", name: "Fin de semana de estudio", desc: "Jugá en 3 sábados o domingos distintos." },
+      { id: "weekendStudy", icon: "🏖️", name: "Fin de semana de estudio", desc: "Jugá en 3 sábados o domingos distintos.", prog: st => [Math.min(((st.days || []).filter(d => { const w = new Date(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10))).getUTCDay(); return w === 0 || w === 6; })).length, 3), 3] },
       { id: "mandela", icon: "✊", name: "Nelson Mandela", desc: "Corregí 300 errores en la práctica de errores.", prog: st => [st.mistakesFixed || 0, 300] },
       { id: "constant3", icon: "📅", name: "Constante", desc: "Jugá en 3 días distintos.", prog: st => [st.days.length, 3] },
       { id: "games10", icon: "🎮", name: "Habitual", desc: "Completá 10 partidas.", prog: st => [st.games, 10] },
@@ -8003,11 +8015,11 @@
       { id: "blitzer", icon: "⏱️", name: "Cronometrista", desc: "Terminá una Contrarreloj con 80% o más de aciertos." },
       { id: "duelwin", icon: "🏆", name: "Campeón del duelo", desc: "Ganá un duelo." },
       { id: "sinAyudas", icon: "🧠", name: "Sin ayudas", desc: "Terminá una partida de Desafío sin usar pistas ni el 50/50." },
-      { id: "racha10", icon: "🚀", name: "Imparable", desc: "Lográ una racha de 10 aciertos seguidos en el modo Racha." },
+      { id: "racha10", icon: "🚀", name: "Imparable", desc: "Lográ una racha de 10 aciertos seguidos en el modo Racha.", prog: st => [Math.min(Number(st.bestRacha) || 0, 10), 10] },
       { id: "rachaGames10", icon: "🧗", name: "Sin miedo", desc: "Jugá 10 rachas en el modo Racha.", prog: st => [Math.min(st.rachaGames || 0, 10), 10] },
-      { id: "memoFast", icon: "🎯", name: "Memoria veloz", desc: "Terminá el desafío de Banderas en menos de 25 intentos." },
-      { id: "memoGames10", icon: "🖼️", name: "Pintor de banderas", desc: "Completá 10 desafíos diarios de Banderas." },
-      { id: "antesGames10", icon: "🕰️", name: "Cronólogo", desc: "Completá 10 desafíos diarios de ¿Qué ocurrió antes?." },
+      { id: "memoFast", icon: "🎯", name: "Memoria veloz", desc: "Terminá el desafío de Banderas en menos de 28 intentos." },
+      { id: "memoGames10", icon: "🖼️", name: "Pintor de banderas", desc: "Completá 10 desafíos diarios de Banderas.", prog: (st, profile) => [Math.min(Number(profile && profile.memotestGames) || 0, 10), 10] },
+      { id: "antesGames10", icon: "🕰️", name: "Cronólogo", desc: "Completá 10 desafíos diarios de ¿Qué ocurrió antes?.", prog: (st, profile) => [Math.min(Number(profile && profile.antesGames) || 0, 10), 10] },
       { id: "antesPerfect", icon: "🔎", name: "Ojo de historiador", desc: "Acertá los 10 hechos del desafío ¿Qué ocurrió antes?." },
       { id: "streakdays7", icon: "📆", name: "Semana completa", desc: "Jugá 7 días de clase seguidos (los sábados y domingos no cortan la racha).", prog: st => [Math.min(st.bestStreak || 0, 7), 7] },
       { id: "review100", icon: "🧠", name: "Memoria de hierro", desc: "Sumá 100 respuestas correctas en Repaso.", prog: st => [st.reviewCorrect || 0, 100] },
@@ -10119,6 +10131,12 @@
       return String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     }
 
+    async function benefitSaveFailMessage(cloud) {
+      const valid = cloud && typeof cloud.teacherSessionValid === "function" ? await cloud.teacherSessionValid() : true;
+      if (!valid) return "Tu sesión docente venció. Volvé a ingresar con la clave del docente y marcá el beneficio de nuevo.";
+      return "No se pudo guardar. Revisá la conexión e intentá de nuevo.";
+    }
+
     async function teacherMarkBenefit(rowId, level) {
       const cloud = window.__cloudBridge;
       const row = teacherBenefitRows().find(r => r.id === rowId);
@@ -10131,7 +10149,7 @@
       if (clash) { window.alert("Ese alumno ya usó otro beneficio (nivel " + clash[0] + ") en «" + exam + "». Solo se permite uno por examen."); return; }
       const used = { ...row.used, [level]: { at: new Date().toISOString(), exam, companion: String(row.companion[level] || "") } };
       const ok = await cloud.teacherSaveBenefits(rowId, { playerName: row.name, division: row.division, companion: row.companion, used });
-      if (!ok) window.alert("No se pudo guardar. Revisá la conexión e intentá de nuevo.");
+      if (!ok) window.alert(await benefitSaveFailMessage(cloud));
       else playSound("click");
     }
 
@@ -10143,7 +10161,7 @@
       const used = { ...row.used };
       delete used[level];
       const ok = await cloud.teacherSaveBenefits(rowId, { playerName: row.name, division: row.division, companion: row.companion, used });
-      if (!ok) window.alert("No se pudo guardar. Revisá la conexión e intentá de nuevo.");
+      if (!ok) window.alert(await benefitSaveFailMessage(cloud));
     }
 
     window.onCloudBenefitsUpdated = function() {
